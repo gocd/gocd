@@ -60,7 +60,7 @@ describe ApplicationController do
 
       expect(response.status).to eq(422)
       expect(response).to render_template('shared/error')
-      expect(assigns[:message]).to eq('Unprocessable Entity. Please reload the page and try again.')
+      expect(assigns[:message]).to eq('Unprocessable Content. Please reload the page and try again.')
     end
 
     it "should render the error page with bad request for missing params" do

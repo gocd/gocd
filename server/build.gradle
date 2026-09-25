@@ -196,6 +196,8 @@ dependencies {
   testImplementation(testFixtures(project(':domain')))
 
   integrationTestImplementation(project(':base'))
+  integrationTestImplementation rootProject.deps.jetty
+  integrationTestImplementation rootProject.deps.jettyWebapp
   integrationTestImplementation rootProject.deps.urlrewrite
   integrationTestImplementation rootProject.deps.apacheHttpComponents
   integrationTestImplementation rootProject.deps.springTest
@@ -646,7 +648,6 @@ def expectedWarJars = { ->
         "jakarta.inject-api-${rootProject.versions.jakartaInject}.jar",
         "jakarta.jms-api-3.1.0.jar",
         "jakarta.mail-api-${rootProject.versions.jakartaMail}.jar",
-        "jakarta.servlet-api-${rootProject.versions.servletApi}.jar",
         "jakarta.transaction-api-${rootProject.versions.jakartaTransaction}.jar",
         "jakarta.xml.bind-api-4.0.6.jar",
         "javassist-${rootProject.versions.javassist}.jar",
@@ -655,6 +656,7 @@ def expectedWarJars = { ->
         "jaxen-${rootProject.versions.jaxen}.jar",
         "jcodings-1.0.67.jar",
         "jdom2-${rootProject.versions.jdom}.jar",
+        "jetty-servlet-api-${rootProject.versions.servletApi}.jar",
         "jffi-1.4.7.jar",
         "jffi-1.4.7-native.jar",
         "jitescript-0.4.1.jar",

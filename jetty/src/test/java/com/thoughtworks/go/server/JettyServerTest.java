@@ -16,21 +16,20 @@
 package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.eclipse.jetty.deploy.App;
-import org.eclipse.jetty.deploy.DeploymentManager;
+import org.eclipse.jetty.ee8.nested.ContextHandler;
+import org.eclipse.jetty.ee8.nested.Request;
+import org.eclipse.jetty.ee8.webapp.WebAppConfiguration;
+import org.eclipse.jetty.ee8.webapp.WebAppContext;
+import org.eclipse.jetty.ee8.webapp.WebInfConfiguration;
+import org.eclipse.jetty.ee8.webapp.WebXmlConfiguration;
+import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketConfiguration;
 import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.*;
-import org.eclipse.jetty.server.handler.ContextHandler;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.server.handler.HandlerCollection;
 import org.eclipse.jetty.server.handler.gzip.GzipHandler;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
-import org.eclipse.jetty.webapp.WebAppConfiguration;
-import org.eclipse.jetty.webapp.WebAppContext;
-import org.eclipse.jetty.webapp.WebInfConfiguration;
-import org.eclipse.jetty.webapp.WebXmlConfiguration;
-import org.eclipse.jetty.websocket.server.config.JettyWebSocketConfiguration;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -38,13 +37,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.stubbing.Answer;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
-import javax.net.ssl.SSLSocketFactory;
-import javax.servlet.DispatcherType;
 import javax.servlet.SessionCookieConfig;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -52,6 +48,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
+import java.net.HttpURLConnection;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -66,37 +64,25 @@ import static org.mockito.Mockito.*;
 @ExtendWith(SystemStubsExtension.class)
 @ExtendWith(MockitoExtension.class)
 public class JettyServerTest {
-    @Mock(strictness = Mock.Strictness.LENIENT)
     private Server server;
     @Mock(strictness = Mock.Strictness.LENIENT)
     private SystemEnvironment systemEnvironment;
-    @Mock(strictness = Mock.Strictness.LENIENT)
-    private SSLSocketFactory sslSocketFactory;
-    @Mock(strictness = Mock.Strictness.LENIENT)
-    private DeploymentManager deploymentManager;
 
     @SystemStub
     private SystemProperties systemProperties;
 
     private JettyServer jettyServer;
-    private Handler serverLevelHandler;
-    private ArgumentCaptor<App> appCaptor;
 
     @TempDir
     File configDir;
 
+    @TempDir
+    Path warDir;
+
     @BeforeEach
     public void setUp() {
-        when(server.getThreadPool()).thenReturn(new QueuedThreadPool(1));
-        Answer<Void> setHandlerMock = invocation -> {
-            serverLevelHandler = invocation.getArgument(0);
-            serverLevelHandler.setServer((Server) invocation.getMock());
-            return null;
-        };
-        lenient().doAnswer(setHandlerMock).when(server).setHandler(any());
-
-        appCaptor = ArgumentCaptor.forClass(App.class);
-        doNothing().when(deploymentManager).addApp(appCaptor.capture());
+        // A real (but never started) server, so contexts can be deployed into it, spied upon to verify its configuration
+        server = spy(new Server(new QueuedThreadPool(1)));
 
         when(systemEnvironment.getServerPort()).thenReturn(1234);
         when(systemEnvironment.getCruiseWar()).thenReturn("cruise.war");
@@ -110,9 +96,17 @@ public class JettyServerTest {
         when(systemEnvironment.sessionTimeoutInSeconds()).thenReturn(1234);
         when(systemEnvironment.sessionCookieMaxAgeInSeconds()).thenReturn(5678);
 
-        when(sslSocketFactory.getSupportedCipherSuites()).thenReturn(new String[]{});
-        jettyServer = new JettyServer(systemEnvironment, server, deploymentManager);
+        jettyServer = new JettyServer(systemEnvironment, server);
         JettyServer.JETTY_XML_LOCATION_IN_JAR = "config";
+    }
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        if (server.getHandler() instanceof ContextHandlerCollection contexts) {
+            for (Handler handler : contexts.getHandlers()) {
+                handler.stop();
+            }
+        }
     }
 
     @Test
@@ -120,9 +114,9 @@ public class JettyServerTest {
         ArgumentCaptor<MBeanContainer> captor = ArgumentCaptor.forClass(MBeanContainer.class);
         jettyServer.configure();
 
-        verify(server).addEventListener(captor.capture());
-        MBeanContainer mBeanContainer = captor.getValue();
-        assertThat(mBeanContainer.getMBeanServer()).isNotNull();
+        verify(server, atLeastOnce()).addEventListener(captor.capture());
+        assertThat(captor.getAllValues()).filteredOn(MBeanContainer.class::isInstance).isNotEmpty()
+            .allSatisfy(listener -> assertThat(listener.getMBeanServer()).isNotNull());
     }
 
     @Test
@@ -133,11 +127,98 @@ public class JettyServerTest {
         verify(server, times(1)).addConnector(captor.capture());
 
         assertThat(captor.getValue()).asInstanceOf(type(ServerConnector.class))
-                .satisfies(connector -> {
-                    assertThat(connector.getServer()).isEqualTo(server);
-                    assertThat(connector.getConnectionFactories()).singleElement().isInstanceOf(HttpConnectionFactory.class);
-                    assertThat(connector.getIdleTimeout()).isEqualTo(2000L);
-                });
+            .satisfies(connector -> {
+                assertThat(connector.getServer()).isEqualTo(server);
+                assertThat(connector.getConnectionFactories()).singleElement().isInstanceOf(HttpConnectionFactory.class);
+                assertThat(connector.getIdleTimeout()).isEqualTo(2000L);
+            });
+    }
+
+    @Test
+    public void shouldDeployContextsInOrderAtServerLevel() throws Exception {
+        useStartableWebApp();
+        withStartedServer((startedServer, port) ->
+            assertThat(startedServer.getHandler()).asInstanceOf(type(ContextHandlerCollection.class))
+                .satisfies(contexts -> assertThat(contexts.getHandlers())
+                    .extracting(handler -> (Object) ((ContextHandler.CoreContextHandler) handler).getContextHandler().getClass())
+                    .containsExactly(GoServerLoadingIndicationHandler.class, WebAppContext.class, AssetsContextHandler.class)));
+    }
+
+    @Test
+    public void shouldNotDeployAssetsContextInDevelopmentMode() throws Exception {
+        when(systemEnvironment.isDevMode()).thenReturn(true);
+        useStartableWebApp();
+        jettyServer.configure();
+        jettyServer.startHandlers();
+
+        assertThat(getLoadedHandlers()).containsOnlyKeys(GoServerLoadingIndicationHandler.class, WebAppContext.class);
+    }
+
+    @Test
+    public void shouldStartDeployedContextsAndStopThemWithTheServer() throws Exception {
+        useStartableWebApp();
+        withStartedServer((startedServer, port) -> {
+            ContextHandlerCollection contexts = (ContextHandlerCollection) startedServer.getHandler();
+            assertThat(contexts.getHandlers()).hasSize(3).allSatisfy(handler -> {
+                assertThat(contexts.isManaged(handler)).isTrue();
+                assertThat(handler.isStarted()).isTrue();
+            });
+
+            startedServer.stop();
+            assertThat(contexts.getHandlers()).allSatisfy(handler -> assertThat(handler.isStopped()).isTrue());
+        });
+    }
+
+    @Test
+    public void shouldRenderErrorPageForRequestsRejectedBeforeReachingAnyContext() throws Exception {
+        withStartedServer((startedServer, port) -> {
+            HttpURLConnection connection = (HttpURLConnection) URI.create("http://localhost:" + port + "/go/50%25").toURL().openConnection();
+            assertThat(connection.getResponseCode()).isEqualTo(400);
+            assertThat(new String(connection.getErrorStream().readAllBytes(), UTF_8))
+                .contains("<h1>400</h1>")
+                .contains("<h2>Bad Request</h2>");
+        });
+    }
+
+    private interface StartedServerAssertion {
+        void verify(Server startedServer, int port) throws Exception;
+    }
+
+    private void withStartedServer(StartedServerAssertion assertion) throws Exception {
+        when(systemEnvironment.getServerPort()).thenReturn(0);
+        Server startableServer = new Server();
+        JettyServer startableJettyServer = new JettyServer(systemEnvironment, startableServer);
+        try {
+            startableJettyServer.configure();
+            startableJettyServer.start();
+            assertion.verify(startableServer, ((ServerConnector) startableServer.getConnectors()[0]).getLocalPort());
+        } finally {
+            startableServer.stop();
+        }
+    }
+
+    /**
+     * Uses a minimal exploded war that the web app can start from, rather than the default (non-existent) cruise.war
+     */
+    private void useStartableWebApp() throws IOException {
+        Path webInf = Files.createDirectories(warDir.resolve("WEB-INF"));
+        Files.createDirectories(webInf.resolve("rails/public/assets"));
+        Files.writeString(webInf.resolve("web.xml"), """
+            <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="4.0">
+              <context-param><param-name>rails.root</param-name><param-value>/WEB-INF/rails</param-value></context-param>
+            </web-app>
+            """);
+        when(systemEnvironment.getCruiseWar()).thenReturn(warDir.toString());
+    }
+
+    @Test
+    public void shouldReportNotStartedRatherThanThrowWhenWebAppFailsToStart() throws Exception {
+        jettyServer.configure();
+        jettyServer.startHandlers(); // The war does not exist, so the web app cannot start
+
+        assertThat(jettyServer.hasStarted()).isFalse();
+        assertThat(jettyServer.getUnavailableException()).isNotNull();
+        assertThat(getLoadedHandlers()).containsOnlyKeys(GoServerLoadingIndicationHandler.class, WebAppContext.class);
     }
 
     @Test
@@ -160,13 +241,10 @@ public class JettyServerTest {
         HttpServletRequest request = mock(HttpServletRequest.class);
 
         Request baseRequest = mock(Request.class);
-        when(baseRequest.getDispatcherType()).thenReturn(DispatcherType.REQUEST);
-        when(baseRequest.getHttpFields()).thenReturn(mock(HttpFields.class));
+        when(baseRequest.getHttpFields()).thenReturn(HttpFields.EMPTY);
 
         ContextHandler rootPathHandler = getLoadedHandlers().get(GoServerLoadingIndicationHandler.class);
-        rootPathHandler.setServer(server);
-        rootPathHandler.start();
-        rootPathHandler.handle("/something", baseRequest, request, response);
+        rootPathHandler.getHandler().handle("/something", baseRequest, request, response);
 
         verify(response).setHeader("X-Content-Type-Options", "nosniff");
         verify(response).setHeader("X-Frame-Options", "SAMEORIGIN");
@@ -177,31 +255,24 @@ public class JettyServerTest {
     }
 
     @Test
-    public void shouldAddAndInitializeResourceHandlerForAssets(@TempDir Path temporaryFolder) throws Exception {
-        jettyServer.configure();
-        jettyServer.startHandlers();
+    public void shouldServeAssetsFromTheStartedWebApp() throws Exception {
+        useStartableWebApp();
+        Files.writeString(warDir.resolve("WEB-INF/rails/public/assets/application.css"), "body { color: red; }".repeat(100));
 
-        ContextHandler assetsContextHandler = getLoadedHandlers().get(AssetsContextHandler.class);
-        assertThat(assetsContextHandler.getContextPath()).isEqualTo("/go/assets");
+        withStartedServer((startedServer, port) -> {
+            HttpURLConnection connection = (HttpURLConnection) URI.create("http://localhost:" + port + "/go/assets/application.css").toURL().openConnection();
+            connection.setRequestProperty("Accept-Encoding", "gzip");
+            assertThat(connection.getResponseCode()).isEqualTo(200);
+            assertThat(connection.getHeaderField("Cache-Control")).isEqualTo("max-age=31536000,public");
+            assertThat(connection.getHeaderField("ETag")).isNull();
+            assertThat(connection.getHeaderField("Content-Encoding")).isEqualTo("gzip");
 
-        WebAppContext webAppContext = (WebAppContext) getLoadedHandlers().get(WebAppContext.class);
+            HttpURLConnection missing = (HttpURLConnection) URI.create("http://localhost:" + port + "/go/assets/missing.css").toURL().openConnection();
+            assertThat(missing.getResponseCode()).isEqualTo(404);
 
-        // Initialize the webapp
-        webAppContext.setInitParameter("rails.root", "/WEB-INF/somelocation");
-        Files.createDirectory(temporaryFolder.resolve("WEB-INF"));
-        webAppContext.setResourceBase(temporaryFolder.toString());
-        webAppContext.start();
-
-        // Ensure it was initialized
-        assertThat(assetsContextHandler).asInstanceOf(type(AssetsContextHandler.class))
-                .satisfies(handler -> assertThat(handler.getAssetsHandler().getResourceHandler()).satisfies(resourceHandler -> {
-                    assertThat(resourceHandler.getCacheControl()).isEqualTo("max-age=31536000,public");
-                    assertThat(resourceHandler.isEtags()).isFalse();
-                    assertThat(resourceHandler.isDirAllowed()).isFalse();
-                    assertThat(resourceHandler.isDirectoriesListed()).isFalse();
-                    assertThat(resourceHandler.getResourceBase())
-                            .isEqualTo(temporaryFolder.resolve("WEB-INF/somelocation/public/assets/").toUri().toString());
-                }));
+            HttpURLConnection directory = (HttpURLConnection) URI.create("http://localhost:" + port + "/go/assets/").toURL().openConnection();
+            assertThat(directory.getResponseCode()).isEqualTo(403); // No directory listings
+        });
     }
 
     @Test
@@ -211,17 +282,16 @@ public class JettyServerTest {
 
         WebAppContext webAppContext = (WebAppContext) getLoadedHandlers().get(WebAppContext.class);
 
-        assertThat(webAppContext).isInstanceOf(WebAppContext.class);
-        assertThat(webAppContext.getConfigurationClasses()).containsExactly(
-                WebInfConfiguration.class.getCanonicalName(),
-                WebXmlConfiguration.class.getCanonicalName(),
-                WebAppConfiguration.class.getCanonicalName(),
-                JettyWebSocketConfiguration.class.getCanonicalName()
+        assertThat(webAppContext.getConfigurationClasses()).containsExactlyInAnyOrder(
+            WebInfConfiguration.class.getCanonicalName(),
+            WebXmlConfiguration.class.getCanonicalName(),
+            WebAppConfiguration.class.getCanonicalName(),
+            JettyWebSocketConfiguration.class.getCanonicalName()
         );
         assertThat(webAppContext.getContextPath()).isEqualTo("/go");
         assertThat(webAppContext.getWar()).isEqualTo("cruise.war");
         assertThat(webAppContext.isParentLoaderPriority()).isTrue();
-        assertThat(webAppContext.getDefaultsDescriptor()).isEqualTo("jar:file:cruise.war!/WEB-INF/webdefault.xml");
+        assertThat(webAppContext.getDefaultsDescriptor()).isEqualTo("jar:" + new File("cruise.war").getAbsoluteFile().toURI() + "!/WEB-INF/webdefault.xml");
     }
 
     @Test
@@ -287,9 +357,24 @@ public class JettyServerTest {
     }
 
     @Test
+    public void shouldConfigureRequestLogAndFormLimitsFromPackagedJettyXml() throws Exception {
+        Path jettyXml = Files.copy(Path.of("../server/config/jetty.xml"), configDir.toPath().resolve("jetty.xml")); // as packaged
+        when(systemEnvironment.getJettyConfigFile()).thenReturn(jettyXml.toFile());
+
+        jettyServer.configure();
+
+        assertThat(server.getRequestLog()).asInstanceOf(type(CustomRequestLog.class))
+            .satisfies(requestLog -> assertThat(requestLog.getIgnorePaths()).contains("/go/assets/*"));
+
+        jettyServer.startHandlers();
+        WebAppContext webAppContext = (WebAppContext) getLoadedHandlers().get(WebAppContext.class);
+        assertThat(webAppContext.getMaxFormContentSize()).isEqualTo(30_000_000);
+    }
+
+    @Test
     public void shouldSetErrorHandlerForServer() throws Exception {
         jettyServer.configure();
-        verify(server).addBean(any(JettyCustomErrorPageHandler.class));
+        assertThat(server.getErrorHandler()).isInstanceOf(JettyCustomErrorPageHandler.ServerLevel.class);
     }
 
     @Test
@@ -307,28 +392,14 @@ public class JettyServerTest {
         jettyServer.startHandlers();
 
         WebAppContext webAppContext = (WebAppContext) getLoadedHandlers().get(WebAppContext.class);
-        assertThat(webAppContext.getHandlers()).anySatisfy(handler -> assertThat(handler).isInstanceOf(GzipHandler.class));
+        assertThat(webAppContext.getCoreContextHandler().getHandler()).isInstanceOf(GzipHandler.class);
     }
 
-    @Test
-    public void shouldHaveAHandlerCollectionAtServerLevel_ToAllowRequestLoggingHandlerToBeAdded() throws Exception {
-        jettyServer.configure();
-        jettyServer.startHandlers();
-
-        assertThat(serverLevelHandler)
-                .isInstanceOf(HandlerCollection.class)
-                .isNotInstanceOf(ContextHandlerCollection.class);
-
-        Handler[] contentsOfServerLevelHandler = ((HandlerCollection) serverLevelHandler).getHandlers();
-        assertThat(contentsOfServerLevelHandler)
-                .singleElement()
-                .isInstanceOf(ContextHandlerCollection.class);
-    }
-
-    private Map<Class<? extends ContextHandler>, ContextHandler> getLoadedHandlers() throws Exception {
+    private Map<Class<? extends ContextHandler>, ContextHandler> getLoadedHandlers() {
         Map<Class<? extends ContextHandler>, ContextHandler> handlerTypeToHandler = new HashMap<>();
-        for (App app : appCaptor.getAllValues()) {
-            handlerTypeToHandler.put(app.getContextHandler().getClass(), app.getContextHandler());
+        for (Handler handler : ((ContextHandlerCollection) server.getHandler()).getHandlers()) {
+            ContextHandler context = ((ContextHandler.CoreContextHandler) handler).getContextHandler();
+            handlerTypeToHandler.put(context.getClass(), context);
         }
         return handlerTypeToHandler;
     }

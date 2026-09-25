@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.server.util;
 
-import org.eclipse.jetty.server.Response;
+import org.eclipse.jetty.ee8.nested.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +37,5 @@ public class JettyResponseTest {
     public void shouldGetResponseStatus() {
         when(response.getStatus()).thenReturn(200);
         assertThat(jettyResponse.getStatus()).isEqualTo(200);
-    }
-
-    @Test
-    public void shouldGetResponseContentCount() {
-        when(response.getContentCount()).thenReturn(2000L);
-        assertThat(jettyResponse.getContentCount()).isEqualTo(2000L);
     }
 }

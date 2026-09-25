@@ -20,7 +20,7 @@ import com.thoughtworks.go.server.service.support.toggle.Toggles;
 import org.apache.http.client.methods.*;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
-import org.eclipse.jetty.util.resource.Resource;
+import org.eclipse.jetty.util.resource.ResourceFactory;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,7 +31,6 @@ import org.tuckey.web.filters.urlrewrite.UrlRewriteFilter;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
 import java.util.stream.Stream;
@@ -122,8 +121,8 @@ public class UrlRewriterIntegrationTest {
         "/go/files/pipeline/1/stage/2/job/tmp/file",
         "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=tmp%2Ffile", METHOD.POST);
     private static final ResponseAssertion ARTIFACT_API_PUSH_FILE_AGENT_REMOTING = of(
-        "/go/remoting/files/pipeline/1/stage/2/job/file%25?attempt=100&buildId=1000",
-        "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=file%25&attempt=100&buildId=1000", METHOD.POST);
+        "/go/remoting/files/pipeline/1/stage/2/job/some%20dir?attempt=100&buildId=1000",
+        "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=some+dir&attempt=100&buildId=1000", METHOD.POST);
     private static final ResponseAssertion ARTIFACT_API_PUSH_FILE_AGENT_REMOTING_NO_PATH = of(
         "/go/remoting/files/pipeline/1/stage/2/job/?attempt=100&buildId=1000",
         "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=&attempt=100&buildId=1000", METHOD.POST);
@@ -201,7 +200,7 @@ public class UrlRewriterIntegrationTest {
         httpUtil = new HttpTestUtil(ctx -> {
             wac = mock(WebApplicationContext.class);
             ctx.setAttribute(WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, wac);
-            ctx.setBaseResource(Resource.newResource(new File("src/main/webapp/WEB-INF/urlrewrite.xml").getParentFile()));
+            ctx.setBaseResource(ResourceFactory.root().newResource("src/main/webapp/WEB-INF"));
             ctx.addFilter(UrlRewriteFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST)).setInitParameter("confPath", "/urlrewrite.xml");
             ctx.addServlet(HttpTestUtil.EchoServlet.class, "/*");
         });

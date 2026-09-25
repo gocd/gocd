@@ -22,7 +22,7 @@
 
     <servlet>
         <servlet-name>default</servlet-name>
-        <servlet-class>org.eclipse.jetty.servlet.DefaultServlet</servlet-class>
+        <servlet-class>org.eclipse.jetty.ee8.servlet.DefaultServlet</servlet-class>
         <init-param>
             <param-name>cacheControl</param-name>
             <param-value>max-age=36000,public</param-value>

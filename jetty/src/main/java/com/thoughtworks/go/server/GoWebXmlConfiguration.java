@@ -25,6 +25,7 @@ public class GoWebXmlConfiguration {
         if (new File(warFile).isDirectory()) {
             return new File(warFile, WEB_DEFAULT_XML).getPath();
         }
-        return "jar:file:" + warFile + "!/" + WEB_DEFAULT_XML;
+        // Must be an absolute (hierarchical) URI, as Jetty mounts the war as a zip file system to read it
+        return "jar:" + new File(warFile).getAbsoluteFile().toURI() + "!/" + WEB_DEFAULT_XML;
     }
 }

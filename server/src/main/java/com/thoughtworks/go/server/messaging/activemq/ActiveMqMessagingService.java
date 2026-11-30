@@ -61,6 +61,7 @@ public class ActiveMqMessagingService implements MessagingService<GoMessage> {
         broker = new BrokerService();
         broker.setBrokerName(BROKER_NAME);
         broker.setPersistent(false);
+        broker.setUseShutdownHook(false);
         broker.setUseJmx(systemEnvironment.getActivemqUseJmx());
         broker.getManagementContext().setConnectorPort(systemEnvironment.getActivemqConnectorPort());
         broker.start();

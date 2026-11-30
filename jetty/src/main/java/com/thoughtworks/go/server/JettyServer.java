@@ -98,7 +98,6 @@ public class JettyServer extends AppServer {
         server.setHandler(serverLevelHandlers);
 
         performCustomConfiguration();
-        server.setStopAtShutdown(true);
     }
 
     static GzipHandler gzipHandler() {

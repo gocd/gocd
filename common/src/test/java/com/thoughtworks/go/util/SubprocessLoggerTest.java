@@ -76,6 +76,22 @@ public class SubprocessLoggerTest {
         assertThat(allLogs).doesNotContain("102");
     }
 
+    @Test
+    public void shouldLogAllTheRunningChildProcessesWithGivenMessage() {
+        logger = new SubprocessLogger(stubProcess());
+        String allLogs;
+        try (LogFixture log = logFixtureFor(SubprocessLogger.class, Level.TRACE)) {
+            logger.logSubprocesses("foo bar baz");
+            allLogs = log.getLog();
+        }
+        assertThat(allLogs).isEqualToNormalizingNewlines("""
+                WARN foo bar baz
+                101
+                103
+
+                """);
+    }
+
     private CurrentProcess stubProcess() {
         CurrentProcess currentProcess = mock(CurrentProcess.class);
         List<ProcessHandle> subProcesses = List.of(

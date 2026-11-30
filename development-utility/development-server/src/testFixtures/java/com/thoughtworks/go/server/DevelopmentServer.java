@@ -66,7 +66,7 @@ public class DevelopmentServer {
         assertPluginsZipExists();
         GoServer server = new GoServer();
         try {
-            server.startServer();
+            server.startServer(ServerLogging::shutdown);
 
             String hostName = systemEnvironment.getListenHost();
             if (hostName == null) {

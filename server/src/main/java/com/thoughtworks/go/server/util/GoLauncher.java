@@ -24,7 +24,7 @@ public final class GoLauncher {
         ServerLogging.initialize();
 
         try {
-            new GoServer().go();
+            new GoServer().go(ServerLogging::shutdown);
         } catch (Exception e) {
             System.err.println("ERROR: Failed to start GoCD server. Please check the logs.");
             //noinspection CallToPrintStackTrace

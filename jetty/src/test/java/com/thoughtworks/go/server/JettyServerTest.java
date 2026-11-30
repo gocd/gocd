@@ -223,12 +223,6 @@ public class JettyServerTest {
     }
 
     @Test
-    public void shouldSetStopAtShutdown() throws Exception {
-        jettyServer.configure();
-        verify(server).setStopAtShutdown(true);
-    }
-
-    @Test
     public void shouldSetSessionMaxInactiveInterval() throws Exception {
         jettyServer.configure();
         jettyServer.setSessionConfig();

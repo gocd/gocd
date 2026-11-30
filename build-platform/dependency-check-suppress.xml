@@ -46,7 +46,6 @@
     <cve>CVE-2023-20861</cve>
     <cve>CVE-2023-20863</cve>
     <cve>CVE-2024-38808</cve>
-    <cve>CVE-2026-41849</cve>
     <cve>CVE-2026-41850</cve>
     <cve>CVE-2026-41851</cve>
     <cve>CVE-2026-41852</cve>
@@ -60,12 +59,10 @@
     <notes><![CDATA[
     GoCD is not affected by these related CVEs as we do not use disallowedFieldPatterns on DataBinders as required to trigger the issue
     as documented in https://spring.io/blog/2022/04/13/spring-framework-data-binding-rules-vulnerability-cve-2022-22968 nor case insensitive
-    authorizations in the related issue at https://spring.io/security/cve-2024-38827 or https://spring.io/security/cve-2025-22233
+    authorizations in the related issue at https://spring.io/security/cve-2025-22233
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework/spring-.*$</packageUrl>
     <cve>CVE-2022-22968</cve>
-    <cve>CVE-2024-38820</cve> <!-- trivy only -->
-    <cve>CVE-2024-38827</cve>
     <cve>CVE-2025-22233</cve>
     <cve>CVE-2026-59374</cve>
   </suppress>
@@ -108,7 +105,6 @@
     These vulnerabilities only affects Spring WebFlux applications, which GoCD is not.
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework(\.security)?/spring-.*$</packageUrl>
-    <cve>CVE-2024-38821</cve>
     <cve>CVE-2026-22740</cve>
     <cve>CVE-2026-41839</cve>
     <cve>CVE-2026-47891</cve>
@@ -555,7 +551,6 @@
     <cve>CVE-2026-79770</cve>
     <cve>CVE-2026-79771</cve>
     <cve>CVE-2026-126062</cve>
-    <cve>CVE-2026-126064</cve>
     <cve>CVE-2026-126205</cve>
     <cve>CVE-2026-126206</cve>
     <cve>CVE-2026-126207</cve>
@@ -609,7 +604,7 @@
   </suppress>
   <suppress>
     <notes><![CDATA[
-    Suppress false positives from nokogiri-java via embedded xalan and xaln's embedded BCEL. We do not rely on Nokoiri to do any XSLT
+    Suppress false positives from nokogiri-java via embedded xalan and xalan's embedded BCEL. We do not rely on Nokoiri to do any XSLT
     transforms via Ruby code. xalan-2.7.3.jar (shaded: org.apache.bcel:bcel:6.7.0)
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.apache\.bcel/bcel@.*$</packageUrl>

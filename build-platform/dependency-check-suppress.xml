@@ -604,7 +604,7 @@
   </suppress>
   <suppress>
     <notes><![CDATA[
-    Suppress false positives from nokogiri-java via embedded xalan and xalan's embedded BCEL. We do not rely on Nokoiri to do any XSLT
+    Suppress false positives from nokogiri-java via embedded xalan and xalan's embedded BCEL. We do not rely on Nokogiri to do any XSLT
     transforms via Ruby code. xalan-2.7.3.jar (shaded: org.apache.bcel:bcel:6.7.0)
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.apache\.bcel/bcel@.*$</packageUrl>

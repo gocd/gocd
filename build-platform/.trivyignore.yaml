@@ -8,26 +8,31 @@ vulnerabilities:
       False positive as this was actually fixed in 10.0.x, however while GoCD does use the HttpURI class directly, 
       it does not parse authority names from this, it only reconstructs a URL with the entire URI portion in tact, 
       while modifying the path to remove a prefix and support routing to Rails-handled code.
-      org.eclipse.jetty:jetty-http (go.jar) Fixed: 12.0.12
-      https://avd.aquasec.com/nvd/cve-2024-6763/
   - id: CVE-2024-38819
     purls:
       - pkg:maven/org.springframework/spring-webmvc@4.3.30.RELEASE
     statement: >
       GoCD does not seem to be affected as does not use the functional Spring web frameworks/RouterFunctions per
       https://spring.io/security/cve-2024-38819
-      org.springframework:spring-webmvc (go.jar) Fixed: 6.1.14
-      https://avd.aquasec.com/nvd/cve-2024-38819
-  - id: CVE-2026-8763
+  - id: CVE-2024-38820
+    purls:
+      - pkg:maven/org.springframework/spring-web@4.3.30.RELEASE
+      - pkg:maven/org.springframework/spring-context@4.3.30.RELEASE
     statement: >
-      Embedded within JRuby 9.4.15.0; GoCD does not rely on jruby-openssl. Remove suppression after 10.0.7.0 upgrade.
-  - id: CVE-2026-13506
+      GoCD is not affected by these related CVEs as we do not use disallowedFieldPatterns on DataBinders as 
+      required to trigger the issue at https://spring.io/security/cve-2024-38820
+  - id: CVE-2024-38827
+    purls:
+      - pkg:maven/org.springframework.security/spring-security-core@4.2.20.RELEASE
     statement: >
-      Embedded within JRuby 9.4.15.0; GoCD does not rely on jruby-openssl. Remove suppression after 10.0.7.0 upgrade.
-  - id: CVE-2026-85091
-    expired_at: 2026-10-10
+      GoCD is not affected by this as it does not use case insensitive authorizations in the related issue at 
+      https://spring.io/security/cve-2024-38827
+  - id: CVE-2026-41849
+    purls:
+      - pkg:maven/org.springframework/spring-expression@4.3.30.RELEASE
     statement: >
-      There is no fix available for this issue at this time, see https://github.com/madler/zlib/issues/1310
+      GoCD does not allow SpEL expressions to be supplied by users anywhere that can be found, so we do not seem to be
+      vulnerable to these issues.
   # Leave whitespace at the end of the file for appending suppressions from OWASP dependency check :-)
   # Augment to this file with
   # grep -oE '<(cve|vulnerabilityName)>(CVE|GHSA).*</(cve|vulnerabilityName)>' build-platform/dependency-check-suppress.xml | sed -E 's/<(cve|vulnerabilityName)>(.*)<\/(cve|vulnerabilityName)>/  - id: \2/' >> build-platform/.trivyignore.yaml

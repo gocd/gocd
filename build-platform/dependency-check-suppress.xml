@@ -513,7 +513,7 @@
 
   <suppress>
     <notes><![CDATA[
-    GoCD uses a custom jruby-rack JavaSwevletStore to back sessions and is thus not vulnerable to these session
+    GoCD uses a custom jruby-rack JavaServletStore to back sessions and is thus not vulnerable to these session
     handling issues within Rails, does not use public actions responses, and does not use each_key from Parameters.
     ]]></notes>
     <packageUrl regex="true">^pkg:gem/actionpack@.*$</packageUrl>

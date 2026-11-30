@@ -36,6 +36,10 @@ public final class ServerLogging {
         redirectJavaUtilLogging();
     }
 
+    public static void shutdown() {
+        LogConfigurator.shutdownLogging();
+    }
+
     @VisibleForTesting
     static void redirectJavaUtilLogging() {
         SLF4JBridgeHandler.removeHandlersForRootLogger();

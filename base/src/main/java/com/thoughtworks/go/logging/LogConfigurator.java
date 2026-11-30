@@ -121,6 +121,18 @@ public class LogConfigurator {
     }
 
     private void shutdown() {
+        shutdown(loggerFactory);
+    }
+
+    /**
+     * Stops the logging context, cleanly stopping all appenders. Anything logged afterward is discarded, so this should
+     * be the last step when shutting down a process.
+     */
+    public static void shutdownLogging() {
+        shutdown(LoggerFactory.getILoggerFactory());
+    }
+
+    private static void shutdown(ILoggerFactory loggerFactory) {
         if (loggerFactory instanceof LoggerContext loggerContext) {
             loggerContext.stop();
         } else {

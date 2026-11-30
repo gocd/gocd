@@ -43,6 +43,9 @@ dependencies {
   testImplementation rootProject.deps.mockitoJunit5
 
   testImplementation rootProject.deps.commonsDbcp
+  if (rootProject.deps.commonsDbcp) {
+    testRuntimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
+  }
   testImplementation rootProject.deps.h2
   testRuntimeOnly project(':db-support:db-support-h2')
 

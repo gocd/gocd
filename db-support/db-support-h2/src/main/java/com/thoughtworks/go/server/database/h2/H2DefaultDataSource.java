@@ -17,9 +17,11 @@
 package com.thoughtworks.go.server.database.h2;
 
 import com.thoughtworks.go.server.database.DbProperties;
-import lombok.experimental.UtilityClass;
-import lombok.extern.slf4j.Slf4j;
+import com.thoughtworks.go.server.database.ConnectionManager.H2DefaultDataSourceProvider;
 import org.apache.commons.dbcp2.BasicDataSource;
+import org.jetbrains.annotations.VisibleForTesting;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.io.File;
@@ -28,22 +30,27 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-@UtilityClass
-public class DefaultH2DataSource {
+public class H2DefaultDataSource implements H2DefaultDataSourceProvider {
 
     private static final String DEFAULT_DB_DIRECTORY = "./db/h2db";
     private static final String DEFAULT_DB_NAME = "cruise";
     private static final int DEFAULT_CACHE_SIZE_IN_KB_PER_GB_OF_RAM = 128 * 1024; // 128MB
 
-    public static BasicDataSource forBasicConnection(DbProperties properties) {
+    @Override
+    public BasicDataSource create(DbProperties properties) {
+        return create(properties, DEFAULT_DB_DIRECTORY);
+    }
+
+    @VisibleForTesting
+    BasicDataSource create(DbProperties properties, String dbDirectory) {
         BasicDataSource basicDataSource = new ShutdownOnCloseDataSource();
-        File defaultDbDir = new File(DEFAULT_DB_DIRECTORY);
-        if (!defaultDbDir.exists()) {
-            defaultDbDir.mkdirs();
+        File dbDir = new File(dbDirectory);
+        if (!dbDir.exists()) {
+            dbDir.mkdirs();
         }
 
         String defaultH2Url = String.join(";",
-            "jdbc:h2:file:" + DEFAULT_DB_DIRECTORY + '/' + DEFAULT_DB_NAME,
+            "jdbc:h2:file:" + dbDirectory + '/' + DEFAULT_DB_NAME,
             "DB_CLOSE_DELAY=-1", // do not close the DB when the connection pool is empty
             "DB_CLOSE_ON_EXIT=FALSE", // do not close the DB via H2's own JVM shutdown hook; we SHUTDOWN when the pool is closed
             "CACHE_SIZE=" + DEFAULT_CACHE_SIZE_IN_KB_PER_GB_OF_RAM
@@ -71,8 +78,8 @@ public class DefaultH2DataSource {
      * sessions (2x {@code LOCK_TIMEOUT}) before forcibly closing them. Any failure is only logged, so as not to fail
      * the rest of shutdown.
      */
-    @Slf4j
-    static class ShutdownOnCloseDataSource extends BasicDataSource {
+    private static class ShutdownOnCloseDataSource extends BasicDataSource {
+        private static final Logger LOG = LoggerFactory.getLogger(ShutdownOnCloseDataSource.class);
         private final AtomicBoolean shutdownRequired = new AtomicBoolean(false);
 
         @Override
@@ -99,11 +106,11 @@ public class DefaultH2DataSource {
                 addConnectionProperty("IFEXISTS", "TRUE");
                 try (Connection connection = createConnectionFactory().createConnection();
                      Statement statement = connection.createStatement()) {
-                    log.info("Shutting down H2 database.");
+                    LOG.info("Shutting down H2 database.");
                     statement.execute("SHUTDOWN");
                 }
             } catch (SQLException | RuntimeException e) {
-                log.warn("Could not cleanly shut down H2 database; recently committed changes may not have been persisted.", e);
+                LOG.warn("Could not cleanly shut down H2 database; recently committed changes may not have been persisted.", e);
             }
         }
     }

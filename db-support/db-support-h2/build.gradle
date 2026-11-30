@@ -17,6 +17,12 @@
 dependencies {
   implementation rootProject.deps.h2
   implementation project(':db-support:db-support-base')
+  implementation rootProject.deps.commonsDbcp
+  if (rootProject.deps.commonsDbcp) {
+    runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
+  }
+  implementation rootProject.deps.slf4jApi
+  compileOnly rootProject.deps.jetBrainsAnnotations
 
   testImplementation project(':db-support:db-migration')
   testImplementation(testFixtures(project(":db-support:db-migration")))
@@ -25,5 +31,5 @@ dependencies {
   testRuntimeOnly rootProject.deps.junit5Engine
   testRuntimeOnly rootProject.deps.junit5PlatformLauncher
   testImplementation rootProject.deps.assertJ
-  testImplementation rootProject.deps.commonsDbcp
+  testImplementation rootProject.deps.logback
 }

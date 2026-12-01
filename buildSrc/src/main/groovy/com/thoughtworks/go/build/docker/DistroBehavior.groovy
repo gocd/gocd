@@ -67,7 +67,9 @@ trait DistroBehavior {
       "curl --fail --location --silent --show-error \"${downloadUrl}\" --output /tmp/jre.tar.gz",
       'mkdir -p /gocd-jre',
       'tar -xf /tmp/jre.tar.gz -C /gocd-jre --strip 1',
-      'rm -rf /tmp/jre.tar.gz'
+      'rm -rf /tmp/jre.tar.gz',
+      // GoCD runs with compact object headers & compressed oops (heaps < 32GB) so only needs classes_coh.jsa CDS archive
+      'rm -f /gocd-jre/lib/server/classes.jsa /gocd-jre/lib/server/classes_nocoops*.jsa',
     ]
   }
 

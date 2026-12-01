@@ -95,6 +95,8 @@ def configureWindowsFilesystem(Task windowsInstallerTask, InstallerType installe
         }
 
         from(zipTree(downloadWindowsJre.outputs.files.singleFile)) {
+          // GoCD runs with compact object headers & compressed oops (heaps < 32GB) so only needs classes_coh.jsa CDS archive
+          exclude '**/server/classes.jsa', '**/server/classes_nocoops*.jsa'
           eachFile { FileCopyDetails fcd ->
             List<String> segments = fcd.relativePath.segments
             segments.set(1, "jre")

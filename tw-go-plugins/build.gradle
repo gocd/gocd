@@ -24,9 +24,9 @@ def dependencies = [
   new GithubArtifact(
     user: 'gocd',
     repo: 'gocd-ldap-authentication-plugin',
-    tagName: 'v4.0.2-548',
-    asset: 'gocd-ldap-authentication-plugin-4.0.2-548.jar',
-    checksum: '75fbb82e766f2130f3949a614be1c19f52b9cdbc557b52c8da0eeff23c2d5cbd'
+    tagName: 'v4.0.2-550',
+    asset: 'gocd-ldap-authentication-plugin-4.0.2-550.jar',
+    checksum: '23e3e678ebbec76c5c1de2698f27cbdd072d7614bd2a0d9b9256c001895115a1'
   ),
   new GithubArtifact(
     user: 'gocd',

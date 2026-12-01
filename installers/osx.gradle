@@ -112,6 +112,7 @@ def serverMacArm64Zip = tasks.register('serverMacArm64Zip', Zip) { Zip thisTask 
   def packageTaskName = "${installerType.name}MacArm64Zip"
   tasks.register("${packageTaskName}Metadata", InstallerMetadataTask) {
     architecture = Architecture.aarch64
+    packagedJavaVersion = (rootProject.goVersions as GoVersions).packagedJavaVersion
     packageTask = project.tasks.named(packageTaskName)
     type = installerType
   }

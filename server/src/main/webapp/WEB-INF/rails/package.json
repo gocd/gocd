@@ -42,7 +42,7 @@
     "filesize": "^11.0.35",
     "foundation-sites": "^6.9.0",
     "hack-font": "^3.3.0",
-    "jquery": "^3.7.1",
+    "jquery": "^3.8.0",
     "lodash": "^4.18.1",
     "lodash-inflection": "^1.5.0",
     "lru-cache": "~11.2.7",
@@ -59,7 +59,7 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.13",
+    "@babel/core": "^7.29.16",
     "@babel/eslint-parser": "^7.29.13",
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-react": "^7.29.7",
@@ -70,7 +70,7 @@
     "@types/jasmine-ajax": "^3.3.5",
     "@types/jquery": "^3.5.34",
     "@types/license-checker": "^25.0.6",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "@types/mithril": "2.2.9",
     "@types/node": "^26.6.11",
     "@types/prismjs": "^1.26.6",

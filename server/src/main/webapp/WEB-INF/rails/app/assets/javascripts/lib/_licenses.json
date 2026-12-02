@@ -68,7 +68,7 @@
   },
   "jquery": {
     "moduleName": "jquery",
-    "moduleVersion": "3.7.1",
+    "moduleVersion": "3.8.0",
     "moduleUrls": [
       "https://github.com/jquery/jquery"
     ],

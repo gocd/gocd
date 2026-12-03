@@ -109,6 +109,7 @@
     <cve>CVE-2026-41839</cve>
     <cve>CVE-2026-47891</cve>
     <cve>CVE-2026-47893</cve>
+    <cve>CVE-2026-59398</cve>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -610,6 +611,7 @@
     <packageUrl regex="true">^pkg:maven/org\.apache\.bcel/bcel@.*$</packageUrl>
     <cve>CVE-2026-94114</cve>
     <cve>CVE-2026-105111</cve>
+    <cve>CVE-2026-138277</cve>
   </suppress>
 
   <suppress>

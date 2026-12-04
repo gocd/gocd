@@ -116,7 +116,7 @@ def libraries = [
   jakartaTransaction  : 'jakarta.transaction:jakarta.transaction-api:1.3.3',
   javassist           : 'org.javassist:javassist:3.33.0-GA',
   jaxbBom             : 'org.glassfish.jaxb:jaxb-bom:4.0.9',
-  jaxen               : 'jaxen:jaxen:2.0.6',
+  jaxen               : 'jaxen:jaxen:2.1.0',
   jcommander          : 'org.jcommander:jcommander:3.0',
   jdom                : 'org.jdom:jdom2:2.0.6.1',
   jetty               : 'org.eclipse.jetty:jetty-server:10.0.26',

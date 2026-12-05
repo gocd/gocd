@@ -160,6 +160,14 @@ describe StagesController do
       expect(response.status).to eq 404
     end
 
+    it "validates the pipeline before looking up settings access" do
+      controller.params = ActionController::Parameters.new(pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3")
+      allow(controller).to receive(:can_continue).and_return(false)
+      expect(controller).not_to receive(:can_view_settings?)
+
+      controller.send(:load_stage_details)
+    end
+
     it "should resolve pipelines/stage-locator to the stage action" do
       expect(:get => "/pipelines/pipeline_name/10/stage_name/2").to route_to({:controller => "stages", :action => 'overview', :pipeline_name => "pipeline_name", :stage_name => "stage_name", :pipeline_counter => "10", :stage_counter => "2"})
       expect(controller.send(:stage_detail_tab_path_for, :pipeline_name => "pipeline_name", :stage_name => "stage_name", :pipeline_counter => "10", :stage_counter => "2")).to eq("/pipelines/pipeline_name/10/stage_name/2")

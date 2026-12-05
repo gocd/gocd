@@ -165,9 +165,10 @@ class StagesController < ApplicationController
     pipeline_name = params[:pipeline_name]
     stage_identifier = StageIdentifier.new(pipeline_name, params[:pipeline_counter].to_i, params[:stage_name], params[:stage_counter])
 
-    @can_user_view_settings = can_view_settings?
     pipeline_history_service.validate(pipeline_name, current_user, result = HttpOperationResult.new)
     return unless can_continue result
+
+    @can_user_view_settings = can_view_settings?
 
     @stage = stage_service.findStageSummaryByIdentifier(stage_identifier, current_user, stage_result = HttpLocalizedOperationResult.new)
     unless stage_result.isSuccessful()

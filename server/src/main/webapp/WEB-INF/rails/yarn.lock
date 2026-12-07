@@ -23,7 +23,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/core@npm:^7.29.16":
+"@babel/core@npm:^7.29.17":
   version: 7.29.17
   resolution: "@babel/core@npm:7.29.17"
   dependencies:
@@ -46,7 +46,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/eslint-parser@npm:^7.29.13":
+"@babel/eslint-parser@npm:^7.29.17":
   version: 7.29.17
   resolution: "@babel/eslint-parser@npm:7.29.17"
   dependencies:
@@ -1062,7 +1062,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/preset-env@npm:^7.29.14":
+"@babel/preset-env@npm:^7.29.17":
   version: 7.29.17
   resolution: "@babel/preset-env@npm:7.29.17"
   dependencies:
@@ -1156,7 +1156,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/preset-react@npm:^7.29.7":
+"@babel/preset-react@npm:^7.29.17":
   version: 7.29.17
   resolution: "@babel/preset-react@npm:7.29.17"
   dependencies:
@@ -2183,12 +2183,12 @@ __metadata:
   linkType: hard
 
 "accepts@npm:~1.3.4":
-  version: 1.3.8
-  resolution: "accepts@npm:1.3.8"
+  version: 1.3.9
+  resolution: "accepts@npm:1.3.9"
   dependencies:
     mime-types: "npm:~2.1.34"
-    negotiator: "npm:0.6.3"
-  checksum: 10c0/3a35c5f5586cfb9a21163ca47a5f77ac34fa8ceb5d17d2fa2c0d81f41cbd7f8c6fa52c77e2c039acc0f4d09e71abdc51144246900f6bef5e3c4b333f77d89362
+    negotiator: "npm:~0.6.5"
+  checksum: 10c0/e864c95043b9187df74a5bf2c9f7d414b4283a82e638fcac09af7de0490ced219a25f7e0921f249cae6648e64664ab1dbb8ce81c4aa041a7ddb757ebfb0af8e7
   languageName: node
   linkType: hard
 
@@ -2567,11 +2567,11 @@ __metadata:
   linkType: hard
 
 "baseline-browser-mapping@npm:^2.11.37":
-  version: 2.11.41
-  resolution: "baseline-browser-mapping@npm:2.11.41"
+  version: 2.11.42
+  resolution: "baseline-browser-mapping@npm:2.11.42"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10c0/1106ca5d3888d57b2fe11848c262176993e14015e589a9a3cf3e5f015c921cca4e15d773a03876f497e02ad85085bc4507ecce38569c073f438c121e7eb1208f
+  checksum: 10c0/e0fa33efc4788843b1c0406676b9038e88463f63b738c26f45fa72496d626d78a6ace42727a6c9e6032497f965c3d1197b4fd80279fb44ff7089a0ca254b93e6
   languageName: node
   linkType: hard
 
@@ -2643,11 +2643,11 @@ __metadata:
   linkType: hard
 
 "brace-expansion@npm:^5.0.8":
-  version: 5.1.2
-  resolution: "brace-expansion@npm:5.1.2"
+  version: 5.1.4
+  resolution: "brace-expansion@npm:5.1.4"
   dependencies:
     balanced-match: "npm:^4.0.2"
-  checksum: 10c0/1384303638781c6a5eb3c8a7201a05e9539505792a48ec89c946b88870b7eb758c4ce26e7b5c6ae258df8b3fad5832e2ff541630931b980c3a0d9bb742962be4
+  checksum: 10c0/6ee4d862ff25029b3d8955a1add3644a25e70832167e4ec92cbcdf2990491fa37ed5f352cdaaaee8ff26437552196d54a211e43125aa6197aa6ab4b185b3c2f7
   languageName: node
   linkType: hard
 
@@ -2746,9 +2746,9 @@ __metadata:
   linkType: hard
 
 "caniuse-lite@npm:^1.0.30001826":
-  version: 1.0.30001829
-  resolution: "caniuse-lite@npm:1.0.30001829"
-  checksum: 10c0/b852b9481faa8688b38eb1dbf89369a7888d2d45b331826c94dc24ed0d460a07bff0c0f6c4f6155bf4c3888ad00469471d2d8f47fb32c6072e569167fe39d1b8
+  version: 1.0.30001832
+  resolution: "caniuse-lite@npm:1.0.30001832"
+  checksum: 10c0/089f61c4378c44f1bd9d699e3a9c4527e405473645f64fc830c3ffeaf783beb8c86e384b9d261d42d4b0739a4d99bd486527c70e257a536601e6aa013127bf28
   languageName: node
   linkType: hard
 
@@ -2773,12 +2773,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:^4.6.2":
-  version: 4.6.2
-  resolution: "chart.js@npm:4.6.2"
+"chart.js@npm:^4.6.3":
+  version: 4.6.3
+  resolution: "chart.js@npm:4.6.3"
   dependencies:
     "@kurkle/color": "npm:^0.6.6"
-  checksum: 10c0/ec73e734cfaa043c5f4511c77ce3056f624e307be922c0e8919e0be7c8cc636c76049c746f166ecb4dc1b0331b448e0e46e52e76f6bbe6fd55c8942725d5db91
+  checksum: 10c0/b2e533a447c8b52a524da6b04277834297115f621314dee5552f73227e397218723de84bfca721fbb7cf7e7b9f4925b52be0314fe4dd5934ebd4adbad94c0b0f
   languageName: node
   linkType: hard
 
@@ -3422,9 +3422,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.486":
-  version: 1.5.497
-  resolution: "electron-to-chromium@npm:1.5.497"
-  checksum: 10c0/ba2b2a0699d01eba937f5b2f5597fdc02508e8fc6fe6e6fdaf630f2a47ff725c15ff17aacd42710949aaf5f228a588a16d4ae72ef26248762daf55a39a969e24
+  version: 1.5.501
+  resolution: "electron-to-chromium@npm:1.5.501"
+  checksum: 10c0/c45013aa75c22bfcfd19517a3076b630de6804c11904a22c2cd7da71f15af7900637f99660eb057a7c9cf39f579f2e8482feedd0b0335b7b795783dce09aa230
   languageName: node
   linkType: hard
 
@@ -3481,12 +3481,12 @@ __metadata:
   linkType: hard
 
 "enhanced-resolve@npm:^5.27.0":
-  version: 5.27.1
-  resolution: "enhanced-resolve@npm:5.27.1"
+  version: 5.27.2
+  resolution: "enhanced-resolve@npm:5.27.2"
   dependencies:
     graceful-fs: "npm:^4.2.4"
     tapable: "npm:^2.3.3"
-  checksum: 10c0/2ee1f341c498a74299dcfbe1187f431613705bd2b6de685798eb51462943ceb90375136643612067e91d8ba1c13ec5d8a95f874a46aa48cf81aa427d48254dea
+  checksum: 10c0/b7a071da3866549b688a8283406f6a3416147a7394157f231177e09a407086f390adbe5ef28be33d81483ce14aa1c6d5c47149c5a1fd75db6a17bdd211bb9246
   languageName: node
   linkType: hard
 
@@ -4090,9 +4090,9 @@ __metadata:
   linkType: hard
 
 "flatted@npm:^3.2.7, flatted@npm:^3.2.9":
-  version: 3.5.1
-  resolution: "flatted@npm:3.5.1"
-  checksum: 10c0/2abad58efebba1309bc2d5f6bdb0347fa74e3340d7eb49d6678e51a5631dffc2ef3cdd5b55bf118bf1792fc9b1c0bf7d9e3f6c554f6b520f894b77b1a160fe68
+  version: 3.6.1
+  resolution: "flatted@npm:3.6.1"
+  checksum: 10c0/435744e659eea2003a0b932ea6f31af2819d205acc5479ec4225413b877b3fcd959bd89af36f588a62fe0707209bb1bcbdb9f934b81d44a5754f328ede47af06
   languageName: node
   linkType: hard
 
@@ -4115,9 +4115,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fork-ts-checker-webpack-plugin@npm:^9.2.3":
-  version: 9.2.3
-  resolution: "fork-ts-checker-webpack-plugin@npm:9.2.3"
+"fork-ts-checker-webpack-plugin@npm:^9.2.4":
+  version: 9.2.4
+  resolution: "fork-ts-checker-webpack-plugin@npm:9.2.4"
   dependencies:
     "@babel/code-frame": "npm:^7.29.7"
     chalk: "npm:^4.1.2"
@@ -4134,7 +4134,7 @@ __metadata:
   peerDependencies:
     typescript: ">3.6.0"
     webpack: ^5.11.0
-  checksum: 10c0/e9b0100934817779a40ed0e88c3e8a2ca40fb550d0866be108eeb352493196d558d904b9c6a655d22c4267086e2831dc7bf28347a6d84a3cf174bfabbc32d117
+  checksum: 10c0/67104fb4950a302faf0917ce070160bf99145456d8de252bf05ffd9a690b1108323592b8c4848eb8e1c4dd95532b9858a8263c609198ecafdb992cc76a7055c8
   languageName: node
   linkType: hard
 
@@ -4390,10 +4390,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "gocd-server-ui@workspace:."
   dependencies:
-    "@babel/core": "npm:^7.29.16"
-    "@babel/eslint-parser": "npm:^7.29.13"
-    "@babel/preset-env": "npm:^7.29.14"
-    "@babel/preset-react": "npm:^7.29.7"
+    "@babel/core": "npm:^7.29.17"
+    "@babel/eslint-parser": "npm:^7.29.17"
+    "@babel/preset-env": "npm:^7.29.17"
+    "@babel/preset-react": "npm:^7.29.17"
     "@eslint/js": "npm:^9.39.5"
     "@fortawesome/fontawesome-free": "npm:^6.7.2"
     "@shopify/draggable": "npm:1.2.1"
@@ -4415,7 +4415,7 @@ __metadata:
     awesomplete: "npm:^1.1.7"
     babel-loader: "npm:^10.1.1"
     bourbon: "npm:~7.1.0"
-    chart.js: "npm:^4.6.2"
+    chart.js: "npm:^4.6.3"
     chartjs-plugin-zoom: "npm:^2.2.0"
     classnames: "npm:^2.5.1"
     core-js: "npm:^3.51.0"
@@ -4426,7 +4426,7 @@ __metadata:
     eslint-webpack-plugin: "npm:^6.0.0"
     file-loader: "npm:^6.2.0"
     filesize: "npm:^11.0.35"
-    fork-ts-checker-webpack-plugin: "npm:^9.2.3"
+    fork-ts-checker-webpack-plugin: "npm:^9.2.4"
     foundation-sites: "npm:^6.9.0"
     fs-extra: "npm:^11.4.1"
     globals: "npm:^17.15.0"
@@ -4463,7 +4463,7 @@ __metadata:
     simulate-event: "npm:^1.4.0"
     sourcemapped-stacktrace: "npm:^1.1.11"
     style-loader: "npm:^4.0.0"
-    stylelint: "npm:^18.1.0"
+    stylelint: "npm:^18.2.0"
     stylelint-config-standard-scss: "npm:^18.0.0"
     stylelint-webpack-plugin: "npm:^5.1.0"
     thread-loader: "npm:^4.0.4"
@@ -4478,7 +4478,7 @@ __metadata:
     uuid: "npm:^14.0.3"
     webpack: "npm:^5.113.0"
     webpack-assets-manifest: "npm:^6.5.6"
-    webpack-cli: "npm:^7.3.1"
+    webpack-cli: "npm:^7.3.2"
   languageName: unknown
   linkType: soft
 
@@ -5220,36 +5220,36 @@ __metadata:
   linkType: hard
 
 "js-yaml@npm:^3.13.1":
-  version: 3.15.2
-  resolution: "js-yaml@npm:3.15.2"
+  version: 3.15.3
+  resolution: "js-yaml@npm:3.15.3"
   dependencies:
     argparse: "npm:^1.0.7"
     esprima: "npm:^4.0.0"
   bin:
     js-yaml: bin/js-yaml.js
-  checksum: 10c0/e341df211dece9d4b784849647ad7568b5b6a58a9ee58ead750482316d83276387343649fe4b71522705dc6c76acf97718588f23dc19443833ef3e75033af967
+  checksum: 10c0/c630eb835c99a5c3ebca37f7a8b45202eff09b41152e767dcb42999ff1f237762a582239e5a60ca5544b1e83561eab0ea9d072caad73107be6c61c6936b62a00
   languageName: node
   linkType: hard
 
 "js-yaml@npm:^4.1.0, js-yaml@npm:^4.3.2":
-  version: 4.3.2
-  resolution: "js-yaml@npm:4.3.2"
+  version: 4.3.3
+  resolution: "js-yaml@npm:4.3.3"
   dependencies:
     argparse: "npm:^2.0.1"
   bin:
     js-yaml: bin/js-yaml.js
-  checksum: 10c0/dedd34c2e8fef1d504687f1bc94ed0ee1311a1f78770fa2800352c6d59c635ccf555009d74e9afe529ae62199da2b1ccef30e53dc84dcd8d2d8187c22574bc97
+  checksum: 10c0/263e4a8fbb922b005e4a5bd171b5695e3fb3e1f689b9cb63cbf07a004289a37ce4dcdd3e5b2a414fbf00d29d2be5734484598dfb4c50235622d71b08b9bc0894
   languageName: node
   linkType: hard
 
 "js-yaml@npm:^5.4.1":
-  version: 5.5.0
-  resolution: "js-yaml@npm:5.5.0"
+  version: 5.5.1
+  resolution: "js-yaml@npm:5.5.1"
   dependencies:
     argparse: "npm:^3.0.3"
   bin:
     js-yaml: bin/js-yaml.mjs
-  checksum: 10c0/311619f44dd788657e9b81d4b5c60ff367441f364045e3796bc604a41f25819852748fb173ae82f2553d53cb609d7fdb79e0a74148892cb2c085eebe91839b53
+  checksum: 10c0/bfbb271056717cbdea2a49a2be9ea3bb427cc92c75848bf7982d64c59982f9355c8dae4b40b32ef475c6ae6f35d7e5383719ac8075d39e48d99e97c2ebc72a84
   languageName: node
   linkType: hard
 
@@ -5794,8 +5794,8 @@ __metadata:
   linkType: hard
 
 "minimizer-webpack-plugin@npm:^5.14.0":
-  version: 5.14.1
-  resolution: "minimizer-webpack-plugin@npm:5.14.1"
+  version: 5.15.0
+  resolution: "minimizer-webpack-plugin@npm:5.15.0"
   dependencies:
     jest-worker: "npm:^27.4.5"
     schema-utils: "npm:^4.8.5"
@@ -5835,7 +5835,7 @@ __metadata:
       optional: true
     uglify-js:
       optional: true
-  checksum: 10c0/5effe05ea9cd1d17b0532c1abd550bba2be533f5e185cd91d5c3f62dbf566b5bedca043f35a3d401dd7c329e044c2a48e5352f2a2736a322b37589ccbdc963b0
+  checksum: 10c0/c275e3c2a84ea661011b863622fb9802f58423b4cf1651c4e07478b7619e4a0ec813a5e709dd76cfcd21574c14d05b57e2237cd52caa5dcb478ec7a90b2acd05
   languageName: node
   linkType: hard
 
@@ -5931,10 +5931,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"negotiator@npm:0.6.3":
-  version: 0.6.3
-  resolution: "negotiator@npm:0.6.3"
-  checksum: 10c0/3ec9fd413e7bf071c937ae60d572bc67155262068ed522cf4b3be5edbe6ddf67d095ec03a3a14ebf8fc8e95f8e1d61be4869db0dbb0de696f6b837358bd43fc2
+"negotiator@npm:~0.6.5":
+  version: 0.6.5
+  resolution: "negotiator@npm:0.6.5"
+  checksum: 10c0/4d389eda477725b6dd30b4fc3b680364edc106642dc95cac95e66efc5022d62c7b23fd6a6bcd9e8a45f3cf1c94587cc2107c5d085100fdcf173f7b35c5b4731b
   languageName: node
   linkType: hard
 
@@ -7232,8 +7232,8 @@ __metadata:
   linkType: hard
 
 "schema-utils@npm:^4.0.0, schema-utils@npm:^4.2.0, schema-utils@npm:^4.3.3, schema-utils@npm:^4.8.2, schema-utils@npm:^4.8.3, schema-utils@npm:^4.8.5":
-  version: 4.8.5
-  resolution: "schema-utils@npm:4.8.5"
+  version: 4.8.6
+  resolution: "schema-utils@npm:4.8.6"
   dependencies:
     "@types/json-schema": "npm:^7.0.15"
     ajv: "npm:^8.20.0"
@@ -7246,7 +7246,7 @@ __metadata:
       optional: true
   bin:
     schema-utils: bin/schema-utils.js
-  checksum: 10c0/fc8b01eef99310cb51efdc7af01d3c00a663f3f1a8f5971165a108ff27a7d1e2eb9300e947456de60bfcd5384a0892ce14054ab64b692fc9c1f60aef97c30d56
+  checksum: 10c0/ec6a7d22cd16e66ba1d8944856c1edb2eb4494b5502c8bfc8717f7f4b1ad7de9703ae03bc47e750787214b08f42941711979b28f12ab0f13b59d9729bd379d04
   languageName: node
   linkType: hard
 
@@ -7893,7 +7893,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint@npm:^18.1.0":
+"stylelint@npm:^18.2.0":
   version: 18.2.0
   resolution: "stylelint@npm:18.2.0"
   dependencies:
@@ -7973,9 +7973,9 @@ __metadata:
   linkType: hard
 
 "tapable@npm:^2.0.0, tapable@npm:^2.2.1, tapable@npm:^2.3.3, tapable@npm:^2.3.4":
-  version: 2.3.4
-  resolution: "tapable@npm:2.3.4"
-  checksum: 10c0/63be31c49fabdcf51bba1ba9b5864ec2b60e50b67b23b510f664e3df3e337899e66797198a722bf03240ab96732f327619672ce3c5402439fd9fa3079be2db06
+  version: 2.3.6
+  resolution: "tapable@npm:2.3.6"
+  checksum: 10c0/68452c4d7aa5c43d7fca2e6ae6e34681f6a82aa6f3aaf1ce3d61d56aa1450ee3bd1c3d5d6abb515b498ab1bcb5edc7ef433d016373b55ea6f8f34dabab34064a
   languageName: node
   linkType: hard
 
@@ -8258,11 +8258,11 @@ __metadata:
   linkType: hard
 
 "ua-parser-js@npm:^0.7.30":
-  version: 0.7.41
-  resolution: "ua-parser-js@npm:0.7.41"
+  version: 0.7.42
+  resolution: "ua-parser-js@npm:0.7.42"
   bin:
     ua-parser-js: script/cli.js
-  checksum: 10c0/b134bc0d8da10c76e07740a0ade61c193fd4c4d120ba2cb2530e26931f6b550dd60b6e801d8891f6d9c23dfebadf5590294739069edff94396f173cc8cc5767e
+  checksum: 10c0/7b8dae590884bd00f84d488693b9986cae438f0532c2637ac1b7364a953e9895db8780d71fcdac312c8892081a31a0064b641cdc1b4bf2112dc2958f343f5bd3
   languageName: node
   linkType: hard
 
@@ -8296,9 +8296,9 @@ __metadata:
   linkType: hard
 
 "undici@npm:^8.4.1":
-  version: 8.14.0
-  resolution: "undici@npm:8.14.0"
-  checksum: 10c0/dac88ed300cffff8ed7ad14c7607668b89e87594dee4362a6d936b0764fad4ac63607a7b77b0f2758c66be6094aa3ce567f2162478f9fbf5ccf47b8f8e447e84
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
   languageName: node
   linkType: hard
 
@@ -8509,9 +8509,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-cli@npm:^7.3.1":
-  version: 7.3.1
-  resolution: "webpack-cli@npm:7.3.1"
+"webpack-cli@npm:^7.3.2":
+  version: 7.3.2
+  resolution: "webpack-cli@npm:7.3.2"
   dependencies:
     "@discoveryjs/json-ext": "npm:^1.1.0"
     commander: "npm:^14.0.3"
@@ -8520,7 +8520,7 @@ __metadata:
     rechoir: "npm:^1.0.0"
     webpack-merge: "npm:^6.0.1"
   peerDependencies:
-    "@bomb.sh/tab": ^0.0.22
+    "@bomb.sh/tab": ^0.0.22 || ^0.0.23
     js-yaml: ^4.0.0 || ^5.0.0
     json5: ^2.2.3
     toml: ^3.0.0 || ^4.0.0 || ^5.0.0
@@ -8542,7 +8542,7 @@ __metadata:
       optional: true
   bin:
     webpack-cli: bin/cli.js
-  checksum: 10c0/97cc3c47d910f8766b9e629ca43ffc255ae6db54ca07fc23378f885ec0e5c9f84be70b175f3eccb382f07e284693b61ca15e9f99e32cd0f7aa8c341110208bed
+  checksum: 10c0/40120cec0a037718a69d5bbb405b4db3fc9cec7f4cc8670204754df7410ec4866a898d674ef916feedf06d1488792a2cd06ed373c8f22123df9b8322f6231c91
   languageName: node
   linkType: hard
 

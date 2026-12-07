@@ -35,7 +35,7 @@
     "angular": "file:node-vendor/angular#node-vendor/angular::hash=036648&locator=gocd-server-ui%40workspace%3A.",
     "awesomplete": "^1.1.7",
     "bourbon": "~7.1.0",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "chartjs-plugin-zoom": "^2.2.0",
     "classnames": "^2.5.1",
     "core-js": "^3.51.0",
@@ -59,10 +59,10 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.16",
-    "@babel/eslint-parser": "^7.29.13",
-    "@babel/preset-env": "^7.29.14",
-    "@babel/preset-react": "^7.29.7",
+    "@babel/core": "^7.29.17",
+    "@babel/eslint-parser": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "@babel/preset-react": "^7.29.17",
     "@eslint/js": "^9.39.5",
     "@types/awesomplete": "^1.1.16",
     "@types/fs-extra": "^11.0.4",
@@ -85,7 +85,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-webpack-plugin": "^6.0.0",
     "file-loader": "^6.2.0",
-    "fork-ts-checker-webpack-plugin": "^9.2.3",
+    "fork-ts-checker-webpack-plugin": "^9.2.4",
     "fs-extra": "^11.4.1",
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
@@ -108,7 +108,7 @@
     "simulate-event": "^1.4.0",
     "sourcemapped-stacktrace": "^1.1.11",
     "style-loader": "^4.0.0",
-    "stylelint": "^18.1.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-standard-scss": "^18.0.0",
     "stylelint-webpack-plugin": "^5.1.0",
     "thread-loader": "^4.0.4",
@@ -120,7 +120,7 @@
     "url-loader": "^4.1.1",
     "webpack": "^5.113.0",
     "webpack-assets-manifest": "^6.5.6",
-    "webpack-cli": "^7.3.1"
+    "webpack-cli": "^7.3.2"
   },
   "resolutions": {
     "karma-jasmine@npm:5.1.0/jasmine-core": "^7",

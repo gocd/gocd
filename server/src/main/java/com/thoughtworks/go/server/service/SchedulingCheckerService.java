@@ -45,7 +45,7 @@ public class SchedulingCheckerService {
     private final PipelineScheduleQueue pipelineScheduleQueue;
     private final PipelineService pipelineService;
     private final OutOfDiskSpaceChecker outOfDiskSpaceChecker;
-    private PipelinePauseService pipelinePauseService;
+    private final PipelinePauseService pipelinePauseService;
 
     @Autowired
     public SchedulingCheckerService(GoConfigService goConfigService,
@@ -65,20 +65,10 @@ public class SchedulingCheckerService {
         this.outOfDiskSpaceChecker = outOfDiskSpaceChecker;
     }
 
-    public boolean canTriggerManualPipeline(String pipelineName, String username, OperationResult result) {
-        PipelineConfig pipelineConfig = goConfigService.currentCruiseConfig().pipelineConfigByName(cis(pipelineName));
-        return canTriggerManualPipeline(pipelineConfig, username, result);
-    }
-
     public boolean canTriggerManualPipeline(PipelineConfig pipelineConfig, String username, OperationResult result) {
         CompositeChecker checker = buildScheduleCheckers(List.of(manualTriggerCheckers(pipelineConfig, username), diskCheckers()));
         checker.check(result);
         return result.canContinue();
-    }
-
-    public void canTriggerPipelineWithTimer(String name, ServerHealthStateOperationResult result) {
-        PipelineConfig pipelineConfig = goConfigService.getCurrentConfig().pipelineConfigByName(cis(name));
-        canTriggerPipelineWithTimer(pipelineConfig, result);
     }
 
     public void canTriggerPipelineWithTimer(PipelineConfig pipelineConfig, OperationResult operationResult) {

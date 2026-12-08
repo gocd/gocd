@@ -59,10 +59,10 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.17",
-    "@babel/eslint-parser": "^7.29.17",
-    "@babel/preset-env": "^7.29.17",
-    "@babel/preset-react": "^7.29.17",
+    "@babel/core": "^8.1.5",
+    "@babel/eslint-parser": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
     "@eslint/js": "^9.39.5",
     "@types/awesomplete": "^1.1.16",
     "@types/fs-extra": "^11.0.4",
@@ -79,6 +79,7 @@
     "@types/url-parse": "^1.4.11",
     "add-matchers": "^0.6.2",
     "babel-loader": "^10.1.1",
+    "babel-plugin-polyfill-corejs3": "^1.0.0",
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
     "eslint": "^9.39.5",
@@ -120,7 +121,7 @@
     "url-loader": "^4.1.1",
     "webpack": "^5.113.0",
     "webpack-assets-manifest": "^6.5.6",
-    "webpack-cli": "^7.3.2"
+    "webpack-cli": "^7.3.3"
   },
   "resolutions": {
     "karma-jasmine@npm:5.1.0/jasmine-core": "^7",

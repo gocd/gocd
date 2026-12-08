@@ -25,7 +25,6 @@ import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.server.domain.PipelineConfigDependencyGraph;
 import com.thoughtworks.go.server.materials.MaterialChecker;
 import com.thoughtworks.go.server.service.result.OperationResult;
-import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,7 +81,7 @@ public class AutoBuild implements BuildType {
     }
 
     @Override
-    public void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker, ServerHealthService serverHealthService, OperationResult operationResult) {
+    public void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker, OperationResult operationResult) {
         schedulingChecker.canAutoTriggerProducer(pipelineConfig, operationResult);
     }
 

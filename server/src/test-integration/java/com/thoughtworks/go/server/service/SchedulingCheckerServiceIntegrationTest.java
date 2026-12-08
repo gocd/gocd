@@ -223,7 +223,7 @@ public class SchedulingCheckerServiceIntegrationTest {
         Pipeline pipeline = pipelineFixture.schedulePipeline();
         firstStagePassedAndSecondStageBuilding(pipeline);
         ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
-        schedulingChecker.canTriggerManualPipeline(pipeline.getName(), APPROVED_USER, result);
+        schedulingChecker.canTriggerManualPipeline(goConfigService.pipelineConfigNamed(cis(pipeline.getName())), APPROVED_USER, result);
         assertThat(result.getServerHealthState().isSuccess()).isFalse();
         assertThat(result.getServerHealthState().getDescription()).contains("is locked");
         assertThat(result.getServerHealthState().getDescription()).contains(pipeline.getName());
@@ -258,7 +258,7 @@ public class SchedulingCheckerServiceIntegrationTest {
         Pipeline pipeline = pipelineFixture.schedulePipeline();
         firstStagePassedAndSecondStageBuilding(pipeline);
         ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
-        schedulingChecker.canTriggerPipelineWithTimer(pipeline.getName(), result);
+        schedulingChecker.canTriggerPipelineWithTimer(goConfigService.pipelineConfigNamed(cis(pipeline.getName())), result);
         assertThat(result.getServerHealthState().isSuccess()).isFalse();
         assertThat(result.getServerHealthState().getDescription()).contains("is locked ");
         assertThat(result.getServerHealthState().getDescription()).contains(pipeline.getName());

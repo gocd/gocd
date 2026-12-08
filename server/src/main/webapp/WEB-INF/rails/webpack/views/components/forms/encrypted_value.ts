@@ -16,7 +16,7 @@
 import _ from "lodash";
 import Stream from "mithril/stream";
 
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 
 interface ClearTextData {
   clearText?: string;

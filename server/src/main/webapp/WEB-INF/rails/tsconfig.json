@@ -14,7 +14,7 @@
     "sourceMap": true,
     "noImplicitAny": true,
     "noUnusedLocals": true,
-    "module": "commonjs",
+    "module": "preserve",
     "target": "es2023", // keep aligned with lib; babel-loader downlevels further for the browserslist targets in babel.config.json
     "jsx": "react",
     "jsxFactory": "m",
@@ -25,6 +25,12 @@
     "allowSyntheticDefaultImports": true,
     "strictFunctionTypes": true,
     "typeRoots": ["node_modules/@types", "typings"],
+  },
+  "ts-node": {
+    // webpack-cli loads webpack/config/*.ts via ts-node; keep that CommonJS so Node resolves its extensionless imports
+    "compilerOptions": {
+      "module": "commonjs"
+    }
   },
   "include": [
     "webpack/**/*.ts",

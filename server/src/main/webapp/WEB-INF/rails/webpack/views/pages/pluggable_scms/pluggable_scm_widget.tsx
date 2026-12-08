@@ -15,10 +15,10 @@
  */
 
 import {MithrilViewComponent} from "jsx/mithril-component";
+import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Scm} from "models/materials/pluggable_scm";
-import s from "underscore.string";
 import {Anchor} from "views/components/anchor/anchor";
 import {CollapsiblePanel} from "views/components/collapsible_panel";
 import {Clone, Delete, Edit, IconGroup, InfoCircle, Usage} from "views/components/icons";
@@ -116,6 +116,6 @@ export class PluggableScmWidget extends MithrilViewComponent<Attrs> {
     } else if (scm.origin().isDefinedInConfigRepo() && operation !== "show usages for") {
       return `Cannot ${operation} as '${scm.name()}' is defined in config repo '${scm.origin().id()}'`;
     }
-    return `${s.capitalize(operation)} scm '${scm.name()}'`;
+    return `${_.upperFirst(operation)} scm '${scm.name()}'`;
   }
 }

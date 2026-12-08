@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
+import * as s from "helpers/string-plus";
 import {timeFormatter} from "helpers/time_formatter";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {ServerHealthMessages} from "models/shared/server_health_messages/server_health_messages";
-import s from "underscore.string";
 import {ModalManager} from "views/components/modal/modal_manager";
 import {
   ServerHealthMessagesCountWidget

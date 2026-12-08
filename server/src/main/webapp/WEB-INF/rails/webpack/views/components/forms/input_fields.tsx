@@ -15,11 +15,11 @@
  */
 import classnames from "classnames";
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {RestyleAttrs, RestyleViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import {TriStateCheckbox} from "models/tri_state_checkbox";
-import s from "underscore.string";
 import {v4 as uuid} from 'uuid';
 import * as Buttons from "views/components/buttons";
 import {OnClickHandler} from "views/components/buttons";

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {mixins as s} from "helpers/string-plus";
 import _ from "lodash";
 import {EventAware} from "models/mixins/event_aware";
 
@@ -72,7 +71,7 @@ export class Errors {
   }
 
   errorsForDisplay(attrName: string) {
-    return _.uniq(_.map(this._errors[attrName] || [], s.terminateWithPeriod)).join(" ");
+    return _.uniq(_.map(this._errors[attrName] || [], (msg) => msg.endsWith(".") ? msg : `${msg}.`)).join(" ");
   }
 
   allErrorsForDisplay(): string[] {

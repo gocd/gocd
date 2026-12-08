@@ -1939,22 +1939,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/underscore.string@npm:^0.0.42":
-  version: 0.0.42
-  resolution: "@types/underscore.string@npm:0.0.42"
-  dependencies:
-    "@types/underscore": "npm:*"
-  checksum: 10c0/686b2d85ed9c3abcb3781442d16baf0dd1670c5f702f52efe61f8c34c126fae0ec6157609c3973fd45638b74ec90bbc62bc0572623e2050a99625b6f4b68ad98
-  languageName: node
-  linkType: hard
-
-"@types/underscore@npm:*":
-  version: 1.13.0
-  resolution: "@types/underscore@npm:1.13.0"
-  checksum: 10c0/240d3f36f694e177b1896c464b1254249e64b51a2afc703a1dda61f0c544d6e3b081ac4d955fb057e873982a62a7ba78e3a0aaa252c9d766f6cbe5e85283bc04
-  languageName: node
-  linkType: hard
-
 "@types/url-parse@npm:^1.4.11":
   version: 1.4.11
   resolution: "@types/url-parse@npm:1.4.11"
@@ -4377,7 +4361,6 @@ __metadata:
     "@types/node": "npm:^26.6.11"
     "@types/prismjs": "npm:^1.26.6"
     "@types/shell-quote": "npm:^1.7.5"
-    "@types/underscore.string": "npm:^0.0.42"
     "@types/url-parse": "npm:^1.4.11"
     add-matchers: "npm:^0.6.2"
     angular: "file:node-vendor/angular#node-vendor/angular::hash=036648&locator=gocd-server-ui%40workspace%3A."
@@ -4441,7 +4424,6 @@ __metadata:
     ts-node: "npm:^10.9.2"
     tslint: "npm:^6.1.3"
     typescript: "npm:^6.0.3"
-    underscore.string: "npm:^3.3.6"
     upath: "npm:^3.0.8"
     url-loader: "npm:^4.1.1"
     url-parse: "npm:^1.5.10"
@@ -7614,13 +7596,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sprintf-js@npm:^1.1.1":
-  version: 1.1.3
-  resolution: "sprintf-js@npm:1.1.3"
-  checksum: 10c0/09270dc4f30d479e666aee820eacd9e464215cdff53848b443964202bf4051490538e5dd1b42e1a65cf7296916ca17640aebf63dae9812749c7542ee5f288dec
-  languageName: node
-  linkType: hard
-
 "sprintf-js@npm:~1.0.2":
   version: 1.0.3
   resolution: "sprintf-js@npm:1.0.3"
@@ -8250,16 +8225,6 @@ __metadata:
     has-symbols: "npm:^1.1.0"
     which-boxed-primitive: "npm:^1.1.1"
   checksum: 10c0/7dbd35ab02b0e05fe07136c72cb9355091242455473ec15057c11430129bab38b7b3624019b8778d02a881c13de44d63cd02d122ee782fb519e1de7775b5b982
-  languageName: node
-  linkType: hard
-
-"underscore.string@npm:^3.3.6":
-  version: 3.3.6
-  resolution: "underscore.string@npm:3.3.6"
-  dependencies:
-    sprintf-js: "npm:^1.1.1"
-    util-deprecate: "npm:^1.0.2"
-  checksum: 10c0/172319c7ef5436587e6f0fb5afe0b2e6b50f723a4070c7fb3454c5dfa5398ed3b7042c049eac2826bdd44d37cbd16b2b965d0ccc1597fde354b1d3a846fd4a39
   languageName: node
   linkType: hard
 

@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import * as s from "helpers/string-plus";
 import Stream from "mithril/stream";
 import {
   AnalyticsExtensionJSON,
@@ -31,7 +32,6 @@ import {
   SecretConfigExtensionJSON,
   TaskExtensionJSON
 } from "models/shared/plugin_infos_new/serialization";
-import s from "underscore.string";
 import {AnalyticsCapabilities} from "./analytics_plugin_capabilities";
 import {AuthCapabilities} from "./authorization_plugin_capabilities";
 import {ConfigRepoCapabilities} from "./config_repo_capabilities";

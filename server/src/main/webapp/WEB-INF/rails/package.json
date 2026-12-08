@@ -54,7 +54,6 @@
     "prismjs": "^1.30.0",
     "shell-quote": "^1.12.0",
     "shellwords-ts": "^3.0.1",
-    "underscore.string": "^3.3.6",
     "url-parse": "^1.5.10",
     "uuid": "^14.0.3"
   },
@@ -75,7 +74,6 @@
     "@types/node": "^26.6.11",
     "@types/prismjs": "^1.26.6",
     "@types/shell-quote": "^1.7.5",
-    "@types/underscore.string": "^0.0.42",
     "@types/url-parse": "^1.4.11",
     "add-matchers": "^0.6.2",
     "babel-loader": "^10.1.1",

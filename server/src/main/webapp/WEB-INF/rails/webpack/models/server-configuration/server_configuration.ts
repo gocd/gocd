@@ -15,7 +15,7 @@
  */
 
 import {JsonUtils} from "helpers/json_utils";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import _ from "lodash";
 import Stream from "mithril/stream";
 import {Errors} from "models/mixins/errors";

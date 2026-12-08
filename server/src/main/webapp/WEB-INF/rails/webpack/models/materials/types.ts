@@ -17,6 +17,7 @@
 import {ApiRequestBuilder, ApiVersion} from "helpers/api_request_builder";
 import {JsonUtils} from "helpers/json_utils";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import _ from "lodash";
 import Stream from "mithril/stream";
 import {ConfigReposCRUD} from "models/config_repos/config_repos_crud";
@@ -37,7 +38,6 @@ import {Errors} from "models/mixins/errors";
 import {ErrorsConsumer} from "models/mixins/errors_consumer";
 import {ErrorMessages} from "models/mixins/error_messages";
 import {ValidatableMixin, Validator} from "models/mixins/new_validatable_mixin";
-import s from "underscore.string";
 import urlParse from "url-parse";
 import {EncryptedValue, plainOrCipherValue} from "views/components/forms/encrypted_value";
 import {Filter} from "../maintenance_mode/material";

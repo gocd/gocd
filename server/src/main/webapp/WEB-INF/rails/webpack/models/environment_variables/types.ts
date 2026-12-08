@@ -96,6 +96,12 @@ export interface EnvironmentVariables extends ValidatableMixin {
 }
 
 export class EnvironmentVariables<T extends EnvironmentVariable = EnvironmentVariable> extends Array<T> implements ValidatableMixin {
+  // Arrays derived via map(), filter(), slice() etc. are plain arrays, as callers rely on (e.g. when serializing the
+  // results of filter() + map(), which would otherwise go through toJSON() below again)
+  static get [Symbol.species]() {
+    return Array;
+  }
+
   constructor(...environmentVariables: T[]) {
     super(...environmentVariables);
     ValidatableMixin.mixInto(this);
@@ -118,9 +124,7 @@ export class EnvironmentVariables<T extends EnvironmentVariable = EnvironmentVar
   }
 
   toJSON() {
-    // A plain array; this.map() would create another EnvironmentVariables (via Symbol.species) which JSON.stringify would
-    // then call toJSON() on again.
-    return Array.from(this, (envVar) => envVar.toJSON());
+    return this.map((envVar) => envVar.toJSON());
   }
 }
 

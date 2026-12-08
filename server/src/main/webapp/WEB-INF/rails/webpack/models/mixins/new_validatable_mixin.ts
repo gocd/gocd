@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import * as s from "helpers/string-plus";
 import _ from "lodash";
 import {Errors} from "models/mixins/errors";
 import {BaseErrorsConsumer, ErrorsConsumer} from "models/mixins/errors_consumer";
 import {ErrorMessages} from "models/mixins/error_messages";
-import s from "underscore.string";
 
 export interface ValidatorOptions {
   message?: string;

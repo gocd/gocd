@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 import classNames from "classnames/bind";
+import * as s from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
-import s from "underscore.string";
 import style from "views/pages/agents/index.scss";
 import styles from "./index.scss";
 

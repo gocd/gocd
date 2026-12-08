@@ -17,9 +17,9 @@
 // utils
 import {ApiRequestBuilder, ApiVersion} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import m from "mithril";
 import Stream from "mithril/stream";
-import s from "underscore.string";
 
 // models and such
 import {ConfigRepo} from "models/config_repos/types";

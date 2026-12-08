@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 import classNames from "classnames/bind";
+import * as s from "helpers/string-plus";
 import {MithrilComponent, MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
-import s from "underscore.string";
 import styles from "./index.scss";
 
 const classnames = classNames.bind(styles);

@@ -102,7 +102,7 @@ export class NavigationWidget extends MithrilViewComponent<Attrs> {
   template(templateConfig: TemplateConfig) {
     const datum = (<div class={styles.templateNameWrapper}>
       <div class={styles.templateText}>TEMPLATE: </div>
-      <a data-test-id="template-name" href="#">{templateConfig.name()}</a>
+      <a data-test-id="template-name" href={templateEditPath(templateConfig.name())}>{templateConfig.name()}</a>
       <Icons.Search iconOnly={true} title={"view template configuration"}
                     onclick={this.onTemplateViewClick.bind(this, templateConfig.name())}/>
     </div>);
@@ -126,7 +126,7 @@ export class NavigationWidget extends MithrilViewComponent<Attrs> {
   }
 
   onTemplateEditClick(templateName: string) {
-    window.location.href = `/go/admin/templates/${templateName}/general`;
+    window.location.href = templateEditPath(templateName);
   }
 
   treeStage(vnode: m.Vnode<Attrs>, entityName: string) {
@@ -136,4 +136,8 @@ export class NavigationWidget extends MithrilViewComponent<Attrs> {
   private static dataTestId(...parts: string[]) {
     return s.slugify(`nav-${parts.join("-").trim().toLowerCase()}`);
   }
+}
+
+function templateEditPath(templateName: string) {
+  return `/go/admin/templates/${templateName}/general`;
 }

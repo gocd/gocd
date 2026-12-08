@@ -17,17 +17,12 @@
 import react from "eslint-plugin-react";
 import globals from "globals";
 import js from "@eslint/js";
-import {FlatCompat} from "@eslint/eslintrc";
 import babelParser from "@babel/eslint-parser";
-
-const compat = new FlatCompat({
-  recommendedConfig: js.configs.recommended,
-});
 
 export const webpackedConfig = {
   files: ["webpack/**/*.{js,mjs,msx}", "spec/webpack/**/*.{js,mjs,msx}"],
 
-  extends: compat.extends("eslint:recommended", "plugin:react/recommended"),
+  extends: [js.configs.recommended, react.configs.flat.recommended],
 
   plugins: {
     react,

@@ -451,6 +451,14 @@
     <cve>CVE-2026-17459</cve>
   </suppress>
 
+  <suppress until="2026-12-17Z">
+    <notes><![CDATA[
+    2.23.1 has not been released, so nothing that can be done here.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/com\.fasterxml\.jackson\.core/jackson-databind@.*$</packageUrl>
+    <cve>CVE-2026-142546</cve>
+  </suppress>
+
   <suppress>
     <notes><![CDATA[
     GoCD does not seem to be vulnerable to these issues as it does not use Angular in a vulnerable way.

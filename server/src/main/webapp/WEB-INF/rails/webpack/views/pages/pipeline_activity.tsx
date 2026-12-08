@@ -79,8 +79,8 @@ export class PipelineActivityPage extends Page<null, State> implements ResultAwa
     this.startPolling();
 
     vnode.state.showStageOverview = (pipelineName, pipelineCounter, stageName, stageCounter, stageStatus, e) => {
-      this.stageOverviewState.show(pipelineName, pipelineCounter, stageName, stageCounter);
-      StageOverviewViewModel.initialize(pipelineName, pipelineCounter, stageName, stageCounter, stageStatus).then((result) => this.stageOverviewState.model(result));
+      const id = this.stageOverviewState.show(pipelineName, pipelineCounter, stageName, stageCounter);
+      StageOverviewViewModel.initialize(pipelineName, pipelineCounter, stageName, stageCounter, stageStatus).then((result) => this.stageOverviewState.setModelIfCurrent(id, result));
       e.stopPropagation();
     };
 

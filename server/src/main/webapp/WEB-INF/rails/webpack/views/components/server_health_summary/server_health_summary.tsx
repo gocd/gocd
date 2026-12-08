@@ -48,7 +48,7 @@ export class ServerHealthSummary extends MithrilComponent<{}, State> {
                                      result.do(
                                        (successResponse) => vnode.state.serverHealthMessages(successResponse.body),
                                        (errorResponse) => {
-                                         // tslint:disable-next-line:no-console
+                                         // eslint-disable-next-line no-console
                                          console.log(`There was an unknown error fetching server health messages: ${errorResponse.body}`);
                                        }
                                      );

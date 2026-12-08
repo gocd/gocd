@@ -28,7 +28,7 @@ tasks.register('stylelintold', YarnRunTask) {
 }
 
 tasks.register('eslint', YarnRunTask) {
-  description = "Run ESLint across all JS"
+  description = "Run ESLint across all JS/TS"
   dependsOn 'yarnInstall'
 
   workingDir = project.railsRoot
@@ -41,21 +41,9 @@ tasks.register('eslint', YarnRunTask) {
   source("${project.railsRoot}/spec/javascripts")
 }
 
-tasks.register('tslint', YarnRunTask) {
-  description = "Run TSLint"
-  dependsOn 'yarnInstall'
-
-  workingDir = project.railsRoot
-
-  yarnCommand = ['tslint']
-  source("${project.railsRoot}/tslint.json")
-  source(fileTree("${project.railsRoot}/webpack", { exclude '**/gen/**' }))
-  source("${project.railsRoot}/spec/webpack")
-}
-
 tasks.register('lintNew') {
   description = 'Run lint tools on newer js/scss'
-  dependsOn eslint, tslint
+  dependsOn eslint
 }
 
 tasks.register('lintOld') {

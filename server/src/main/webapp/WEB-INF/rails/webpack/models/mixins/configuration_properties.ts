@@ -112,13 +112,12 @@ export class ConfigurationProperties {
     const set = (key: string, value: string) => {
       let current;
       // remove all matching keys, in case the key is not unique
-      while (current = get(key)) { // tslint:disable-line no-conditional-assignment
+      while (current = get(key)) { // eslint-disable-line no-cond-assign
         this.knownProps().splice(this.knownProps().indexOf(current), 1);
       }
       this.knownProps().unshift({ key, value });
     };
 
-    // tslint:disable-next-line only-arrow-functions
     return function (v?: string): string {
       if (arguments.length) {
         set(key, v!);

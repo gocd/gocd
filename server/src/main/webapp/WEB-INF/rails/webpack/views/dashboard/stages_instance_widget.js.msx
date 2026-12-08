@@ -96,7 +96,7 @@ export const StagesInstanceWidget = {
         } else {
           manualGate =
             <span onclick={vnode.state.triggerStage.bind(vnode.state, stage)} title={getHelpText(stage, previousStage)}
-                  class={`manual_gate`}/>;
+              class={`manual_gate`}/>;
         }
       }
 
@@ -124,24 +124,24 @@ export const StagesInstanceWidget = {
 
       if (isModelOpen) {
         optionalStageOverview = [<StageOverview pipelineName={stage.pipelineName()}
-                                               canAdminister={vnode.attrs.canAdminister}
-                                               pipelineCounter={stage.pipelineCounter()}
-                                               stageName={stage.name}
-                                               stageCounter={stage.counter}
-                                               stages={stages}
-                                               key={vnode.attrs.stageOverview.modelId()}
-                                               templateName={vnode.attrs.pipeline.templateName}
-                                               stageInstanceFromDashboard={stage}
-                                               stageOverviewVM={vnode.attrs.stageOverview.model}
-                                               stageStatus={stage.status}/>];
+          canAdminister={vnode.attrs.canAdminister}
+          pipelineCounter={stage.pipelineCounter()}
+          stageName={stage.name}
+          stageCounter={stage.counter}
+          stages={stages}
+          key={vnode.attrs.stageOverview.modelId()}
+          templateName={vnode.attrs.pipeline.templateName}
+          stageInstanceFromDashboard={stage}
+          stageOverviewVM={vnode.attrs.stageOverview.model}
+          stageStatus={stage.status}/>];
       }
 
       if (stage.isBuildingOrCompleted()) {
         return (<div class="pipeline_stage_manual_gate_wrapper">
           {manualGate}
           <a onclick={vnode.state.showStageOverview.bind(vnode, pipelineName, pipelineCounter, stageName, stageCounter, stage.status, vnode.attrs.stageOverview)}
-             className={`pipeline_stage ${stage.status.toLowerCase()}`}
-             title={stageStatus} aria-label={stageStatus}>
+            className={`pipeline_stage ${stage.status.toLowerCase()}`}
+            title={stageStatus} aria-label={stageStatus}>
           </a>
           {optionalStageOverview}
         </div>);

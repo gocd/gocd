@@ -26,5 +26,4 @@ export class ConfigReposSPA extends RoutedSinglePageApp {
   }
 }
 
-// tslint:disable-next-line
 new ConfigReposSPA();

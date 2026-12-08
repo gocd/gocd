@@ -32,7 +32,6 @@ import {Rules} from "models/rules/rules";
 import {Configuration} from "models/shared/configuration";
 import {AutoSuggestions} from "../roles/auto_suggestion";
 
-//tslint:disable-next-line
 export interface ConfigRepo extends ConfigurationProperties {
 }
 

@@ -19,13 +19,13 @@ import {RestyleAttrs, RestyleComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import {ButtonIcon, Secondary} from "views/components/buttons";
+import defaultFormsCss from "views/components/forms/forms.scss";
 import {PasswordField, Switch, TextField} from "views/components/forms/input_fields";
 import {Delete} from "views/components/icons";
+import defaultStyles from "./editor.scss";
 import {EntriesVM, EntryVM} from "./vms";
 
 // styles
-import defaultFormsCss from "views/components/forms/forms.scss";
-import defaultStyles from "./editor.scss";
 
 type Styles = typeof defaultStyles;
 

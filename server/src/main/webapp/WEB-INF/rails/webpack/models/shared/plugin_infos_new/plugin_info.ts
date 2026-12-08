@@ -24,8 +24,8 @@ import {
 } from "models/shared/plugin_infos_new/serialization";
 import {About} from "./about";
 import {ConfigRepoCapabilities} from "./config_repo_capabilities";
-import {AuthorizationExtension, ConfigRepoExtension, Extension} from "./extensions";
 import {ExtensionType, ExtensionTypeString} from "./extension_type";
+import {AuthorizationExtension, ConfigRepoExtension, Extension} from "./extensions";
 
 class Status {
   readonly state: PluginState;

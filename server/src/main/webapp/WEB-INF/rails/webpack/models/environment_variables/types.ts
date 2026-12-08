@@ -91,7 +91,6 @@ export class EnvironmentVariable extends ValidatableMixin {
   }
 }
 
-//tslint:disable-next-line
 export interface EnvironmentVariables extends ValidatableMixin {
 }
 

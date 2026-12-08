@@ -44,15 +44,15 @@ export const Plain = {
 
               return (
                 <span>
-                    <dt class="name">{variable.name()}</dt>
-                    <dd class="value">
-                      <input class="small"
-                             type="text"
-                             value={variable.value()}
-                             oninput={withAttr('value', variable.value)}/>
-                      {mayBeOverridenText}
-                    </dd>
-                  </span>
+                  <dt class="name">{variable.name()}</dt>
+                  <dd class="value">
+                    <input class="small"
+                      type="text"
+                      value={variable.value()}
+                      oninput={withAttr('value', variable.value)}/>
+                    {mayBeOverridenText}
+                  </dd>
+                </span>
               );
             })
           }
@@ -92,7 +92,7 @@ export const Secure = {
                   <a class="reset" onclick={vnode.state.reset.bind(vnode.state, variable)}>Reset</a>);
               } else {
                 overrideOrResetBtn = (<a class="override"
-                                         onclick={vnode.state.override.bind(vnode.state, variable)}>Override</a>);
+                  onclick={vnode.state.override.bind(vnode.state, variable)}>Override</a>);
               }
 
               return (
@@ -100,10 +100,10 @@ export const Secure = {
                   <dt class="name">{variable.name()}</dt>
                   <dd class="value">
                     <input class="small"
-                           type="password"
-                           value={variable.isEditingValue() ? variable.value() : '*****'}
-                           oninput={withAttr('value', variable.value)}
-                           disabled={!variable.isEditingValue()}/>
+                      type="password"
+                      value={variable.isEditingValue() ? variable.value() : '*****'}
+                      oninput={withAttr('value', variable.value)}
+                      disabled={!variable.isEditingValue()}/>
                     {overrideOrResetBtn}
                   </dd>
                 </span>

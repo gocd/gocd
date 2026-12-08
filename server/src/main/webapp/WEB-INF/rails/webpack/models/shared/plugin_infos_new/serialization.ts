@@ -195,7 +195,6 @@ export interface PackageRepoExtensionJSON extends ExtensionJSONBase {
   repository_settings: PackageRepoSettingJSON;
 }
 
-// tslint:disable-next-line:no-empty-interface
 export interface NotificationExtensionJSON extends ExtensionJSONBase {
 }
 

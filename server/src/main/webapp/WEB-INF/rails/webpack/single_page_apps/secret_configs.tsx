@@ -23,5 +23,4 @@ export class SecretConfigsSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new SecretConfigsSPA();

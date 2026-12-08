@@ -63,7 +63,7 @@ export abstract class BaseModal extends Modal {
   private onError(errorResponse: ErrorResponse, statusCode: number) {
     if (422 === statusCode && errorResponse.body) {
       const json = JSON.parse(errorResponse.body);
-      if (json && json.hasOwnProperty("created_at")) {
+      if (json && Object.hasOwn(json, "created_at")) {
         this.accessToken(AccessToken.fromJSON(json));
       } else {
         this.onFailedSave(json.message);

@@ -283,8 +283,7 @@ export class PipelineActivityData {
       "a999249c08041ce2eedbb8bedae54e94684b1",
       "9d9f4dcd9a50c036cbcfb68b7c872feecb253",
       "5fc07bdda3a2aa151d76d75d7df9a32e440b1",
-      "f53e09dc678d3a97c2b23e4b19a57bc67b489"]
-      [this.getRandomIntegerInRange(0, 7)] + this.getRandomIntegerInRange(100, 999);
+      "f53e09dc678d3a97c2b23e4b19a57bc67b489"][this.getRandomIntegerInRange(0, 7)] + this.getRandomIntegerInRange(100, 999);
   }
 
   private static getRandomIntegerInRange(min: number, max: number) {

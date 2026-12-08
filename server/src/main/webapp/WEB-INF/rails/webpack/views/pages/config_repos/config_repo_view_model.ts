@@ -137,7 +137,6 @@ export class ConfigRepoVM {
   }
 }
 
-// tslint:disable-next-line
 export interface ConfigRepoVM extends EventAware {}
 
 export interface CRVMAware {

@@ -38,8 +38,8 @@ export class LicensePlugins {
   private perform(compiler: webpack.Compiler) {
     return (err: Error, licenseData: licenseChecker.ModuleInfos) => {
       if (err) {
-        console.error("Found error"); // tslint:disable-line:no-console
-        console.error(err); // tslint:disable-line:no-console
+        console.error("Found error"); // eslint-disable-line no-console
+        console.error(err); // eslint-disable-line no-console
         process.exit(1);
       }
 
@@ -100,7 +100,7 @@ export class LicensePlugins {
                                      ]
                                    };
                                  } else {
-                                   console.error(`Unable to find license data for ${moduleName}`); // tslint:disable-line:no-console
+                                   console.error(`Unable to find license data for ${moduleName}`); // eslint-disable-line no-console
                                    process.exit(1);
                                  }
                                  return accumulator;

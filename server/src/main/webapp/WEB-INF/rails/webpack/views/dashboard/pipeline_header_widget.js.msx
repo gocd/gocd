@@ -34,11 +34,11 @@ export const PipelineHeaderWidget = {
 
     if (pipeline.canUnlock) {
       return <f.button onclick={vnode.state.unlock.bind(vnode.state, pipeline)} aria-label="Pipeline Locked"
-                     title="Pipeline Locked" class="pipeline_locked"/>;
+        title="Pipeline Locked" class="pipeline_locked"/>;
     }
 
     return <f.button class="pipeline_locked disabled"
-                     tooltipText={pipeline.getLockDisabledTooltipText()}/>;
+      tooltipText={pipeline.getLockDisabledTooltipText()}/>;
   },
 
   oninit(vnode) {
@@ -65,10 +65,10 @@ export const PipelineHeaderWidget = {
     if (pipeline.canAdminister) {
       const settingsPath = pipeline.settingsPath;
       settingsButton     = (<a class={`edit_config`} aria-label={`Edit Configuration for Pipeline ${pipeline.name}`}
-                               title={'Edit Pipeline Configuration'} href={settingsPath}/>);
+        title={'Edit Pipeline Configuration'} href={settingsPath}/>);
     } else {
       settingsButton = (<f.link class="edit_config disabled" aria-label={this.getSettingsDisabledTooltipText(pipeline)}
-                                tooltipText={this.getSettingsDisabledTooltipText(pipeline)}/>);
+        tooltipText={this.getSettingsDisabledTooltipText(pipeline)}/>);
     }
 
     if (shouldShowAnalyticsIcon) {
@@ -88,10 +88,10 @@ export const PipelineHeaderWidget = {
           </div>
         </div>
         <PipelineOperationsWidget pipeline={vnode.attrs.pipeline}
-                                  invalidateEtag={vnode.attrs.invalidateEtag}
-                                  doCancelPolling={vnode.attrs.doCancelPolling}
-                                  doRefreshImmediately={vnode.attrs.doRefreshImmediately}
-                                  operationMessages={vnode.attrs.operationMessages}/>
+          invalidateEtag={vnode.attrs.invalidateEtag}
+          doCancelPolling={vnode.attrs.doCancelPolling}
+          doRefreshImmediately={vnode.attrs.doRefreshImmediately}
+          operationMessages={vnode.attrs.operationMessages}/>
       </div>
     );
   }

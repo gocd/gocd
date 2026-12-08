@@ -80,7 +80,7 @@ export function isChildNode(el: any): el is ChildNode {
   return "function" === typeof (el as ChildNode).remove;
 }
 
-function isHandlerAttrValue(value: any): value is (Function | string) { // tslint:disable-line ban-types
+function isHandlerAttrValue(value: any): value is (Function | string) { // eslint-disable-line @typescript-eslint/no-unsafe-function-type
   return "function" === typeof value || "string" === typeof value;
 }
 

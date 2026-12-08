@@ -103,7 +103,6 @@ export class EntryVM {
 
     this.isNs = () => !!namespace;
 
-    // tslint:disable-next-line only-arrow-functions
     this.name = function(v?: string): string {
       if (arguments.length) {
         if ("" !== v && !!namespace) {
@@ -113,7 +112,7 @@ export class EntryVM {
         }
       }
 
-      return !!namespace ? key().replace(ns, "") : key();
+      return namespace ? key().replace(ns, "") : key();
     };
 
     mixInErrors(this, this);
@@ -264,5 +263,4 @@ function mixInErrors(target: ErrorsMixin, vm: NamespacedStore) {
   };
 }
 
-// tslint:disable-next-line no-empty-interface
 export interface EntryVM extends ErrorsMixin {}

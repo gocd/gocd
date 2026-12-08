@@ -21,7 +21,7 @@
  * Instance state (fields, closures) is not copied; initialize it from the target's constructor via the mixin's
  * `mixInto()`. Declare `interface Target extends Mixin {}` alongside the class for typing.
  */
-export function applyMixins(target: Function, ...mixins: Function[]) { // tslint:disable-line ban-types
+export function applyMixins(target: Function, ...mixins: Function[]) { // eslint-disable-line @typescript-eslint/no-unsafe-function-type
   for (const mixin of mixins) {
     for (let proto = mixin.prototype; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
       for (const name of Object.getOwnPropertyNames(proto)) {

@@ -127,8 +127,8 @@ export const PipelineOperationsWidget = {
         size:    'large',
         title:   `${pipeline.name} - Trigger`,
         body:    () => (<PipelineTriggerWithOptionsModalBody vm={self.triggerWithOptionsVM}
-                                                             triggerWithOptionsInfo={self.triggerWithOptionsInfo}
-                                                             message={self.errorMessage}/>),
+          triggerWithOptionsInfo={self.triggerWithOptionsInfo}
+          message={self.errorMessage}/>),
         onclose: onModalClose,
         buttons: () => {
           return [
@@ -210,8 +210,8 @@ export const PipelineOperationsWidget = {
         <ul class="pipeline_operations">
           <li>
             <f.button onclick={!pipeline.triggerDisabled() && vnode.state.trigger.bind(vnode.state, pipeline)}
-                      class={`pipeline_btn play ${(pipeline.triggerDisabled() ? 'disabled' : '')}`}
-                      tooltipText={triggerButtonsTooltipText} aria-label={playTitlenLabel} title={playTitlenLabel}/>
+              class={`pipeline_btn play ${(pipeline.triggerDisabled() ? 'disabled' : '')}`}
+              tooltipText={triggerButtonsTooltipText} aria-label={playTitlenLabel} title={playTitlenLabel}/>
           </li>
           <li>
             <f.button
@@ -222,7 +222,7 @@ export const PipelineOperationsWidget = {
           </li>
           <li>
             <f.button onclick={onPauseUnpauseClick} class={pauseUnpauseClass} tooltipText={pauseTooltipText}
-                      aria-label={pausedTitlenLabel} title={pausedTitlenLabel}/>
+              aria-label={pausedTitlenLabel} title={pausedTitlenLabel}/>
           </li>
         </ul>
         <a href={pipeline.historyPath} class="pipeline_history">History</a>

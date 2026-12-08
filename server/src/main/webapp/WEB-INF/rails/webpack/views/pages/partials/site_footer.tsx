@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 import {apiDocsUrl, docsUrl, GoCDVersion, releaseNotesUrl} from "gen/gocd_version";
+import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import {Link} from "views/components/link";
 import styles from "./site_footer.scss";
-
-import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 
 export interface Attrs {
   maintenanceModeUpdatedOn: string | null;

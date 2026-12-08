@@ -66,7 +66,7 @@ export class Dropdown {
 
     const dropdownHtml = _.map(options, (option) => {
       return <a tabindex="0" class="c-dropdown-item" onclick={selectionChange.bind(this, model, attrName, vnode.state)}
-                aria-label={`Group by ${option.text}`} data-id={option.id}>{option.text}</a>;
+        aria-label={`Group by ${option.text}`} data-id={option.id}>{option.text}</a>;
 
     });
 
@@ -76,7 +76,7 @@ export class Dropdown {
       <label class="grouping-label">{label}</label>
       <div class={`c-dropdown ${isOpen(vnode.state)}`}>
         <a aria-label={`Group by ${selectedText}`} tabindex="0" class="c-dropdown-head"
-           onclick={toggleDropdown.bind(this, vnode.state)}>{selectedText}</a>
+          onclick={toggleDropdown.bind(this, vnode.state)}>{selectedText}</a>
         <i role="presentation" class="c-down-arrow" onclick={toggleDropdown.bind(this, vnode.state)}/>
         <div class="c-dropdown-body">
           {dropdownHtml}

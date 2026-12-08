@@ -47,7 +47,6 @@ interface ClickAttrs extends RestyleAttrs<Styles> {
   onfail?: Handler;
 }
 
-// tslint:disable-next-line no-empty-interface
 export interface Click2Copy extends EventAware { }
 
 /** A somewhat fancy click-to-copy button that features UI-feedback and event hooks */

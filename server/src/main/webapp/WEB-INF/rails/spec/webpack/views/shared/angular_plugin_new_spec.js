@@ -86,7 +86,7 @@ describe("Angular Plugin View", () => {
 
   function mount(pluginSettings, configurations, disabled) {
     helper.mount(() => <AngularPluginNew pluginInfoSettings={Stream(pluginSettings)}
-                                         disabled={disabled}
-                                         configuration={configurations}/>);
+      disabled={disabled}
+      configuration={configurations}/>);
   }
 });

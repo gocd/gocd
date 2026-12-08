@@ -15,9 +15,9 @@
  */
 import * as s from "helpers/string-plus";
 import _ from "lodash";
+import {ErrorMessages} from "models/mixins/error_messages";
 import {Errors} from "models/mixins/errors";
 import {BaseErrorsConsumer, ErrorsConsumer} from "models/mixins/errors_consumer";
-import {ErrorMessages} from "models/mixins/error_messages";
 
 export interface ValidatorOptions {
   message?: string;

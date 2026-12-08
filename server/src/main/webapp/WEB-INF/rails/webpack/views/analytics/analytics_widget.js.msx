@@ -43,11 +43,11 @@ export const AnalyticsWidget = {
         <div class="dashboard-tabs-container">
           <ul class="dashboard-tabs">
             <li class={vm.isGlobalTabSelected() ? "current" : ""}
-                onclick={vm.setGlobalTabSelection}>
+              onclick={vm.setGlobalTabSelection}>
               Global
             </li>
             <li class={vm.isPipelineTabSelected() ? "current" : ""}
-                onclick={vm.setPipelineTabSelection}>
+              onclick={vm.setPipelineTabSelection}>
               Pipeline
             </li>
           </ul>

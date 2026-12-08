@@ -61,7 +61,7 @@ export function basicAccessor<T>(initial?: T): Accessor<T> {
  * @param from a function that transforms data fetched from the backing {@link Accessor} to the desired output
  */
 export function bidirectionalTransform<I,O>(backing: Accessor<O>, to: (v: I) => O, from: (v: O) => I): Accessor<I> {
-  return function(val?: I) { // tslint:disable-line only-arrow-functions
+  return function(val?: I) {
     if (arguments.length) {
       backing(to(val!));
     }

@@ -52,7 +52,7 @@ export class LiveValidatingInputField extends MithrilComponent<LiveInputAttrs, S
       vnode.state.doValidate = (e) => {
         dom.setCustomValidity(validator(dom.value) || "");
 
-        if (!!dom.validationMessage) {
+        if (dom.validationMessage) {
           dom.dispatchEvent(new Event("invalid", { bubbles: false, cancelable: true }));
         }
         m.redraw();

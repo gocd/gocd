@@ -154,7 +154,7 @@ export const f = {
 
       return (
         <div class={compactClasses(args, 'columns', `medium-${size}`, `large-${largeSize}`, end)}
-             {...args}>
+          {...args}>
           {children}
         </div>
       );
@@ -270,10 +270,10 @@ export const f = {
       return (
         <div style="position: relative">
           <button type="button" onmouseover={ctrl.hasFocus.bind(ctrl, true)}
-                  onmouseout={ctrl.hasFocus.bind(ctrl, false)}
-                  class={compactClasses(args, vnode.attrs.buttonType, 'has-tip')}
-                  {...args}
-                  data-hover-delay={100} data-tooltip-id={this.tooltipId}>
+            onmouseout={ctrl.hasFocus.bind(ctrl, false)}
+            class={compactClasses(args, vnode.attrs.buttonType, 'has-tip')}
+            {...args}
+            data-hover-delay={100} data-tooltip-id={this.tooltipId}>
             {vnode.children}
           </button>
           <div id={this.tooltipId} class="tooltip" role="tooltip" style={ctrl.tooltipDisplayStyle()}>{tooltipText}</div>
@@ -294,8 +294,8 @@ export const f = {
       }
       return (
         <button type="button"
-                class={compactClasses(args, buttonType)}
-                {...args}>
+          class={compactClasses(args, buttonType)}
+          {...args}>
           {vnode.children}
         </button>
       );
@@ -317,10 +317,10 @@ export const f = {
       const tooltipText = deleteKeyAndReturnValue(args, "tooltipText");
       return (
         <div style="position: relative; display: inline" onmouseover={ctrl.hasFocus.bind(ctrl, true)}
-             onmouseout={ctrl.hasFocus.bind(ctrl, false)}>
+          onmouseout={ctrl.hasFocus.bind(ctrl, false)}>
           <a href="javascript:void(0)"
-             class={compactClasses(vnode.attrs, 'has-tip')} {...vnode.attrs}
-             data-hover-delay={100} data-tooltip-id={this.tooltipId}>
+            class={compactClasses(vnode.attrs, 'has-tip')} {...vnode.attrs}
+            data-hover-delay={100} data-tooltip-id={this.tooltipId}>
             {vnode.children}
           </a>
           <div id={this.tooltipId} class="tooltip" role="tooltip" style={ctrl.tooltipDisplayStyle()}>{tooltipText}</div>
@@ -356,7 +356,7 @@ export const f = {
         }
       }
       return (<a href="javascript:void(0)"
-                 class={compactClasses(args)} {...args}>{vnode.children}
+        class={compactClasses(args)} {...args}>{vnode.children}
       </a>);
     }
   },
@@ -387,13 +387,13 @@ export const f = {
       return (
         <span class={_.compact(['tooltip-wrapper', clazz]).join(' ')}>
           <a href="javascript:void(0)"
-             data-toggle={tooltipId}
-             class={`tooltip-${type}`}/>
+            data-toggle={tooltipId}
+            class={`tooltip-${type}`}/>
           <f.dropdown id={tooltipId}
-                      class={_.compact(['f-dropdown', 'dropdown-pane', 'content', 'tooltip-content', size, direction]).join(' ')}
-                      data-dropdown
-                      data-hover="true"
-                      data-hover-pane="true">
+            class={_.compact(['f-dropdown', 'dropdown-pane', 'content', 'tooltip-content', size, direction]).join(' ')}
+            data-dropdown
+            data-hover="true"
+            data-hover-pane="true">
             {content}
           </f.dropdown>
         </span>

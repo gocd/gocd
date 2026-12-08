@@ -23,5 +23,4 @@ export class MaterialsSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new MaterialsSPA();

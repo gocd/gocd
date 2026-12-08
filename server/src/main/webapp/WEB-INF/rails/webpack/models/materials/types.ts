@@ -34,9 +34,9 @@ import {
   SvnMaterialAttributesJSON,
   TfsMaterialAttributesJSON,
 } from "models/materials/serialization";
+import {ErrorMessages} from "models/mixins/error_messages";
 import {Errors} from "models/mixins/errors";
 import {ErrorsConsumer} from "models/mixins/errors_consumer";
-import {ErrorMessages} from "models/mixins/error_messages";
 import {ValidatableMixin, Validator} from "models/mixins/new_validatable_mixin";
 import urlParse from "url-parse";
 import {EncryptedValue, plainOrCipherValue} from "views/components/forms/encrypted_value";
@@ -311,7 +311,7 @@ export abstract class ScmMaterialAttributes extends MaterialAttributes {
 class AuthNotSetInUrlAndUserPassFieldsValidator extends Validator {
   protected doValidate(entity: any, attr: string): void {
     const url = this.get(entity, attr) as string;
-    if (!!url) {
+    if (url) {
       try {
         const urlObj = urlParse(url); // use url-parse instead of native URL() because MSEdge will not allow embedded credentials
         const username = this.get(entity, "username") as string | undefined;

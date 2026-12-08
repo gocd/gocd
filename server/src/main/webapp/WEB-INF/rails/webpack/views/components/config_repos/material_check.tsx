@@ -75,18 +75,18 @@ export class MaterialCheck extends MithrilViewComponent<Attrs> {
       result.do((s) => {
         const data = JSON.parse(s.body);
         this.materialCheckSuccessful(data, pluginId);
-        if (!!options.success) {
+        if (options.success) {
           options.success(data, pluginId);
         }
       }, (err) => {
         this.materialCheckFailed(err, result.getStatusCode());
-        if (!!options.failure) {
+        if (options.failure) {
           options.failure(err, result.getStatusCode());
         }
       });
     }).finally(() => {
       this.materialCheckComplete();
-      if (!!options.complete) {
+      if (options.complete) {
         options.complete();
       }
     });

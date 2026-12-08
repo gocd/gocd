@@ -15,6 +15,7 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
+import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
@@ -22,12 +23,10 @@ import {AccessToken, AccessTokens, RevokedTokens} from "models/access_tokens/typ
 import * as Buttons from "views/components/buttons";
 import {Ellipsize} from "views/components/ellipsize";
 import {SearchField} from "views/components/forms/input_fields";
+import {Link} from "views/components/link";
 import {Tabs} from "views/components/tab";
 import {Table} from "views/components/table";
 import styles from "views/pages/access_tokens/index.scss";
-
-import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
-import {Link} from "views/components/link";
 
 export function getLastUsedInformation(accessToken: AccessToken) {
   const lastUsedAt = accessToken.lastUsedAt();

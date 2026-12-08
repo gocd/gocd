@@ -72,7 +72,7 @@ const loader: LoaderDefinitionFunction = function(content, map, meta){
   const locals = content.split(EXPORT_LOCALS_RE).pop() || "";
 
   let match = CSS_MODULE_KEY_RE.exec(locals);
-  while (!!match) {
+  while (match) {
     const key = match[1];
 
     if (!cssClassnames.includes(key) && acceptName(key)) {

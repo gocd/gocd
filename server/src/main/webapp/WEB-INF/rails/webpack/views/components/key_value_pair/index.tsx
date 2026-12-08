@@ -43,6 +43,7 @@ export class KeyValuePair extends MithrilViewComponent<Attrs> {
       const dataTestIdForKey   = s.slugify(`key-value-key-${key}`);
       const dataTestIdForValue = s.slugify(`key-value-value-${key}`);
 
+      // eslint-disable-next-line @eslint-react/no-array-index-key -- `key` is a Map key, not an array index
       elements.push(<li class={classnames(styles.keyValueItem, {[styles.keyValueInlineItem]: isInline})} key={key}>
         <label data-test-id={dataTestIdForKey} title={key} class={styles.key}>{key}</label>
         <span data-test-id={dataTestIdForValue}

@@ -95,5 +95,4 @@ export class Errors {
   }
 }
 
-// tslint:disable-next-line no-empty-interface
 export interface Errors extends EventAware {}

@@ -14,18 +14,34 @@
  * limitations under the License.
  */
 
-import react from "eslint-plugin-react";
-import globals from "globals";
+import eslintReact from "@eslint-react/eslint-plugin";
 import js from "@eslint/js";
-import babelParser from "@babel/eslint-parser";
+import stylistic from "@stylistic/eslint-plugin";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+// typescript-eslint's parser also handles plain JS/JSX. Unlike other parsers, its scope analysis tracks JSX references,
+// including the Mithril `m` pragma, so core no-unused-vars and no-undef understand JSX.
+export const mithrilJsxParserOptions = {
+  ecmaFeatures: {jsx: true},
+  jsxPragma: "m",
+  jsxFragmentName: null,
+};
+
+// @eslint-react rules which assume React semantics that do not apply to Mithril
+export const mithrilJsxRuleOverrides = {
+  "@eslint-react/no-missing-key": "off",           // Mithril does not need keys for static arrays of children
+  "@eslint-react/jsx-no-key-after-spread": "off",  // `key` is a regular attribute in Mithril
+  "@eslint-react/dom-no-script-url": "off",        // TODO: replace remaining `javascript:` hrefs, then remove
+};
 
 export const webpackedConfig = {
   files: ["webpack/**/*.{js,mjs,msx}", "spec/webpack/**/*.{js,mjs,msx}"],
 
-  extends: [js.configs.recommended, react.configs.flat.recommended],
+  extends: [js.configs.recommended, eslintReact.configs.recommended],
 
   plugins: {
-    react,
+    "@stylistic": stylistic,
   },
 
   languageOptions: {
@@ -36,29 +52,14 @@ export const webpackedConfig = {
       module: true,
     },
 
-    parser: babelParser,
+    parser: tseslint.parser,
     ecmaVersion: "latest",
     sourceType: "module",
-
-    parserOptions: {
-      ecmaFeatures: {
-        jsx: true,
-      },
-    },
-  },
-
-  settings: {
-    react: {
-      "createClass": "createClass",
-      "pragma": "m",
-      "version": "15",
-    }
+    parserOptions: mithrilJsxParserOptions,
   },
 
   rules: {
-    "arrow-parens": ["error"],
-    "arrow-spacing": ["error"],
-    "template-curly-spacing": ["error", "never"],
+    ...mithrilJsxRuleOverrides,
     "no-const-assign": ["error"],
     "no-var": ["error"],
     "object-shorthand": ["error"],
@@ -66,13 +67,8 @@ export const webpackedConfig = {
     "prefer-const": ["error"],
     "prefer-template": ["error"],
     "block-scoped-var": ["error"],
-    "eol-last": ["error"],
-    "indent-legacy": ["error", 2],
     eqeqeq: ["error", "always"],
     camelcase: ["error"],
-    "linebreak-style": ["error", "unix"],
-    quotes: ["off"],
-    semi: ["error", "always"],
 
     "no-unused-vars": ["error", {
       args: "all",
@@ -82,11 +78,17 @@ export const webpackedConfig = {
 
     "no-empty": ["error"],
     curly: ["error"],
-    "react/react-in-jsx-scope": ["off"],
-    "react/display-name": ["off"],
-    "react/no-unknown-property": ["off"],
-    "react/jsx-key": ["off"],
-    "react/jsx-no-target-blank": ["off"],
-    "react/no-unescaped-entities": ["off"],
+
+    // formatting
+    "@stylistic/arrow-parens": ["error"],
+    "@stylistic/arrow-spacing": ["error"],
+    "@stylistic/template-curly-spacing": ["error", "never"],
+    "@stylistic/eol-last": ["error"],
+    // Like the previous indent-legacy rule, ignore JSX, where attributes are typically aligned with the element name
+    "@stylistic/indent": ["error", 2, {ignoredNodes: ["JSXElement", "JSXElement > *", "JSXAttribute", "JSXIdentifier", "JSXNamespacedName",
+      "JSXMemberExpression", "JSXSpreadAttribute", "JSXExpressionContainer", "JSXOpeningElement", "JSXClosingElement", "JSXFragment",
+      "JSXOpeningFragment", "JSXClosingFragment", "JSXText", "JSXEmptyExpression", "JSXSpreadChild"]}],
+    "@stylistic/linebreak-style": ["error", "unix"],
+    "@stylistic/semi": ["error", "always"],
   },
 };

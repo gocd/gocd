@@ -21,8 +21,8 @@ import {Stage} from "models/pipeline_configs/stage";
 import {TemplateConfig} from "models/pipeline_configs/template_config";
 import {TextField} from "views/components/forms/input_fields";
 import {SwitchBtn} from "views/components/switch";
-import {TabContent} from "views/pages/clicky_pipeline_config/tabs/tab_content";
 import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
+import {TabContent} from "views/pages/clicky_pipeline_config/tabs/tab_content";
 import styles from "./stage_settings.scss";
 
 export class StageSettingsTabContent extends TabContent<Stage> {

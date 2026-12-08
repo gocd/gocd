@@ -17,7 +17,6 @@
 import {SinglePageAppBase} from "helpers/spa_base";
 import {RolesPage} from "views/pages/roles";
 
-//tslint:disable-next-line
 new class extends SinglePageAppBase {
   constructor() {
     super(RolesPage);

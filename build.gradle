@@ -131,7 +131,7 @@ def libraries = [
   mybatisSpring       : 'org.mybatis:mybatis-spring:2.1.2',
   mysql               : 'com.mysql:mysql-connector-j:26.10.0',
   objenesis           : 'org.objenesis:objenesis:3.6',
-  oshi                : 'com.github.oshi:oshi-core:7.8.1',
+  oshi                : 'com.github.oshi:oshi-core:7.8.2',
   plexusUtils         : 'org.codehaus.plexus:plexus-utils:4.2.0',
   postgresql          : 'org.postgresql:postgresql:42.7.15',
   quartz              : 'org.quartz-scheduler:quartz:2.5.2',

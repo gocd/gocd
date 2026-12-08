@@ -17,7 +17,16 @@
 <div id="tab-content-of-tests" class="widget" ${tests_extra_attrs}>
     <div class="files">
         <#if presenter.hasTests()>
-            <iframe sandbox="allow-scripts" src="${req.getContextPath()}/${presenter.indexPageURL}" width="95%" height="500" frameborder="0"></iframe>
+            <#-- Only loaded when the tab is opened (via SubTabs callback), to avoid loading test reports unnecessarily -->
+            <iframe sandbox="allow-scripts" data-src="${req.getContextPath()}/${presenter.indexPageURL}" width="95%" height="500" frameborder="0"></iframe>
+            <script>
+              window["tab-content-of-tests_callback"] = function() {
+                const iframe = $("#tab-content-of-tests iframe[data-src]");
+                if (!iframe.attr("src")) {
+                  iframe.attr("src", iframe.attr("data-src"));
+                }
+              };
+            </script>
         <#else>
             <#include "_test_output_config.ftlh">
         </#if>

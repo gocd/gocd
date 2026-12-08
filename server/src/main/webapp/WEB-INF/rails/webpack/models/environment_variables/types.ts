@@ -98,8 +98,7 @@ export interface EnvironmentVariables extends ValidatableMixin {
 export class EnvironmentVariables<T extends EnvironmentVariable = EnvironmentVariable> extends Array<T> implements ValidatableMixin {
   constructor(...environmentVariables: T[]) {
     super(...environmentVariables);
-    Object.setPrototypeOf(this, Object.create(EnvironmentVariables.prototype));
-    ValidatableMixin.call(this);
+    ValidatableMixin.mixInto(this);
   }
 
   static fromJSON(environmentVariables: EnvironmentVariableJSON[]) {
@@ -119,7 +118,9 @@ export class EnvironmentVariables<T extends EnvironmentVariable = EnvironmentVar
   }
 
   toJSON() {
-    return this.map((envVar) => envVar.toJSON());
+    // A plain array; this.map() would create another EnvironmentVariables (via Symbol.species) which JSON.stringify would
+    // then call toJSON() on again.
+    return Array.from(this, (envVar) => envVar.toJSON());
   }
 }
 

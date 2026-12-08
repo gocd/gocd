@@ -84,8 +84,7 @@ export class ConfigRepoVM {
   constructor(repo: ConfigRepo, page: PageResources, results?: ObjectCache<DefinedStructures>) {
     const cache = results || new CRResultCache(repo.id());
 
-    Object.assign(ConfigRepoVM.prototype, EventAware.prototype);
-    EventAware.call(this);
+    EventAware.mixInto(this);
 
     this.repo = repo;
     this.results = cache;

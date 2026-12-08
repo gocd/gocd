@@ -57,15 +57,29 @@ export class PropertyNamesValidator extends Validator {
 }
 
 export class ConfigurationProperties {
-  readonly knownProps = basicAccessor<PropertyLike[]>([]);
-  readonly userProps = basicAccessor<PropertyLike[]>([]);
-  readonly propertyErrors = basicAccessor<ErrorIndex[]>([]);
-
-  private readonly allowUserDef: boolean;
+  // Initialized by mixInto(), so that the state can be installed on classes mixing this in
+  declare readonly knownProps: Accessor<PropertyLike[]>;
+  declare readonly userProps: Accessor<PropertyLike[]>;
+  declare readonly propertyErrors: Accessor<ErrorIndex[]>;
+  private declare readonly allowUserDef: boolean;
 
   constructor(allowUserDef: boolean = false) {
-    this.allowUserDef = allowUserDef;
-    this.configuration = serializing(this.configuration, this);
+    ConfigurationProperties.mixInto(this, allowUserDef);
+  }
+
+  /**
+   * Initializes the instance state on a target that mixes in this class via `applyMixins()` rather than
+   * extending it. Call it from the target's constructor (ES classes cannot be invoked as functions, so
+   * `ConfigurationProperties.call(this)` does not work).
+   */
+  static mixInto(target: ConfigurationProperties, allowUserDef: boolean = false) {
+    Object.assign(target, {
+      knownProps: basicAccessor<PropertyLike[]>([]),
+      userProps: basicAccessor<PropertyLike[]>([]),
+      propertyErrors: basicAccessor<ErrorIndex[]>([]),
+      allowUserDef,
+      configuration: serializing(target.configuration, target),
+    });
   }
 
   configuration(configs?: PropertyLike[]): PropertyLike[] {

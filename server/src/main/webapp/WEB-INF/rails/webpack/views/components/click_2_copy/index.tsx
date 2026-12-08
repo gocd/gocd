@@ -59,8 +59,7 @@ export class Click2Copy extends RestyleViewComponent<Styles, ClickAttrs> {
 
   constructor() {
     super();
-    Object.assign(Click2Copy.prototype, EventAware.prototype);
-    EventAware.call(this);
+    EventAware.mixInto(this);
   }
 
   oninit(vnode: m.Vnode<ClickAttrs>) {

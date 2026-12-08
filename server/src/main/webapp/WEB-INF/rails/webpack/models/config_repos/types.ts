@@ -73,7 +73,7 @@ export class ConfigRepo extends ValidatableMixin implements ConfigurationPropert
     this.materialUpdateInProgress = Stream(materialUpdateInProgress || false);
     this.rules                    = Stream(rules || []);
 
-    ConfigurationProperties.call(this, true);
+    ConfigurationProperties.mixInto(this, true);
 
     if (configuration) {
       this.configuration(configuration);

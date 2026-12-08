@@ -26,7 +26,7 @@ export class Errors {
 
   constructor(errors: ErrorsJSON = {}) {
     this._errors = errors;
-    EventAware.call(this);
+    EventAware.mixInto(this);
   }
 
   clone() {

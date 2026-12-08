@@ -13,10 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-export function applyMixins(target: any, ...mixins: any) {
-  mixins.forEach((mixin: any) => {
-    Object.getOwnPropertyNames(mixin.prototype).forEach((name) => {
-      target.prototype[name] = mixin.prototype[name];
-    });
-  });
+/**
+ * Copies the methods and accessors of each mixin class (including those it inherits) onto `target.prototype`,
+ * for classes that cannot extend the mixin. `constructor` is never copied, and members defined by `target` itself
+ * take precedence, as they would with inheritance.
+ *
+ * Instance state (fields, closures) is not copied; initialize it from the target's constructor via the mixin's
+ * `mixInto()`. Declare `interface Target extends Mixin {}` alongside the class for typing.
+ */
+export function applyMixins(target: Function, ...mixins: Function[]) { // tslint:disable-line ban-types
+  for (const mixin of mixins) {
+    for (let proto = mixin.prototype; proto && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
+      for (const name of Object.getOwnPropertyNames(proto)) {
+        // Walks from the mixin towards its ancestors, so the first definition found is the most specific. Anything
+        // already present (defined by target, or copied from a more specific prototype) is kept.
+        if (name !== "constructor" && !Object.prototype.hasOwnProperty.call(target.prototype, name)) {
+          Object.defineProperty(target.prototype, name, Object.getOwnPropertyDescriptor(proto, name)!);
+        }
+      }
+    }
+  }
 }

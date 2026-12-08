@@ -87,10 +87,7 @@ export interface ErrorsConsumer {
 
 /** Type-guard test to determine if a given object satisfies the `ErrorsConsumer` interface */
 export function isErrorsConsumer(thing: ErrorsConsumer | any): thing is ErrorsConsumer {
-  if (thing && "function" === typeof (thing as ErrorsConsumer).errorContainerFor) {
-    return true;
-  }
-  return false;
+  return !!(thing && "function" === typeof (thing as ErrorsConsumer).errorContainerFor);
 }
 
 /** Represents an `errors` object within a server API response */

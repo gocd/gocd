@@ -15,8 +15,7 @@
     "noImplicitAny": true,
     "noUnusedLocals": true,
     "module": "commonjs",
-    "target": "es5",
-    "ignoreDeprecations": "6.0", // target=es5 is deprecated, but mixins currently rely on ES5 classes being callable via `Mixin.call(this)`
+    "target": "es2023", // keep aligned with lib; babel-loader downlevels further for the browserslist targets in babel.config.json
     "jsx": "react",
     "jsxFactory": "m",
     "jsxFragmentFactory": "m.Fragment",

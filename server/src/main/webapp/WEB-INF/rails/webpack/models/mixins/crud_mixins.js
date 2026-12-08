@@ -15,7 +15,7 @@
  */
 import $ from "jquery";
 import _ from "lodash";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {mrequest} from "helpers/mrequest";
 
 export const CrudMixins = {};

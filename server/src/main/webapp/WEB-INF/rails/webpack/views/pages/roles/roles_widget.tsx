@@ -15,13 +15,13 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import {AuthConfigs} from "models/auth_configs/auth_configs";
 import {GoCDRole, PluginAttributes, PluginRole, Roles} from "models/roles/roles";
 import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
-import s from "underscore.string";
 import {CollapsiblePanel} from "views/components/collapsible_panel";
 import {HeaderIcon} from "views/components/header_icon";
 import {Clone, Delete, Edit, IconGroup} from "views/components/icons";

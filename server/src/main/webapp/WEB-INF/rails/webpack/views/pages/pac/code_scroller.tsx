@@ -16,13 +16,12 @@
 
 import {asSelector} from "helpers/css_proxies";
 import {NonThrashingScheduler} from "helpers/scheduler";
+// @ts-ignore
+import {throttleRaf} from "helpers/throttle-raf";
 import {MithrilComponent} from "jsx/mithril-component";
 import m from "mithril";
 import headerStyles from "views/components/header_panel/index.scss";
 import defaultStyles from "views/pages/pac/styles.scss";
-
-// @ts-ignore
-import {throttleRaf} from "helpers/throttle-raf";
 
 const headerSelector = asSelector(headerStyles).pageHeader;
 const {builderForm, previewPane} = asSelector(defaultStyles);
@@ -75,7 +74,7 @@ export class CodeScroller extends MithrilComponent<{}, State> {
     observer.observe(form, {subtree: true, childList: true, attributes: true});
     observer.observe(innerCodePane, {subtree: true, childList: true});
 
-    vnode.state.onscroll = () => { observer.takeRecords(), keepInView(); };
+    vnode.state.onscroll = () => { observer.takeRecords(); keepInView(); };
     vnode.state.teardown = () => {
       pane.removeChild(spacer);
       observer.disconnect();

@@ -21,7 +21,7 @@ import styles from "./index.scss";
 const classnames = classNames.bind(styles);
 
 const activeItem = (href?: string): boolean => {
-  if (!!href) {
+  if (href) {
     return new URL(href, window.location.origin).pathname === window.location.pathname;
   } else {
     return false;

@@ -23,5 +23,4 @@ export class ServerInfoSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new ServerInfoSPA();

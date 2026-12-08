@@ -47,7 +47,6 @@ interface ClickAttrs extends RestyleAttrs<Styles> {
   onfail?: Handler;
 }
 
-// tslint:disable-next-line no-empty-interface
 export interface Click2Copy extends EventAware { }
 
 /** A somewhat fancy click-to-copy button that features UI-feedback and event hooks */
@@ -59,8 +58,7 @@ export class Click2Copy extends RestyleViewComponent<Styles, ClickAttrs> {
 
   constructor() {
     super();
-    Object.assign(Click2Copy.prototype, EventAware.prototype);
-    EventAware.call(this);
+    EventAware.mixInto(this);
   }
 
   oninit(vnode: m.Vnode<ClickAttrs>) {

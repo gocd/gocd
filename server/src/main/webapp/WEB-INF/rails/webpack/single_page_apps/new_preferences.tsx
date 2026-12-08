@@ -26,5 +26,4 @@ export class NewPreferencesSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new NewPreferencesSPA();

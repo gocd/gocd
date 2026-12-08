@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Scms} from "models/materials/pluggable_scm";
@@ -21,7 +22,6 @@ import {Material} from "models/materials/types";
 import {PackageRepositories} from "models/package_repositories/package_repositories";
 import {Materials} from "models/pipeline_configs/pipeline_config";
 import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
-import s from "underscore.string";
 import {Cancel, Primary} from "views/components/buttons";
 import {FlashMessage, FlashMessageModelWithTimeout, MessageType} from "views/components/flash_message";
 import {Modal, Size} from "views/components/modal";
@@ -74,7 +74,7 @@ export class MaterialModal extends Modal {
   static forEdit(material: Material, pipelineGroupName: string, parentPipelineName: string, materials: Stream<Materials>, scms: Stream<Scms>,
                  packageRepositories: Stream<PackageRepositories>, pluginInfos: Stream<PluginInfos>,
                  pipelineConfigSave: () => Promise<any>, parentFlashMessage: FlashMessageModelWithTimeout, readonly: boolean) {
-    const title = `Edit material - ${s.capitalize(material.type()!)}`;
+    const title = `Edit material - ${_.upperFirst(material.type()!)}`;
     return new MaterialModal(title, Stream(material), pipelineGroupName, parentPipelineName, materials, scms, packageRepositories, pluginInfos, pipelineConfigSave, parentFlashMessage, false, readonly);
   }
 

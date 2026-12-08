@@ -44,7 +44,7 @@ export const MaterialsForTriggerWidget = {
       }
       return (
         <li class={self.activeClassForMaterial(name)}
-            onclick={vm.selectMaterial.bind(vm, name)}>
+          onclick={vm.selectMaterial.bind(vm, name)}>
           <span class="material-name">{material.name}</span>
           <span class="latest-revision">{material.revision.revision || "latest"}</span>
           {errorIcon}
@@ -69,9 +69,9 @@ export const MaterialsForTriggerWidget = {
         </ul>
 
         <div class="v-tab_container">
-            {m.fragment({key: `material-info-error-for-${materialThatShouldBeVisible.name}`}, [errorSection])}
-            <MaterialInfoWidget key={materialThatShouldBeVisible.name}
-                                material={materialThatShouldBeVisible}/>
+          {m.fragment({key: `material-info-error-for-${materialThatShouldBeVisible.name}`}, [errorSection])}
+          <MaterialInfoWidget key={materialThatShouldBeVisible.name}
+            material={materialThatShouldBeVisible}/>
         </div>
       </div>);
   }

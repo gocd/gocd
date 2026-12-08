@@ -103,7 +103,6 @@ export class EntryVM {
 
     this.isNs = () => !!namespace;
 
-    // tslint:disable-next-line only-arrow-functions
     this.name = function(v?: string): string {
       if (arguments.length) {
         if ("" !== v && !!namespace) {
@@ -113,10 +112,10 @@ export class EntryVM {
         }
       }
 
-      return !!namespace ? key().replace(ns, "") : key();
+      return namespace ? key().replace(ns, "") : key();
     };
 
-    ErrorsMixin.call(this, this);
+    mixInErrors(this, this);
   }
 
   valueAlreadyEncrypted(): boolean {
@@ -223,45 +222,45 @@ function plain(val: string) {
   return new EncryptedValue({ clearText: val });
 }
 
-class ErrorsMixin {
+interface ErrorsMixin {
   errors?: PropertyErrors;
   nameErrors: () => (string|undefined);
   valueErrors: () => (string|undefined);
-
-  constructor(vm: NamespacedStore) {
-    // Removes the namespace from the key in error messages.
-    // Only replaces the first occurence per message, which might (?) be the
-    // safest thing to do. That is merely a heuristic which may later change.
-    //
-    // This is only /somewhat/ reliable because namespaces are known values.
-    // However, as we are operating on user free-form input, we can't guarantee
-    // this transform will work all the time. E.g., a user could name a repo
-    // `userdef.foo` and have a property called `foo` which may or may not trip
-    // up this transform(), depending on order of occurence.
-    //
-    // It's the best we can do without server-side knowledge of namespaces,
-    // which do not exist. It's probably not worth the added complexity vs value.
-    const transform = (s: string) => s.replace(vm.key(), vm.name());
-
-    this.nameErrors = () => {
-      if (!this.errors || !this.errors.configuration_key) {
-        return;
-      }
-
-      const messages = this.errors.configuration_key;
-      return (vm.isNs() ? messages.map(transform) : messages).join(". ") + ".";
-    };
-
-    this.valueErrors = () => {
-      if (!this.errors || (!this.errors.configuration_value && !this.errors.encrypted_value)) {
-        return;
-      }
-
-      const messages = (this.errors.configuration_value || []).concat(this.errors.encrypted_value || []);
-      return (vm.isNs() ? messages.map(transform) : messages).join(". ") + ".";
-    };
-  }
 }
 
-// tslint:disable-next-line no-empty-interface
+/** Installs the {@link ErrorsMixin} error-message helpers onto `target` */
+function mixInErrors(target: ErrorsMixin, vm: NamespacedStore) {
+  // Removes the namespace from the key in error messages.
+  // Only replaces the first occurence per message, which might (?) be the
+  // safest thing to do. That is merely a heuristic which may later change.
+  //
+  // This is only /somewhat/ reliable because namespaces are known values.
+  // However, as we are operating on user free-form input, we can't guarantee
+  // this transform will work all the time. E.g., a user could name a repo
+  // `userdef.foo` and have a property called `foo` which may or may not trip
+  // up this transform(), depending on order of occurence.
+  //
+  // It's the best we can do without server-side knowledge of namespaces,
+  // which do not exist. It's probably not worth the added complexity vs value.
+  const transform = (s: string) => s.replace(vm.key(), vm.name());
+
+  target.nameErrors = () => {
+    if (!target.errors || !target.errors.configuration_key) {
+      return;
+    }
+
+    const messages = target.errors.configuration_key;
+    return (vm.isNs() ? messages.map(transform) : messages).join(". ") + ".";
+  };
+
+  target.valueErrors = () => {
+    if (!target.errors || (!target.errors.configuration_value && !target.errors.encrypted_value)) {
+      return;
+    }
+
+    const messages = (target.errors.configuration_value || []).concat(target.errors.encrypted_value || []);
+    return (vm.isNs() ? messages.map(transform) : messages).join(". ") + ".";
+  };
+}
+
 export interface EntryVM extends ErrorsMixin {}

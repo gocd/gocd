@@ -15,13 +15,13 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import {TemplateSummary} from "models/admin_templates/templates";
 import {headerMeta} from "models/current_user_permissions";
 import {PipelineStructure, PipelineWithOrigin} from "models/internal_pipeline_structure/pipeline_structure";
-import s from "underscore.string";
 import {Anchor, ScrollManager} from "views/components/anchor/anchor";
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import {Delete, Edit, IconGroup, Lock, View} from "views/components/icons";
@@ -77,7 +77,7 @@ class PipelineWidget extends MithrilViewComponent<PipelineWidgetAttrs> {
     if (!pipelineWithPermission.can_administer) {
       return `Cannot ${operation} pipeline '${pipelineWithPermission.name}' because you do do not have permission to edit it.`;
     } else {
-      return `${s.capitalize(operation)} pipeline '${pipelineWithPermission.name}'`;
+      return `${_.upperFirst(operation)} pipeline '${pipelineWithPermission.name}'`;
     }
   }
 

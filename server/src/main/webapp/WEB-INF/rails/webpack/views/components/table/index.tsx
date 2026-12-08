@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 import classNames from "classnames/bind";
+import * as s from "helpers/string-plus";
 import {MithrilComponent, MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
-import s from "underscore.string";
 import styles from "./index.scss";
 
 const classnames = classNames.bind(styles);
@@ -121,7 +121,7 @@ export class Table extends MithrilComponent<Attrs, State> {
     vnode.state.dragging          = vnode.state.dragged;
     e.dataTransfer!.effectAllowed = "move";
     e.dataTransfer!.setData("text/html", "");
-  }
+  };
 
   dragOver = (vnode: m.Vnode<Attrs, State>, e: DragEvent) => {
     e.preventDefault();
@@ -142,7 +142,7 @@ export class Table extends MithrilComponent<Attrs, State> {
     if (vnode.attrs.dragHandler) {
       vnode.attrs.dragHandler(updatedPositionWhileDragging, newPosition);
     }
-  }
+  };
 
   dragEnd = (vnode: m.Vnode<Attrs, State>) => {
     vnode.state.dragging = -1;
@@ -150,7 +150,7 @@ export class Table extends MithrilComponent<Attrs, State> {
       vnode.attrs.dragEnd();
     }
     m.redraw();
-  }
+  };
 
   view(vnode: m.Vnode<Attrs, State>) {
     let draggableColHeader: m.Child;

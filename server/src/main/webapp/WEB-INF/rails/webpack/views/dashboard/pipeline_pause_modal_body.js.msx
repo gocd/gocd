@@ -38,11 +38,11 @@ export const PipelinePauseModalBody = {
 
     return (<div>
       <f.input oninput={withAttr("value", pauseMessage)}
-               value={pauseMessage()}
-               label={[
-                 <span
-                   class="required">Specify a reason for pausing schedule on pipeline {vnode.attrs.pipelineName}</span>,
-               ]}
+        value={pauseMessage()}
+        label={[
+          <span
+            class="required">Specify a reason for pausing schedule on pipeline {vnode.attrs.pipelineName}</span>,
+        ]}
       />
     </div>);
   }

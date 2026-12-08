@@ -18,6 +18,7 @@ import {defineConfig, globalIgnores} from "eslint/config";
 import globals from "globals";
 import js from "@eslint/js";
 import {nonWebPackedLegacyConfig} from "./eslint-old.config.mjs";
+import {typescriptConfig} from "./eslint-typescript.config.mjs";
 import {webpackedConfig} from "./eslint-webpacked.config.mjs";
 
 const globalIgnoreConfig = globalIgnores([
@@ -35,8 +36,8 @@ const buildScriptingConfig = {
   files: ["*.{js,mjs,ts}"],
   ignores: [
     "app/**/*",     // Non-webpacked JS
-    "webpack/**/*", // Webpacked JS linted separately
-    "spec/**/*",    // Webpacked JS linted separately
+    "webpack/**/*", // Webpacked JS/TS linted separately
+    "spec/**/*",    // Webpacked JS/TS linted separately
   ],
   extends: [js.configs.recommended],
   languageOptions: {
@@ -53,5 +54,6 @@ export default defineConfig([
   globalIgnoreConfig,
   buildScriptingConfig,
   webpackedConfig,
+  typescriptConfig,
   nonWebPackedLegacyConfig
 ]);

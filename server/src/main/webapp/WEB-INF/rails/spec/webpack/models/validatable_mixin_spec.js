@@ -15,7 +15,7 @@
  */
 import Stream from "mithril/stream";
 import _ from "lodash";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {Validatable} from "models/mixins/validatable_mixin";
 import {Mixins} from "models/mixins/model_mixins";
 

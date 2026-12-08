@@ -151,8 +151,7 @@ describe("PipelineGroupsWidget", () => {
   });
 
   it("should render error msg if the the anchor element is not found", () => {
-    let scrollManager: ScrollManager;
-    scrollManager          = {
+    const scrollManager: ScrollManager          = {
       hasTarget: jasmine.createSpy().and.callFake(() => true),
       getTarget: jasmine.createSpy().and.callFake(() => "grp-test"),
       shouldScroll: jasmine.createSpy(),

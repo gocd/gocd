@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import {Job} from "models/pipeline_configs/job";
@@ -21,7 +22,6 @@ import {NameableSet} from "models/pipeline_configs/nameable_set";
 import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
 import {Stage} from "models/pipeline_configs/stage";
 import {TemplateConfig} from "models/pipeline_configs/template_config";
-import s from "underscore.string";
 import {CollapsibleTree} from "views/components/hierarchy/tree";
 import * as Icons from "views/components/icons";
 import {PipelineConfigRouteParams, RouteInfo} from "views/pages/clicky_pipeline_config/tab_handler";

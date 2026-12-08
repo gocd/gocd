@@ -27,5 +27,4 @@ export class LoginPageSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new LoginPageSPA();

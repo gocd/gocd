@@ -25,8 +25,8 @@ import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {ScrollManager} from "views/components/anchor/anchor";
 import * as collapsiblePanelStyles from "views/components/collapsible_panel/index.scss";
 import * as headerIconStyles from "views/components/header_icon/index.scss";
-import {ConfigReposWidget} from "views/pages/config_repos/config_repos_widget";
 import {ConfigRepoVM} from "views/pages/config_repos/config_repo_view_model";
+import {ConfigReposWidget} from "views/pages/config_repos/config_repos_widget";
 import styles from "views/pages/config_repos/index.scss";
 import {
   configRepoPluginInfo,
@@ -57,7 +57,7 @@ describe("ConfigReposWidget", () => {
     return {
       repo,
       results: {
-        // tslint:disable-next-line no-empty
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
         prime(f) {}, invalidate() {}, ready() { return false; },
         failureReason() { return void 0; }, failed() { return false; },
         contents() { return { children: [], name() { return ""; } }; }
@@ -65,7 +65,7 @@ describe("ConfigReposWidget", () => {
       showDeleteModal,
       showEditModal,
       reparseRepo: reparseRepoPromise,
-      // tslint:disable-next-line no-empty
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
       on(t, fn) {}, off(t) {}, reset() {}, notify(t) {}
     };
   }
@@ -471,8 +471,7 @@ describe("ConfigReposWidget", () => {
   });
 
   it('should render error msg when the anchor element is not present', () => {
-    let scrollManager: ScrollManager;
-    scrollManager = {
+    const scrollManager: ScrollManager = {
       hasTarget: jasmine.createSpy().and.callFake(() => true),
       getTarget: jasmine.createSpy().and.callFake(() => "cr-test"),
       shouldScroll: jasmine.createSpy(),

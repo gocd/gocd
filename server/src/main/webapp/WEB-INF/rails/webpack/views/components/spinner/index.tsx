@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import m from "mithril";
 
 import classNames from "classnames/bind";
 import {RestyleAttrs, RestyleViewComponent} from "jsx/mithril-component";
+import m from "mithril";
 import defaultStyles from "./index.scss";
 
 const classnames = classNames.bind(defaultStyles);

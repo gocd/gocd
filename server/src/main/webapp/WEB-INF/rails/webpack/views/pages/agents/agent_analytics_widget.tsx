@@ -22,8 +22,8 @@ import {AnalyticsInteractionManager} from "views/pages/analytics/analytics_inter
 import {AnalyticsModal} from "views/pages/analytics/analytics_modal";
 import style from "./index.scss";
 
-const PluginEndpointRequestHandler = require("rails-shared/plugin-endpoint-request-handler");
 const PluginEndpoint               = require("rails-shared/plugin-endpoint");
+const PluginEndpointRequestHandler = require("rails-shared/plugin-endpoint-request-handler");
 
 interface WidgetAttrs {
   agent: Agent;

@@ -18,7 +18,6 @@ import m, {_NoLifecycle} from "mithril";
 export abstract class MithrilComponent<Attrs = {}, State = {}> implements m.Component<Attrs, State> {
   // Required for type checking JSX attributes
   // @ts-ignore: unused
-  // tslint:disable-next-line
   private __tsx_attrs: Attrs & m.Lifecycle<Attrs, State> & { key?: string | number };
 
   // Copy of m.Component<A>.view required by TS
@@ -28,7 +27,6 @@ export abstract class MithrilComponent<Attrs = {}, State = {}> implements m.Comp
 export abstract class MithrilViewComponent<Attrs = {}> implements m.ClassComponent<Attrs> {
   // Required for type checking JSX attributes
   // @ts-ignore: unused
-  // tslint:disable-next-line
   private __tsx_attrs: Attrs & m.Lifecycle<Attrs, this> & { key?: string | number };
 
   // Copy of m.ClassComponent<A>.view required by TS

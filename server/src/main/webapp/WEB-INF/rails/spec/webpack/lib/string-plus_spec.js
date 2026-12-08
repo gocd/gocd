@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 
 describe("caseInsensitiveCompare()", () => {
   it("allows case insensitive sorting", () => {
@@ -67,5 +67,51 @@ describe("Should sanitize JSON", () => {
     /* eslint-enable camelcase */
 
     expect(JSON.parse(JSON.stringify(input, s.snakeCaser))).toEqual(expected);
+  });
+});
+
+describe("isBlank()", () => {
+  it("treats null, undefined and whitespace-only values as blank", () => {
+    [undefined, null, "", " ", " \t\n\r 　﻿", []].forEach((v) => expect(s.isBlank(v)).withContext(JSON.stringify(v)).toBe(true));
+  });
+
+  it("treats anything else as non-blank", () => {
+    ["x", "  x  ", "​", 0, false].forEach((v) => expect(s.isBlank(v)).withContext(JSON.stringify(v)).toBe(false));
+  });
+});
+
+describe("defaultToIfBlank()", () => {
+  it("returns the default only for blank values", () => {
+    expect(s.defaultToIfBlank("  ", "default")).toBe("default");
+    expect(s.defaultToIfBlank(undefined, [])).toEqual([]);
+    expect(s.defaultToIfBlank("value", "default")).toBe("value");
+    expect(s.defaultToIfBlank(false, true)).toBe(false);
+  });
+});
+
+describe("slugify()", () => {
+  it("creates lower-case hyphenated slugs", () => {
+    expect(s.slugify("Pipeline Groups")).toBe("pipeline-groups");
+    expect(s.slugify("  UAT-env_v1.2  ")).toBe("uat-env-v1-2");
+    expect(s.slugify("Can't connect: timeout!")).toBe("can-t-connect-timeout");
+    expect(s.slugify("café déjà")).toBe("cafe-deja");
+  });
+
+  it("does not split words on digits or capitals", () => {
+    expect(s.slugify("build2Deploy")).toBe("build2deploy");
+    expect(s.slugify("Link to login using GitHub OAuth")).toBe("link-to-login-using-github-oauth");
+  });
+});
+
+describe("humanize()", () => {
+  it("converts identifiers to labels", () => {
+    expect(s.humanize("pipelineName")).toBe("Pipeline name");
+    expect(s.humanize("pipeline_name")).toBe("Pipeline name");
+    expect(s.humanize("materialUrl")).toBe("Material url");
+  });
+
+  it("drops id suffixes", () => {
+    ["pluginId", "PluginID", "plugin_id"].forEach((v) => expect(s.humanize(v)).withContext(v).toBe("Plugin"));
+    expect(s.humanize("id")).toBe("Id");
   });
 });

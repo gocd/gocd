@@ -33,9 +33,9 @@ const GroupHeading = {
 
     return <div class="dashboard-group_title">
       <f.link disabled={!vm.canAdminister} href={paths.show} class="dashboard-group_name"
-              aria-label={vm.label()}>{vm.name || "Pipelines not in any Environment"}</f.link>
+        aria-label={vm.label()}>{vm.name || "Pipelines not in any Environment"}</f.link>
       {vm.name && <f.link class="edit_config dashboard-group_edit-config" disabled={!vm.canAdminister} href={paths.edit}
-                          tooltipText={vm.tooltipForEdit()} title={vm.titleForEdit()} aria-label={vm.ariaLabelForEdit()}/>}
+        tooltipText={vm.tooltipForEdit()} title={vm.titleForEdit()} aria-label={vm.ariaLabelForEdit()}/>}
       {vnode.attrs.showPrompt ? [<BehaviorPrompt
         promptText="Create your first pipeline"
         key="addPipeline"
@@ -58,17 +58,17 @@ class Dropdown {
     const paths = vm.routes();
 
     return <Buttons.SimpleDropdown
-        show={this.show}
-        classes={["new-pipeline-button"]}
-        aria-label={vm.ariaLabelForNewPipeline()}
-        title={vm.titleForNewPipeline()}
-        disabled={!vm.canAdminister}
-        text="New Pipeline">
-        <ul class="new-pipeline-items">
-          <li class="new-pipeline-item"><a href={paths.new}>Use Pipeline Wizard</a></li>
-          <li class="new-pipeline-item"><a href={paths.asCode}>Use Pipelines as Code</a></li>
-        </ul>
-      </Buttons.SimpleDropdown>;
+      show={this.show}
+      classes={["new-pipeline-button"]}
+      aria-label={vm.ariaLabelForNewPipeline()}
+      title={vm.titleForNewPipeline()}
+      disabled={!vm.canAdminister}
+      text="New Pipeline">
+      <ul class="new-pipeline-items">
+        <li class="new-pipeline-item"><a href={paths.new}>Use Pipeline Wizard</a></li>
+        <li class="new-pipeline-item"><a href={paths.asCode}>Use Pipelines as Code</a></li>
+      </ul>
+    </Buttons.SimpleDropdown>;
   }
 }
 
@@ -98,8 +98,8 @@ export const DashboardGroupsWidget = {
     delete sharedArgs.testDrive;
 
     return _.map(groups, (group, i) => <Group vm={group}
-                                                       invalidateEtag={vnode.attrs.invalidateEtag}
-                                                       showPrompt={testDrive && 0 === i}
-                                                       {...sharedArgs} />);
+      invalidateEtag={vnode.attrs.invalidateEtag}
+      showPrompt={testDrive && 0 === i}
+      {...sharedArgs} />);
   }
 };

@@ -16,12 +16,12 @@
 
 import classNames from "classnames/bind";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {PipelineRunInfo, Stage, StageConfigs} from "models/pipeline_activity/pipeline_activity";
-import s from "underscore.string";
 import * as Icons from "views/components/icons";
 import {StageOverview} from "../../dashboard/stage_overview";
 import {BuildCauseWidget} from "./build_cause_widget";

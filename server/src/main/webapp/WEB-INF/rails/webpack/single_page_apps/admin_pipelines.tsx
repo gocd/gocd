@@ -27,5 +27,4 @@ export class AdminPipelinesSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new AdminPipelinesSPA();

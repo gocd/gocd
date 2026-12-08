@@ -27,5 +27,4 @@ export class PluggableScmsSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new PluggableScmsSPA();

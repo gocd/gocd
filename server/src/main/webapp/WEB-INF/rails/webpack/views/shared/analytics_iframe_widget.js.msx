@@ -70,9 +70,9 @@ export const AnalyticsiFrameWidget = function () {
       <div class="loading-overlay">
         <span class="page-spinner"></span>
         <span class="loading-message">
-            <span class="loading-sub">Loading Analytics</span>
-            <span class="analytics-title">{vnode.attrs.title}</span>
-          </span>
+          <span class="loading-sub">Loading Analytics</span>
+          <span class="analytics-title">{vnode.attrs.title}</span>
+        </span>
       </div>
       <iframe sandbox="allow-scripts" {...attrs}/>
     </div>;

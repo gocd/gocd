@@ -27,14 +27,14 @@ const PipelineModificationWidget = (modification) => {
   const pipelineCounter      = modification.revision.split('/')[1];
 
   return (<div class="modifications">
-      <div class="item modified_by">
-        <a href={modification.stageDetailsUrl}>{modification.revision}</a>
-      </div>
-      <span class="item comment">
-        VSM: <a href={`/go/pipelines/value_stream_map/${pipelineName}/${pipelineCounter}`}>{modification.pipelineLabel}</a>
-      </span>
-      <div class="item modified-time" title={modifiedAtServerTime}>{modifiedAtLocalTime}</div>
+    <div class="item modified_by">
+      <a href={modification.stageDetailsUrl}>{modification.revision}</a>
     </div>
+    <span class="item comment">
+      VSM: <a href={`/go/pipelines/value_stream_map/${pipelineName}/${pipelineCounter}`}>{modification.pipelineLabel}</a>
+    </span>
+    <div class="item modified-time" title={modifiedAtServerTime}>{modifiedAtLocalTime}</div>
+  </div>
   );
 };
 

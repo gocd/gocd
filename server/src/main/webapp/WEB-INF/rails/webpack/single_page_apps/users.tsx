@@ -23,5 +23,4 @@ export class UsersSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new UsersSPA();

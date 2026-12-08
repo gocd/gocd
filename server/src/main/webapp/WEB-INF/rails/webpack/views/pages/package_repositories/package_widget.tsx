@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 import {MithrilViewComponent} from "jsx/mithril-component";
+import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Package} from "models/package_repositories/package_repositories";
-import s from "underscore.string";
 import {Anchor, ScrollManager} from "views/components/anchor/anchor";
 import {CollapsiblePanel} from "views/components/collapsible_panel";
 import {Clone, Delete, Edit, IconGroup, Usage} from "views/components/icons";
@@ -105,6 +105,6 @@ export class PackageWidget extends MithrilViewComponent<Attrs> {
     if (disabled && (operation === "edit" || operation === "clone")) {
       return "Plugin not found!";
     }
-    return `${s.capitalize(operation)} package '${pkgName}'`;
+    return `${_.upperFirst(operation)} package '${pkgName}'`;
   }
 }

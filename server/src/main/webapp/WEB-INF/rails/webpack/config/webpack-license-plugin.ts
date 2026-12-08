@@ -21,7 +21,6 @@ import licenseChecker from "license-checker";
 import _ from "lodash";
 import fs from "node:fs";
 import path from "node:path";
-import s from "underscore.string";
 import upath from "upath";
 import webpack from "webpack";
 
@@ -39,8 +38,8 @@ export class LicensePlugins {
   private perform(compiler: webpack.Compiler) {
     return (err: Error, licenseData: licenseChecker.ModuleInfos) => {
       if (err) {
-        console.error("Found error"); // tslint:disable-line:no-console
-        console.error(err); // tslint:disable-line:no-console
+        console.error("Found error"); // eslint-disable-line no-console
+        console.error(err); // eslint-disable-line no-console
         process.exit(1);
       }
 
@@ -49,7 +48,7 @@ export class LicensePlugins {
         compilation.chunks.forEach((chunk) => {
           chunk.getModules().forEach((chunkModule: any) => {
             const resourceName = chunkModule.resource || (chunkModule.rootModule && chunkModule.rootModule.resource);
-            if (s.include(resourceName, "node_modules")) {
+            if (resourceName?.includes("node_modules")) { // runtime/generated modules have no resource
               filenames.push(resourceName);
             }
           });
@@ -101,7 +100,7 @@ export class LicensePlugins {
                                      ]
                                    };
                                  } else {
-                                   console.error(`Unable to find license data for ${moduleName}`); // tslint:disable-line:no-console
+                                   console.error(`Unable to find license data for ${moduleName}`); // eslint-disable-line no-console
                                    process.exit(1);
                                  }
                                  return accumulator;

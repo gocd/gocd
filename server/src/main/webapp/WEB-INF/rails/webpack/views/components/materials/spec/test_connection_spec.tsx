@@ -125,7 +125,7 @@ describe("Materials: TestConnection", () => {
       const request = jasmine.Ajax.requests.mostRecent();
       expect(request.url).toEqual(`${baseUrl}=${testPipelineGroup}&pipeline_name=${testPipelineName}`);
       const data = request.data();
-      expect(Object.keys(data)).toEqual(['attributes', 'type']);
+      expect(Object.keys(data)).toEqual(jasmine.arrayWithExactContents(['attributes', 'type']));
     });
   });
 

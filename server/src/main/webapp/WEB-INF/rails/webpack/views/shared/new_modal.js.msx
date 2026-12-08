@@ -83,22 +83,22 @@ export const Modal = function (options) {
       const buttons    = _.map(_.isFunction(options.buttons) ? options.buttons() : options.buttons, (button) => {
         return (
           <f.button disabled={button.disabled ? button.disabled() : false}
-                    onclick={button.onclick}
-                    class={button.class}>{button.text}</f.button>
+            onclick={button.onclick}
+            class={button.class}>{button.text}</f.button>
         );
       });
       const buttonHtml = (<f.row class="modal-buttons" collapse> {buttons} </f.row>);
       return (
         <div class="reveal-overlay" style={{display: 'block'}} onkeydown={vnode.state.handleEnterKey}>
           <div class={`reveal ${options.size ? options.size : ''}`}
-               style={{display: 'block'}}>
+            style={{display: 'block'}}>
 
             <div class="modal-header">
               <h5 class="modal-title">{options.title}</h5>
               <button class="close-button"
-                      aria-label="Close modal"
-                      type="button"
-                      onclick={vnode.state.close.bind(vnode, options.onclose, self.destroy)}>
+                aria-label="Close modal"
+                type="button"
+                onclick={vnode.state.close.bind(vnode, options.onclose, self.destroy)}>
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>

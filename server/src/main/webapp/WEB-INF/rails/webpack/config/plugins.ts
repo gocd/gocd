@@ -32,7 +32,7 @@ const jasmineCore = require("jasmine-core");
 export function plugins(configOptions: ConfigOptions): WebpackPluginInstance[] {
   const plugins: WebpackPluginInstance[] = [
     new ESLintPlugin({
-      extensions: ["js", "msx"],
+      extensions: ["js", "msx", "ts", "tsx"],
       exclude: ["node_modules", "webpack/gen"],
       failOnWarning: !configOptions.watch,
       failOnError: !configOptions.watch,

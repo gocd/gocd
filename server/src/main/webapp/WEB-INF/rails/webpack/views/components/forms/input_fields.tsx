@@ -15,11 +15,11 @@
  */
 import classnames from "classnames";
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {RestyleAttrs, RestyleViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import {TriStateCheckbox} from "models/tri_state_checkbox";
-import s from "underscore.string";
 import {v4 as uuid} from 'uuid';
 import * as Buttons from "views/components/buttons";
 import {OnClickHandler} from "views/components/buttons";
@@ -92,7 +92,6 @@ interface BindingsAttr<T> {
   property: (newValue?: T) => T | undefined;
 }
 
-// tslint:disable-next-line:no-empty-interface
 export interface BaseAttrs<T> extends DataTestIdAttr, HelpTextAttr, ErrorTextAttr, LabelAttr, BindingsAttr<T>, ReadonlyAttr, RestyleAttrs<Styles> {
 }
 
@@ -321,7 +320,7 @@ function defaultAttributes<T, V>(attrs: BaseAttrs<T> & V,
     "readonly":     !!(attrs.readonly),
     "disabled":     !!(attrs.readonly),
     "required":     !!required,
-    "id":           id,
+    id,
     "data-test-id": `form-field-input-${labelToId(attrs.label)}`
   };
 
@@ -801,7 +800,6 @@ interface ButtonName {
   name?: string;
 }
 
-// tslint:disable-next-line:no-empty-interface
 interface TextFieldWithButtonAttrs extends PlaceholderAttr, OnClickHandler, BindingsAttr<string>, ReadonlyAttr, DataTestIdAttr, ButtonDisableReason, ButtonName, SizeAttr, RestyleAttrs<Styles> {
 }
 

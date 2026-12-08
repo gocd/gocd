@@ -65,7 +65,7 @@ export class BuilderForm extends MithrilComponent<Attrs> {
             vnode.attrs.onContentChange(hash !== this.hash());
             this.hash(hash);
           }
-        }).catch((err) => console.warn(err)); // tslint:disable-line no-console
+        }).catch((err) => console.warn(err)); // eslint-disable-line no-console
     });
   }
 

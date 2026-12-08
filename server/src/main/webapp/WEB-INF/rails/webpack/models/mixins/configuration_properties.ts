@@ -57,15 +57,29 @@ export class PropertyNamesValidator extends Validator {
 }
 
 export class ConfigurationProperties {
-  readonly knownProps = basicAccessor<PropertyLike[]>([]);
-  readonly userProps = basicAccessor<PropertyLike[]>([]);
-  readonly propertyErrors = basicAccessor<ErrorIndex[]>([]);
-
-  private readonly allowUserDef: boolean;
+  // Initialized by mixInto(), so that the state can be installed on classes mixing this in
+  declare readonly knownProps: Accessor<PropertyLike[]>;
+  declare readonly userProps: Accessor<PropertyLike[]>;
+  declare readonly propertyErrors: Accessor<ErrorIndex[]>;
+  private declare readonly allowUserDef: boolean;
 
   constructor(allowUserDef: boolean = false) {
-    this.allowUserDef = allowUserDef;
-    this.configuration = serializing(this.configuration, this);
+    ConfigurationProperties.mixInto(this, allowUserDef);
+  }
+
+  /**
+   * Initializes the instance state on a target that mixes in this class via `applyMixins()` rather than
+   * extending it. Call it from the target's constructor (ES classes cannot be invoked as functions, so
+   * `ConfigurationProperties.call(this)` does not work).
+   */
+  static mixInto(target: ConfigurationProperties, allowUserDef: boolean = false) {
+    Object.assign(target, {
+      knownProps: basicAccessor<PropertyLike[]>([]),
+      userProps: basicAccessor<PropertyLike[]>([]),
+      propertyErrors: basicAccessor<ErrorIndex[]>([]),
+      allowUserDef,
+      configuration: serializing(target.configuration, target),
+    });
   }
 
   configuration(configs?: PropertyLike[]): PropertyLike[] {
@@ -98,13 +112,12 @@ export class ConfigurationProperties {
     const set = (key: string, value: string) => {
       let current;
       // remove all matching keys, in case the key is not unique
-      while (current = get(key)) { // tslint:disable-line no-conditional-assignment
+      while (current = get(key)) { // eslint-disable-line no-cond-assign
         this.knownProps().splice(this.knownProps().indexOf(current), 1);
       }
       this.knownProps().unshift({ key, value });
     };
 
-    // tslint:disable-next-line only-arrow-functions
     return function (v?: string): string {
       if (arguments.length) {
         set(key, v!);

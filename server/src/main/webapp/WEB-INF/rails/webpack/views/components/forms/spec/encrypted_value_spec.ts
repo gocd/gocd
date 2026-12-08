@@ -46,7 +46,7 @@ describe("EncryptedValue", () => {
 
   it("should not initialize with cleartext and cipher text", () => {
     expect(() => {
-      // tslint:disable:no-unused-expression
+
       new EncryptedValue({cipherText: "c!ph3rt3xt", clearText: "password"});
     }).toThrowError("You cannot initialize an encrypted value with both clear text and cipher text!");
   });

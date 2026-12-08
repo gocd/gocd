@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import * as s from "helpers/string-plus";
 import _ from "lodash";
+import {ErrorMessages} from "models/mixins/error_messages";
 import {Errors} from "models/mixins/errors";
 import {BaseErrorsConsumer, ErrorsConsumer} from "models/mixins/errors_consumer";
-import {ErrorMessages} from "models/mixins/error_messages";
-import {applyMixins} from "models/mixins/mixins";
-import s from "underscore.string";
 
 export interface ValidatorOptions {
   message?: string;
@@ -237,6 +236,17 @@ export class ValidatableMixin extends BaseErrorsConsumer implements Validatable,
   private __attrToValidators: any            = {};
   private __associationsToValidate: string[] = [];
 
+  /**
+   * Initializes the instance state on a target that mixes in this class via `applyMixins()` rather than
+   * extending it (e.g. an Array subclass). Call it from the target's constructor (ES classes cannot be
+   * invoked as functions, so `ValidatableMixin.call(this)` does not work).
+   */
+  static mixInto(target: ValidatableMixin) {
+    // Copying the fields of a fresh instance is safe as long as the class hierarchy's field initializers
+    // and constructors do not close over `this`.
+    Object.assign(target, new ValidatableMixin());
+  }
+
   clearErrors(attr?: string) {
     return attr ? this.errors().clear(attr) : this.errors().clear();
   }
@@ -343,7 +353,3 @@ export class ValidatableMixin extends BaseErrorsConsumer implements Validatable,
     this.__associationsToValidate.push(association);
   }
 }
-
-// Without this, classes that do mix in rather than extend this class will not
-// get the ErrorsConsumer methods, and typescript won't catch it.
-applyMixins(ValidatableMixin, BaseErrorsConsumer);

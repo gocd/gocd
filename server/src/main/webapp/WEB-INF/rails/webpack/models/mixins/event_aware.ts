@@ -26,11 +26,22 @@ export interface EventAware {
 
 /** Provides message-passing capabilities to instances. Use as a mixin or base class. */
 export class EventAware {
-  // Forming a closure here means there's never a need to `Function.bind()` for
-  // `on()`, `notify()`, etc. It also means the internal event map will never get
-  // serialized and is truly private.
   constructor(handlers: Map<string, fn[]> = new Map()) {
-    this.on = (type: string, fn: fn) => {
+    EventAware.mixInto(this, handlers);
+  }
+
+  /**
+   * Installs the EventAware methods onto an existing object, for classes that cannot extend EventAware.
+   * Call it from the target's constructor (ES classes cannot be invoked as functions, so `EventAware.call(this)`
+   * does not work), and declare `interface Target extends EventAware {}` for typing.
+   */
+  static mixInto<T extends object>(target: T, handlers: Map<string, fn[]> = new Map()): T & EventAware {
+    const self = target as T & EventAware;
+
+    // Forming a closure here means there's never a need to `Function.bind()` for
+    // `on()`, `notify()`, etc. It also means the internal event map will never get
+    // serialized and is truly private.
+    self.on = (type: string, fn: fn) => {
       if ("function" !== typeof fn) { throw new Error("Not registering a non-function"); }
 
       const fns: fn[] = handlers.get(type) || [];
@@ -38,13 +49,13 @@ export class EventAware {
       handlers.set(type, fns);
     };
 
-    this.notify = (type: string, ...data: any[]) => {
+    self.notify = (type: string, ...data: any[]) => {
       for (const fn of (handlers.get(type) || [])) {
         fn(...data);
       }
     };
 
-    this.off = (type: string, fn?: fn) => {
+    self.off = (type: string, fn?: fn) => {
       if (!fn) {
         handlers.delete(type);
         return;
@@ -61,8 +72,10 @@ export class EventAware {
       }
     };
 
-    this.reset = () => {
+    self.reset = () => {
       handlers.clear();
     };
+
+    return self;
   }
 }

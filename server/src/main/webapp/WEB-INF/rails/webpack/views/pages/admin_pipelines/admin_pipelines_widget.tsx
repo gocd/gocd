@@ -15,12 +15,12 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {PipelineGroup, PipelineGroups, PipelineWithOrigin} from "models/internal_pipeline_structure/pipeline_structure";
-import s from "underscore.string";
 import {Anchor, ScrollManager} from "views/components/anchor/anchor";
 import {ButtonIcon, Primary} from "views/components/buttons";
 import {FlashMessage, MessageType} from "views/components/flash_message";
@@ -90,7 +90,7 @@ class PipelineWidget extends MithrilViewComponent<PipelineWidgetAttrs> {
       }
     }
 
-    return `${s.capitalize(operation)} pipeline '${pipeline.name()}'`;
+    return `${_.upperFirst(operation)} pipeline '${pipeline.name()}'`;
   }
 
   private static messageForMove(pipeline: PipelineWithOrigin, canMovePipeline: boolean) {

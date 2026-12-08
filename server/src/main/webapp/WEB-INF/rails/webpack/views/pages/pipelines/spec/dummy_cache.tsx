@@ -21,7 +21,7 @@ export class DummyCache implements SuggestionCache {
     return true;
   }
 
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   prime(onSuccess: () => void, onError?: () => void) {
   }
 
@@ -45,7 +45,7 @@ export class DummyCache implements SuggestionCache {
     return false;
   }
 
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {
   }
 }

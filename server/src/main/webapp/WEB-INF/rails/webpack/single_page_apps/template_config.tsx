@@ -47,5 +47,4 @@ export class TemplateConfigSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new TemplateConfigSPA();

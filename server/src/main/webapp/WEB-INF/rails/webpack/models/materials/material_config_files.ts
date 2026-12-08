@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
+import * as s from "helpers/string-plus";
 import _ from "lodash";
 import Stream from "mithril/stream";
-import s from "underscore.string";
 
 export interface MaterialConfigFilesJSON {
   plugins: ConfigFileListJSON[];

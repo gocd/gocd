@@ -68,7 +68,6 @@ tasks.register('newSPA') {
             }
           }
 
-          //tslint:disable-next-line
           new ${entityName}SPA();
         """
       out.println(javaOrJavaScriptLicenseHeader + contents.stripIndent().trim() + "\n")

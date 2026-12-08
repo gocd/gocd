@@ -40,8 +40,7 @@ describe('AdminTemplatesSpecs', () => {
   });
 
   it('should render error msg if the element specified in scroll manager does not exist', () => {
-    let sm: ScrollManager;
-    sm = {
+    const sm: ScrollManager = {
       hasTarget:    jasmine.createSpy().and.callFake(() => true),
       getTarget:    jasmine.createSpy().and.callFake(() => "template1"),
       shouldScroll: jasmine.createSpy(),

@@ -66,12 +66,14 @@ export class TimelineModal extends Modal {
     const hasNextPage     = this.history().nextLink !== undefined;
     const onPreviousClick = (e: MouseEvent) => {
       e.stopPropagation();
+      e.preventDefault(); // don't follow the `#` href
       if (hasPreviousPage) {
         this.fetchHistory(this.history().previousLink);
       }
     };
     const onNextClick     = (e: MouseEvent) => {
       e.stopPropagation();
+      e.preventDefault(); // don't follow the `#` href
       if (hasNextPage) {
         this.fetchHistory(this.history().nextLink);
       }

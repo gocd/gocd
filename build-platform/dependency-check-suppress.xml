@@ -416,7 +416,7 @@
     <cve>CVE-2026-18659</cve>
     <cve>CVE-2026-18662</cve>
   </suppress>
-  <suppress until="2026-12-10">
+  <suppress until="2027-01-10">
     <notes><![CDATA[
     GoCD may be vulnerable to this DoS error, if websockets are enabled, but there is nothing we can do right now, prior to Jetty
     12 upgrade in https://github.com/gocd/gocd/pull/14624 . Users concerned are advised to disable use of Websockets

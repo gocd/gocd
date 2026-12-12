@@ -120,7 +120,7 @@ def libraries = [
   jcommander          : 'org.jcommander:jcommander:3.0',
   jdom                : 'org.jdom:jdom2:2.0.6.1',
   jetty               : 'org.eclipse.jetty:jetty-server:10.0.26',
-  jgit                : 'org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r',
+  jgit                : 'org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r',
   jolt                : 'com.bazaarvoice.jolt:jolt-core:0.1.8',
   jruby               : 'org.jruby:jruby:9.4.16.1',
   jrubyRack           : 'com.github.gocd-contrib:jruby-rack:1.3.0.15',

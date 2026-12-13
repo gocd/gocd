@@ -128,7 +128,8 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
     private String etagFor(ConfigRepoWithResult entity) {
         return digestMany(
                 entityHashingService.hashForEntity(entity.repo()),
-                entityHashingService.hashForEntity(entity.result())
+                entityHashingService.hashForEntity(entity.result()),
+                String.valueOf(entity.isMaterialUpdateInProgress())
         );
     }
 

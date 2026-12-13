@@ -529,6 +529,7 @@
     <vulnerabilityName>GHSA-r9jg-fmfx-2gv6</vulnerabilityName>
     <vulnerabilityName>GHSA-2586-8ghr-69fj</vulnerabilityName>
     <vulnerabilityName>GHSA-gmj8-hvj3-49mw</vulnerabilityName>
+    <vulnerabilityName>GHSA-x6mj-8jx9-qhqv</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[

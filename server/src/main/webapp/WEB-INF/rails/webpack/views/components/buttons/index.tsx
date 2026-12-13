@@ -117,6 +117,8 @@ abstract class Button extends RestyleViewComponent<Styles, Attrs> {
         vnode.attrs.ajaxOperation!(e).finally(() => {
           this.ajaxOperationMonitor(OperationState.DONE);
           this.forceSpinner = false;
+          // The operation may complete outside of Mithril's auto-redraw (e.g. a non-Mithril request, or rejecting early)
+          m.redraw();
         });
       };
     }

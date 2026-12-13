@@ -37,7 +37,7 @@ import java.time.Duration
 
 plugins {
   id 'base'
-  id 'org.owasp.dependencycheck' version '13.0.0'
+  id 'org.owasp.dependencycheck' version '13.1.0'
   id 'com.autonomousapps.dependency-analysis' version '3.21.0'
 }
 
@@ -676,19 +676,18 @@ dependencyCheck {
   skipConfigurations = ['dependencyAnalysisKotlinMetadataClasspath']
 
   nvd.datafeedUrl = 'https://nexus.gocd.io/repository/nvd-data-feeds-proxy/nvdcve-{0}.json.gz'
-  
-  analyzers.ossIndex.password = System.getenv("OSS_INDEX_API_TOKEN") ?: ""
-  analyzers.ossIndex.validForHours = 24 * 2 // save credits by checking only every 2 days
-  analyzers.centralEnabled = true // Allow for matching jar dependencies which sit inside jruby gems etc
 
-  analyzers.assemblyEnabled = false // Avoid dotnet false positives
-  analyzers.retirejs.filterNonVulnerable = true // Reduces effort/memory processing retirejs results
-  analyzers.nodeAudit.skipDevDependencies = true // Reduce lower priority noise
-}
+  analyzers {
+    ossIndex {
+      password = System.getenv("OSS_INDEX_API_TOKEN") ?: ""
+      validForHours = 24 * 2 // save credits by checking only every 2 days
+    }
 
-// Temporary workaround until ODC 13.0.1: https://github.com/dependency-check/dependency-check-gradle/issues/517
-tasks.withType(org.owasp.dependencycheck.gradle.tasks.ConfiguredTask).configureEach {
-  data.directory = layout.buildDirectory.dir("dependency-check-data").get().asFile.path
+    centralEnabled = true // Allow for matching jar dependencies which sit inside jruby gems etc
+    assemblyEnabled = false // Avoid dotnet false positives
+    retirejs.filterNonVulnerable = true // Reduces effort/memory processing retirejs results
+    nodeAudit.skipDevDependencies = true // Reduce lower priority noise
+  }
 }
 
 dependencyCheckAggregate {

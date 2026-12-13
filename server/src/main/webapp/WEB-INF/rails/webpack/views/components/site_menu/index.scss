@@ -53,10 +53,11 @@
 
 .site-nav_item {
   line-height: 40px;
-  height: 40px;
   position: relative;
 
+  // Only fixed height in the horizontal layout; on mobile the sub-navigation is listed inline below its item
   @media (min-width: $screen-md) {
+    height: 40px;
     padding: 0 7px;
   }
 

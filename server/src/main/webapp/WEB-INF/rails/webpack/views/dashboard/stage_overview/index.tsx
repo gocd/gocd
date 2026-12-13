@@ -50,7 +50,21 @@ export interface Attrs {
   stageOverviewVM: Stream<StageOverviewViewModel | undefined>;
 }
 
+// default left offset of the arrow pointing at the stage; must match the stylesheet
+const ARROW_LEFT = 12;
+
 export class StageOverview extends MithrilComponent<Attrs, State> {
+  /**
+   * How far to move the overview left so it fits within the viewport, without ever pushing it past the viewport's left
+   * edge (which would crop it, since the page cannot scroll left). If the viewport is too narrow for the overview's fixed
+   * width, it instead overflows to the right, temporarily widening the page's scrollable area without reflowing it.
+   */
+  static leftShiftToFit(rect: { left: number, right: number }, viewportWidth: number, gutter = 10): number {
+    const overflowOnRight = rect.right - (viewportWidth - gutter);
+    const roomOnLeft      = rect.left - gutter;
+    return Math.max(0, Math.min(overflowOnRight, roomOnLeft));
+  }
+
   oninit(vnode: m.Vnode<Attrs, State>) {
     vnode.state.status = Stream(vnode.attrs.stageInstanceFromDashboard.status.toLowerCase());
     vnode.state.userSelectedStageCounter = Stream<string | number>(vnode.attrs.stageCounter);
@@ -86,8 +100,6 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
     } else if (vnode.attrs.isDisplayedOnVSMPage) {
       classNames = `${classNames} ${styles.vsmClass}`;
       classNames = `${classNames} ${styles.pipelineActivityAlignRight}`;
-    } else if (shouldAlignLeft) {
-      classNames = `${classNames} ${styles.alignLeft}`;
     }
 
     // @ts-ignore
@@ -142,13 +154,15 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       stagesWidth = stagesWidth + 44.5;
     });
 
-    // 563 is the initial right alignment
-    const leftAlign = shouldAlignLeft ? -(563 - (stagesWidth + stageTriggerWidth)) : (stagesWidth + stageTriggerWidth);
+    // horizontal alignment: start with the arrow pointing at the stage, then shift left only as much as needed to fit
+    const naturalLeft = stagesWidth + stageTriggerWidth;
+    const dom         = (vnode as m.VnodeDOM<Attrs, State>).dom as HTMLElement;
+    dom.style.left    = `${naturalLeft}px`;
 
-    // horizontal alignment
-    // 10px is the initial margin left and each stage bar is of 45px in width (including margin)
-    // @ts-ignore
-    vnode.dom.style.left = `${leftAlign}px`;
+    const shift = StageOverview.leftShiftToFit(dom.getBoundingClientRect(), document.documentElement.clientWidth);
+    dom.style.left = `${naturalLeft - shift}px`;
+    // keep the arrow pointing at the stage
+    dom.style.setProperty("--stage-overview-arrow-left", `${ARROW_LEFT + shift}px`);
   }
 
   onupdate(vnode: m.VnodeDOM<Attrs, State>): any {

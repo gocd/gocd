@@ -50,6 +50,19 @@ describe("Stage Overview Widget", () => {
     expect(helper.byTestId('stage-overview-container-spinner')).not.toBeInDOM();
   });
 
+  describe("horizontal positioning", () => {
+    it("should keep the rendered overview on screen from the left, with the arrow following the shift", () => {
+      const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
+      mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel);
+
+      const overview = helper.byTestId('stage-overview-container');
+      const shift    = 10 - parseFloat(overview.style.left); // natural left offset is 10px with no preceding stages
+
+      expect(overview.getBoundingClientRect().left).not.toBeLessThan(0);
+      expect(overview.style.getPropertyValue("--stage-overview-arrow-left")).toBe(`${12 + shift}px`);
+    });
+  });
+
   function mount(pipelineName: string, pipelineCounter: string | number, stageName: string, stageCounter: number | string, stageOverviewViewModel: StageOverviewViewModel | undefined) {
 
     helper.mount(() => {
@@ -71,4 +84,19 @@ describe("Stage Overview Widget", () => {
     });
   }
 
+});
+
+describe("Stage Overview horizontal positioning", () => {
+  it("should not shift when it fits within the viewport", () => {
+    expect(StageOverview.leftShiftToFit({left: 100, right: 920}, 1200)).toBe(0);
+  });
+
+  it("should shift left only as much as needed to fit within the viewport", () => {
+    expect(StageOverview.leftShiftToFit({left: 300, right: 1120}, 1000)).toBe(130);
+  });
+
+  it("should never shift past the left edge of the viewport, overflowing to the right instead", () => {
+    expect(StageOverview.leftShiftToFit({left: 150, right: 970}, 768)).toBe(140);
+    expect(StageOverview.leftShiftToFit({left: 5, right: 825}, 768)).toBe(0);
+  });
 });

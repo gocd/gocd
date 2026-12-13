@@ -524,6 +524,11 @@
     <cve>CVE-2026-126076</cve>
     <cve>CVE-2026-126077</cve>
     <cve>CVE-2026-126081</cve>
+    <vulnerabilityName>GHSA-wm3x-v3qw-4jh3</vulnerabilityName>
+    <vulnerabilityName>GHSA-rwvh-fw6r-pwvp</vulnerabilityName>
+    <vulnerabilityName>GHSA-r9jg-fmfx-2gv6</vulnerabilityName>
+    <vulnerabilityName>GHSA-2586-8ghr-69fj</vulnerabilityName>
+    <vulnerabilityName>GHSA-gmj8-hvj3-49mw</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -532,6 +537,10 @@
     <packageUrl regex="true">^pkg:gem/actionview@.*$</packageUrl>
     <cve>CVE-2026-126078</cve>
     <cve>CVE-2026-126079</cve>
+    <vulnerabilityName>GHSA-2p2f-4rq4-gjwc</vulnerabilityName>
+    <vulnerabilityName>GHSA-rq8q-p985-fjq7</vulnerabilityName>
+    <vulnerabilityName>GHSA-v6rj-xm57-3p59</vulnerabilityName>
+    <vulnerabilityName>GHSA-68p9-83h6-5wpj</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -540,6 +549,7 @@
     ]]></notes>
     <packageUrl regex="true">^pkg:gem/activesupport@.*$</packageUrl>
     <cve>CVE-2026-126080</cve>
+    <vulnerabilityName>GHSA-8474-xrp6-wh69</vulnerabilityName>
   </suppress>
 
   <suppress>
@@ -557,6 +567,12 @@
     <cve>CVE-2026-126207</cve>
     <cve>CVE-2026-126208</cve>
     <cve>CVE-2026-126209</cve>
+    <vulnerabilityName>GHSA-h6v6-rg66-fqj4</vulnerabilityName>
+    <vulnerabilityName>GHSA-mf2j-8f84-cc9q</vulnerabilityName>
+    <vulnerabilityName>GHSA-345x-3rq2-jfrm</vulnerabilityName>
+    <vulnerabilityName>GHSA-m3x9-938q-5767</vulnerabilityName>
+    <vulnerabilityName>GHSA-jcff-cj73-4w4f</vulnerabilityName>
+    <vulnerabilityName>GHSA-p9wj-w8xq-vjx6</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -576,6 +592,20 @@
     <cve>CVE-2026-126203</cve>
     <cve>CVE-2026-128068</cve>
     <cve>CVE-2026-128069</cve>
+    <vulnerabilityName>GHSA-v995-44v6-5fqm</vulnerabilityName>
+    <vulnerabilityName>GHSA-8678-w3jw-xfc2</vulnerabilityName>
+    <vulnerabilityName>GHSA-3w22-6jfg-527w</vulnerabilityName>
+    <vulnerabilityName>GHSA-4p39-36wj-23h4</vulnerabilityName>
+    <vulnerabilityName>GHSA-5prr-v3j2-97mh</vulnerabilityName>
+    <vulnerabilityName>GHSA-5v8h-3h3q-446p</vulnerabilityName>
+    <vulnerabilityName>GHSA-9cv2-cfxc-v4v2</vulnerabilityName>
+    <vulnerabilityName>GHSA-g9g8-vgvw-g3vf</vulnerabilityName>
+    <vulnerabilityName>GHSA-p67v-3w7g-wjg7</vulnerabilityName>
+    <vulnerabilityName>GHSA-phwj-rprq-35pp</vulnerabilityName>
+    <vulnerabilityName>GHSA-wfpw-mmfh-qq69</vulnerabilityName>
+    <vulnerabilityName>GHSA-wjv4-x9w8-wm3h</vulnerabilityName>
+    <vulnerabilityName>GHSA-cpgf-5mjf-73p7</vulnerabilityName>
+    <vulnerabilityName>GHSA-h7wh-q2qr-458c</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[

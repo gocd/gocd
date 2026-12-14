@@ -18,7 +18,7 @@ import m from "mithril";
 import Stream from "mithril/stream";
 import {Agents} from "../../../../models/agents/agents";
 import {TestHelper} from "../../../pages/spec/test_helper";
-import {ARROW_INSET_INTO_STAGE, ARROW_LEFT, StageOverview} from "../index";
+import {StageOverview} from "../index";
 import {StageInstance} from "../models/stage_instance";
 import {StageOverviewViewModel} from "../models/stage_overview_view_model";
 import {StageState} from "../models/types";
@@ -51,17 +51,16 @@ describe("Stage Overview Widget", () => {
   });
 
   describe("horizontal positioning", () => {
-    it("should point its arrow into the stage that opened it", () => {
+    it("should line up with the stage that opened it, recording any shift to fit on screen for its arrow", () => {
       const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
       mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel);
 
-      const overview  = helper.byTestId('stage-overview-container');
-      const stage     = helper.byTestId('stage-that-opened-overview');
-      const arrowLeft = parseFloat(overview.style.getPropertyValue("--gocd-stage-overview-arrow-left"));
+      const overview = helper.byTestId('stage-overview-container');
+      const stage    = helper.byTestId('stage-that-opened-overview');
+      const shift    = parseFloat(overview.style.getPropertyValue("--gocd-stage-overview-shift"));
 
-      expect(arrowLeft).not.toBeLessThan(ARROW_LEFT);
-      expect(overview.getBoundingClientRect().left + overview.clientLeft + arrowLeft)
-        .toBeCloseTo(stage.getBoundingClientRect().left + ARROW_INSET_INTO_STAGE, 0);
+      expect(shift).not.toBeLessThan(0);
+      expect(overview.getBoundingClientRect().left + overview.clientLeft + shift).toBeCloseTo(stage.getBoundingClientRect().left, 0);
     });
   });
 

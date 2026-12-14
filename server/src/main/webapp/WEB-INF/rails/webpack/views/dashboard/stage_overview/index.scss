@@ -56,7 +56,7 @@ $dark-gray: #2f4f4f;
     position: absolute;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
-    left: var(--stage-overview-arrow-left, 12px);
+    left: var(--gocd-stage-overview-arrow-left, 12px);
     top: -13px;
     transform: rotate(90deg);
   }

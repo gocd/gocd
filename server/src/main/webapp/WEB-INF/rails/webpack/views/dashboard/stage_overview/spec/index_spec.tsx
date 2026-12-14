@@ -57,7 +57,7 @@ describe("Stage Overview Widget", () => {
 
       const overview  = helper.byTestId('stage-overview-container');
       const stage     = helper.byTestId('stage-that-opened-overview');
-      const arrowLeft = parseFloat(overview.style.getPropertyValue("--stage-overview-arrow-left"));
+      const arrowLeft = parseFloat(overview.style.getPropertyValue("--gocd-stage-overview-arrow-left"));
 
       expect(arrowLeft).not.toBeLessThan(ARROW_LEFT);
       expect(overview.getBoundingClientRect().left + overview.clientLeft + arrowLeft)

@@ -121,7 +121,7 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
     const shift       = placeWithinViewport(dom, naturalLeft);
 
     // keep the arrow pointing at the stage
-    dom.style.setProperty("--stage-overview-arrow-left", `${ARROW_LEFT + shift}px`);
+    dom.style.setProperty("--gocd-stage-overview-arrow-left", `${ARROW_LEFT + shift}px`);
   }
 
   onupdate(vnode: m.VnodeDOM<Attrs, State>): any {

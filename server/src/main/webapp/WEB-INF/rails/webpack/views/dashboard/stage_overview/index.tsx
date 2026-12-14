@@ -52,9 +52,9 @@ export interface Attrs {
 }
 
 // default left offset of the arrow pointing at the stage; must match the stylesheet
-const ARROW_LEFT             = 12;
+export const ARROW_LEFT             = 12;
 // how far into the stage the arrow starts
-const ARROW_INSET_INTO_STAGE = 6;
+export const ARROW_INSET_INTO_STAGE = 6;
 
 export class StageOverview extends MithrilComponent<Attrs, State> {
   oninit(vnode: m.Vnode<Attrs, State>) {

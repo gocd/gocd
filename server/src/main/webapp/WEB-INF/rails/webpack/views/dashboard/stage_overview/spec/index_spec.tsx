@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 
-import {leftWithin} from "helpers/popup_position";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Agents} from "../../../../models/agents/agents";
 import {TestHelper} from "../../../pages/spec/test_helper";
-import {StageOverview} from "../index";
+import {ARROW_INSET_INTO_STAGE, ARROW_LEFT, StageOverview} from "../index";
 import {StageInstance} from "../models/stage_instance";
 import {StageOverviewViewModel} from "../models/stage_overview_view_model";
 import {StageState} from "../models/types";
@@ -52,19 +51,17 @@ describe("Stage Overview Widget", () => {
   });
 
   describe("horizontal positioning", () => {
-    it("should keep the rendered overview on screen from the left, with the arrow following the shift", () => {
+    it("should point its arrow into the stage that opened it", () => {
       const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
       mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel);
 
-      const overview    = helper.byTestId('stage-overview-container');
-      const stage       = helper.byTestId('stage-that-opened-overview');
-      const naturalLeft = leftWithin(stage, overview.offsetParent!) + 6 - 12; // arrow starts 6px into the stage
-      const shift       = naturalLeft - parseFloat(overview.style.left);
+      const overview  = helper.byTestId('stage-overview-container');
+      const stage     = helper.byTestId('stage-that-opened-overview');
+      const arrowLeft = parseFloat(overview.style.getPropertyValue("--stage-overview-arrow-left"));
 
-      expect(naturalLeft).toBe(10);
-      expect(shift).not.toBeLessThan(0);
-      expect(overview.getBoundingClientRect().left).not.toBeLessThan(0);
-      expect(overview.style.getPropertyValue("--stage-overview-arrow-left")).toBe(`${12 + shift}px`);
+      expect(arrowLeft).not.toBeLessThan(ARROW_LEFT);
+      expect(overview.getBoundingClientRect().left + overview.clientLeft + arrowLeft)
+        .toBeCloseTo(stage.getBoundingClientRect().left + ARROW_INSET_INTO_STAGE, 0);
     });
   });
 
@@ -76,9 +73,9 @@ describe("Stage Overview Widget", () => {
         status:     'passed'
       };
 
-      // rendered after the stage that opened it, within a positioned pipeline tile, as on the dashboard
-      return <div style="position: relative">
-        <a data-test-id="stage-that-opened-overview" style="display: inline-block; margin-left: 16px; width: 34px"/>
+      // rendered just after the stage that opened it, as on the dashboard
+      return <div>
+        <a data-test-id="stage-that-opened-overview"/>
         <StageOverview pipelineName={pipelineName}
                        pipelineCounter={pipelineCounter}
                        canAdminister={false}

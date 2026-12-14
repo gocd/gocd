@@ -51,15 +51,16 @@ describe("Stage Overview Widget", () => {
   });
 
   describe("horizontal positioning", () => {
-    it("should keep the rendered overview on screen from the left, with the arrow following the shift", () => {
+    it("should line up with the stage that opened it, recording any shift to fit on screen for its arrow", () => {
       const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
       mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel);
 
       const overview = helper.byTestId('stage-overview-container');
-      const shift    = 10 - parseFloat(overview.style.left); // natural left offset is 10px with no preceding stages
+      const stage    = helper.byTestId('stage-that-opened-overview');
+      const shift    = parseFloat(overview.style.getPropertyValue("--gocd-stage-overview-shift"));
 
-      expect(overview.getBoundingClientRect().left).not.toBeLessThan(0);
-      expect(overview.style.getPropertyValue("--stage-overview-arrow-left")).toBe(`${12 + shift}px`);
+      expect(shift).not.toBeLessThan(0);
+      expect(overview.getBoundingClientRect().left + overview.clientLeft + shift).toBeCloseTo(stage.getBoundingClientRect().left, 0);
     });
   });
 
@@ -71,32 +72,21 @@ describe("Stage Overview Widget", () => {
         status:     'passed'
       };
 
-      return <StageOverview pipelineName={pipelineName}
-                            pipelineCounter={pipelineCounter}
-                            canAdminister={false}
-                            stages={[]}
-                            templateName={undefined}
-                            stageName={stageName}
-                            stageCounter={stageCounter}
-                            stageInstanceFromDashboard={stageInstanceFromDashboard}
-                            stageOverviewVM={Stream(stageOverviewViewModel)}
-                            stageStatus={StageState[StageState.Passed]}/>;
+      // rendered just after the stage that opened it, as on the dashboard
+      return [
+        <a data-test-id="stage-that-opened-overview"/>,
+        <StageOverview pipelineName={pipelineName}
+                       pipelineCounter={pipelineCounter}
+                       canAdminister={false}
+                       stages={[]}
+                       templateName={undefined}
+                       stageName={stageName}
+                       stageCounter={stageCounter}
+                       stageInstanceFromDashboard={stageInstanceFromDashboard}
+                       stageOverviewVM={Stream(stageOverviewViewModel)}
+                       stageStatus={StageState[StageState.Passed]}/>
+      ];
     });
   }
 
-});
-
-describe("Stage Overview horizontal positioning", () => {
-  it("should not shift when it fits within the viewport", () => {
-    expect(StageOverview.leftShiftToFit({left: 100, right: 920}, 1200)).toBe(0);
-  });
-
-  it("should shift left only as much as needed to fit within the viewport", () => {
-    expect(StageOverview.leftShiftToFit({left: 300, right: 1120}, 1000)).toBe(130);
-  });
-
-  it("should never shift past the left edge of the viewport, overflowing to the right instead", () => {
-    expect(StageOverview.leftShiftToFit({left: 150, right: 970}, 768)).toBe(140);
-    expect(StageOverview.leftShiftToFit({left: 5, right: 825}, 768)).toBe(0);
-  });
 });

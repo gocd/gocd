@@ -48,6 +48,7 @@ $dark-gray: #2f4f4f;
   background: $body-background;
   box-shadow: 3px 3px $header-background;
 
+  // the arrow; it moves back by any shift of the overview to fit on screen, so it keeps pointing at the stage
   &::before {
     content: "";
     display: block;
@@ -56,7 +57,7 @@ $dark-gray: #2f4f4f;
     position: absolute;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
-    left: var(--stage-overview-arrow-left, 12px);
+    left: calc(12px + var(--gocd-stage-overview-shift, 0px));
     top: -13px;
     transform: rotate(90deg);
   }
@@ -487,8 +488,10 @@ $dark-gray: #2f4f4f;
 }
 
 .table-body {
+  // only show a scrollbar when there are enough jobs to scroll, but always reserve room for it so widths don't change
   max-height: 243px;
-  overflow: hidden scroll;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
 
 .cancelled-by-wrapper {

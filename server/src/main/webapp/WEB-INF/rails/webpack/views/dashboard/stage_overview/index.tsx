@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {leftForViewportX, placeWithinViewport} from "helpers/popup_position";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {MithrilComponent} from "../../../jsx/mithril-component";
@@ -50,21 +51,7 @@ export interface Attrs {
   stageOverviewVM: Stream<StageOverviewViewModel | undefined>;
 }
 
-// default left offset of the arrow pointing at the stage; must match the stylesheet
-const ARROW_LEFT = 12;
-
 export class StageOverview extends MithrilComponent<Attrs, State> {
-  /**
-   * How far to move the overview left so it fits within the viewport, without ever pushing it past the viewport's left
-   * edge (which would crop it, since the page cannot scroll left). If the viewport is too narrow for the overview's fixed
-   * width, it instead overflows to the right, temporarily widening the page's scrollable area without reflowing it.
-   */
-  static leftShiftToFit(rect: { left: number, right: number }, viewportWidth: number, gutter = 10): number {
-    const overflowOnRight = rect.right - (viewportWidth - gutter);
-    const roomOnLeft      = rect.left - gutter;
-    return Math.max(0, Math.min(overflowOnRight, roomOnLeft));
-  }
-
   oninit(vnode: m.Vnode<Attrs, State>) {
     vnode.state.status = Stream(vnode.attrs.stageInstanceFromDashboard.status.toLowerCase());
     vnode.state.userSelectedStageCounter = Stream<string | number>(vnode.attrs.stageCounter);
@@ -119,50 +106,15 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       return;
     }
 
-    //   // horizontal left alignment
-    //   // 725px is the initial alignment and each stage bar is of 45px in width (including margin)
-    const currentStageIndex = vnode.attrs.stages.findIndex(s => s.name === vnode.attrs.stageName);
-    const toOperate = vnode.attrs.stages.slice(0, currentStageIndex + 1);
-
-    //initial alignment is 10px (margin)
-    let stagesWidth = 10;
-    let stageTriggerWidth = 0;
-
-    toOperate.forEach((stage, index) => {
-      if (index === 0) {
-        return;
-      }
-
-      //the stage width container value changes based on whether the stage is manual or not.
-      // if the stage is manual, width will be stage_width (45px) + manual_gate(18px) + margin(5px).
-      const possibleStageWithManualGateWidth = stage.isManual() ? 68 : 45;
-
-      // the pipeline tile in which stages are rendered in a row is of width is 235 px,
-      // so, when the sum of the stage width reaches the row width, the stage is rendered in the next row
-      if ((stagesWidth + stageTriggerWidth) + possibleStageWithManualGateWidth > 220) {
-        stagesWidth = 10;
-        stageTriggerWidth = stage.isManual() ? 18 : 0;
-        return;
-      }
-
-      // each manual stage icon is of 18px in width
-      if (stage.isManual()) {
-        stageTriggerWidth = stageTriggerWidth + 18;
-      }
-
-      // each manual stage bar is of 44.5px in width
-      stagesWidth = stagesWidth + 44.5;
-    });
-
-    // horizontal alignment: start with the arrow pointing at the stage, then shift left only as much as needed to fit
-    const naturalLeft = stagesWidth + stageTriggerWidth;
+    // line up the overview's inner edge with the stage that opened it, so its arrow points into the stage, then shift left
+    // only as much as needed to fit within the viewport. The dashboard renders the overview just after that stage.
     const dom         = (vnode as m.VnodeDOM<Attrs, State>).dom as HTMLElement;
-    dom.style.left    = `${naturalLeft}px`;
+    const stage       = dom.previousElementSibling;
+    const naturalLeft = stage ? leftForViewportX(dom, stage.getBoundingClientRect().left - dom.clientLeft) : 0;
+    const shift       = placeWithinViewport(dom, naturalLeft);
 
-    const shift = StageOverview.leftShiftToFit(dom.getBoundingClientRect(), document.documentElement.clientWidth);
-    dom.style.left = `${naturalLeft - shift}px`;
-    // keep the arrow pointing at the stage
-    dom.style.setProperty("--stage-overview-arrow-left", `${ARROW_LEFT + shift}px`);
+    // the stylesheet moves the arrow back by this much, to keep pointing at the stage
+    dom.style.setProperty("--gocd-stage-overview-shift", `${shift}px`);
   }
 
   onupdate(vnode: m.VnodeDOM<Attrs, State>): any {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {leftWithin, placeWithinViewport} from "helpers/popup_position";
+import {leftForViewportX, placeWithinViewport} from "helpers/popup_position";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {MithrilComponent} from "../../../jsx/mithril-component";
@@ -51,10 +51,10 @@ export interface Attrs {
   stageOverviewVM: Stream<StageOverviewViewModel | undefined>;
 }
 
-// default left offset of the arrow pointing at the stage; must match the stylesheet
+// default left offset of the arrow from the overview's padding edge; must match the stylesheet
 export const ARROW_LEFT             = 12;
 // how far into the stage the arrow starts
-export const ARROW_INSET_INTO_STAGE = 6;
+export const ARROW_INSET_INTO_STAGE = 12;
 
 export class StageOverview extends MithrilComponent<Attrs, State> {
   oninit(vnode: m.Vnode<Attrs, State>) {
@@ -111,11 +111,13 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       return;
     }
 
-    // start with the arrow pointing at the stage that opened the overview (rendered just before it), then shift left only
-    // as much as needed to fit within the viewport
+    // start with the arrow pointing at the stage that opened the overview, then shift left only as much as needed to fit
+    // within the viewport. The dashboard renders the overview just after that stage.
     const dom         = (vnode as m.VnodeDOM<Attrs, State>).dom as HTMLElement;
-    const stage       = dom.previousElementSibling!;
-    const naturalLeft = leftWithin(stage, dom.offsetParent!) + ARROW_INSET_INTO_STAGE - ARROW_LEFT;
+    const stage       = dom.previousElementSibling;
+    const naturalLeft = stage
+      ? leftForViewportX(dom, stage.getBoundingClientRect().left + ARROW_INSET_INTO_STAGE - ARROW_LEFT - dom.clientLeft)
+      : 0;
     const shift       = placeWithinViewport(dom, naturalLeft);
 
     // keep the arrow pointing at the stage

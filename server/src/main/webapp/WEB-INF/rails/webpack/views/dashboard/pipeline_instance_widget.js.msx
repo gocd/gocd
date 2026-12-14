@@ -39,7 +39,7 @@ export const PipelineInstanceWidget = {
   onupdate(vnode) {
     const popup = vnode.dom.querySelector('.material_changes');
     if (popup) {
-      placeWithinViewport(popup, 0);
+      placeWithinViewport(popup, 0, {shrinkToFit: true}); // the changes listed can wrap
     }
   },
 

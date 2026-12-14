@@ -74,8 +74,8 @@ describe("Stage Overview Widget", () => {
       };
 
       // rendered just after the stage that opened it, as on the dashboard
-      return <div>
-        <a data-test-id="stage-that-opened-overview"/>
+      return [
+        <a data-test-id="stage-that-opened-overview"/>,
         <StageOverview pipelineName={pipelineName}
                        pipelineCounter={pipelineCounter}
                        canAdminister={false}
@@ -86,7 +86,7 @@ describe("Stage Overview Widget", () => {
                        stageInstanceFromDashboard={stageInstanceFromDashboard}
                        stageOverviewVM={Stream(stageOverviewViewModel)}
                        stageStatus={StageState[StageState.Passed]}/>
-      </div>;
+      ];
     });
   }
 

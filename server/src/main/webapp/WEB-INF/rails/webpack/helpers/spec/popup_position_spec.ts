@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {leftShiftToFit, leftWithin, placeWithinViewport} from "../popup_position";
+import {leftForViewportX, leftShiftToFit, placeWithinViewport} from "../popup_position";
 
 describe("Popup positioning", () => {
   describe("leftShiftToFit()", () => {
@@ -38,14 +38,19 @@ describe("Popup positioning", () => {
     beforeEach(() => {
       container = document.createElement("div");
       container.setAttribute("style", "position: absolute; top: 0; left: 0; border: 3px solid; width: 100px");
-      container.innerHTML = `<span style="margin-left: 40px; display: inline-block">anchor</span><div style="position: absolute; width: 200px"></div>`;
+      container.innerHTML = `<div style="position: absolute; width: 200px"></div>`;
       document.body.appendChild(container);
     });
 
     afterEach(() => container.remove());
 
-    it("should measure an element's offset from the padding edge of its containing block", () => {
-      expect(leftWithin(container.firstElementChild!, container)).toBe(40);
+    it("should find the left which puts an element at a viewport position, whatever its containing block and margins", () => {
+      const popup = container.lastElementChild as HTMLElement;
+      popup.style.marginLeft = "7px";
+
+      popup.style.left = `${leftForViewportX(popup, 100)}px`;
+
+      expect(popup.getBoundingClientRect().left).toBe(100);
     });
 
     it("should place a popup at its natural position when it fits", () => {
@@ -63,6 +68,19 @@ describe("Popup positioning", () => {
 
       expect(shift).toBeGreaterThan(0);
       expect(popup.style.left).toBe(`${naturalLeft - shift}px`);
+      expect(popup.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth - 10);
+    });
+
+    it("should only narrow a popup to the viewport when asked to", () => {
+      const popup = container.lastElementChild as HTMLElement;
+      popup.style.width = `${document.documentElement.clientWidth + 100}px`;
+
+      placeWithinViewport(popup, 50);
+      expect(popup.style.maxWidth).toBe("");
+
+      placeWithinViewport(popup, 50, {shrinkToFit: true});
+      expect(popup.getBoundingClientRect().width).toBe(document.documentElement.clientWidth - 20);
+      expect(popup.getBoundingClientRect().left).toBeGreaterThanOrEqual(10);
       expect(popup.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth - 10);
     });
   });

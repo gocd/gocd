@@ -487,8 +487,10 @@ $dark-gray: #2f4f4f;
 }
 
 .table-body {
+  // only show a scrollbar when there are enough jobs to scroll, but always reserve room for it so widths don't change
   max-height: 243px;
-  overflow: hidden scroll;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
 
 .cancelled-by-wrapper {

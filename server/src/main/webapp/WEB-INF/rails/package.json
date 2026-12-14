@@ -69,7 +69,7 @@
     "@types/license-checker": "^25.0.6",
     "@types/lodash": "^4.17.28",
     "@types/mithril": "2.2.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.6",
     "@types/shell-quote": "^1.7.5",
     "@types/url-parse": "^1.4.11",

@@ -140,6 +140,12 @@
 // subnavigation
 
 .sub-navigation {
+  // On narrow screens the sub-navigation is listed inline below its item; lay its groups out side by side as width allows
+  @media (max-width: $screen-md-min) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   @media (min-width: $screen-md) {
     background: $sub-navigation-bg;
     position: absolute;
@@ -158,6 +164,7 @@
 }
 
 .site-sub-nav {
+  float: none; // override the global list float on legacy Rails pages
   list-style-type: none;
   margin: 0 20px;
   padding: 0;

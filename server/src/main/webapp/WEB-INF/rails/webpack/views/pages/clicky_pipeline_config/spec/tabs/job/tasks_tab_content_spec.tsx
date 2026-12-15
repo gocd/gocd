@@ -16,13 +16,19 @@
 
 import m from "mithril";
 import Stream from "mithril/stream";
+import {Origin, OriginType} from "models/origin";
 import {Job} from "models/pipeline_configs/job";
-import {JobTestData} from "models/pipeline_configs/spec/test_data";
+import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
+import {JobTestData, PipelineConfigTestData} from "models/pipeline_configs/spec/test_data";
+import {Stage} from "models/pipeline_configs/stage";
 import {ExecTask, ExecTaskAttributes} from "models/pipeline_configs/task";
+import {TemplateConfig} from "models/pipeline_configs/template_config";
 import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {FlashMessageModelWithTimeout} from "views/components/flash_message";
+import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
 import {EntityReOrderHandler} from "views/pages/clicky_pipeline_config/tabs/common/re_order_entity_widget";
-import {TasksWidget} from "views/pages/clicky_pipeline_config/tabs/job/tasks_tab_content";
+import {TasksTabContent, TasksWidget} from "views/pages/clicky_pipeline_config/tabs/job/tasks_tab_content";
+import {OperationState} from "views/pages/page_operations";
 import {TestHelper} from "views/pages/spec/test_helper";
 
 describe("Tasks Tab Content", () => {
@@ -169,6 +175,53 @@ describe("Tasks Tab Content", () => {
 
     it("should not render add task", () => {
       expect(helper.byTestId("add-task-button")).not.toBeInDOM();
+    });
+  });
+
+  describe("Reorder", () => {
+    beforeEach(() => jasmine.Ajax.install());
+    afterEach(() => jasmine.Ajax.uninstall());
+
+    it("should ask to save reordered tasks of a job viewed after another one", () => {
+      const stage = Stage.fromJSON(PipelineConfigTestData.stage("stage1", "job1", "job2"));
+      for (const job of stage.jobs().values()) {
+        job.tasks().push(new ExecTask("echo", ["one"]), new ExecTask("echo", ["two"]));
+      }
+      const pipelineConfig = new PipelineConfig();
+      pipelineConfig.origin(new Origin(OriginType.GoCD));
+      pipelineConfig.stages().add(stage);
+
+      document.body.setAttribute("data-meta", JSON.stringify({pipelineName: "pipeline1"}));
+      let routeParams = {stage_name: "stage1", job_name: "job1"} as PipelineConfigRouteParams;
+      // Keep the same tab across redraws and jobs, as the page does
+      const tab = new TasksTabContent();
+      helper.mount(() => tab.content(pipelineConfig,
+                                     new TemplateConfig("foo", []),
+                                     routeParams,
+                                     Stream<OperationState>(OperationState.UNKNOWN),
+                                     new FlashMessageModelWithTimeout(),
+                                     jasmine.createSpy().and.returnValue(Promise.resolve()),
+                                     jasmine.createSpy()));
+
+      routeParams = {stage_name: "stage1", job_name: "job2"} as PipelineConfigRouteParams;
+      m.redraw.sync();
+      if (/(MSIE|Trident|Edge|Safari)/i.test(navigator.userAgent)) {
+        return;
+      }
+
+      const rowFirst             = helper.q("tr[data-id=\"0\"]");
+      const rowSecond            = helper.q("tr[data-id=\"1\"]");
+      const dataTransfer         = new DataTransfer();
+      dataTransfer.effectAllowed = "move";
+      rowFirst.dispatchEvent(new DragEvent("dragstart", {dataTransfer}));
+      m.redraw.sync();
+      rowSecond.dispatchEvent(new DragEvent("dragover"));
+      m.redraw.sync();
+      rowFirst.dispatchEvent(new DragEvent("dragend"));
+      m.redraw.sync();
+
+      expect(helper.byTestId("reorder-confirmation")).toContainText("Do you want to save the new Task order?");
+      expect(helper.byTestId("add-task-button")).toBeDisabled();
     });
   });
 

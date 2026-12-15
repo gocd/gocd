@@ -317,6 +317,12 @@ export class TasksTabContent extends TabContent<Job> {
     const entityChanged = !_.isEqual(routeParams, this.entityPath);
     this.entityPath = routeParams;
 
+    if (entityChanged) {
+      // The tab is reused across jobs, so compare any reordering against the job now being viewed
+      this.originalTasks        = undefined;
+      this.entityReOrderHandler = undefined;
+    }
+
     const onReset = () => {
       this.entityReOrderHandler = undefined;
       return reset();

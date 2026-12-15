@@ -205,9 +205,6 @@ describe("Tasks Tab Content", () => {
 
       routeParams = {stage_name: "stage1", job_name: "job2"} as PipelineConfigRouteParams;
       m.redraw.sync();
-      if (/(MSIE|Trident|Edge|Safari)/i.test(navigator.userAgent)) {
-        return;
-      }
 
       const rowFirst             = helper.q("tr[data-id=\"0\"]");
       const rowSecond            = helper.q("tr[data-id=\"1\"]");

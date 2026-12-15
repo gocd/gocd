@@ -229,8 +229,9 @@ export class ApiRequestBuilder {
                                        method,
                                        headers,
                                        body: payload,
-                                       extract: _.identity,
-                                       deserialize: _.identity,
+                                       extract: (xhr) => xhr,
+                                       // Never called while `extract` is given, but stops Mithril adding a default Accept header
+                                       deserialize: (data: unknown) => data as XMLHttpRequest,
                                        config: (xhr) => {
                                          if (options && options.xhrHandle) {
                                            options.xhrHandle(xhr);

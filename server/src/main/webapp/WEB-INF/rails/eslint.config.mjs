@@ -18,7 +18,7 @@ import {defineConfig, globalIgnores} from "eslint/config";
 import globals from "globals";
 import js from "@eslint/js";
 import {nonWebPackedLegacyConfig} from "./eslint-old.config.mjs";
-import {typescriptConfig} from "./eslint-typescript.config.mjs";
+import {typescriptConfig, typescriptSpecConfig} from "./eslint-typescript.config.mjs";
 import {webpackedConfig} from "./eslint-webpacked.config.mjs";
 
 const globalIgnoreConfig = globalIgnores([
@@ -55,5 +55,6 @@ export default defineConfig([
   buildScriptingConfig,
   webpackedConfig,
   typescriptConfig,
+  typescriptSpecConfig,
   nonWebPackedLegacyConfig
 ]);

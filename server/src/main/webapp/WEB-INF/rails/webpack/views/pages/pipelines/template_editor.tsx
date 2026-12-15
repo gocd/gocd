@@ -36,7 +36,7 @@ interface Attrs {
 }
 
 interface State {
-  notifyChange(): void;
+  notifyChange: () => void;
 }
 
 export class TemplateEditor extends MithrilComponent<Attrs, State> {

@@ -19,8 +19,8 @@ import {Frame} from "models/shared/analytics_frame";
 import {AnalyticsCapability} from "models/shared/plugin_infos_new/analytics_plugin_capabilities";
 
 export class AnalyticsNamespace {
-  readonly uid    = this.encodeUID;
-  readonly unpack = this.decodeUID;
+  readonly uid    = this.encodeUID.bind(this);
+  readonly unpack = this.decodeUID.bind(this);
   private readonly models: Map<string, Frame>;
   private readonly name: string;
   private readonly prefix: string;

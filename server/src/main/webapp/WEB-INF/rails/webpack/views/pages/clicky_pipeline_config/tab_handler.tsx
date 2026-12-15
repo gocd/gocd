@@ -191,7 +191,7 @@ export abstract class TabHandler<T> extends Page<null, T> {
 
   getErrorsNotDisplayedOnTheView(): any {
     const messagesOnDisplay = $("span[id$='-error-text']").map((i, el) => el.innerText);
-    return _.differenceWith(this.allConfigErrors(), messagesOnDisplay, _.isEqual);
+    return _.differenceWith(this.allConfigErrors(), messagesOnDisplay, (a, b) => _.isEqual(a, b));
   }
 
   abstract getAssociatedTemplateWithPipeline(): TemplateConfig | undefined;

@@ -37,7 +37,7 @@ interface PaneAttrs {
   repoId: string;   // the config repo ID
   page: WebhookUrlGenerator;
 
-  onlyForPR(event: string): boolean; // whether or not the event is only required for PR support
+  onlyForPR: (event: string) => boolean; // whether or not the event is only required for PR support
 }
 
 interface Attrs {

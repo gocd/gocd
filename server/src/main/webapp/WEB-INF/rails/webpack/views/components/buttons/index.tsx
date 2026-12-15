@@ -267,10 +267,10 @@ export abstract class Dropdown<V = {}> extends RestyleComponent<Styles, Dropdown
     vnode.attrs.show(!vnode.attrs.show());
   }
 
-  stopPropogation(e: Event) {
+  stopPropagation(this: void, e: Event) {
     e.stopPropagation();
 
-    // redraw specifically and intentioally set to false here.
+    // redraw specifically and intentionally set to false here.
     // The reason is that, after any event, mithril's auto-redraw system redraws the component. This resets the changes in any input fields that user might have done on view.
     // To avoid that, redraw needs to set as false.
     // refer: https://mithril.js.org/autoredraw.html
@@ -281,7 +281,7 @@ export abstract class Dropdown<V = {}> extends RestyleComponent<Styles, Dropdown
   view(vnode: m.Vnode<DropdownAttrs & V>) {
     return (
       <div class={classnames(this.classNames(), this.css.btnDropdownContainer)}
-        onclick={this.stopPropogation}>
+        onclick={this.stopPropagation}>
         {this.doRenderButton(vnode)}
         {this.doRenderDropdownContent(vnode)}
       </div>

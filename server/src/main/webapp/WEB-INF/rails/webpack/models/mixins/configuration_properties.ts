@@ -78,7 +78,7 @@ export class ConfigurationProperties {
       userProps: basicAccessor<PropertyLike[]>([]),
       propertyErrors: basicAccessor<ErrorIndex[]>([]),
       allowUserDef,
-      configuration: serializing(target.configuration, target),
+      configuration: serializing(target.configuration.bind(target)),
     });
   }
 

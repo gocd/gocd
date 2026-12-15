@@ -159,7 +159,7 @@ export class MaterialWidget extends MithrilViewComponent<MaterialWithInfoAttrs> 
     ];
   }
 
-  private renderMessage(msg: MaterialMessage, index: number) {
+  private renderMessage(this: void, msg: MaterialMessage, index: number) {
     return <div data-test-id={`message-${index}`}>
       <span>{msg.message}</span>
       <p>{msg.description}</p>

@@ -95,7 +95,7 @@ export class MaterialsWidget extends MithrilViewComponent<MaterialsAttrs> {
                   .then(() => vnode.attrs.flashMessage.setMessage(MessageType.success, `Material '${materialName}' deleted successfully.`))
                   .catch((errorResponse: ErrorResponse) => {
                     vnode.attrs.materials().push(materialToRemove);
-                  }).finally(m.redraw.sync);
+                  }).finally(() => m.redraw.sync());
     };
     new ConfirmationDialog(
       "Delete Material",

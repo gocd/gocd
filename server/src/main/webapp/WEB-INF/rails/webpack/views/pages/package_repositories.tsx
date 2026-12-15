@@ -60,18 +60,18 @@ const pkgRepoAnchorVm: ScrollManager = new AnchorVM();
 const pkgAnchorVM: ScrollManager     = new AnchorVM();
 
 export class PackageRepoOperations {
-  onAdd: (e: MouseEvent) => void                            = () => _.noop;
-  onEdit: (obj: PackageRepository, e: MouseEvent) => void   = () => _.noop;
-  onClone: (obj: PackageRepository, e: MouseEvent) => void  = () => _.noop;
-  onDelete: (obj: PackageRepository, e: MouseEvent) => void = () => _.noop;
+  onAdd: (e: MouseEvent) => void                            = () => undefined;
+  onEdit: (obj: PackageRepository, e: MouseEvent) => void   = () => undefined;
+  onClone: (obj: PackageRepository, e: MouseEvent) => void  = () => undefined;
+  onDelete: (obj: PackageRepository, e: MouseEvent) => void = () => undefined;
 }
 
 export class PackageOperations {
-  onAdd: (packageRepo: PackageRepository, e: MouseEvent) => void = () => _.noop;
-  onEdit: (obj: Package, e: MouseEvent) => void                  = () => _.noop;
-  onClone: (obj: Package, e: MouseEvent) => void                 = () => _.noop;
-  onDelete: (obj: Package, e: MouseEvent) => void                = () => _.noop;
-  showUsages: (obj: Package, e: MouseEvent) => void              = () => _.noop;
+  onAdd: (packageRepo: PackageRepository, e: MouseEvent) => void = () => undefined;
+  onEdit: (obj: Package, e: MouseEvent) => void                  = () => undefined;
+  onClone: (obj: Package, e: MouseEvent) => void                 = () => undefined;
+  onDelete: (obj: Package, e: MouseEvent) => void                = () => undefined;
+  showUsages: (obj: Package, e: MouseEvent) => void              = () => undefined;
 }
 
 interface State extends RequiresPluginInfos, SaveOperation {

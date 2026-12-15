@@ -41,7 +41,7 @@ interface CollectionAttrs extends RestyleAttrs<Styles> {
 
 interface Attrs extends RestyleAttrs<Styles> {
   model: EntryVM;
-  destroy: () => void;
+  destroy(): void;
 }
 
 export class KeyValEditor extends RestyleComponent<Styles, CollectionAttrs> {

@@ -190,6 +190,6 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
     }).catch((errorResponse: ErrorResponse) => {
       vnode.attrs.jobs().add(jobToDelete);
       vnode.attrs.flashMessage.consumeErrorResponse(errorResponse);
-    }).finally(() => m.redraw.sync());
+    }).finally(m.redraw.sync);
   }
 }

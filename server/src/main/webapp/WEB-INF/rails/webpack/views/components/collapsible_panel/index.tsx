@@ -118,7 +118,7 @@ export class CollapsiblePanel extends RestyleComponent<Styles, Attrs, State> {
     }
 
     const expandCollapseState = vnode.attrs.nonExpandable || vnode.state.expanded() ? "expanded" : "collapsed";
-    const toggle              = vnode.attrs.nonExpandable ? () => undefined : vnode.state.toggle;
+    const toggle              = vnode.attrs.nonExpandable ? _.noop : vnode.state.toggle;
     const header              = vnode.attrs.nonExpandable ? this.css.nonCollapseHeader : this.css.collapseHeader;
 
     return (

@@ -152,6 +152,6 @@ export class StagesWidget extends MithrilComponent<Attrs, State> {
       newStages.push(stageToDelete);
       newStages.push(...Array.from(vnode.attrs.stages().values()).splice(index));
       vnode.attrs.stages(new NameableSet(newStages));
-    }).finally(() => m.redraw.sync());
+    }).finally(m.redraw.sync);
   }
 }

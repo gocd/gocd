@@ -36,7 +36,7 @@ interface Attrs {
 }
 
 export class PipelineParametersEditor extends MithrilViewComponent<Attrs> {
-  notifyChange: () => void = () => undefined;
+  notifyChange: () => void = _.noop;
 
   oninit(vnode: m.Vnode<Attrs>) {
     vnode.attrs.paramList(vnode.attrs.parameters().filter((p) => !p.isEmpty()).concat(new PipelineParameter("", "")));

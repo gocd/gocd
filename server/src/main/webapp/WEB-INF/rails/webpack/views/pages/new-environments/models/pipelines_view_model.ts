@@ -141,7 +141,7 @@ export class PipelinesViewModel {
                               callback();
                             }, (errorResponse) => {
                               this.errorMessage(JSON.parse(errorResponse.body!).message);
-                            })).finally(() => m.redraw.sync());
+                            })).finally(m.redraw.sync);
   }
 
   private filterResult(result: PipelineWithOrigin[]): PipelineWithOrigin [] {

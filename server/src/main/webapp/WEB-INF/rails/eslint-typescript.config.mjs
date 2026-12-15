@@ -32,11 +32,7 @@ export const typescriptConfig = {
   },
 
   languageOptions: {
-    parserOptions: {
-      ...mithrilJsxParserOptions,
-      projectService: true, // Type information, for type-aware rules
-      tsconfigRootDir: import.meta.dirname,
-    },
+    parserOptions: mithrilJsxParserOptions,
   },
 
   rules: {
@@ -51,7 +47,6 @@ export const typescriptConfig = {
     "@typescript-eslint/prefer-for-of": "error",
     "@typescript-eslint/prefer-function-type": "error",
     "@typescript-eslint/unified-signatures": "error",
-    "@typescript-eslint/unbound-method": ["error", {ignoreStatic: true}], // Methods passed as callbacks lose `this`
     "dot-notation": "error",
     "eqeqeq": ["error", "always", {null: "ignore"}],
     "guard-for-in": "error",
@@ -123,13 +118,5 @@ export const typescriptConfig = {
     // eslint:recommended rules which tslint did not enforce here. TODO: fix the remaining violations, then remove
     "no-case-declarations": "off",
     "no-useless-escape": "off",
-  },
-};
-
-// Specs commonly pass methods around without calling them, e.g. `expect(obj.method).toHaveBeenCalled()`
-export const typescriptSpecConfig = {
-  files: ["**/*_spec.{ts,tsx}"],
-  rules: {
-    "@typescript-eslint/unbound-method": "off",
   },
 };

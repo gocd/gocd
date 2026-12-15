@@ -120,11 +120,11 @@ export class EnvironmentBody extends MithrilComponent<EnvironmentBodyAttrs, Envi
     </div>;
   }
 
-  representPlainEnvVar(this: void, envVar: EnvironmentVariableWithOrigin): m.Child {
+  representPlainEnvVar(envVar: EnvironmentVariableWithOrigin): m.Child {
     return <li>{envVar.name()} = {envVar.value()}</li>;
   }
 
-  representSecureEnvVar(this: void, envVar: EnvironmentVariableWithOrigin): m.Child {
+  representSecureEnvVar(envVar: EnvironmentVariableWithOrigin): m.Child {
     return <li>{envVar.name()} = ******</li>;
   }
 }

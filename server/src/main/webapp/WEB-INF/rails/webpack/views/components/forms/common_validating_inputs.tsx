@@ -24,7 +24,7 @@ const NEG_ID_BODY_RE = /[^-a-zA-Z0-9_.]/;
 const NEG_ID_HEAD_RE = /[^-a-zA-Z0-9_]/;
 
 interface State {
-  valid: (s: string) => string | undefined;
+  valid(s: string): string | undefined;
 }
 
 export class IdentifierInputField extends MithrilComponent<TextFieldAttrs, State> {

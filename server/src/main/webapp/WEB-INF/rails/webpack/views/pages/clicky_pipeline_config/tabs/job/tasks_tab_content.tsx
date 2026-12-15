@@ -284,7 +284,7 @@ export class TasksWidget extends MithrilComponent<Attrs, State> {
       vnode.attrs.flashMessage.setMessage(MessageType.success, `Task deleted successfully.`);
     }).catch((errorResponse: ErrorResponse) => {
       vnode.attrs.tasks().splice(taskIndex, 0, taskToDelete);
-    }).finally(() => m.redraw.sync());
+    }).finally(m.redraw.sync);
   }
 }
 

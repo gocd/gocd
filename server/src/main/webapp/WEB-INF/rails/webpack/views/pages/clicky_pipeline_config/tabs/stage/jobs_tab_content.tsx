@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-import {ErrorResponse} from "helpers/api_request_builder";
 import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
@@ -147,7 +146,7 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
     const jobs       = Array.from(vnode.attrs.jobs().values());
     const isEditable = vnode.attrs.isEditable;
 
-    return jobs.map((job: Job) => {
+    return jobs.map((job: Job, index: number) => {
       const runOnAllInstance    = job.runInstanceCount() === "all" ? "Yes" : "No";
       const runMultipleInstance = (typeof job.runInstanceCount() === "number") ? "Yes" : "No";
       const cells: m.Child[]    = [
@@ -165,7 +164,7 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
         }
 
         cells.push(<Delete iconOnly={true}
-                           onclick={this.deleteJob.bind(this, vnode, job)}
+                           onclick={this.deleteJob.bind(this, vnode, job, index)}
                            disabled={!!deleteDisabledMessage}
                            title={deleteDisabledMessage}
                            data-test-id={`${s.slugify(job.name())}-delete-icon`}/>);
@@ -175,21 +174,23 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
     });
   }
 
-  private deleteJob(vnode: m.Vnode<Attrs>, jobToDelete: Job) {
+  private deleteJob(vnode: m.Vnode<Attrs>, jobToDelete: Job, index: number) {
     new ConfirmationDialog(
       "Delete Job",
       <div>Do you want to delete the job '<em>{jobToDelete.name()}</em>'?</div>,
-      this.onDelete.bind(this, vnode, jobToDelete)
+      this.onDelete.bind(this, vnode, jobToDelete, index)
     ).render();
   }
 
-  private onDelete(vnode: m.Vnode<Attrs>, jobToDelete: Job) {
+  private onDelete(vnode: m.Vnode<Attrs>, jobToDelete: Job, index: number) {
     vnode.attrs.jobs().delete(jobToDelete);
     return vnode.attrs.pipelineConfigSave().then(() => {
       vnode.attrs.flashMessage.setMessage(MessageType.success, `Job '${jobToDelete.name()}' deleted successfully.`);
-    }).catch((errorResponse: ErrorResponse) => {
-      vnode.attrs.jobs().add(jobToDelete);
-      vnode.attrs.flashMessage.consumeErrorResponse(errorResponse);
+    }).catch(() => {
+      // Put the job back where it was. The page has already shown why the save failed.
+      const jobs = Array.from(vnode.attrs.jobs().values());
+      jobs.splice(index, 0, jobToDelete);
+      vnode.attrs.jobs(new NameableSet(jobs));
     }).finally(m.redraw.sync);
   }
 }

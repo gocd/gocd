@@ -20,7 +20,7 @@ import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
 import {PipelineConfigTestData} from "models/pipeline_configs/spec/test_data";
 import {Stage} from "models/pipeline_configs/stage";
 import {TemplateConfig} from "models/pipeline_configs/template_config";
-import {FlashMessageModelWithTimeout} from "views/components/flash_message";
+import {FlashMessageModelWithTimeout, MessageType} from "views/components/flash_message";
 import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
 import {JobsTabContent} from "views/pages/clicky_pipeline_config/tabs/stage/jobs_tab_content";
 import {OperationState} from "views/pages/page_operations";
@@ -109,6 +109,23 @@ describe("Jobs Tab Content", () => {
     expect(jobs.length).toBe(1);
   });
 
+  it("should keep a job where it was, along with why, when deleting it fails", async () => {
+    const stage        = Stage.fromJSON(PipelineConfigTestData.stage("Test", "job1", "job2", "job3"));
+    const flashMessage = new FlashMessageModelWithTimeout();
+    const save         = jasmine.createSpy().and.callFake(() => {
+      flashMessage.setMessage(MessageType.alert, "Job job2 is used by another pipeline"); // as the page does
+      return Promise.reject("{}");
+    });
+    mount(stage, undefined, save, flashMessage);
+
+    helper.clickByTestId("job2-delete-icon");
+    helper.clickByTestId("primary-action-button", document.body);
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(stage.jobs().names()).toEqual(["job1", "job2", "job3"]);
+    expect(flashMessage.message).toEqual("Job job2 is used by another pipeline");
+  });
+
   describe("Read Only", () => {
     beforeEach(() => {
       const stage = Stage.fromJSON(PipelineConfigTestData.stage("Test", "job1", "job2"));
@@ -124,7 +141,9 @@ describe("Jobs Tab Content", () => {
     });
   });
 
-  function mount(stage: Stage, pipelineOrigin: Origin = new Origin(OriginType.GoCD)) {
+  function mount(stage: Stage, pipelineOrigin: Origin = new Origin(OriginType.GoCD),
+                 save: () => Promise<any>            = jasmine.createSpy().and.returnValue(Promise.resolve()),
+                 flashMessage                        = new FlashMessageModelWithTimeout()) {
     document.body.setAttribute("data-meta", JSON.stringify({pipelineName: "pipeline1"}));
     const pipelineConfig = new PipelineConfig();
     pipelineConfig.origin(pipelineOrigin);
@@ -135,8 +154,8 @@ describe("Jobs Tab Content", () => {
                                                     templateConfig,
                                                     routeParams,
                                                     Stream<OperationState>(OperationState.UNKNOWN),
-                                                    new FlashMessageModelWithTimeout(),
-                                                    jasmine.createSpy().and.returnValue(Promise.resolve()),
+                                                    flashMessage,
+                                                    save,
                                                     jasmine.createSpy().and.returnValue(Promise.resolve())));
   }
 

@@ -166,6 +166,8 @@ describe("Jobs Tab Content", () => {
       expect(helper.byTestId("reorder-confirmation")).toContainText("Do you want to save the new Job order?");
       expect(helper.byTestId("add-jobs-button")).toBeDisabled();
       expect(helper.byTestId("add-jobs-button").title).toEqual("Jobs reorder is in progress. Complete job reordering to add a new job.");
+      expect(helper.byTestId("job1-delete-icon")).toBeDisabled();
+      expect(helper.byTestId("job1-delete-icon").title).toEqual("Jobs reorder is in progress. Complete job reordering to delete a job.");
     });
 
     it("should not ask to save when jobs are dragged back to their original order", () => {

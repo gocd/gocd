@@ -203,6 +203,9 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
         let deleteDisabledMessage: string | undefined;
         if (Array.from(jobs.values()).length === 1) {
           deleteDisabledMessage = "Can not delete the only job from the stage.";
+        } else if (vnode.attrs.entityReOrderHandler.hasOrderChanged()) {
+          // Deleting saves the pipeline, which would save the new order too, without confirming it
+          deleteDisabledMessage = "Jobs reorder is in progress. Complete job reordering to delete a job.";
         }
 
         cells.push(<Delete iconOnly={true}

@@ -256,6 +256,9 @@ export class TasksWidget extends MithrilComponent<Attrs, State> {
       let deleteDisabledMessage: string | undefined;
       if (tasks.length === 1) {
         deleteDisabledMessage = "Can not delete the only task from the job.";
+      } else if (vnode.attrs.entityReOrderHandler.hasOrderChanged()) {
+        // Deleting saves the pipeline, which would save the new order too, without confirming it
+        deleteDisabledMessage = "Tasks reorder is in progress. Complete task reordering to delete a task.";
       }
 
       if (vnode.attrs.isEditable) {

@@ -118,6 +118,11 @@ export class StagesWidget extends MithrilComponent<Attrs, State> {
         deleteDisabledMessage = `Can not delete stage '${stage.name()}' as pipeline(s) '${stageDependentPipelines}' depends on it.`;
       }
 
+      // Deleting saves the pipeline, which would save the new order too, without confirming it
+      if (!deleteDisabledMessage && vnode.attrs.entityReOrderHandler.hasOrderChanged()) {
+        deleteDisabledMessage = "Stages reorder is in progress. Complete stage reordering to delete a stage.";
+      }
+
       const cells: m.Child[] = [
         <a href={`#!${PipelineConfigPage.pipelineName()}/${stage.name()}/stage_settings`}
            class={style.nameLink}>{stage.name()}</a>,

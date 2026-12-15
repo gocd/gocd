@@ -163,7 +163,7 @@ export class StagesTabContent extends TabContent<PipelineConfig | TemplateConfig
                              this.pageLoaded();
                            });
 
-                         }, this.pageLoadFailure.bind(this));
+                         }, this.pageLoadFailure);
   }
 }
 

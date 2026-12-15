@@ -375,7 +375,7 @@ export class TasksTabContent extends TabContent<Job> {
                            pluginInfosResponse.do((successResponse) => {
                              this.pluginInfos(successResponse.body);
                              this.pageLoaded();
-                           }, super.pageLoadFailure);
+                           }, this.pageLoadFailure);
                          });
   }
 

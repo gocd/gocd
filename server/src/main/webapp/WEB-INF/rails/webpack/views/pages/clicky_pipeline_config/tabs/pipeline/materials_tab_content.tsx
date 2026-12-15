@@ -80,10 +80,10 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
            .then((result) => {
              result[0].do((successResponse) => {
                this.packageRepositories(successResponse.body);
-             }, super.pageLoadFailure);
+             }, this.pageLoadFailure);
              result[1].do((successResponse) => {
                this.packages(successResponse.body);
-             }, super.pageLoadFailure);
+             }, this.pageLoadFailure);
            })
            .finally(() => super.pageLoaded());
   }
@@ -94,7 +94,7 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
                       result.do((successResponse) => {
                         this.scmMaterials(successResponse.body);
                         super.pageLoaded();
-                      }, super.pageLoadFailure);
+                      }, this.pageLoadFailure);
                     });
   }
 
@@ -104,7 +104,7 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
              result.forEach((apiResult) => apiResult.do((successResponse) => {
                this.pluginInfos().push(...successResponse.body);
                this.pageLoaded();
-             }, super.pageLoadFailure));
+             }, this.pageLoadFailure));
            });
   }
 }

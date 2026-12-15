@@ -339,11 +339,11 @@ export class ElasticAgentsPage extends Page<null, State> {
               this.mergeElasticProfilePermissions(vnode.state.elasticProfiles(), elasticProfilePermissions);
 
               this.pageState = PageState.OK;
-            }, () => this.setErrorState());
+            }, this.setErrorState);
 
-          }, () => this.setErrorState());
+          }, this.setErrorState);
         },
-        () => this.setErrorState()
+        this.setErrorState
       );
     });
   }

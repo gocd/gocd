@@ -67,6 +67,18 @@ describe("Tasks Tab Content", () => {
     expect(helper.byTestId("task-0-delete-icon")).toBeDisabled();
   });
 
+  it("should disable deleting tasks while a reorder is unsaved", () => {
+    const job = Job.fromJSON(JobTestData.with("test"));
+    job.tasks().push(new ExecTask("ls", []));
+    job.tasks().push(new ExecTask("ls", ["-a", "-l", "-h"]));
+    mount(job, true, true);
+
+    const expectedMsg = "Tasks reorder is in progress. Complete task reordering to delete a task.";
+    expect(helper.byTestId("task-0-delete-icon")).toBeDisabled();
+    expect(helper.byTestId("task-0-delete-icon").title).toEqual(expectedMsg);
+    expect(helper.byTestId("task-1-delete-icon")).toBeDisabled();
+  });
+
   it("should not disable delete task when there are more than one tasks", () => {
     const job = Job.fromJSON(JobTestData.with("test"));
     job.tasks().push(new ExecTask("ls", []));
@@ -222,7 +234,7 @@ describe("Tasks Tab Content", () => {
     });
   });
 
-  function mount(job: Job, isEditable: boolean = true) {
+  function mount(job: Job, isEditable: boolean = true, orderChanged: boolean = false) {
     helper.mount(() => {
       const flashMessage         = new FlashMessageModelWithTimeout();
       const pipelineConfigSave   = jasmine.createSpy().and.returnValue(Promise.resolve());
@@ -231,7 +243,7 @@ describe("Tasks Tab Content", () => {
                                                             flashMessage,
                                                             pipelineConfigSave,
                                                             pipelineConfigReset,
-                                                            () => false);
+                                                            () => orderChanged);
 
       return <TasksWidget tasks={job.tasks}
                           isEditable={isEditable}

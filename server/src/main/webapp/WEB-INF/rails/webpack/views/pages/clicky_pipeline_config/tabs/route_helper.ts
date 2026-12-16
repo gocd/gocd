@@ -67,6 +67,13 @@ export class PipelineConfigSPARouteHelper {
     return entityNames;
   }
 
+  // The route's info, if the pipeline has the stage or job (if any) the route is for, by its saved or unsaved name.
+  // After saving a renamed stage or job, Mithril only changes the route to its new name on its next tick.
+  static routeInfoIfExists(pipelineConfig: PipelineConfig | TemplateConfig): RouteInfo<PipelineConfigRouteParams> | undefined {
+    const routeInfo = PipelineConfigSPARouteHelper.routeInfo();
+    return PipelineConfigSPARouteHelper.routedEntityExists(pipelineConfig, routeInfo.params) ? routeInfo : undefined;
+  }
+
   static updateRouteIfEntityRenamed(entityNames: PipelineEntityRename) {
     const routeInfo = PipelineConfigSPARouteHelper.routeInfo();
     let route       = routeInfo.route;
@@ -80,5 +87,22 @@ export class PipelineConfigSPARouteHelper {
     }
 
     m.route.set(route);
+  }
+
+  private static routedEntityExists(pipelineConfig: PipelineConfig | TemplateConfig, params: PipelineConfigRouteParams) {
+    if (!params.stage_name) {
+      return true;
+    }
+
+    const isNamed = (entity: { name: () => string, getOriginalName: () => string }, name: string) => {
+      return entity.getOriginalName() === name || entity.name() === name;
+    };
+
+    const stage = Array.from(pipelineConfig.stages()).find(s => isNamed(s, params.stage_name!));
+    if (!stage) {
+      return false;
+    }
+
+    return !params.job_name || Array.from(stage.jobs()).some(j => isNamed(j, params.job_name!));
   }
 }

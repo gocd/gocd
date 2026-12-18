@@ -354,14 +354,6 @@
 
   <suppress>
     <notes><![CDATA[
-    False positive due to bad NVD data; this was in fact fixed in 6.10.1, but NVD doesn't seem to know this.
-    ]]></notes>
-    <packageUrl regex="true">^pkg:maven/org\.eclipse\.jgit/org\.eclipse\.jgit.*@6.*$</packageUrl>
-    <cve>CVE-2025-4949</cve>
-  </suppress>
-
-  <suppress>
-    <notes><![CDATA[
     False positive as GoCD doest use the static file loading via Spark, but this vulnerability was raised without any
      validation and should be considered highly likely to be a complete waste of time.
     ]]></notes>

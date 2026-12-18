@@ -62,6 +62,12 @@ public class GitVersionTest {
     }
 
     @Test
+    void shouldSupportRelativeDepthStartingWithGit211() {
+        assertThat(GitVersion.parse("git version 2.10.5").supportsRelativeDepth()).isFalse();
+        assertThat(GitVersion.parse("git version 2.11.0").supportsRelativeDepth()).isTrue();
+    }
+
+    @Test
     void shouldReturnTrueIfVersionRequiresSubmoduleCommandFix() {
         GitVersion version = GitVersion.parse("git version 2.22.0");
         assertThat(version.requiresSubmoduleCommandFix()).isTrue();

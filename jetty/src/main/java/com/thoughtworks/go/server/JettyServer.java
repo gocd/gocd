@@ -22,6 +22,7 @@ import org.eclipse.jetty.ee8.nested.SessionHandler;
 import org.eclipse.jetty.ee8.webapp.*;
 import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketConfiguration;
 import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketServletContainerInitializer;
+import org.eclipse.jetty.http.HttpCookie;
 import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
@@ -34,7 +35,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.management.MBeanServer;
-import javax.servlet.SessionCookieConfig;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -160,10 +160,10 @@ public class JettyServer extends AppServer {
     @Override
     public void setSessionConfig() {
         SessionHandler sessionHandler = webAppContext.getSessionHandler();
-        SessionCookieConfig sessionCookieConfig = sessionHandler.getSessionCookieConfig();
-        sessionCookieConfig.setHttpOnly(true);
-        sessionCookieConfig.setSecure(systemEnvironment.isSessionCookieSecure());
-        sessionCookieConfig.setMaxAge(systemEnvironment.sessionCookieMaxAgeInSeconds());
+        sessionHandler.setHttpOnly(true);
+        sessionHandler.setSameSite(HttpCookie.SameSite.LAX);
+        sessionHandler.setSecureCookies(systemEnvironment.isSessionCookieSecure());
+        sessionHandler.setMaxCookieAge(systemEnvironment.sessionCookieMaxAgeInSeconds());
         sessionHandler.setMaxInactiveInterval(systemEnvironment.sessionTimeoutInSeconds());
     }
 

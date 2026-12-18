@@ -23,6 +23,7 @@ import org.eclipse.jetty.ee8.webapp.WebAppContext;
 import org.eclipse.jetty.ee8.webapp.WebInfConfiguration;
 import org.eclipse.jetty.ee8.webapp.WebXmlConfiguration;
 import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketConfiguration;
+import org.eclipse.jetty.http.HttpCookie;
 import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.*;
@@ -316,6 +317,7 @@ public class JettyServerTest {
         assertThat(sessionCookieConfig.isHttpOnly()).isTrue();
         assertThat(sessionCookieConfig.isSecure()).isTrue();
         assertThat(sessionCookieConfig.getMaxAge()).isEqualTo(5678);
+        assertThat(webAppContext.getSessionHandler().getSameSite()).isEqualTo(HttpCookie.SameSite.LAX);
 
         when(systemEnvironment.isSessionCookieSecure()).thenReturn(false);
         jettyServer.setSessionConfig();

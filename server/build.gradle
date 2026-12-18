@@ -156,7 +156,7 @@ dependencies {
 
   implementation rootProject.deps.slf4jApi
   implementation rootProject.deps.slf4jJul
-  implementation(rootProject.deps.jgitServer) {
+  implementation(rootProject.deps.jgit) {
     exclude(module: 'jsch')
     exclude(module: 'jzlib')
   }
@@ -686,7 +686,6 @@ def expectedWarJars = { ->
         "options-1.6.jar",
         "org.apache.felix.framework-${rootProject.versions.felix}.jar",
         "org.eclipse.jgit-${rootProject.versions.jgit}.jar",
-        "org.eclipse.jgit.http.server-${rootProject.versions.jgit}.jar",
         "plugin-metadata-store-${project.version}.jar",
         "plexus-utils-${rootProject.versions.plexusUtils}.jar",
         "postgresql-${rootProject.versions.postgresql}.jar",

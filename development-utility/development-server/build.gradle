@@ -35,10 +35,6 @@ dependencies {
   testFixturesRuntimeOnly rootProject.deps.jettyWebapp
   testFixturesRuntimeOnly rootProject.deps.jettyWebsocket
 
-  testFixturesRuntimeOnly(rootProject.deps.jgitServer) {
-    exclude(module: 'jsch')
-    exclude(module: 'jzlib')
-  }
   testFixturesRuntimeOnly project(':jetty')
   testFixturesImplementation rootProject.deps.servletApi
   testFixturesImplementation rootProject.deps.slf4jApi

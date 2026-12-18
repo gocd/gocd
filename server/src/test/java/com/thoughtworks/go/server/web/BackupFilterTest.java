@@ -18,7 +18,6 @@ package com.thoughtworks.go.server.web;
 import com.google.gson.JsonObject;
 import com.thoughtworks.go.http.mocks.HttpRequestBuilder;
 import com.thoughtworks.go.server.service.BackupService;
-import com.thoughtworks.go.server.util.ServletHelper;
 import com.thoughtworks.go.util.TestFileUtil;
 import org.eclipse.jetty.http.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +46,6 @@ public class BackupFilterTest {
 
     @BeforeEach
     public void setUp() throws IOException {
-        ServletHelper.init();
-
         res = mock(HttpServletResponse.class);
         backupService = mock(BackupService.class);
         chain = mock(FilterChain.class);

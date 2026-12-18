@@ -16,7 +16,6 @@
 package com.thoughtworks.go.spark;
 
 import com.thoughtworks.go.api.ApiVersion;
-import com.thoughtworks.go.server.util.ServletHelper;
 import com.thoughtworks.go.spark.spring.Application;
 import org.apache.commons.lang3.Strings;
 import org.springframework.web.context.WebApplicationContext;
@@ -26,6 +25,7 @@ import spark.servlet.SparkFilter;
 
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequestWrapper;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
@@ -33,7 +33,6 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class SparkPreFilter extends SparkFilter {
 
-    private ServletHelper servletHelper;
     private WebApplicationContext wac;
 
     @Override
@@ -58,8 +57,7 @@ public class SparkPreFilter extends SparkFilter {
             render404((HttpServletResponse) resp);
             return;
         }
-        servletHelper.getRequest(request).modifyPath(path -> path.replaceAll("^/go/spark/", "/go/"));
-        super.doFilter(req, resp, chain);
+        super.doFilter(new OriginalPathRequest(request), resp, chain);
     }
 
     private void render404(HttpServletResponse response) throws IOException {
@@ -85,7 +83,6 @@ public class SparkPreFilter extends SparkFilter {
 
     @Override
     public void init(FilterConfig config) throws ServletException {
-        servletHelper = ServletHelper.getInstance();
         this.wac = WebApplicationContextUtils.getWebApplicationContext(config.getServletContext());
         super.init(config);
     }
@@ -93,5 +90,28 @@ public class SparkPreFilter extends SparkFilter {
     @Override
     protected SparkApplication[] getApplications(FilterConfig filterConfig) {
         return new SparkApplication[]{wac.getBean(Application.class)};
+    }
+
+    /**
+     * Presents the request to Spark with its original path, before it was forwarded to /spark.
+     */
+    static class OriginalPathRequest extends HttpServletRequestWrapper {
+        private final String requestURI;
+
+        OriginalPathRequest(HttpServletRequest request) {
+            super(request);
+            this.requestURI = request.getRequestURI().replaceFirst("^/go/spark/", "/go/");
+        }
+
+        @Override
+        public String getRequestURI() {
+            return requestURI;
+        }
+
+        @Override
+        public StringBuffer getRequestURL() {
+            StringBuffer url = super.getRequestURL();
+            return url.replace(url.length() - super.getRequestURI().length(), url.length(), requestURI);
+        }
     }
 }

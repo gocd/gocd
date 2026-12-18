@@ -16,13 +16,12 @@
 package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.eclipse.jetty.server.Request;
-import org.eclipse.jetty.server.handler.AbstractHandler;
-import org.eclipse.jetty.server.handler.ContextHandler;
-import org.eclipse.jetty.server.handler.ResourceHandler;
-import org.eclipse.jetty.server.handler.gzip.GzipHandler;
+import org.eclipse.jetty.ee8.nested.Request;
+import org.eclipse.jetty.ee8.nested.HandlerWrapper;
+import org.eclipse.jetty.ee8.nested.ContextHandler;
+import org.eclipse.jetty.ee8.nested.ResourceHandler;
 import org.eclipse.jetty.util.resource.Resource;
-import org.eclipse.jetty.webapp.WebAppContext;
+import org.eclipse.jetty.ee8.webapp.WebAppContext;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
@@ -37,23 +36,20 @@ public class AssetsContextHandler extends ContextHandler {
         super(SystemEnvironment.WEBAPP_CONTEXT_PATH + "/assets");
         this.systemEnvironment = systemEnvironment;
 
-        GzipHandler gzipHandler = JettyServer.gzipHandler();
-        gzipHandler.setHandler(this.assetsHandler);
-        setHandler(gzipHandler);
+        insertHandler(JettyServer.gzipHandler());
+        setHandler(this.assetsHandler);
     }
 
     public void init(WebAppContext webAppContext) throws IOException {
         String railsRootDirName = webAppContext.getInitParameter("rails.root").replace("/WEB-INF/", "");
-        try (Resource assetsPathResource = webAppContext.getWebInf().addPath(railsRootDirName + "/public/assets/")) {
-            assetsHandler.setAssetsDir(assetsPathResource.getName());
-        }
+        assetsHandler.setAssetsDir(webAppContext.getWebInf().resolve(railsRootDirName + "/public/assets/"));
     }
 
     AssetsHandler getAssetsHandler() {
         return assetsHandler;
     }
 
-    class AssetsHandler extends AbstractHandler {
+    class AssetsHandler extends HandlerWrapper {
         private final ResourceHandler resourceHandler = new ResourceHandler();
 
         private AssetsHandler() {
@@ -62,23 +58,18 @@ public class AssetsContextHandler extends ContextHandler {
 
             resourceHandler.setDirAllowed(false);
             resourceHandler.setDirectoriesListed(false);
-        }
-
-        @Override
-        protected void doStart() throws Exception {
-            resourceHandler.doStart();
-            super.doStart();
+            setHandler(resourceHandler);
         }
 
         @Override
         public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
             if (!systemEnvironment.isDevMode()) {
-                this.resourceHandler.handle(target, baseRequest, request, response);
+                super.handle(target, baseRequest, request, response);
             }
         }
 
-        private void setAssetsDir(String assetsDir) {
-            resourceHandler.setResourceBase(assetsDir);
+        private void setAssetsDir(Resource assetsDir) {
+            resourceHandler.setBaseResource(assetsDir);
         }
 
         public ResourceHandler getResourceHandler() {

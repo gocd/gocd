@@ -119,11 +119,6 @@
     <param-value>30000000</param-value>
   </context-param>
 
-  <!-- DelegatingServlet below loads this servlet and delegates to it, the source is in PROJECT_ROOT/rack_hack. -->
-  <context-param>
-    <param-name>delegate.servlet.name</param-name>
-    <param-value>org.jruby.rack.RackServlet</param-value>
-  </context-param>
 
   <context-param>
     <description>Spring Expression Language Support</description>
@@ -142,13 +137,10 @@
     <listener-class>org.jruby.rack.rails.RailsServletContextListener</listener-class>
   </listener>
 
-  <listener>
-    <listener-class>com.thoughtworks.go.rackhack.DelegatingListener</listener-class>
-  </listener>
 
   <servlet>
     <servlet-name>rails</servlet-name>
-    <servlet-class>com.thoughtworks.go.rackhack.DelegatingServlet</servlet-class>
+    <servlet-class>com.thoughtworks.go.rackhack.RailsServlet</servlet-class>
     <load-on-startup>1</load-on-startup>
   </servlet>
 

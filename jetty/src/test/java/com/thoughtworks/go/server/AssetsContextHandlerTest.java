@@ -15,13 +15,13 @@
  */
 package com.thoughtworks.go.server;
 
-import com.thoughtworks.go.util.ReflectionUtil;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.eclipse.jetty.server.Request;
-import org.eclipse.jetty.server.handler.HandlerWrapper;
-import org.eclipse.jetty.server.handler.ResourceHandler;
-import org.eclipse.jetty.util.resource.Resource;
-import org.eclipse.jetty.webapp.WebAppContext;
+import org.eclipse.jetty.ee8.nested.AbstractHandler;
+import org.eclipse.jetty.ee8.nested.Request;
+import org.eclipse.jetty.ee8.nested.ResourceHandler;
+import org.eclipse.jetty.server.handler.gzip.GzipHandler;
+import org.eclipse.jetty.util.resource.ResourceFactory;
+import org.eclipse.jetty.ee8.webapp.WebAppContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +29,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.io.IOException;
@@ -48,7 +49,7 @@ public class AssetsContextHandlerTest {
     @BeforeEach
     public void setUp() throws Exception {
         when(webAppContext.getInitParameter("rails.root")).thenReturn("/rails.root");
-        when(webAppContext.getWebInf()).thenReturn(Resource.newResource("WEB-INF"));
+        when(webAppContext.getWebInf()).thenReturn(ResourceFactory.root().newResource("WEB-INF"));
         handler = new AssetsContextHandler(systemEnvironment);
 
         handler.init(webAppContext);
@@ -57,38 +58,39 @@ public class AssetsContextHandlerTest {
     @Test
     public void shouldSetHeadersAndBaseDirectory() {
         assertThat(handler.getContextPath()).isEqualTo("/go/assets");
-        assertThat(((HandlerWrapper) handler.getHandler()).getHandler() instanceof AssetsContextHandler.AssetsHandler).isEqualTo(true);
-        AssetsContextHandler.AssetsHandler assetsHandler = (AssetsContextHandler.AssetsHandler) ((HandlerWrapper) handler.getHandler()).getHandler();
-        ResourceHandler resourceHandler = ReflectionUtil.getField(assetsHandler, "resourceHandler");
+        assertThat(handler.getCoreContextHandler().getHandler()).isInstanceOf(GzipHandler.class);
+        assertThat(handler.getHandler()).isInstanceOf(AssetsContextHandler.AssetsHandler.class);
+        ResourceHandler resourceHandler = handler.getAssetsHandler().getResourceHandler();
+        assertThat(handler.getAssetsHandler().getHandler()).isSameAs(resourceHandler);
         assertThat(resourceHandler.getCacheControl()).isEqualTo("max-age=31536000,public");
-        assertThat(resourceHandler.getResourceBase()).isEqualTo(new File("WEB-INF/rails.root/public/assets").toPath().toAbsolutePath().toUri().toString());
+        assertThat(resourceHandler.getBaseResource().getPath()).isEqualTo(new File("WEB-INF/rails.root/public/assets").toPath().toAbsolutePath());
     }
 
     @Test
     public void shouldPassOverHandlingToResourceHandler() throws Exception {
-        String target = "/go/assets/junk";
-        Request request = mock(Request.class);
-        HttpServletResponse response = mock(HttpServletResponse.class);
-        Request baseRequest = mock(Request.class);
-        AssetsContextHandler.AssetsHandler resourceHandler = mock(AssetsContextHandler.AssetsHandler.class);
-        handler.setHandler(resourceHandler);
+        RecordingHandler resourceHandler = new RecordingHandler();
+        handler.getAssetsHandler().setHandler(resourceHandler);
 
-        handler.getHandler().handle(target, baseRequest, request, response);
-        verify(resourceHandler).handle(target, baseRequest, request, response);
+        handler.getHandler().handle("/go/assets/junk", mock(Request.class), mock(HttpServletRequest.class), mock(HttpServletResponse.class));
+        assertThat(resourceHandler.handledTarget).isEqualTo("/go/assets/junk");
     }
 
     @Test
-    public void shouldNotHandleForDevelopmentMode() throws IOException, ServletException {
+    public void shouldNotHandleForDevelopmentMode() throws Exception {
         when(systemEnvironment.isDevMode()).thenReturn(true);
+        RecordingHandler resourceHandler = new RecordingHandler();
+        handler.getAssetsHandler().setHandler(resourceHandler);
 
-        String target = "/go/assets/junk";
-        Request request = mock(Request.class);
-        HttpServletResponse response = mock(HttpServletResponse.class);
-        Request baseRequest = mock(Request.class);
-        ResourceHandler resourceHandler = mock(ResourceHandler.class);
-        ReflectionUtil.setField(((HandlerWrapper) handler.getHandler()).getHandler(), "resourceHandler", resourceHandler);
+        handler.getHandler().handle("/go/assets/junk", mock(Request.class), mock(HttpServletRequest.class), mock(HttpServletResponse.class));
+        assertThat(resourceHandler.handledTarget).isNull();
+    }
 
-        handler.getHandler().handle(target, baseRequest, request, response);
-        verify(resourceHandler, never()).handle(any(), any(), any(), any());
+    private static class RecordingHandler extends AbstractHandler {
+        private String handledTarget;
+
+        @Override
+        public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) {
+            handledTarget = target;
+        }
     }
 }

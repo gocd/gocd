@@ -17,29 +17,24 @@ package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.server.util.GoPlainSocketConnector;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.eclipse.jetty.deploy.App;
-import org.eclipse.jetty.deploy.DeploymentManager;
-import org.eclipse.jetty.deploy.providers.WebAppProvider;
+import org.eclipse.jetty.ee8.nested.ContextHandler;
+import org.eclipse.jetty.ee8.nested.SessionHandler;
+import org.eclipse.jetty.ee8.webapp.*;
+import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketConfiguration;
+import org.eclipse.jetty.ee8.websocket.server.config.JettyWebSocketServletContainerInitializer;
+import org.eclipse.jetty.http.HttpCookie;
 import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.Connector;
-import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.server.handler.ContextHandler;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.server.handler.HandlerCollection;
 import org.eclipse.jetty.server.handler.gzip.GzipHandler;
-import org.eclipse.jetty.server.session.SessionHandler;
-import org.eclipse.jetty.util.resource.Resource;
+import org.eclipse.jetty.util.resource.PathResourceFactory;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
-import org.eclipse.jetty.webapp.*;
-import org.eclipse.jetty.websocket.server.config.JettyWebSocketConfiguration;
-import org.eclipse.jetty.websocket.server.config.JettyWebSocketServletContainerInitializer;
 import org.eclipse.jetty.xml.XmlConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.management.MBeanServer;
-import javax.servlet.SessionCookieConfig;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,15 +48,15 @@ import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 
 public class JettyServer extends AppServer {
     static String JETTY_XML_LOCATION_IN_JAR = "/defaultFiles/config";
-    static final String JETTY_CONFIG_VERSION = "jetty-config-gocd-v10";
+    static final String JETTY_CONFIG_VERSION = "jetty-config-gocd-v12";
     private static final Logger LOG = LoggerFactory.getLogger(JettyServer.class);
     private static final String JETTY_XML = "jetty.xml";
     private final Server server;
-    private final DeploymentManager deploymentManager;
+    private final ContextHandlerCollection contexts = new ContextHandlerCollection();
     private WebAppContext webAppContext;
 
     public JettyServer(SystemEnvironment systemEnvironment) {
-        this(systemEnvironment, new Server(threadPool()), new DeploymentManager());
+        this(systemEnvironment, new Server(threadPool()));
     }
 
     private static QueuedThreadPool threadPool() {
@@ -70,11 +65,10 @@ public class JettyServer extends AppServer {
         return pool;
     }
 
-    JettyServer(SystemEnvironment systemEnvironment, Server server, DeploymentManager deploymentManager) {
+    JettyServer(SystemEnvironment systemEnvironment, Server server) {
         super(systemEnvironment);
         systemEnvironment.set(SystemEnvironment.JETTY_XML_FILE_NAME, JETTY_XML);
         this.server = server;
-        this.deploymentManager = deploymentManager;
     }
 
     @Override
@@ -82,22 +76,26 @@ public class JettyServer extends AppServer {
         server.addEventListener(mbeans());
         server.addConnector(plainConnector());
 
-        ContextHandlerCollection handlers = new ContextHandlerCollection();
-        deploymentManager.setContexts(handlers);
-
         webAppContext = createWebAppContext();
 
-        JettyCustomErrorPageHandler errorHandler = new JettyCustomErrorPageHandler();
-        webAppContext.setErrorHandler(errorHandler);
+        webAppContext.setErrorHandler(new JettyCustomErrorPageHandler());
         webAppContext.insertHandler(gzipHandler());
-        server.addBean(errorHandler);
-        server.addBean(deploymentManager);
-
-        HandlerCollection serverLevelHandlers = new HandlerCollection();
-        serverLevelHandlers.setHandlers(new Handler[]{handlers});
-        server.setHandler(serverLevelHandlers);
+        server.setErrorHandler(new JettyCustomErrorPageHandler.ServerLevel());
+        server.setHandler(contexts);
 
         performCustomConfiguration();
+        applyServerLevelFormLimits();
+    }
+
+    /**
+     * Jetty 12 contexts no longer read the max form content size from the server attributes (where jetty.xml sets it),
+     * so apply it to the web app explicitly.
+     */
+    private void applyServerLevelFormLimits() {
+        Object maxFormContentSize = server.getAttribute(ContextHandler.MAX_FORM_CONTENT_SIZE_KEY);
+        if (maxFormContentSize != null) {
+            webAppContext.setMaxFormContentSize(Integer.parseInt(maxFormContentSize.toString()));
+        }
     }
 
     static GzipHandler gzipHandler() {
@@ -162,10 +160,10 @@ public class JettyServer extends AppServer {
     @Override
     public void setSessionConfig() {
         SessionHandler sessionHandler = webAppContext.getSessionHandler();
-        SessionCookieConfig sessionCookieConfig = sessionHandler.getSessionCookieConfig();
-        sessionCookieConfig.setHttpOnly(true);
-        sessionCookieConfig.setSecure(systemEnvironment.isSessionCookieSecure());
-        sessionCookieConfig.setMaxAge(systemEnvironment.sessionCookieMaxAgeInSeconds());
+        sessionHandler.setHttpOnly(true);
+        sessionHandler.setSameSite(HttpCookie.SameSite.LAX);
+        sessionHandler.setSecureCookies(systemEnvironment.isSessionCookieSecure());
+        sessionHandler.setMaxCookieAge(systemEnvironment.sessionCookieMaxAgeInSeconds());
         sessionHandler.setMaxInactiveInterval(systemEnvironment.sessionTimeoutInSeconds());
     }
 
@@ -179,18 +177,29 @@ public class JettyServer extends AppServer {
         return webAppContext.getUnavailableException();
     }
 
-    void startHandlers() {
-        WebAppProvider webAppProvider = new WebAppProvider();
+    /**
+     * Deploys the contexts one at a time after the server has started listening, so the loading page can respond (with a
+     * 503) while the (slow to start) web app is starting. Failures to start are reported by {@link #hasStarted()}.
+     */
+    void startHandlers() throws Exception {
+        deploy(rootHandler());
+        deploy(webAppContext);
 
-        deploymentManager.addApp(new App(deploymentManager, webAppProvider, "welcomeHandler", rootHandler()));
-
-        if (!systemEnvironment.isDevMode()) {
+        // Assets are served from the war as extracted by the web app when it starts, so can only be set up afterwards
+        if (!systemEnvironment.isDevMode() && hasStarted()) {
             AssetsContextHandler assetsContextHandler = new AssetsContextHandler(systemEnvironment);
-            deploymentManager.addApp(new App(deploymentManager, webAppProvider, "assetsHandler", assetsContextHandler));
-            webAppContext.addEventListener(new AssetsContextHandlerInitializer(assetsContextHandler, webAppContext));
+            assetsContextHandler.init(webAppContext);
+            deploy(assetsContextHandler);
         }
+    }
 
-        deploymentManager.addApp(new App(deploymentManager, webAppProvider, "realApp", webAppContext));
+    private void deploy(ContextHandler context) throws Exception {
+        ContextHandler.CoreContextHandler coreContext = context.getCoreContextHandler();
+        contexts.addHandler(coreContext);
+        // Handlers added to an already started collection are not started or managed by it automatically
+        contexts.manage(coreContext);
+        // The web app does not throw if it fails to start, but marks itself unavailable, as reported by hasStarted()
+        coreContext.start();
     }
 
     private MBeanContainer mbeans() {
@@ -211,7 +220,7 @@ public class JettyServer extends AppServer {
         if (jettyConfig.exists()) {
             replaceJettyXmlIfItBelongsToADifferentVersion(jettyConfig);
             LOG.info("Configuring Jetty using {}", jettyConfig.getAbsolutePath());
-            XmlConfiguration configuration = new XmlConfiguration(Resource.newResource(jettyConfig));
+            XmlConfiguration configuration = new XmlConfiguration(new PathResourceFactory().newResource(jettyConfig.toPath()));
             configuration.configure(server);
         } else {
             String message = String.format(

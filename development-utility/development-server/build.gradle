@@ -30,7 +30,7 @@ dependencies {
   testFixturesRuntimeOnly rootProject.deps.jetty
   testFixturesRuntimeOnly rootProject.deps.jettyJmx
   testFixturesRuntimeOnly rootProject.deps.jettyUtil
-  testFixturesRuntimeOnly rootProject.deps.jettyDeploy
+  testFixturesRuntimeOnly rootProject.deps.jettyWebapp
   testFixturesRuntimeOnly rootProject.deps.jettyWebsocket
 
   testFixturesRuntimeOnly(rootProject.deps.jgitServer) {

@@ -25,7 +25,7 @@
 
          See com.thoughtworks.go.server.JettyServer#JETTY_CONFIG_VERSION
     -->
-    <!-- jetty-config-gocd-v10 -->
+    <!-- jetty-config-gocd-v12 -->
 
     <!-- =========================================================== -->
     <!-- Server Thread Pool                                          -->
@@ -59,25 +59,17 @@
     <!-- Logging                                                     -->
     <!-- =========================================================== -->
     <!-- To turn this on, set the log level for org.eclipse.jetty.server.RequestLog to INFO -->
-    <Get name="handler">
-        <Call name="addHandler">
-            <Arg>
-                <New class="org.eclipse.jetty.server.handler.RequestLogHandler">
-                    <Set name="requestLog">
-                        <New class="org.eclipse.jetty.server.CustomRequestLog">
-                            <Arg><New class="org.eclipse.jetty.server.Slf4jRequestLogWriter"/></Arg>
-                            <!-- This is org.eclipse.jetty.server.CustomRequestLog#NCSA_FORMAT with milliseconds added -->
-                            <Arg>%{client}a - %u %t "%r" %s %O %{ms}T</Arg>
-                            <Set name="ignorePaths">
-                              <Array type="java.lang.String">
-                                <Item>/go/assets/*</Item>
-                                <Item>/go/api/server_health_messages</Item>
-                              </Array>
-                            </Set>
-                        </New>
-                    </Set>
-                </New>
-            </Arg>
-        </Call>
-    </Get>
+    <Set name="RequestLog">
+        <New class="org.eclipse.jetty.server.CustomRequestLog">
+            <Arg><New class="org.eclipse.jetty.server.Slf4jRequestLogWriter"/></Arg>
+            <!-- This is org.eclipse.jetty.server.CustomRequestLog#NCSA_FORMAT with milliseconds added -->
+            <Arg>%{client}a - %u %t "%r" %s %O %{ms}T</Arg>
+            <Set name="ignorePaths">
+              <Array type="java.lang.String">
+                <Item>/go/assets/*</Item>
+                <Item>/go/api/server_health_messages</Item>
+              </Array>
+            </Set>
+        </New>
+    </Set>
 </Configure>

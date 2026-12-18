@@ -24,11 +24,11 @@ dependencies {
   compileOnly rootProject.deps.jetty
   compileOnly rootProject.deps.jettyJmx
   compileOnly rootProject.deps.jettyUtil
-  compileOnly rootProject.deps.jettyDeploy
+  compileOnly rootProject.deps.jettyWebapp
   compileOnly rootProject.deps.jettyWebsocket
 
-  testImplementation rootProject.deps.jettyDeploy
   testImplementation rootProject.deps.jettyJmx
+  testImplementation rootProject.deps.jettyWebapp
   testImplementation rootProject.deps.jettyWebsocket
   testImplementation(testFixtures(project(':test:test-utils')))
   testImplementation rootProject.deps.junit5Api

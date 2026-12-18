@@ -119,7 +119,7 @@ def libraries = [
   jaxen               : 'jaxen:jaxen:2.1.0',
   jcommander          : 'org.jcommander:jcommander:3.0',
   jdom                : 'org.jdom:jdom2:2.0.6.1',
-  jetty               : 'org.eclipse.jetty:jetty-server:10.0.26',
+  jetty               : 'org.eclipse.jetty:jetty-server:12.0.42',
   jgit                : 'org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r',
   jolt                : 'com.bazaarvoice.jolt:jolt-core:0.1.8',
   jruby               : 'org.jruby:jruby:9.4.16.1',
@@ -136,12 +136,12 @@ def libraries = [
   postgresql          : 'org.postgresql:postgresql:42.7.15',
   quartz              : 'org.quartz-scheduler:quartz:2.5.2',
   semanticVersion     : 'de.skuzzle:semantic-version:2.1.1',
-  servletApi          : 'jakarta.servlet:jakarta.servlet-api:4.0.4',
+  servletApi          : 'org.eclipse.jetty.toolchain:jetty-servlet-api:4.0.9',
   slf4jBom            : 'org.slf4j:slf4j-bom:2.0.20',
   spark               : 'com.sparkjava:spark-core:2.9.4',
   spring              : 'org.springframework:spring-core:4.3.30.RELEASE',
   springSecurity      : 'org.springframework.security:spring-security-config:4.2.20.RELEASE',
-  urlrewrite          : 'org.tuckey:urlrewritefilter:3.2.0',
+  urlrewrite          : 'org.tuckey:urlrewritefilter:4.0.4',
   ztExec              : 'org.zeroturnaround:zt-exec:1.13.0',
 
   // Dev / Test only
@@ -184,12 +184,11 @@ def relatedLibraries = [
   jacksonDatabind         : "com.fasterxml.jackson.core:jackson-databind",
   jaxbApi                 : "jakarta.xml.bind:jakarta.xml.bind-api",
   jaxbRuntime             : "org.glassfish.jaxb:jaxb-runtime",
-  jettyDeploy             : "org.eclipse.jetty:jetty-deploy:${v.jetty}",
   jettyJmx                : "org.eclipse.jetty:jetty-jmx:${v.jetty}",
-  jettyServlet            : "org.eclipse.jetty:jetty-servlet:${v.jetty}",
   jettyUtil               : "org.eclipse.jetty:jetty-util:${v.jetty}",
-  jettyWebapp             : "org.eclipse.jetty:jetty-webapp:${v.jetty}",
-  jettyWebsocket          : "org.eclipse.jetty.websocket:websocket-jetty-server:${v.jetty}",
+  jettyServlet            : "org.eclipse.jetty.ee8:jetty-ee8-servlet:${v.jetty}",
+  jettyWebapp             : "org.eclipse.jetty.ee8:jetty-ee8-webapp:${v.jetty}",
+  jettyWebsocket          : "org.eclipse.jetty.ee8.websocket:jetty-ee8-websocket-jetty-server:${v.jetty}",
   jgitServer              : "org.eclipse.jgit:org.eclipse.jgit.http.server:${v.jgit}",
   joltJsonUtils           : "com.bazaarvoice.jolt:json-utils:${v.jolt}",
   slf4jApi                : "org.slf4j:slf4j-api",
@@ -344,20 +343,6 @@ subprojects {
 
     dependencies {
       testJavaAgents("${rootProject.deps.mockitoCore}:${rootProject.versions.mockitoBom}")
-
-      components {
-        // workaround for Caffeine metadata declaring dependencies that are not needed at runtime
-        withModule('com.github.ben-manes.caffeine:caffeine', { details ->
-          details.allVariants {
-            withDependencies { removeAll { it.name in ["jspecify", "error_prone_annotations"] } }
-          }
-        })
-        withModule('com.google.code.gson:gson', { details ->
-          details.allVariants {
-            withDependencies { removeAll { it.name in ["error_prone_annotations"] } }
-          }
-        })
-      }
     }
   }
 
@@ -366,6 +351,25 @@ subprojects {
     apply plugin: 'java-test-fixtures'
 
     layout.buildDirectory = "${projectDir}/target"
+  }
+
+  dependencies.components {
+    // workaround for Caffeine metadata declaring dependencies that are not needed at runtime
+    withModule('com.github.ben-manes.caffeine:caffeine', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name in ["jspecify", "error_prone_annotations"] } }
+      }
+    })
+    withModule('com.google.code.gson:gson', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name in ["error_prone_annotations"] } }
+      }
+    })
+    withModule('org.eclipse.jetty.ee8.websocket:jetty-ee8-websocket-jetty-server', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name == 'jetty-ee8-annotations' } }
+      }
+    })
   }
 
   configurations.configureEach {
@@ -379,9 +383,9 @@ subprojects {
 
         substitute module("javax.annotation:javax.annotation-api") using module(rootProject.deps.jakartaAnnotation as String) because("Javax Annotation has migrated to jakarta annotations")
         substitute module("javax.inject:javax.inject") using module(rootProject.deps.jakartaInject as String) because("Javax Inject API has migrated to jakarta Inject API")
-        substitute module("javax.servlet:javax.servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
-        substitute module("javax.servlet:servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
-        substitute module("org.eclipse.jetty.toolchain:jetty-servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
+        substitute module("javax.servlet:javax.servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
+        substitute module("javax.servlet:servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
+        substitute module("jakarta.servlet:jakarta.servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
         substitute module("javax.transaction:jta") using module(rootProject.deps.jakartaTransaction as String) because("Javax Transaction API has migrated to jakarta Transaction API")
 
         substitute module("org.hamcrest:hamcrest-core") using module(rootProject.deps.hamcrest as String) because("Hamcrest core/library/all have been merged together: https://hamcrest.org/JavaHamcrest/distributables")

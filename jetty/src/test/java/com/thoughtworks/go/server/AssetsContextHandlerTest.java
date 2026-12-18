@@ -16,10 +16,10 @@
 package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.eclipse.jetty.compression.server.CompressionHandler;
 import org.eclipse.jetty.ee8.nested.AbstractHandler;
 import org.eclipse.jetty.ee8.nested.Request;
 import org.eclipse.jetty.ee8.nested.ResourceHandler;
-import org.eclipse.jetty.server.handler.gzip.GzipHandler;
 import org.eclipse.jetty.util.resource.ResourceFactory;
 import org.eclipse.jetty.ee8.webapp.WebAppContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,7 +58,7 @@ public class AssetsContextHandlerTest {
     @Test
     public void shouldSetHeadersAndBaseDirectory() {
         assertThat(handler.getContextPath()).isEqualTo("/go/assets");
-        assertThat(handler.getCoreContextHandler().getHandler()).isInstanceOf(GzipHandler.class);
+        assertThat(handler.getCoreContextHandler().getHandler()).isInstanceOf(CompressionHandler.class);
         assertThat(handler.getHandler()).isInstanceOf(AssetsContextHandler.AssetsHandler.class);
         ResourceHandler resourceHandler = handler.getAssetsHandler().getResourceHandler();
         assertThat(handler.getAssetsHandler().getHandler()).isSameAs(resourceHandler);

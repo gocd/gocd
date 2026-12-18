@@ -184,6 +184,8 @@ def relatedLibraries = [
   jacksonDatabind         : "com.fasterxml.jackson.core:jackson-databind",
   jaxbApi                 : "jakarta.xml.bind:jakarta.xml.bind-api",
   jaxbRuntime             : "org.glassfish.jaxb:jaxb-runtime",
+  jettyCompressionGzip    : "org.eclipse.jetty.compression:jetty-compression-gzip:${v.jetty}",
+  jettyCompressionServer  : "org.eclipse.jetty.compression:jetty-compression-server:${v.jetty}",
   jettyJmx                : "org.eclipse.jetty:jetty-jmx:${v.jetty}",
   jettyUtil               : "org.eclipse.jetty:jetty-util:${v.jetty}",
   jettyServlet            : "org.eclipse.jetty.ee8:jetty-ee8-servlet:${v.jetty}",

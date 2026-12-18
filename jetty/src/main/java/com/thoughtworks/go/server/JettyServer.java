@@ -17,6 +17,9 @@ package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.server.util.GoPlainSocketConnector;
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.eclipse.jetty.compression.gzip.GzipCompression;
+import org.eclipse.jetty.compression.server.CompressionConfig;
+import org.eclipse.jetty.compression.server.CompressionHandler;
 import org.eclipse.jetty.ee8.nested.ContextHandler;
 import org.eclipse.jetty.ee8.nested.SessionHandler;
 import org.eclipse.jetty.ee8.webapp.*;
@@ -27,7 +30,6 @@ import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.server.handler.gzip.GzipHandler;
 import org.eclipse.jetty.util.resource.PathResourceFactory;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.eclipse.jetty.xml.XmlConfiguration;
@@ -41,6 +43,7 @@ import java.io.InputStream;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import static com.thoughtworks.go.util.SystemEnvironment.WEBAPP_CONTEXT_PATH;
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -79,7 +82,7 @@ public class JettyServer extends AppServer {
         webAppContext = createWebAppContext();
 
         webAppContext.setErrorHandler(new JettyCustomErrorPageHandler());
-        webAppContext.insertHandler(gzipHandler());
+        webAppContext.insertHandler(compressionHandler());
         server.setErrorHandler(new JettyCustomErrorPageHandler.ServerLevel());
         server.setHandler(contexts);
 
@@ -98,9 +101,13 @@ public class JettyServer extends AppServer {
         }
     }
 
-    static GzipHandler gzipHandler() {
-        GzipHandler gzipHandler = new GzipHandler();
-        gzipHandler.addIncludedMimeTypes(
+    /**
+     * Gzip-only response compression, matching the previous GzipHandler configuration. Other compressions (e.g. brotli,
+     * zstd) need native libraries.
+     */
+    static CompressionHandler compressionHandler() {
+        CompressionConfig.Builder config = CompressionConfig.builder();
+        Stream.of(
             "application/javascript",
             "application/json",
             "application/vnd.go.cd+json",
@@ -130,14 +137,13 @@ public class JettyServer extends AppServer {
             "text/html",
             "text/plain",
             "text/xml"
-        );
-        gzipHandler.addIncludedMethods("HEAD",
-            "GET",
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE");
-        return gzipHandler;
+        ).forEach(config::compressIncludeMimeType);
+        Stream.of("HEAD", "GET", "POST", "PUT", "PATCH", "DELETE").forEach(config::compressIncludeMethod);
+
+        CompressionHandler handler = new CompressionHandler();
+        handler.putCompression(new GzipCompression());
+        handler.putConfiguration("/", config.build());
+        return handler;
     }
 
     @Override

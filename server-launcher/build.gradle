@@ -53,6 +53,8 @@ dependencies {
   packagingInDefaultFilesDir project(path: ':tfs-impl-14', configuration: 'fatJarConfig')
 
   packagingInLibDir rootProject.deps.jetty
+  packagingInLibDir rootProject.deps.jettyCompressionGzip
+  packagingInLibDir rootProject.deps.jettyCompressionServer
   packagingInLibDir rootProject.deps.jettyJmx
   packagingInLibDir rootProject.deps.jettyUtil
   packagingInLibDir rootProject.deps.jettyWebapp
@@ -182,6 +184,9 @@ tasks.register('verifyFatJar', VerifyJarTask) {
     "lib"         : [
       "go-plugin-activator.jar",
       "jcl-over-slf4j-${rootProject.versions.slf4jBom}.jar",
+      "jetty-compression-common-${rootProject.versions.jetty}.jar",
+      "jetty-compression-gzip-${rootProject.versions.jetty}.jar",
+      "jetty-compression-server-${rootProject.versions.jetty}.jar",
       "jetty-ee-webapp-${rootProject.versions.jetty}.jar",
       "jetty-ee8-nested-${rootProject.versions.jetty}.jar",
       "jetty-ee8-security-${rootProject.versions.jetty}.jar",

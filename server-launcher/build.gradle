@@ -182,7 +182,7 @@ tasks.register('verifyFatJar', VerifyJarTask) {
     "lib"         : [
       "go-plugin-activator.jar",
       "jcl-over-slf4j-${rootProject.versions.slf4jBom}.jar",
-      "jetty-ee-${rootProject.versions.jetty}.jar",
+      "jetty-ee-webapp-${rootProject.versions.jetty}.jar",
       "jetty-ee8-nested-${rootProject.versions.jetty}.jar",
       "jetty-ee8-security-${rootProject.versions.jetty}.jar",
       "jetty-ee8-servlet-${rootProject.versions.jetty}.jar",

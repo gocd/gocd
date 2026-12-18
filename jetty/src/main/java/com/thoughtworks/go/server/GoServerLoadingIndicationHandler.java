@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server;
 
+import com.thoughtworks.go.util.DefaultSecurityHeaders;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
@@ -96,10 +97,7 @@ class GoServerLoadingIndicationHandler extends ContextHandler {
 
         private void addHeaders(HttpServletResponse response) {
             response.setHeader("Cache-Control", "no-cache, must-revalidate, no-store");
-            response.setHeader("X-XSS-Protection", "1; mode=block");
-            response.setHeader("X-Content-Type-Options", "nosniff");
-            response.setHeader("X-Frame-Options", "SAMEORIGIN");
-            response.setHeader("X-UA-Compatible", "chrome=1");
+            DefaultSecurityHeaders.HEADERS.forEach(response::setHeader);
         }
 
     }

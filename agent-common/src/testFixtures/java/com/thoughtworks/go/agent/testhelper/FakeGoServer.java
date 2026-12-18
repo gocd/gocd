@@ -36,6 +36,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 
 import static com.thoughtworks.go.agent.testhelper.FakeGoServer.TestResource.*;
 import static com.thoughtworks.go.util.SystemEnvironment.WEBAPP_CONTEXT_PATH;
@@ -148,6 +149,7 @@ public class FakeGoServer implements AutoCloseable {
             }
         });
         wac.addServlet(holder, "/hello");
+        addSessionServlet(wac);
         addFakeAgentBinaryServlet(wac, "/admin/agent", TEST_AGENT, this);
         addFakeAgentBinaryServlet(wac, "/admin/agent-launcher.jar", TEST_AGENT_LAUNCHER, this);
         addFakeAgentBinaryServlet(wac, "/admin/agent-plugins.zip", TEST_AGENT_PLUGINS, this);
@@ -218,6 +220,22 @@ public class FakeGoServer implements AutoCloseable {
         public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
             filterChain.doFilter(servletRequest, servletResponse);
         }
+    }
+
+    /**
+     * Echoes the id of the request's (possibly new) session. Like the real server, the session cookie has a max age, so is
+     * sent with an expiry date.
+     */
+    private static void addSessionServlet(WebAppContext wac) {
+        wac.getSessionHandler().getSessionCookieConfig().setMaxAge((int) TimeUnit.DAYS.toSeconds(14));
+        ServletHolder holder = new ServletHolder();
+        holder.setServlet(new HttpServlet() {
+            @Override
+            protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+                resp.getOutputStream().print(req.getSession().getId());
+            }
+        });
+        wac.addServlet(holder, "/session");
     }
 
     private void addDefaultServlet(WebAppContext wac) {

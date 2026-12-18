@@ -35,7 +35,6 @@ export const nameCell: string;
 export const names: string;
 export const passed: string;
 export const passedStage: string;
-export const pipelineActivityAlignLeft: string;
 export const pipelineActivityAlignRight: string;
 export const pipelineActivityClass: string;
 export const preparing: string;

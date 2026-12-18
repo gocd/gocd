@@ -63,15 +63,9 @@ $dark-gray: #2f4f4f;
   }
 }
 
-.pipeline-activity-align-left {
-  &::before {
-    left: 685px;
-  }
-}
-
 .pipeline-activity-align-right {
   &::before {
-    left: 34.5px;
+    left: calc(34.5px + var(--gocd-stage-overview-shift, 0px));
   }
 }
 

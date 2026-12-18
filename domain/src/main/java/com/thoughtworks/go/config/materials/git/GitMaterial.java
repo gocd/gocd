@@ -403,12 +403,10 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
         return List.of(redactable -> redactable.next(redactable.value().replace(urlForCommandLine(), getUriForDisplay())));
     }
 
-    // Unshallow local repo to include a revision operating on via two step process:
-    // First try to fetch forward 100 level with "git fetch -depth 100". If revision still missing,
-    // unshallow the whole repo with "git fetch --2147483647".
+    // First deepen the clone by 100 commits. If the revision is still missing, fetch the full history.
     private void unshallowIfNeeded(GitCommand gitCommand, ConsoleOutputStreamConsumer streamConsumer, Revision revision) {
         if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
-            gitCommand.unshallow(streamConsumer, UNSHALLOW_TRYOUT_STEP);
+            gitCommand.deepen(streamConsumer, UNSHALLOW_TRYOUT_STEP);
 
             if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
                 fullyUnshallow(gitCommand, streamConsumer);

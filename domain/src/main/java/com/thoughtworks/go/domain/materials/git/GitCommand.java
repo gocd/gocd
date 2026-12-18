@@ -273,6 +273,18 @@ public class GitCommand extends SCMCommand {
         gc(outputStreamConsumer);
     }
 
+    public void deepen(ConsoleOutputStreamConsumer outputStreamConsumer, int commits) {
+        if (version().supportsRelativeDepth()) {
+            log(outputStreamConsumer, "Deepening shallow repository by {} commits", commits);
+            CommandLine gitFetch = gitWd().withArgs("fetch", "origin", format("--deepen=%d", commits));
+            if (run(gitFetch, outputStreamConsumer) == 0) {
+                return;
+            }
+        }
+        // Older Git clients and servers may not support relative deepening.
+        unshallow(outputStreamConsumer, commits);
+    }
+
     // Unshallow a shallow cloned repository with "git fetch --depth n".
     // Special depth 2147483647 (Integer.MAX_VALUE) are treated as infinite -- fully unshallow
     // https://git-scm.com/docs/git-fetch-pack

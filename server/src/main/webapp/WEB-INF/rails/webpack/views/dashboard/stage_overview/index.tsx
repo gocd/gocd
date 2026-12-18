@@ -67,23 +67,11 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       e.stopPropagation();
     };
 
-    const windowWidth = window.innerWidth;
-    // @ts-ignore
-    const stageOverviewRightBoundry = vnode.dom.getBoundingClientRect().right;
-
-    // align stage overview to left when the right boundry of the stage overview is outside of the window width
-    const shouldAlignLeft = stageOverviewRightBoundry > windowWidth;
-
     // @ts-ignore
     const status = styles[`${vnode.attrs.stageInstanceFromDashboard.status.toLowerCase()}-stage`];
     let classNames = `${styles.stageOverviewContainer} ${status}`;
     if (vnode.attrs.isDisplayedOnPipelineActivityPage) {
-      classNames = `${classNames} ${styles.pipelineActivityClass}`;
-      if (shouldAlignLeft) {
-        classNames = `${classNames} ${styles.pipelineActivityAlignLeft}`;
-      } else {
-        classNames = `${classNames} ${styles.pipelineActivityAlignRight}`;
-      }
+      classNames = `${classNames} ${styles.pipelineActivityClass} ${styles.pipelineActivityAlignRight}`;
     } else if (vnode.attrs.isDisplayedOnVSMPage) {
       classNames = `${classNames} ${styles.vsmClass}`;
       classNames = `${classNames} ${styles.pipelineActivityAlignRight}`;
@@ -95,9 +83,6 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
     if (vnode.attrs.isDisplayedOnPipelineActivityPage) {
       // @ts-ignore
       vnode.dom.style.top = `-3px`;
-      // @ts-ignore
-      vnode.dom.style.left = `${shouldAlignLeft ? -655 : -6}px`;
-      return;
     } else if (vnode.attrs.isDisplayedOnVSMPage) {
       // @ts-ignore
       vnode.dom.style.marginTop = `22px`;
@@ -107,7 +92,8 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
     }
 
     // line up the overview's inner edge with the stage that opened it, so its arrow points into the stage, then shift left
-    // only as much as needed to fit within the viewport. The dashboard renders the overview just after that stage.
+    // only as much as needed to fit within the viewport. The dashboard and pipeline activity pages render the overview just
+    // after that stage.
     const dom         = (vnode as m.VnodeDOM<Attrs, State>).dom as HTMLElement;
     const stage       = dom.previousElementSibling;
     const naturalLeft = stage ? leftForViewportX(dom, stage.getBoundingClientRect().left - dom.clientLeft) : 0;

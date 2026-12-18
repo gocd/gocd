@@ -22,11 +22,15 @@ dependencies {
   implementation rootProject.deps.slf4jApi
 
   compileOnly rootProject.deps.jetty
+  compileOnly rootProject.deps.jettyCompressionGzip
+  compileOnly rootProject.deps.jettyCompressionServer
   compileOnly rootProject.deps.jettyJmx
   compileOnly rootProject.deps.jettyUtil
   compileOnly rootProject.deps.jettyWebapp
   compileOnly rootProject.deps.jettyWebsocket
 
+  testImplementation rootProject.deps.jettyCompressionGzip
+  testImplementation rootProject.deps.jettyCompressionServer
   testImplementation rootProject.deps.jettyJmx
   testImplementation rootProject.deps.jettyWebapp
   testImplementation rootProject.deps.jettyWebsocket

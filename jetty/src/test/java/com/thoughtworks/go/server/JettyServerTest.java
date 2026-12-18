@@ -16,6 +16,8 @@
 package com.thoughtworks.go.server;
 
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.eclipse.jetty.compression.server.CompressionHandler;
+import org.eclipse.jetty.compression.server.CompressionConfig;
 import org.eclipse.jetty.ee8.nested.ContextHandler;
 import org.eclipse.jetty.ee8.nested.Request;
 import org.eclipse.jetty.ee8.webapp.WebAppConfiguration;
@@ -28,7 +30,6 @@ import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.jmx.MBeanContainer;
 import org.eclipse.jetty.server.*;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.server.handler.gzip.GzipHandler;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -389,12 +390,21 @@ public class JettyServerTest {
     }
 
     @Test
-    public void shouldAddGzipHandlerAtWebAppContextLevel() throws Exception {
+    public void shouldAddCompressionHandlerAtWebAppContextLevel() throws Exception {
         jettyServer.configure();
         jettyServer.startHandlers();
 
         WebAppContext webAppContext = (WebAppContext) getLoadedHandlers().get(WebAppContext.class);
-        assertThat(webAppContext.getCoreContextHandler().getHandler()).isInstanceOf(GzipHandler.class);
+        assertThat(webAppContext.getCoreContextHandler().getHandler()).isInstanceOf(CompressionHandler.class);
+    }
+
+    @Test
+    public void shouldCompressResponsesForGoCDContent() {
+        CompressionHandler handler = JettyServer.compressionHandler();
+
+        CompressionConfig config = handler.getConfiguration("/");
+        assertThat(config.getCompressIncludeMethods()).containsExactlyInAnyOrder("HEAD", "GET", "POST", "PUT", "PATCH", "DELETE");
+        assertThat(config.getCompressIncludeMimeTypes()).contains("application/vnd.go.cd+json", "application/vnd.go.cd.v20+json", "text/html");
     }
 
     private Map<Class<? extends ContextHandler>, ContextHandler> getLoadedHandlers() {

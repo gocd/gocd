@@ -36,7 +36,7 @@ public class AssetsContextHandler extends ContextHandler {
         super(SystemEnvironment.WEBAPP_CONTEXT_PATH + "/assets");
         this.systemEnvironment = systemEnvironment;
 
-        insertHandler(JettyServer.gzipHandler());
+        insertHandler(JettyServer.compressionHandler());
         setHandler(this.assetsHandler);
     }
 

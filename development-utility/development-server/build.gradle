@@ -28,6 +28,8 @@ dependencies {
   testFixturesRuntimeOnly findProject(':api').subprojects.collect { project(it.path) }
   testFixturesRuntimeOnly findProject(':spark').subprojects.collect { project(it.path) }
   testFixturesRuntimeOnly rootProject.deps.jetty
+  testFixturesRuntimeOnly rootProject.deps.jettyCompressionGzip
+  testFixturesRuntimeOnly rootProject.deps.jettyCompressionServer
   testFixturesRuntimeOnly rootProject.deps.jettyJmx
   testFixturesRuntimeOnly rootProject.deps.jettyUtil
   testFixturesRuntimeOnly rootProject.deps.jettyWebapp

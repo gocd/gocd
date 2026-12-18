@@ -52,7 +52,7 @@ public class JettyCustomErrorPageHandler extends ErrorPageErrorHandler {
      */
     public static class ServerLevel extends ErrorHandler {
         @Override
-        protected void writeErrorHtml(Request request, Writer writer, Charset charset, int code, String message, Throwable cause, boolean showStacks) throws IOException {
+        protected void writeErrorHtml(Request request, Writer writer, Charset charset, int code, String message, Throwable cause) throws IOException {
             writer.write(render(code));
         }
     }

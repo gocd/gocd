@@ -119,7 +119,7 @@ def libraries = [
   jaxen               : 'jaxen:jaxen:2.1.0',
   jcommander          : 'org.jcommander:jcommander:3.0',
   jdom                : 'org.jdom:jdom2:2.0.6.1',
-  jetty               : 'org.eclipse.jetty:jetty-server:12.0.42',
+  jetty               : 'org.eclipse.jetty:jetty-server:12.1.16',
   jgit                : 'org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r',
   jolt                : 'com.bazaarvoice.jolt:jolt-core:0.1.8',
   jruby               : 'org.jruby:jruby:9.4.16.1',

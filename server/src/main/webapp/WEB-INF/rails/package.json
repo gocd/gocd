@@ -79,7 +79,7 @@
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
     "eslint": "^10.17.0",
-    "eslint-plugin-import-x": "^4.20.2",
+    "eslint-plugin-import-x": "^4.20.3",
     "eslint-webpack-plugin": "^6.0.0",
     "file-loader": "^6.2.0",
     "fork-ts-checker-webpack-plugin": "^9.2.4",

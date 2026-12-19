@@ -4024,9 +4024,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-import-x@npm:^4.20.2":
-  version: 4.20.2
-  resolution: "eslint-plugin-import-x@npm:4.20.2"
+"eslint-plugin-import-x@npm:^4.20.3":
+  version: 4.20.3
+  resolution: "eslint-plugin-import-x@npm:4.20.3"
   dependencies:
     cjs-module-lexer: "npm:^2.2.1"
     comment-parser: "npm:^1.4.1"
@@ -4050,7 +4050,7 @@ __metadata:
       optional: true
     eslint-import-resolver-node:
       optional: true
-  checksum: 10c0/da3f1ca652b0a4baed8d3c44e0cceca59eb9e6de07f34e46dec78d224197b0da48d1f777278e64e7227168afc980e59759259acf90bc84b0e97a1a67b90db552
+  checksum: 10c0/14bf69cc1c79512bbe84a9d3d2e02a4c59c561c3559fceb339dfe04f739acbd21314158ca5f612dafc561b19235c32e2d4d4f0db2ca6ea3eee2abc3c4498c550
   languageName: node
   linkType: hard
 
@@ -4787,7 +4787,7 @@ __metadata:
     cross-env: "npm:^10.1.0"
     css-loader: "npm:^7.1.5"
     eslint: "npm:^10.17.0"
-    eslint-plugin-import-x: "npm:^4.20.2"
+    eslint-plugin-import-x: "npm:^4.20.3"
     eslint-webpack-plugin: "npm:^6.0.0"
     file-loader: "npm:^6.2.0"
     filesize: "npm:^11.0.36"

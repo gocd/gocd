@@ -36,7 +36,7 @@ updates:
       webpack:
         patterns: [ "webpack*", "*-loader", "*-webpack-plugin", "*mini-css-extract-plugin" ]
       eslint:
-        patterns: [ "eslint*", "@eslint*", "@types/eslint*", "@typescript-eslint*" ]
+        patterns: [ "eslint*", "@eslint*", "@types/eslint*", "*typescript-eslint*" ]
       stylelint:
         patterns: [ "stylelint*" ]
       types:

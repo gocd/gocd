@@ -147,6 +147,8 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
             throw haltBecauseRenameOfEntityIsNotSupported("elasticProfile");
         }
 
+        apiAuthorizationHelper.checkUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, newElasticProfile.getId(), newElasticProfile.getClusterProfileId());
+
         if (isPutRequestStale(request, existingElasticProfile)) {
             throw haltBecauseEtagDoesNotMatch("elasticProfile", existingElasticProfile.getId());
         }

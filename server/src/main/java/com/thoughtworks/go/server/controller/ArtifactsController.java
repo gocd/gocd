@@ -17,11 +17,14 @@ package com.thoughtworks.go.server.controller;
 
 import com.thoughtworks.go.domain.ConsoleConsumer;
 import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.StageIdentifier;
 import com.thoughtworks.go.domain.exception.IllegalArtifactLocationException;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
+import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
+import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.ConfirmationConstraint;
 import com.thoughtworks.go.server.service.ArtifactsService;
 import com.thoughtworks.go.server.service.ConsoleActivityMonitor;
@@ -35,6 +38,7 @@ import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -51,9 +55,11 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.thoughtworks.go.util.ArtifactUtil.*;
 import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
+import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
 import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
@@ -144,6 +150,10 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
+        if (isAgentWritingToJobNotAllocatedToIt(request, jobIdentifier)) {
+            return jobNotAllocatedToAgent(jobIdentifier);
+        }
+
         int convertedAttempt = attempt == null ? 1 : attempt;
 
         try {
@@ -222,6 +232,10 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
+        if (isAgentWritingToJobNotAllocatedToIt(request, jobIdentifier)) {
+            return jobNotAllocatedToAgent(jobIdentifier);
+        }
+
         if (isConsoleOutput(filePath)) {
             return putConsoleOutput(jobIdentifier, request.getInputStream());
         } else {
@@ -253,6 +267,34 @@ public class ArtifactsController {
         } catch (Exception e) {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
+    }
+
+    /**
+     * Agents may only write artifacts and console output for the job the server allocated to them. User writes are
+     * instead authorized by {@link SpringRoutePipelineAuthorizationInterceptor}. The job id supplied by agents is not
+     * otherwise validated against the requested job, from which the artifact location is resolved.
+     */
+    private boolean isAgentWritingToJobNotAllocatedToIt(HttpServletRequest request, JobIdentifier jobIdentifier) {
+        AuthenticationToken<?> authenticationToken = SessionUtils.getAuthenticationToken(request);
+        if (authenticationToken == null || !authenticationToken.getUser().asUsernameObject().isGoAgentUser()) {
+            return false;
+        }
+        try {
+            JobInstance job = jobInstanceDao.buildByIdWithTransitions(jobIdentifier.getBuildId());
+            return !Objects.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) || !isSameJob(job.getIdentifier(), jobIdentifier);
+        } catch (DataRetrievalFailureException e) {
+            return true;
+        }
+    }
+
+    private static boolean isSameJob(JobIdentifier allocated, JobIdentifier requested) {
+        return allocated.getStageIdentifier().getStageLocator().equalsIgnoreCase(requested.getStageIdentifier().getStageLocator())
+            && allocated.getBuildName().equalsIgnoreCase(requested.getBuildName());
+    }
+
+    private static ModelAndView jobNotAllocatedToAgent(JobIdentifier jobIdentifier) {
+        LOGGER.warn("[Artifacts Upload] Rejected write by an agent to job [{}] that is not allocated to it", jobIdentifier);
+        return ResponseCodeView.create(HTTP_FORBIDDEN, "Job is not allocated to this agent.");
     }
 
     @ErrorHandler

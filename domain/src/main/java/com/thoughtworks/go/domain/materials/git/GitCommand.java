@@ -180,11 +180,14 @@ public class GitCommand extends SCMCommand {
     }
 
     private void resetSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
+        if (!mayHaveSubmoduleState()) {
+            return;
+        }
         try {
             checkoutAllModifiedFilesInSubmodules(outputStreamConsumer);
             updateSubmoduleWithInit(outputStreamConsumer, shallow);
         } catch (RuntimeException e) {
-            if (!gitSubmoduleEnabled()) {
+            if (!declaresSubmodules()) {
                 throw e;
             }
             // Submodules can be left in a state git cannot update from, e.g. if a previous "git submodule update" was
@@ -227,7 +230,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public void updateSubmoduleWithInit(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
-        if (!gitSubmoduleEnabled()) {
+        if (!declaresSubmodules()) {
             return;
         }
         log(outputStreamConsumer, "Updating git sub-modules");
@@ -580,7 +583,9 @@ public class GitCommand extends SCMCommand {
 
     private void cleanAllUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
         log(outputStreamConsumer, "Cleaning all unversioned files in working copy");
-        cleanUnversionedFilesInAllSubmodules();
+        if (mayHaveSubmoduleState()) {
+            cleanUnversionedFilesInAllSubmodules();
+        }
         cleanUnversionedFiles();
     }
 
@@ -594,6 +599,9 @@ public class GitCommand extends SCMCommand {
     }
 
     private void removeSubmoduleSectionsFromGitConfig(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        if (!mayHaveSubmoduleState()) {
+            return;
+        }
         log(outputStreamConsumer, "Cleaning submodule configurations in .git/config");
         for (String submoduleFolder : submoduleUrls().keySet()) {
             configRemoveSection("submodule." + submoduleFolder);
@@ -606,8 +614,20 @@ public class GitCommand extends SCMCommand {
         runOrBomb(gitCmd, false);
     }
 
-    private boolean gitSubmoduleEnabled() {
+    /**
+     * @return whether the checked-out revision declares any submodules, i.e. whether they need to be initialised/updated
+     */
+    private boolean declaresSubmodules() {
         return new File(workingDir, ".gitmodules").exists();
+    }
+
+    /**
+     * A cheap check for whether the working copy may contain submodule state needing to be reset or cleaned: submodules
+     * declared at the checked-out revision, or any cloned at some earlier revision. This avoids running
+     * {@code git submodule} commands, which are relatively slow to invoke, when there is nothing for them to do.
+     */
+    private boolean mayHaveSubmoduleState() {
+        return declaresSubmodules() || new File(workingDir, ".git/modules").isDirectory();
     }
 
     private void gc(ConsoleOutputStreamConsumer outputStreamConsumer) {

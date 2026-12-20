@@ -65,7 +65,6 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
         String expectedRevision = git_C(new File(workingDir, "sub1"), "rev-parse", "HEAD").outputAsString();
         assertTrue(outConsumer.getStdLines().contains(" " + expectedRevision + " sub1"), outConsumer.getAllOutput());
-        assertEquals(List.of("sub1"), gitWithSubmodule.submoduleFolders());
         assertEquals(Map.of("sub1", TestRepo.toFileURI(submodule)), gitWithSubmodule.submoduleUrls());
     }
 
@@ -220,8 +219,9 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     private void assertSubmoduleCheckedOutCleanly(File workingDir, File submoduleDir) {
-        String status = git_C(workingDir, "submodule", "status").outputAsString();
-        assertTrue(status.startsWith(" "), "Submodule should be checked out at the recorded revision, but was: " + status);
+        String submodulePath = workingDir.toPath().relativize(submoduleDir.toPath()).toString().replace('\\', '/');
+        String recordedRevision = git_C(workingDir, "rev-parse", "HEAD:" + submodulePath).outputAsString();
+        assertEquals(recordedRevision, git_C(submoduleDir, "rev-parse", "HEAD").outputAsString(), "Submodule should be checked out at the recorded revision");
         assertEquals("", git_C(submoduleDir, "status", "--porcelain").outputAsString());
         assertNotEquals(0, submoduleDir.listFiles((dir, name) -> !".git".equals(name)).length);
     }

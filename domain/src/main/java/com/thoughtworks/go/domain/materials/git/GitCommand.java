@@ -59,7 +59,6 @@ public class GitCommand extends SCMCommand {
             .runOrBomb(new NamedProcessTag("git version check")).outputAsString()
     ));
 
-    private static final Pattern GIT_SUBMODULE_STATUS_PATTERN = Pattern.compile("^.[0-9a-fA-F]{40} (.+?)( \\(.+\\))?$");
     private static final Pattern GIT_SUBMODULE_URL_PATTERN = Pattern.compile("^submodule\\.(.+)\\.url (.+)$");
     private static final Pattern GIT_DIFF_TREE_PATTERN = Pattern.compile("^(.)\\s+(.+)$");
 
@@ -346,37 +345,6 @@ public class GitCommand extends SCMCommand {
     }
 
     @TestOnly
-    public List<String> submoduleFolders() {
-        CommandLine gitCmd = gitWd().withArgs("submodule", "status");
-        ConsoleResult result = runOrBomb(gitCmd);
-        return submoduleFolders(result.output());
-    }
-
-    @TestOnly
-    public void submoduleAdd(String repoUrl, String submoduleNameToPutInGitSubmodules, String folder) {
-        List<String> changeSubmoduleNameInGitModules = List.of("config", "--file", ".gitmodules", "--rename-section", "submodule." + folder, "submodule." + submoduleNameToPutInGitSubmodules);
-        List<String> addGitModules = List.of("add", ".gitmodules");
-
-        runOrBomb(gitWd().withArgs(gitSubmoduleConfigArgs()).withArgs("submodule", "add", "--", repoUrl, folder));
-        runOrBomb(gitWd().withArgs(changeSubmoduleNameInGitModules));
-        runOrBomb(gitWd().withArgs(addGitModules));
-    }
-
-    @TestOnly
-    public void submoduleRemove(String folderName) {
-        configRemoveSection("submodule." + folderName);
-        CommandLine gitConfig = gitWd().withArgs("config", "-f", ".gitmodules", "--remove-section", "submodule." + folderName);
-        runOrBomb(gitConfig);
-
-        CommandLine gitAdd = gitWd().withArgs("add", ".gitmodules");
-        runOrBomb(gitAdd);
-
-        CommandLine gitRm = gitWd().withArgs("rm", "--cached", folderName);
-        runOrBomb(gitRm);
-        FileUtils.deleteQuietly(new File(workingDir, folderName));
-    }
-
-    @TestOnly
     public String currentRevision() {
         String[] args = new String[]{"log", "-1", "--pretty=format:%H"};
 
@@ -388,13 +356,6 @@ public class GitCommand extends SCMCommand {
         CommandLine getCurrentBranchCommand = gitWd().withArg("rev-parse").withArg("--abbrev-ref").withArg("HEAD");
         ConsoleResult consoleResult = runOrBomb(getCurrentBranchCommand);
         return consoleResult.outputAsString();
-    }
-
-    @TestOnly
-    public void changeSubmoduleUrl(String submoduleName, String newUrl) {
-        String[] args = new String[]{"config", "--file", ".gitmodules", "submodule." + submoduleName + ".url", newUrl};
-        CommandLine gitConfig = gitWd().withArgs(args);
-        runOrBomb(gitConfig);
     }
 
     public void submoduleSync() {
@@ -631,24 +592,6 @@ public class GitCommand extends SCMCommand {
         log(outputStreamConsumer, "Performing git gc");
         CommandLine gitGc = gitWd().withArgs("gc", "--auto");
         run(gitGc, outputStreamConsumer);
-    }
-
-    @TestOnly
-    private List<String> submoduleFolders(List<String> submoduleLines) {
-        List<String> submoduleFolders = new ArrayList<>();
-        for (String submoduleLine : submoduleLines) {
-            Matcher m = GIT_SUBMODULE_STATUS_PATTERN.matcher(submoduleLine);
-            if (!m.find()) {
-                bomb("""
-                    Unable to parse git-submodule output line: %s
-                    From output:
-                    %s"""
-                    .formatted(submoduleLine, join("\n", submoduleLines))
-                );
-            }
-            submoduleFolders.add(m.group(1));
-        }
-        return submoduleFolders;
     }
 
     private void log(ConsoleOutputStreamConsumer outputStreamConsumer, String message, Object... args) {

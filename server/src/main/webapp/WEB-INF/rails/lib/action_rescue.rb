@@ -15,35 +15,32 @@
 #
 
 module ActionRescue
-  def rescue_action(exception)
-    Rails.logger.error(format_exception(exception))
-    if exception.is_a?(ActionController::InvalidAuthenticityToken)
-      logger.error("REQUEST: #{request.inspect} SESSION: #{session.inspect} REQUEST_OBJECT_ID: #{request.object_id} SESSION_OBJECT_ID: #{session.object_id}") if ENV['LOG_REQUEST_AND_SESSION_FOR_INVALID_AUTH_TOKEN']
-      redirect_to :root
-      return
+  extend ActiveSupport::Concern
+
+  included do
+    rescue_from StandardError, java.lang.Exception, with: :render_error_for_exception
+  end
+
+  private
+
+  def render_error_for_exception(exception)
+    status = ActionDispatch::ExceptionWrapper.status_code_for_exception(exception.class.name)
+    if status >= 500
+      Rails.logger.error(format_exception(exception))
+      render_error_template 'Server error occurred. Check log for details.', status
+    else
+      Rails.logger.warn("#{exception.class}: #{exception.message} for #{request.method} #{request.path}")
+      render_error_template "#{Rack::Utils::HTTP_STATUS_CODES[status]}. Please reload the page and try again.", status
     end
-    render_error_template 'Server error occurred. Check log for details.', 500
   end
 
   def format_exception(exception)
-    "#{exception}\n#{stacktrace_for(exception)}"
-  end
-
-  def stacktrace_for(exception)
-    if exception.is_a?(org.jruby.NativeException)
-      collect_stacktrace {|print_writer| exception.printBacktrace(print_writer) }
-    elsif exception.is_a?(java.lang.Throwable)
-      collect_stacktrace {|print_writer| exception.printStackTrace(print_writer) }
-    elsif exception.respond_to?(:backtrace)
-      exception.backtrace.join("\n")
+    if exception.is_a?(java.lang.Throwable)
+      writer = java.io.StringWriter.new
+      exception.printStackTrace(java.io.PrintWriter.new(writer))
+      writer.toString
     else
-      "could not extract stacktrace from exception: #{exception.class} (#{exception})"
+      "#{exception.class}: #{exception.message}\n#{Array(exception.backtrace).join("\n")}"
     end
-  end
-
-  def collect_stacktrace
-    java.io.StringWriter writer = java.io.StringWriter.new()
-    yield print_writer
-    return writer.getBuffer().toString()
   end
 end

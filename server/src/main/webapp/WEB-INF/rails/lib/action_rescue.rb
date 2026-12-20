@@ -18,20 +18,20 @@ module ActionRescue
   extend ActiveSupport::Concern
 
   included do
-    rescue_from StandardError, java.lang.Exception, with: :render_server_error
-    rescue_from ActionController::InvalidAuthenticityToken, with: :render_invalid_authenticity_token
+    rescue_from StandardError, java.lang.Exception, with: :render_error_for_exception
   end
 
   private
 
-  def render_server_error(exception)
-    Rails.logger.error(format_exception(exception))
-    render_error_template 'Server error occurred. Check log for details.', 500
-  end
-
-  def render_invalid_authenticity_token(exception)
-    Rails.logger.warn("#{exception.class}: #{exception.message} for #{request.method} #{request.path}")
-    render_error_template 'Your request could not be verified. Please reload the page and try again.', 422
+  def render_error_for_exception(exception)
+    status = ActionDispatch::ExceptionWrapper.status_code_for_exception(exception.class.name)
+    if status >= 500
+      Rails.logger.error(format_exception(exception))
+      render_error_template 'Server error occurred. Check log for details.', status
+    else
+      Rails.logger.warn("#{exception.class}: #{exception.message} for #{request.method} #{request.path}")
+      render_error_template "#{Rack::Utils::HTTP_STATUS_CODES[status]}. Please reload the page and try again.", status
+    end
   end
 
   def format_exception(exception)

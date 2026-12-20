@@ -32,6 +32,7 @@ describe ApplicationController do
         when 'ruby' then raise 'ruby boom'
         when 'java' then raise java.lang.IllegalStateException.new('java boom')
         when 'csrf' then raise ActionController::InvalidAuthenticityToken
+        when 'param' then raise ActionController::ParameterMissing.new(:missing)
         end
       end
     end
@@ -53,12 +54,20 @@ describe ApplicationController do
       expect(response).to render_template('shared/error')
     end
 
-    it "should render the error page for invalid authenticity tokens" do
+    it "should render the error page with the Rails status for client errors" do
+      expect(Rails.logger).not_to receive(:error)
       get :index, params: {error: 'csrf'}
 
       expect(response.status).to eq(422)
       expect(response).to render_template('shared/error')
-      expect(assigns[:message]).to eq('Your request could not be verified. Please reload the page and try again.')
+      expect(assigns[:message]).to eq('Unprocessable Entity. Please reload the page and try again.')
+    end
+
+    it "should render the error page with bad request for missing params" do
+      get :index, params: {error: 'param'}
+
+      expect(response.status).to eq(400)
+      expect(response).to render_template('shared/error')
     end
   end
 

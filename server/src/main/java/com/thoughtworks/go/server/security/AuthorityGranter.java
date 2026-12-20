@@ -68,25 +68,25 @@ public class AuthorityGranter {
     }
 
     private void checkAndAddTemplateAdmin(String username, Set<GrantedAuthority> authorities) {
-        if (securityService.isAuthorizedToEditTemplates(new Username(cis(username)))) {
+        if (securityService.hasAdminPermissionForSomeTemplate(new Username(cis(username)))) {
             authorities.add(GoAuthority.ROLE_TEMPLATE_SUPERVISOR.asAuthority());
         }
     }
 
     private void checkAndAddTemplateViewUser(String userName, Set<GrantedAuthority> authorities) {
-        if (securityService.isAuthorizedToViewTemplates(new Username(userName))) {
+        if (securityService.hasViewPermissionForSomeTemplate(new Username(userName))) {
             authorities.add(GoAuthority.ROLE_TEMPLATE_VIEW_USER.asAuthority());
         }
     }
 
     private void checkAndAddGroupAdmin(String username, Set<GrantedAuthority> authorities) {
-        if (securityService.isUserGroupAdmin(new Username(cis(username)))) {
+        if (securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis(username)))) {
             authorities.add(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
         }
     }
 
     private void checkAndAddSuperAdmin(String username, Set<GrantedAuthority> authorities) {
-        if (securityService.isUserAdmin(new Username(cis(username)))) {
+        if (securityService.hasAdminPermission(new Username(cis(username)))) {
             authorities.add(GoAuthority.ROLE_SUPERVISOR.asAuthority());
         }
     }

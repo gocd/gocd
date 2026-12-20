@@ -109,7 +109,7 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
 
     public String index(Request request, Response response) throws IOException {
         final ElasticProfiles userSpecificElasticProfiles = elasticProfileService.getPluginProfiles().stream()
-                .filter(elasticProfile -> apiAuthorizationHelper.doesUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId()))
+                .filter(elasticProfile -> apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId()))
                 .collect(Collectors.toCollection(ElasticProfiles::new));
 
         return writerForTopLevelObject(request, response, outputWriter -> ElasticProfilesRepresenter.toJSON(outputWriter, userSpecificElasticProfiles));

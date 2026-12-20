@@ -93,7 +93,7 @@ public class DeletePackageConfigCommand implements EntityConfigUpdateCommand<Pac
     }
 
     private boolean isAuthorized() {
-        if (!(goConfigService.isUserAdmin(username) || goConfigService.isGroupAdministrator(username.getUsername()))) {
+        if (!(goConfigService.hasAdminPermission(username) || goConfigService.isConfiguredAsAdminOfSomeGroup(username))) {
             result.forbidden(EntityType.PackageDefinition.forbiddenToDelete(packageDefinition.getId(), username.getUsername()), forbidden());
             return false;
         }

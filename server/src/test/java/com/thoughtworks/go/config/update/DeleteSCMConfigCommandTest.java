@@ -91,8 +91,8 @@ public class DeleteSCMConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         SCM scm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
         DeleteSCMConfigCommand command = new DeleteSCMConfigCommand(scm, pluggableScmService, result, currentUser, goConfigService);
@@ -103,8 +103,8 @@ public class DeleteSCMConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         SCM scm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
         DeleteSCMConfigCommand command = new DeleteSCMConfigCommand(scm, pluggableScmService, result, currentUser, goConfigService);

@@ -93,7 +93,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
 
     String listRepos(Request req, Response res) throws IOException {
         List<ConfigRepoWithResult> userSpecificRepos = allRepos().stream()
-                .filter(repo -> authHelper.doesUserHasPermissions(currentUsername(), getAction(req), CONFIG_REPO, repo.repo().getId()))
+                .filter(repo -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, repo.repo().getId()))
                 .collect(toList());
 
         final String etag = etagFor(userSpecificRepos);

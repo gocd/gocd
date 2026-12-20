@@ -23,6 +23,7 @@ describe ValueStreamMapController do
     @value_stream_map_service = double('value_stream_map_service')
     @pipeline_service = double('pipeline_service')
     @material_config_service = double('material_config_service')
+    @security_service = double('security_service')
 
     allow(controller).to receive(:value_stream_map_service).and_return(@value_stream_map_service)
     allow(controller).to receive(:pipeline_service).and_return(@pipeline_service)
@@ -31,6 +32,8 @@ describe ValueStreamMapController do
     allow(HttpLocalizedOperationResult).to receive(:new).and_return(@result)
     @user = double('some user')
     allow(controller).to receive(:current_user).and_return(@user)
+    allow(controller).to receive(:security_service).and_return(@security_service)
+    allow(@security_service).to receive(:hasViewPermissionForPipeline).and_return(true)
     allow(@result).to receive(:isSuccessful).and_return(true)
     allow(@result).to receive(:message).and_return(nil)
     @vsm_path_partial = proc do |name, counter|
@@ -70,6 +73,15 @@ describe ValueStreamMapController do
       pipeline = "foo"
       allow(@pipeline_service).to receive(:findPipelineByNameAndCounter).with("foo", 1).and_throw(Exception.new())
       get :show, params: { pipeline_name: pipeline, pipeline_counter: 1 }
+
+      expect(assigns(:pipeline)).to eq(nil)
+    end
+
+    it "should not load the pipeline instance for users who cannot view the pipeline" do
+      allow(@security_service).to receive(:hasViewPermissionForPipeline).with(@user, "foo").and_return(false)
+      expect(@pipeline_service).not_to receive(:findPipelineByNameAndCounter)
+
+      get :show, params: { pipeline_name: "foo", pipeline_counter: 1 }
 
       expect(assigns(:pipeline)).to eq(nil)
     end

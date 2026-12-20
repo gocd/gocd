@@ -184,6 +184,6 @@ public class GoConfigAdministrationControllerTest {
 
     private void userIsAdmin() {
         SessionUtilsHelper.loginAs("admin");
-        when(securityService.isUserAdmin(new Username("admin"))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username("admin"))).thenReturn(true);
     }
 }

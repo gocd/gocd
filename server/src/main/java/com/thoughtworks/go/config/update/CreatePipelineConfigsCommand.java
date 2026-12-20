@@ -20,6 +20,9 @@ import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 
+import static com.thoughtworks.go.i18n.LocalizedMessage.forbiddenToEdit;
+import static com.thoughtworks.go.serverhealth.HealthStateType.forbidden;
+
 public class CreatePipelineConfigsCommand extends PipelineConfigsCommand {
     private final PipelineConfigs pipelineConfigs;
 
@@ -57,6 +60,10 @@ public class CreatePipelineConfigsCommand extends PipelineConfigsCommand {
 
     @Override
     public boolean canContinue(CruiseConfig cruiseConfig) {
-        return isUserAdmin();
+        if (!securityService.hasAdminPermission(currentUser)) {
+            result.forbidden(forbiddenToEdit(), forbidden());
+            return false;
+        }
+        return true;
     }
 }

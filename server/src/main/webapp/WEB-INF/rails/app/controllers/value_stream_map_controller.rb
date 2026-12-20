@@ -19,9 +19,11 @@ class ValueStreamMapController < ApplicationController
   layout "value_stream_map"
 
   def show
-    begin
-      @pipeline = pipeline_service.findPipelineByNameAndCounter(params[:pipeline_name], params[:pipeline_counter].to_i)
-    rescue
+    if security_service.hasViewPermissionForPipeline(current_user, params[:pipeline_name])
+      begin
+        @pipeline = pipeline_service.findPipelineByNameAndCounter(params[:pipeline_name], params[:pipeline_counter].to_i)
+      rescue
+      end
     end
     respond_to do |format|
       format.html

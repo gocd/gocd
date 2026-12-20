@@ -72,8 +72,8 @@ public class AnalyticsController implements SparkController {
         });
 
         path(controllerPath(SHOW_PATH), () -> {
-            before("", this::checkPipelineExists, this::checkPermissions);
-            before("/*", this::checkPipelineExists, this::checkPermissions);
+            before("", this::checkPermissions, this::checkPipelineExists);
+            before("/*", this::checkPermissions, this::checkPipelineExists);
             get("", this::showAnalytics);
             post("", this::showAnalytics);
         });

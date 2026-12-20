@@ -63,7 +63,7 @@ public class SecurityAuthConfigUpdateCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfRequestIsNotFresh() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         SecurityAuthConfig oldAuthConfig = new SecurityAuthConfig("foo", "ldap");
         SecurityAuthConfig newAuthConfig = new SecurityAuthConfig("foo", "github");

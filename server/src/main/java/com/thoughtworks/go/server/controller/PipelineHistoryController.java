@@ -19,6 +19,7 @@ import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.config.PipelineConfig;
 import com.thoughtworks.go.domain.PipelinePauseInfo;
 import com.thoughtworks.go.presentation.pipelinehistory.PipelineInstanceModels;
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.presentation.models.PipelineHistoryJsonPresentationModel;
 import com.thoughtworks.go.server.service.*;
@@ -100,7 +101,7 @@ public class PipelineHistoryController {
     }
 
     private boolean canPause(PipelineConfig pipelineConfig, String username) {
-        return securityService.hasOperatePermissionForPipeline(cis(username), CaseInsensitiveString.str(pipelineConfig.name()));
+        return securityService.hasOperatePermissionForPipeline(new Username(username), CaseInsensitiveString.str(pipelineConfig.name()));
     }
 
     private boolean canForce(PipelineConfig pipelineConfig, String username) {

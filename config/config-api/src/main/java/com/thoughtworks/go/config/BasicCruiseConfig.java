@@ -486,17 +486,7 @@ public class BasicCruiseConfig implements CruiseConfig {
     }
 
     @Override
-    public boolean isAuthorizedToEditTemplate(CaseInsensitiveString templateName, CaseInsensitiveString username) {
-        if (isAdministrator(username.toString())) {
-            return true;
-        }
-
-        PipelineTemplateConfig template = getTemplateByName(templateName);
-        return isAuthorizedToEditTemplate(template, username);
-    }
-
-    @Override
-    public boolean isAuthorizedToEditTemplate(PipelineTemplateConfig templateConfig, CaseInsensitiveString username) {
+    public boolean isAuthorizedToEditTemplate(CaseInsensitiveString username, PipelineTemplateConfig templateConfig) {
         if (isAdministrator(username.toString())) {
             return true;
         }
@@ -504,27 +494,17 @@ public class BasicCruiseConfig implements CruiseConfig {
     }
 
     @Override
-    public boolean isAuthorizedToViewTemplate(CaseInsensitiveString templateName, CaseInsensitiveString username) {
-        if (isAdministrator(username.toString())) {
+    public boolean isAuthorizedToViewTemplate(CaseInsensitiveString username, PipelineTemplateConfig templateConfig) {
+        if (isAuthorizedToEditTemplate(username, templateConfig)) {
             return true;
         }
-
-        PipelineTemplateConfig template = getTemplateByName(templateName);
-        return isAuthorizedToViewTemplate(template, username);
-    }
-
-    @Override
-    public boolean isAuthorizedToViewTemplate(PipelineTemplateConfig templateConfig, CaseInsensitiveString username) {
-        if (isAuthorizedToEditTemplate(templateConfig, username)) {
-            return true;
-        }
-        return templateConfig.getAuthorization().isViewUser(username, rolesForUser(username)) || (templateConfig.isAllowGroupAdmins() && isGroupAdministrator(username));
+        return templateConfig.getAuthorization().isViewUser(username, rolesForUser(username)) || (templateConfig.isAllowGroupAdmins() && isConfiguredAsAdminOfSomeGroup(username));
 
     }
 
     @Override
     public boolean isAuthorizedToViewTemplates(CaseInsensitiveString username) {
-        return isAuthorizedToEditTemplates(username) || getTemplates().canUserViewTemplates(username, rolesForUser(username), isGroupAdministrator(username));
+        return isAuthorizedToEditTemplates(username) || getTemplates().canUserViewTemplates(username, rolesForUser(username), isConfiguredAsAdminOfSomeGroup(username));
     }
 
     private List<Role> rolesForUser(CaseInsensitiveString username) {
@@ -812,7 +792,7 @@ public class BasicCruiseConfig implements CruiseConfig {
     public List<String> getGroupsForUser(CaseInsensitiveString username, List<Role> roles) {
         List<String> groups = new ArrayList<>();
         for (PipelineConfigs group : this.groups) {
-            if (isAdministrator(username.toString()) || group.isUserAnAdmin(username, roles)) {
+            if (isAdministrator(username.toString()) || group.hasAdminPermission(username, roles)) {
                 groups.add(group.getGroup());
             }
         }
@@ -1093,7 +1073,7 @@ public class BasicCruiseConfig implements CruiseConfig {
     }
 
     @Override
-    public boolean isGroupAdministrator(final CaseInsensitiveString userName) {
+    public boolean isConfiguredAsAdminOfSomeGroup(final CaseInsensitiveString userName) {
         final List<Role> roles = server().security().memberRoleFor(userName);
         FindPipelineGroupAdministrator finder = new FindPipelineGroupAdministrator(userName, roles);
         groups.accept(finder);

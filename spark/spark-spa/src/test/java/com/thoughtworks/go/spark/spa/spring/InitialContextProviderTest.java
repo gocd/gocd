@@ -60,7 +60,7 @@ class InitialContextProviderTest {
     @Test
     void shouldShowAnalyticsDashboard() {
         Map<String, Object> modelMap = new HashMap<>();
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
         CombinedPluginInfo combinedPluginInfo = new CombinedPluginInfo(analyticsPluginInfo());
         when(pluginInfoFinder.allPluginInfos(PluginConstants.ANALYTICS_EXTENSION)).thenReturn(List.of(combinedPluginInfo));
         Map<String, Object> contect = initialContextProvider.getContext(modelMap, dummySparkController.getClass(), "viewName");
@@ -70,7 +70,7 @@ class InitialContextProviderTest {
     @Test
     void shouldNotShowAnalyticsDashboardWhenUserIsNotAdmin() {
         Map<String, Object> modelMap = new HashMap<>();
-        when(securityService.isUserAdmin(any())).thenReturn(false);
+        when(securityService.hasAdminPermission(any())).thenReturn(false);
         CombinedPluginInfo combinedPluginInfo = new CombinedPluginInfo(analyticsPluginInfo());
         when(pluginInfoFinder.allPluginInfos(PluginConstants.ANALYTICS_EXTENSION)).thenReturn(List.of(combinedPluginInfo));
         Map<String, Object> contect = initialContextProvider.getContext(modelMap, dummySparkController.getClass(), "viewName");
@@ -80,7 +80,7 @@ class InitialContextProviderTest {
     @Test
     void shouldNotShowAnalyticsDashboardPluginIsNotPresent() {
         Map<String, Object> modelMap = new HashMap<>();
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
         when(pluginInfoFinder.allPluginInfos(PluginConstants.ANALYTICS_EXTENSION)).thenReturn(List.of(new CombinedPluginInfo()));
         Map<String, Object> contect = initialContextProvider.getContext(modelMap, dummySparkController.getClass(), "viewName");
         assertThat(contect.get("showAnalyticsDashboard")).isEqualTo(false);

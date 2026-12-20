@@ -66,9 +66,9 @@ public class TemplateConfigService {
         List<Role> roles = goConfigService.rolesForUser(username.getUsername());
         Map<CaseInsensitiveString, Map<CaseInsensitiveString, Authorization>> allTemplatesAssociatedWithPipelines = goConfigService.getCurrentConfig().templatesWithAssociatedPipelines();
         for (CaseInsensitiveString templateName : allTemplatesAssociatedWithPipelines.keySet()) {
-            if (securityService.isAuthorizedToViewTemplate(templateName, username)) {
+            if (securityService.hasViewPermissionForTemplate(username, templateName)) {
                 Map<CaseInsensitiveString, Authorization> pipelinesWithAuthorization = allTemplatesAssociatedWithPipelines.get(templateName);
-                TemplateToPipelines templateToPipelines = new TemplateToPipelines(templateName, securityService.isAuthorizedToEditTemplate(templateName, username), securityService.isUserAdmin(username));
+                TemplateToPipelines templateToPipelines = new TemplateToPipelines(templateName, securityService.hasAdminPermissionForTemplate(username, templateName), securityService.hasAdminPermission(username));
                 templateToPipelinesForUser.add(templateToPipelines);
                 for (CaseInsensitiveString pipelineName : pipelinesWithAuthorization.keySet()) {
                     templateToPipelines.add(new PipelineEditabilityInfo(pipelineName, canAuthorizedTemplateUserEditPipeline(username, roles, pipelinesWithAuthorization.get(pipelineName)), goConfigService.isPipelineEditable(pipelineName)));
@@ -79,7 +79,7 @@ public class TemplateConfigService {
     }
 
     private boolean canAuthorizedTemplateUserEditPipeline(Username username, List<Role> roles, Authorization pipelineAuthorization) {
-        return securityService.isUserAdmin(username) || pipelineAuthorization.isUserAnAdmin(username.getUsername(), roles);
+        return securityService.hasAdminPermission(username) || pipelineAuthorization.isUserAnAdmin(username.getUsername(), roles);
     }
 
     public void createTemplateConfig(final Username currentUser, final PipelineTemplateConfig templateConfig, final LocalizedOperationResult result) {
@@ -141,7 +141,7 @@ public class TemplateConfigService {
 
         return cruiseConfig.getTemplates()
             .stream()
-            .filter(templateConfig -> securityService.isAuthorizedToEditTemplate(templateConfig.name(), username))
+            .filter(templateConfig -> securityService.hasAdminPermissionForTemplate(username, templateConfig.name()))
             .collect(Collectors.toCollection(TemplatesConfig::new));
     }
 
@@ -150,7 +150,7 @@ public class TemplateConfigService {
 
         return cruiseConfig.getTemplates()
             .stream()
-            .filter(templateConfig -> securityService.isAuthorizedToViewTemplate(templateConfig.name(), currentUsername))
+            .filter(templateConfig -> securityService.hasViewPermissionForTemplate(currentUsername, templateConfig.name()))
             .collect(Collectors.toCollection(TemplatesConfig::new));
     }
 }

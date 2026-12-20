@@ -45,7 +45,7 @@ trait SecurityServiceTrait {
   void disableSecurity() {
     SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_AUTHORITIES))
     when(securityService.isSecurityEnabled()).thenReturn(false)
-    when(securityService.isUserAdmin(any() as Username)).thenReturn(true)
+    when(securityService.hasAdminPermission(any() as Username)).thenReturn(true)
   }
 
   void loginAsAnonymous() {
@@ -54,12 +54,15 @@ trait SecurityServiceTrait {
     } else {
       SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_AUTHORITIES))
     }
-    when(securityService.isUserAdmin(Username.ANONYMOUS)).thenReturn(false)
-    when(securityService.isUserGroupAdmin(Username.ANONYMOUS)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplates(Username.ANONYMOUS)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(Username.ANONYMOUS))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(Username.ANONYMOUS))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplates(Username.ANONYMOUS)).thenReturn(false)
+    when(securityService.hasAdminPermission(Username.ANONYMOUS)).thenReturn(false)
+    if (securityService.isSecurityEnabled()) {
+      when(securityService.deniedViewForPipeline(eq(Username.ANONYMOUS), any() as String)).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN))
+    }
+    when(securityService.isConfiguredAsAdminOfSomeGroup(Username.ANONYMOUS)).thenReturn(false)
+    when(securityService.hasAdminPermissionForSomeTemplate(Username.ANONYMOUS)).thenReturn(false)
+    when(securityService.hasAdminPermissionForTemplate(eq(Username.ANONYMOUS), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForTemplate(eq(Username.ANONYMOUS), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForSomeTemplate(Username.ANONYMOUS)).thenReturn(false)
     when(goConfigService.groups()).thenReturn(new PipelineGroups())
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
   }
@@ -68,27 +71,27 @@ trait SecurityServiceTrait {
     enableSecurity()
     Username username = loginAsRandomUser()
 
-    when(securityService.isUserAdmin(username)).thenReturn(true)
+    when(securityService.hasAdminPermission(username)).thenReturn(true)
     when(securityService.canEditSomeAdminPage(username)).thenReturn(true)
     when(securityService.canViewSomeAdminPage(username)).thenReturn(true)
-    when(securityService.isAuthorizedToEditTemplates(username)).thenReturn(true)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(true)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(true)
-    when(securityService.isAuthorizedToViewTemplates(eq(username))).thenReturn(true)
+    when(securityService.hasAdminPermissionForSomeTemplate(username)).thenReturn(true)
+    when(securityService.hasAdminPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(true)
+    when(securityService.hasViewPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(true)
+    when(securityService.hasViewPermissionForSomeTemplate(eq(username))).thenReturn(true)
   }
 
   void loginAsUser() {
     enableSecurity()
     Username username = loginAsRandomUser()
+    denyViewForAllPipelines(username)
 
-    when(securityService.isUserAdmin(username)).thenReturn(false)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username.username) as CaseInsensitiveString, any() as String)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(any() as Username, any() as String)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplates(username)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplates(eq(username))).thenReturn(false)
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForGroup(any() as Username, any() as String)).thenReturn(false)
+    when(securityService.hasAdminPermissionForSomeTemplate(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForSomeTemplate(eq(username))).thenReturn(false)
     when(goConfigService.groups()).thenReturn(new PipelineGroups())
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
   }
@@ -100,19 +103,20 @@ trait SecurityServiceTrait {
   void loginAsGroupAdmin(PipelineSpecifier opts = PipelineSpecifier.random()) {
     enableSecurity()
     Username username = loginAsRandomUser()
-    when(securityService.isUserAdmin(username)).thenReturn(false)
+    denyViewForAllPipelines(username)
+    when(securityService.deniedViewForPipeline(eq(username), eq(opts.pipelineName))).thenReturn(Optional.empty())
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
     when(securityService.canEditSomeAdminPage(username)).thenReturn(true)
     when(securityService.canViewSomeAdminPage(username)).thenReturn(true)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(true)
-    when(securityService.isUserAdminOfGroup(eq(username.username) as CaseInsensitiveString, eq(opts.groupName) as String)).thenReturn(true)
-    when(securityService.isUserAdminOfGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(true)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(true)
+    when(securityService.hasAdminPermissionForGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(true)
 
     PipelineGroups groups = mock(PipelineGroups.class)
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
     when(goConfigService.findGroupNameByPipelineOptional(cis(opts.pipelineName))).thenReturn(Optional.of(opts.groupName))
     when(goConfigService.groups()).thenReturn(groups)
     when(groups.hasGroup(opts.groupName)).thenReturn(true)
-    when(securityService.hasOperatePermissionForGroup(username.username, opts.groupName)).thenReturn(true)
+    when(securityService.hasOperatePermissionForGroup(username, opts.groupName)).thenReturn(true)
   }
 
   void loginAsGroupOperateUser(@NamedParam(value = 'groupName', type = String) @NamedParam(value = 'pipelineName', type = String) Map<String, String> opts) {
@@ -122,53 +126,56 @@ trait SecurityServiceTrait {
   void loginAsGroupOperateUser(PipelineSpecifier opts = PipelineSpecifier.random()) {
     enableSecurity()
     Username username = loginAsRandomUser()
-    when(securityService.isUserAdmin(username)).thenReturn(false)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username.username) as CaseInsensitiveString, eq(opts.groupName) as String)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(false)
+    denyViewForAllPipelines(username)
+    when(securityService.deniedViewForPipeline(eq(username), eq(opts.pipelineName))).thenReturn(Optional.empty())
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(false)
 
     PipelineGroups groups = mock(PipelineGroups.class)
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
     when(goConfigService.findGroupNameByPipelineOptional(cis(opts.pipelineName))).thenReturn(Optional.of(opts.groupName))
     when(goConfigService.groups()).thenReturn(groups)
     when(groups.hasGroup(opts.groupName)).thenReturn(true)
-    when(securityService.hasOperatePermissionForGroup(eq(username.username), eq(opts.groupName))).thenReturn(true)
+    when(securityService.hasOperatePermissionForGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(true)
   }
 
   void loginAsTemplateAdmin() {
     enableSecurity()
     Username username = loginAsRandomUser()
+    denyViewForAllPipelines(username)
 
     PipelineGroups groups = mock(PipelineGroups.class)
     when(goConfigService.groups()).thenReturn(groups)
     when(groups.hasGroup(anyString())).thenReturn(true)
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
 
-    when(securityService.isUserAdmin(username)).thenReturn(false)
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
     when(securityService.canEditSomeAdminPage(username)).thenReturn(true)
     when(securityService.canViewSomeAdminPage(username)).thenReturn(true)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username) as Username, any(String.class))).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplates(username)).thenReturn(true)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(true)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(true)
-    when(securityService.isAuthorizedToViewTemplates(username)).thenReturn(true)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForGroup(eq(username) as Username, any(String.class))).thenReturn(false)
+    when(securityService.hasAdminPermissionForSomeTemplate(username)).thenReturn(true)
+    when(securityService.hasAdminPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(true)
+    when(securityService.hasViewPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(true)
+    when(securityService.hasViewPermissionForSomeTemplate(username)).thenReturn(true)
   }
 
   void loginAsTemplateViewUser() {
     enableSecurity()
     Username username = loginAsRandomUser()
+    denyViewForAllPipelines(username)
 
-    when(securityService.isUserAdmin(username)).thenReturn(false)
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
     when(securityService.canEditSomeAdminPage(username)).thenReturn(false)
     when(securityService.canViewSomeAdminPage(username)).thenReturn(true)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username) as Username, any(String.class))).thenReturn(false)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForGroup(eq(username) as Username, any(String.class))).thenReturn(false)
 
-    when(securityService.isAuthorizedToEditTemplates(username)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(true)
-    when(securityService.isAuthorizedToViewTemplates(username)).thenReturn(true)
+    when(securityService.hasAdminPermissionForSomeTemplate(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(true)
+    when(securityService.hasViewPermissionForSomeTemplate(username)).thenReturn(true)
   }
 
   void loginAsPipelineViewUser(@NamedParam(value = 'groupName', type = String) @NamedParam(value = 'pipelineName', type = String) Map<String, String> opts) {
@@ -178,24 +185,29 @@ trait SecurityServiceTrait {
   void loginAsPipelineViewUser(PipelineSpecifier opts = PipelineSpecifier.random()) {
     enableSecurity()
     Username username = loginAsRandomUser()
+    denyViewForAllPipelines(username)
+    when(securityService.deniedViewForPipeline(eq(username), eq(opts.pipelineName))).thenReturn(Optional.empty())
 
-    when(securityService.isUserAdmin(username)).thenReturn(false)
-    when(securityService.isUserGroupAdmin(username)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(eq(username.username) as CaseInsensitiveString, any() as String)).thenReturn(false)
-    when(securityService.isUserAdminOfGroup(any() as Username, any() as String)).thenReturn(false)
+    when(securityService.hasAdminPermission(username)).thenReturn(false)
+    when(securityService.isConfiguredAsAdminOfSomeGroup(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForGroup(any() as Username, any() as String)).thenReturn(false)
 
-    when(securityService.isAuthorizedToEditTemplates(username)).thenReturn(false)
-    when(securityService.isAuthorizedToEditTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplate(any() as CaseInsensitiveString, eq(username))).thenReturn(false)
-    when(securityService.isAuthorizedToViewTemplates(eq(username))).thenReturn(false)
+    when(securityService.hasAdminPermissionForSomeTemplate(username)).thenReturn(false)
+    when(securityService.hasAdminPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForTemplate(eq(username), any() as CaseInsensitiveString)).thenReturn(false)
+    when(securityService.hasViewPermissionForSomeTemplate(eq(username))).thenReturn(false)
 
     PipelineGroups groups = mock(PipelineGroups.class)
     when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.of(PipelineSpecifier.generateGroupName())) // allow other pipelines to be found; but in random groups
     when(goConfigService.findGroupNameByPipelineOptional(cis(opts.pipelineName))).thenReturn(Optional.of(opts.groupName))
     when(goConfigService.groups()).thenReturn(groups)
     when(groups.hasGroup(opts.groupName)).thenReturn(true)
-    when(securityService.hasOperatePermissionForGroup(eq(username.username), eq(opts.groupName))).thenReturn(false)
+    when(securityService.hasOperatePermissionForGroup(eq(username) as Username, eq(opts.groupName))).thenReturn(false)
     when(securityService.hasViewPermissionForPipeline(eq(username), eq(opts.pipelineName))).thenReturn(true)
+  }
+
+  private void denyViewForAllPipelines(Username username) {
+    when(securityService.deniedViewForPipeline(eq(username), any() as String)).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN))
   }
 
   private Username loginAsRandomUser() {

@@ -35,6 +35,7 @@ import com.thoughtworks.go.server.domain.PipelineTimeline;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
 import com.thoughtworks.go.server.scheduling.TriggerMonitor;
+import com.thoughtworks.go.server.service.SecurityService.Denial;
 import com.thoughtworks.go.server.service.result.HttpOperationResult;
 import com.thoughtworks.go.server.service.support.toggle.FeatureToggleService;
 import com.thoughtworks.go.server.service.support.toggle.Toggles;
@@ -48,6 +49,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -116,8 +118,7 @@ class PipelineHistoryServiceTest {
 
     @Test
     void findPipelineInstanceShouldPopulateAppendEmptyStagesFromConfig() {
-        ensureConfigHasPipeline("pipeline");
-        ensureHasPermission(Username.ANONYMOUS, "pipeline");
+        ensureCanViewPipeline(Username.ANONYMOUS, "pipeline");
         PipelineInstanceModel instanceModel = PipelineInstanceModel.createEmptyPipelineInstanceModel("pipeline", BuildCause.createNeverRun(), new StageInstanceModels());
         when(pipelineDao.findPipelineHistoryByNameAndCounter("pipeline", 1)).thenReturn(instanceModel);
         stubConfigServiceToReturnPipeline("pipeline", config);
@@ -129,8 +130,7 @@ class PipelineHistoryServiceTest {
 
     @Test
     void findPipelineInstanceShouldChangeResultTo404WhenPipelineNotFound() {
-        ensureConfigHasPipeline("pipeline");
-        ensureHasPermission(Username.ANONYMOUS, "pipeline");
+        ensureCanViewPipeline(Username.ANONYMOUS, "pipeline");
         when(pipelineDao.findPipelineHistoryByNameAndCounter("pipeline", 1)).thenReturn(null);
 
         HttpOperationResult operationResult = new HttpOperationResult();
@@ -189,12 +189,10 @@ class PipelineHistoryServiceTest {
 
     @Test
     void shouldPopulateIfPipelineCanBeUnlockedAndIsLockable() {
-        ensureConfigHasPipeline("pipeline");
-
         stubConfigServiceToReturnPipeline("pipeline", config);
         when(goConfigService.isLockable("pipeline")).thenReturn(true);
 
-        ensureHasPermission(Username.ANONYMOUS, "pipeline");
+        ensureCanViewPipeline(Username.ANONYMOUS, "pipeline");
 
         PipelineInstanceModel instanceModel = PipelineInstanceModel.createPipeline("pipeline", -1, "label", BuildCause.createNeverRun(), new StageInstanceModels());
         when(pipelineDao.findPipelineHistoryByNameAndCounter("pipeline", 1)).thenReturn(instanceModel);
@@ -208,8 +206,7 @@ class PipelineHistoryServiceTest {
 
     @Test
     void shouldPopulateWhetherStageAndPipelineCanBeRunAccordingToOperatePermissions() {
-        ensureConfigHasPipeline("pipeline");
-        ensureHasPermission(Username.ANONYMOUS, "pipeline");
+        ensureCanViewPipeline(Username.ANONYMOUS, "pipeline");
         StageInstanceModels stages = new StageInstanceModels();
         stages.add(new StageInstanceModel("dev", "1", new JobHistory()));
         stages.add(new StageInstanceModel("qa", "1", new JobHistory()));
@@ -223,8 +220,8 @@ class PipelineHistoryServiceTest {
         lenient().when(scheduleService.canRun(instanceModel.getPipelineIdentifier(), secondStage.getName(), CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()),
             instanceModel.hasPreviousStageBeenScheduled(secondStage.getName()))).thenReturn(false);
 
-        when(securityService.hasOperatePermissionForStage("pipeline", "dev", CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()))).thenReturn(true);
-        when(securityService.hasOperatePermissionForStage("pipeline", "qa", CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()))).thenReturn(false);
+        when(securityService.hasOperatePermissionForStage(Username.ANONYMOUS, "pipeline", "dev")).thenReturn(true);
+        when(securityService.hasOperatePermissionForStage(Username.ANONYMOUS, "pipeline", "qa")).thenReturn(false);
 
         PipelineInstanceModel pipelineInstance = pipelineHistoryService.findPipelineInstance("pipeline", 1, Username.ANONYMOUS, new HttpOperationResult());
         StageInstanceModels models = pipelineInstance.getStageHistory();
@@ -248,7 +245,7 @@ class PipelineHistoryServiceTest {
         expected.setId(1);
         when(pipelineDao.findPipelineHistoryByNameAndCounter("pipeline", 1)).thenReturn(expected);
         when(goConfigService.pipelineConfigNamed(cis("pipeline"))).thenReturn(config);
-        when(securityService.hasOperatePermissionForStage("pipeline", "auto", CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()))).thenReturn(true);
+        when(securityService.hasOperatePermissionForStage(Username.ANONYMOUS, "pipeline", "auto")).thenReturn(true);
         ensureHasPermission(Username.ANONYMOUS, "pipeline");
 
         PipelineInstanceModel model = pipelineHistoryService.load("pipeline",1, Username.ANONYMOUS);
@@ -264,7 +261,7 @@ class PipelineHistoryServiceTest {
         PipelinePauseInfo pipelinePauseInfo = new PipelinePauseInfo(true, "pausing pipeline for some-reason", "some-one");
         when(cruiseConfig.getPipelineConfigByName(cis("pipeline-name"))).thenReturn(pipelineConfig);
         when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-        when(securityService.hasViewPermissionForPipeline(Username.valueOf("user-name"), "pipeline-name")).thenReturn(true);
+        when(securityService.deniedViewForPipeline(Username.valueOf("user-name"), "pipeline-name")).thenReturn(Optional.empty());
         when(pipelinePauseService.pipelinePauseInfo("pipeline-name")).thenReturn(pipelinePauseInfo);
         when(pipelineLockService.isLocked("pipeline-name")).thenReturn(true);
         when(schedulingCheckerService.canManuallyTrigger(eq(pipelineConfig), eq("user-name"), any())).thenReturn(true);
@@ -280,9 +277,7 @@ class PipelineHistoryServiceTest {
 
     @Test
     void shouldPopulateResultAsNotFound_getPipelineStatus() {
-        CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-        when(cruiseConfig.getPipelineConfigByName(cis("pipeline-name"))).thenReturn(null);
-        when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
+        when(securityService.deniedViewForPipeline(Username.valueOf("user-name"), "pipeline-name")).thenReturn(Optional.of(Denial.NOT_FOUND));
 
         HttpOperationResult result = new HttpOperationResult();
         PipelineStatusModel pipelineStatus = pipelineHistoryService.getPipelineStatus("pipeline-name", "user-name", result);
@@ -293,11 +288,7 @@ class PipelineHistoryServiceTest {
 
     @Test
     void shouldPopulateResultAsUnauthorized_getPipelineStatus() {
-        CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-        PipelineConfig pipelineConfig = new PipelineConfig();
-        when(cruiseConfig.getPipelineConfigByName(cis("pipeline-name"))).thenReturn(pipelineConfig);
-        when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-        when(securityService.hasViewPermissionForPipeline(Username.valueOf("user-name"), "pipeline-name")).thenReturn(false);
+        when(securityService.deniedViewForPipeline(Username.valueOf("user-name"), "pipeline-name")).thenReturn(Optional.of(Denial.FORBIDDEN));
 
         HttpOperationResult result = new HttpOperationResult();
         PipelineStatusModel pipelineStatus = pipelineHistoryService.getPipelineStatus("pipeline-name", "user-name", result);
@@ -313,7 +304,7 @@ class PipelineHistoryServiceTest {
             String pipelineName = "pipeline_name";
             CaseInsensitiveString authorizedUser = cis("can-access");
             when(pipelineDao.findPipelineByNameAndCounter(pipelineName, 1)).thenReturn(mock(Pipeline.class));
-            when(securityService.hasOperatePermissionForPipeline(authorizedUser, pipelineName)).thenReturn(true);
+            when(securityService.hasOperatePermissionForPipeline(new Username(authorizedUser), pipelineName)).thenReturn(true);
 
             pipelineHistoryService.updateComment(pipelineName, 1, "test comment", new Username(authorizedUser));
 
@@ -324,7 +315,7 @@ class PipelineHistoryServiceTest {
         void shouldFailWhenUserIsUnauthorized() {
             String pipelineName = "pipeline_name";
             CaseInsensitiveString unauthorizedUser = cis("cannot-access");
-            when(securityService.hasOperatePermissionForPipeline(unauthorizedUser, pipelineName)).thenReturn(false);
+            when(securityService.hasOperatePermissionForPipeline(new Username(unauthorizedUser), pipelineName)).thenReturn(false);
 
             assertThatCode(() -> pipelineHistoryService.updateComment(pipelineName, 1, "test comment", new Username(unauthorizedUser)))
                 .isInstanceOf(NotAuthorizedException.class)
@@ -337,7 +328,7 @@ class PipelineHistoryServiceTest {
         void shouldFailWhenPipelineWithCounterDoesNotExist() {
             String pipelineName = "pipeline_name";
             CaseInsensitiveString unauthorizedUser = cis("cannot-access");
-            when(securityService.hasOperatePermissionForPipeline(unauthorizedUser, pipelineName)).thenReturn(false);
+            when(securityService.hasOperatePermissionForPipeline(new Username(unauthorizedUser), pipelineName)).thenReturn(false);
 
             assertThatCode(() -> pipelineHistoryService.updateComment(pipelineName, 1, "test comment", new Username(unauthorizedUser)))
                 .isInstanceOf(NotAuthorizedException.class)
@@ -353,12 +344,7 @@ class PipelineHistoryServiceTest {
         void shouldReturnTheLatestAndOldestPipelineRunId() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
             when(pipelineDao.getOldestAndLatestPipelineId(pipelineName)).thenReturn(new PipelineRunIdInfo(10L, 3L));
 
             PipelineRunIdInfo oldestAndLatestPipelineId = pipelineHistoryService.getOldestAndLatestPipelineId(pipelineName, username);
@@ -371,10 +357,7 @@ class PipelineHistoryServiceTest {
         void shouldThrowIfPipelineDoesNotExist() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(false);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.of(Denial.NOT_FOUND));
 
             assertThatCode(() -> pipelineHistoryService.getOldestAndLatestPipelineId(pipelineName, username))
                 .isInstanceOf(RecordNotFoundException.class)
@@ -385,11 +368,7 @@ class PipelineHistoryServiceTest {
         void shouldThrowIfTheUserDoesNotHaveAccess() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("cannot-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(false);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.of(Denial.FORBIDDEN));
 
             assertThatCode(() -> pipelineHistoryService.getOldestAndLatestPipelineId(pipelineName, username))
                 .isInstanceOf(NotAuthorizedException.class)
@@ -403,11 +382,7 @@ class PipelineHistoryServiceTest {
         void shouldCallDaoToFetchLatestPipelineHistoryData() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
             when(pipelineDao.loadHistory(eq(pipelineName), any(), anyLong(), anyInt())).thenReturn(PipelineInstanceModels.createPipelineInstanceModels());
 
             pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 0, 0, 10);
@@ -419,11 +394,7 @@ class PipelineHistoryServiceTest {
         void shouldCallDaoToFetchPipelineHistoryDataAfterTheGivenCursor() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
             when(pipelineDao.loadHistory(eq(pipelineName), any(), anyLong(), anyInt())).thenReturn(PipelineInstanceModels.createPipelineInstanceModels());
 
             pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 3, 0, 10);
@@ -435,11 +406,7 @@ class PipelineHistoryServiceTest {
         void shouldCallDaoToFetchPipelineHistoryDataBeforeTheGivenCursor() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
             when(pipelineDao.loadHistory(eq(pipelineName), any(), anyLong(), anyInt())).thenReturn(PipelineInstanceModels.createPipelineInstanceModels());
 
             pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 0, 6, 10);
@@ -451,10 +418,8 @@ class PipelineHistoryServiceTest {
         void shouldThrowUpIfThePipelineDoesNotExist() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
 
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(false);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.of(Denial.NOT_FOUND));
 
             assertThatCode(() -> pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 0, 0, 10))
                 .isInstanceOf(RecordNotFoundException.class)
@@ -467,11 +432,7 @@ class PipelineHistoryServiceTest {
         void shouldThrowUpIfTheUserDoesNotHaveAccessToThePipeline() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(false);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.of(Denial.FORBIDDEN));
 
             assertThatCode(() -> pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 0, 0, 10))
                 .isInstanceOf(NotAuthorizedException.class)
@@ -484,11 +445,7 @@ class PipelineHistoryServiceTest {
         void shouldThrowIfTheAfterCursorIsInvalid() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
 
             assertThatCode(() -> pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, -10L, 0, 10))
                 .isInstanceOf(BadRequestException.class)
@@ -501,11 +458,7 @@ class PipelineHistoryServiceTest {
         void shouldThrowIfTheBeforeCursorIsInvalid() {
             String pipelineName = "pipeline";
             Username username = new Username(cis("can-access"));
-            CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
-
-            when(cruiseConfig.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
-            when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
-            when(securityService.hasViewPermissionForPipeline(username, pipelineName)).thenReturn(true);
+            when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
 
             assertThatCode(() -> pipelineHistoryService.loadPipelineHistoryData(username, pipelineName, 0, -10L, 10))
                 .isInstanceOf(BadRequestException.class)
@@ -521,17 +474,12 @@ class PipelineHistoryServiceTest {
     }
 
     @SuppressWarnings("SameParameterValue")
-    private void ensureConfigHasPipeline(String pipelineName) {
-        ensureConfigContainsPipelineIs(pipelineName, true);
-    }
-
-    @SuppressWarnings("SameParameterValue")
     private void ensureHasPermission(Username bar, String pipelineName) {
         when(securityService.hasViewPermissionForPipeline(bar, pipelineName)).thenReturn(true);
     }
 
     @SuppressWarnings("SameParameterValue")
-    private void ensureConfigContainsPipelineIs(String pipelineName, boolean isPresent) {
-        when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(isPresent);
+    private void ensureCanViewPipeline(Username username, String pipelineName) {
+        when(securityService.deniedViewForPipeline(username, pipelineName)).thenReturn(Optional.empty());
     }
 }

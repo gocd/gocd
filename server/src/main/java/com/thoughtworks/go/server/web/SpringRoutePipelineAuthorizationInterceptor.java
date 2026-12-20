@@ -57,12 +57,12 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
             } else if (request.getMethod().equalsIgnoreCase("post") || request.getMethod().equalsIgnoreCase("put")) {
                 String stageName = request.getParameter("stageName");
                 if (stageName != null) {
-                    if (!securityService.hasOperatePermissionForStage(pipelineName, stageName, name)) {
+                    if (!securityService.hasOperatePermissionForStage(username, pipelineName, stageName)) {
                         response.sendError(HTTP_FORBIDDEN);
                         return false;
                     }
                 } else {
-                    if (!securityService.hasOperatePermissionForPipeline(username.getUsername(), pipelineName)) {
+                    if (!securityService.hasOperatePermissionForPipeline(username, pipelineName)) {
                         response.sendError(HTTP_FORBIDDEN);
                         return false;
                     }

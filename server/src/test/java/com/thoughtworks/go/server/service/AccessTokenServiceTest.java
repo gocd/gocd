@@ -74,7 +74,7 @@ class AccessTokenServiceTest {
     @Test
     void shouldMakeACallToSQLDaoForFetchingAccessToken() {
         long tokenId = 42;
-        when(securityService.isUserAdmin(new Username(username))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username(username))).thenReturn(true);
         when(accessTokenDao.loadForAdminUser(42)).thenReturn(randomAccessTokenForUser(username));
 
         accessTokenService.find(tokenId, username);
@@ -85,7 +85,7 @@ class AccessTokenServiceTest {
     @Test
     void shouldVerifyAccessTokenBelongsToUser() {
         long tokenId = 42;
-        when(securityService.isUserAdmin(new Username(username))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username(username))).thenReturn(true);
         when(accessTokenDao.loadForAdminUser(42)).thenReturn(randomAccessTokenForUser(username));
 
         accessTokenService.find(tokenId, username);
@@ -97,7 +97,7 @@ class AccessTokenServiceTest {
     void shouldVerifyAccessTokenBelongsToAdminUser() {
         long tokenId = 42;
         when(accessTokenDao.loadForAdminUser(42)).thenReturn(randomAccessTokenForUser(username));
-        when(securityService.isUserAdmin(new Username("root"))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username("root"))).thenReturn(true);
 
         accessTokenService.find(tokenId, "root");
         verify(accessTokenDao, times(1)).loadForAdminUser(42);
@@ -107,7 +107,7 @@ class AccessTokenServiceTest {
     @Test
     void shouldBailIfUserDoesNotOwnToken() {
         long tokenId = 42;
-        when(securityService.isUserAdmin(new Username("hacker"))).thenReturn(false);
+        when(securityService.hasAdminPermission(new Username("hacker"))).thenReturn(false);
 
         assertThatCode(() -> accessTokenService.find(tokenId, "hacker"))
                 .isInstanceOf(RecordNotFoundException.class)

@@ -41,7 +41,7 @@ public class AuthorityGranterTest {
     @Test
     public void shouldGrantTemplateSupervisorRoleToTemplateAdmins() {
         String templateAdmin = "template-admin";
-        when(securityService.isAuthorizedToEditTemplates(new Username(cis(templateAdmin)))).thenReturn(true);
+        when(securityService.hasAdminPermissionForSomeTemplate(new Username(cis(templateAdmin)))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities(templateAdmin);
         assertThat(authorities).contains(GoAuthority.ROLE_TEMPLATE_SUPERVISOR.asAuthority());
         assertThat(authorities).doesNotContain(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
@@ -51,8 +51,8 @@ public class AuthorityGranterTest {
     @Test
     public void shouldGrantTemplateViewUserRoleToTemplateViewUsers() {
         String templateViewUser = "templateViewUser";
-        when(securityService.isAuthorizedToEditTemplates(new Username(cis(templateViewUser)))).thenReturn(false);
-        when(securityService.isAuthorizedToViewTemplates(new Username(templateViewUser))).thenReturn(true);
+        when(securityService.hasAdminPermissionForSomeTemplate(new Username(cis(templateViewUser)))).thenReturn(false);
+        when(securityService.hasViewPermissionForSomeTemplate(new Username(templateViewUser))).thenReturn(true);
 
         Set<GrantedAuthority> authorities = authorityGranter.authorities(templateViewUser);
         assertThat(authorities).contains(GoAuthority.ROLE_TEMPLATE_VIEW_USER.asAuthority());
@@ -63,7 +63,7 @@ public class AuthorityGranterTest {
 
     @Test
     public void shouldGrantGroupSupervisorRoleToPipelineGroupAdmins() {
-        when(securityService.isUserGroupAdmin(new Username(cis("group-admin")))).thenReturn(true);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("group-admin")))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("group-admin");
         assertThat(authorities).doesNotContain(GoAuthority.ROLE_SUPERVISOR.asAuthority());
         assertThat(authorities).contains(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
@@ -72,8 +72,8 @@ public class AuthorityGranterTest {
 
     @Test
     public void shouldGrantSupervisorRoleToUsersWhoAreAdminsAndGroupAdmins() {
-        when(securityService.isUserAdmin(new Username(cis("admin")))).thenReturn(true);
-        when(securityService.isUserGroupAdmin(new Username(cis("admin")))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username(cis("admin")))).thenReturn(true);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("admin")))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("admin");
         assertThat(authorities).contains(GoAuthority.ROLE_SUPERVISOR.asAuthority());
         assertThat(authorities).contains(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
@@ -82,8 +82,8 @@ public class AuthorityGranterTest {
 
     @Test
     public void shouldGrantRoleUserToUsersWhoAreNotSpecial() {
-        when(securityService.isUserAdmin(new Username(cis("admin")))).thenReturn(false);
-        when(securityService.isUserGroupAdmin(new Username(cis("admin")))).thenReturn(false);
+        when(securityService.hasAdminPermission(new Username(cis("admin")))).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("admin")))).thenReturn(false);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("admin");
         assertThat(authorities).doesNotContain(GoAuthority.ROLE_SUPERVISOR.asAuthority());
         assertThat(authorities).doesNotContain(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());

@@ -118,7 +118,7 @@ public class Approval implements Validatable, ParamsAttributeAware {
 
             for (Admin approver : authConfig) {
                 boolean approverIsASuperAdmin = serverSecurityConfig.isAdmin(approver);
-                boolean approverIsAGroupAdmin = group.isUserAnAdmin(approver.getName(), roles.memberRoles(approver));
+                boolean approverIsAGroupAdmin = group.hasAdminPermission(approver.getName(), roles.memberRoles(approver));
 
                 boolean approverIsNotAnAdmin = !(approverIsASuperAdmin || approverIsAGroupAdmin);
                 boolean approverIsNotAGroupOperator = !groupOperators.has(approver, roles.memberRoles(approver));

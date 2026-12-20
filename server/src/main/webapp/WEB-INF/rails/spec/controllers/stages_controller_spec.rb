@@ -253,7 +253,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(true)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(true)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
       end
@@ -266,7 +266,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(true)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(true)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
         expect(assigns(:has_operate_permissions)).to eq true
@@ -280,7 +280,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(false)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(false)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
         expect(assigns(:has_operate_permissions)).to eq false
@@ -550,7 +550,7 @@ describe StagesController do
     it 'should return false if pipeline group cannot be found' do
       login_as_admin
       expect(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.empty)
-      expect(@security_service).not_to receive(:isUserAdminOfGroup)
+      expect(@security_service).not_to receive(:hasAdminPermissionForGroup)
 
       get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
 
@@ -560,7 +560,7 @@ describe StagesController do
     it 'should return false for normal users' do
       login_as_user
 
-      expect(@security_service).to receive(:isUserAdminOfGroup).with(anything, 'group').and_return(false)
+      expect(@security_service).to receive(:hasAdminPermissionForGroup).with(anything, 'group').and_return(false)
 
       get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
 
@@ -570,7 +570,7 @@ describe StagesController do
     it 'should return true for admin users' do
       login_as_admin
 
-      expect(@security_service).to receive(:isUserAdminOfGroup).with(anything, 'group').and_return(true)
+      expect(@security_service).to receive(:hasAdminPermissionForGroup).with(anything, 'group').and_return(true)
 
       get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
 

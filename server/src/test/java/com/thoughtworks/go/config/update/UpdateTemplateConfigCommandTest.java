@@ -142,7 +142,7 @@ class UpdateTemplateConfigCommandTest {
         PipelineTemplateConfig oldTemplate = new PipelineTemplateConfig(templateName, StageConfigMother.manualStage("foo"));
         cruiseConfig.addTemplate(oldTemplate);
         when(entityHashingService.hashForEntity(oldTemplate)).thenReturn("digest");
-        when(securityService.isAuthorizedToEditTemplate(templateName, currentUser)).thenReturn(false);
+        when(securityService.hasAdminPermissionForTemplate(currentUser, templateName)).thenReturn(false);
 
         UpdateTemplateConfigCommand command = new UpdateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, "digest", entityHashingService, externalArtifactsService);
 
@@ -153,7 +153,7 @@ class UpdateTemplateConfigCommandTest {
     @Test
     void shouldContinueWithConfigSaveifUserIsAuthorized() {
         cruiseConfig.addTemplate(pipelineTemplateConfig);
-        when(securityService.isAuthorizedToEditTemplate(cis("template"), currentUser)).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(currentUser, cis("template"))).thenReturn(true);
         when(entityHashingService.hashForEntity(pipelineTemplateConfig)).thenReturn("digest");
 
         UpdateTemplateConfigCommand command = new UpdateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, "digest", entityHashingService, externalArtifactsService);

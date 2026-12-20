@@ -79,7 +79,7 @@ public class NewDashboardController implements SparkController {
     }
 
     private boolean showAnalyticsIcon() {
-        return !systemEnvironment.enableAnalyticsOnlyForAdmins() || securityService.isUserAdmin(currentUsername());
+        return !systemEnvironment.enableAnalyticsOnlyForAdmins() || securityService.hasAdminPermission(currentUsername());
     }
 }
 

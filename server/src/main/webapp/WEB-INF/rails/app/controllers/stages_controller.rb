@@ -41,7 +41,7 @@ class StagesController < ApplicationController
   end
 
   def jobs
-    @has_operate_permissions = security_service.hasOperatePermissionForStage(params[:pipeline_name], params[:stage_name], current_user.getUsername().to_s)
+    @has_operate_permissions = security_service.hasOperatePermissionForStage(current_user, params[:pipeline_name], params[:stage_name])
     @jobs = job_presentation_service.jobInstanceModelFor(@stage.getJobs())
     render_stage
   end
@@ -186,7 +186,7 @@ class StagesController < ApplicationController
 
   def can_view_settings?
     go_config_service.findGroupNameByPipelineOptional(CaseInsensitiveString.new(params[:pipeline_name]))
-      .map { |group_name| security_service.isUserAdminOfGroup(current_user.getUsername, group_name) }
+      .map { |group_name| security_service.hasAdminPermissionForGroup(current_user, group_name) }
       .orElse(false)
   end
 end

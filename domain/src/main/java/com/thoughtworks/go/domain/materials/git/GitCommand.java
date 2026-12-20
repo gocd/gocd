@@ -44,7 +44,6 @@ import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 import static com.thoughtworks.go.util.SupplierUtils.memoize;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.lang.String.format;
-import static java.lang.String.join;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
 
@@ -59,7 +58,6 @@ public class GitCommand extends SCMCommand {
             .runOrBomb(new NamedProcessTag("git version check")).outputAsString()
     ));
 
-    private static final Pattern GIT_SUBMODULE_URL_PATTERN = Pattern.compile("^submodule\\.(.+)\\.url (.+)$");
     private static final Pattern GIT_DIFF_TREE_PATTERN = Pattern.compile("^(.)\\s+(.+)$");
 
     private final File workingDir;
@@ -172,7 +170,7 @@ public class GitCommand extends SCMCommand {
         cleanUnversionedFiles(outputStreamConsumer);
 
         if (mayHaveSubmoduleState()) {
-            removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
+            unsetSubmoduleUpdateModes();
         }
 
         resetHard(outputStreamConsumer, revision);
@@ -239,10 +237,8 @@ public class GitCommand extends SCMCommand {
         }
         log(outputStreamConsumer, "Updating git sub-modules");
 
-        String[] initArgs = new String[]{"submodule", "init"};
-        CommandLine initCmd = gitWd().withArgs(initArgs);
-        runOrBomb(initCmd);
-
+        // Point the sub-modules already initialised at the URLs in .gitmodules at this revision, in case they have
+        // changed. Any not yet initialised are initialised from .gitmodules by "git submodule update --init".
         submoduleSync();
 
         if (shallow) {
@@ -375,31 +371,6 @@ public class GitCommand extends SCMCommand {
         }
     }
 
-    protected Map<String, String> submoduleUrls() {
-        String[] args = new String[]{"config", "--get-regexp", "^submodule\\..+\\.url"};
-
-        CommandLine gitCmd = gitWd().withArgs(args);
-        ConsoleResult result = runOrBomb(gitCmd, false);
-        List<String> submoduleList = result.output();
-        Map<String, String> submoduleUrls = new HashMap<>();
-        for (String submoduleLine : submoduleList) {
-            Matcher m = GIT_SUBMODULE_URL_PATTERN.matcher(submoduleLine);
-            if (!m.find()) {
-                bomb("""
-                    Unable to parse git-config output line: %s
-                    From output:
-                    %s"""
-                    .formatted(
-                        result.redactFrom(submoduleLine),
-                        result.redactFrom(join("\n", submoduleList))
-                    )
-                );
-            }
-            submoduleUrls.put(m.group(1), m.group(2));
-        }
-        return submoduleUrls;
-    }
-
     private CommandLine cloneCommand() {
         return git().withArg("clone");
     }
@@ -508,7 +479,7 @@ public class GitCommand extends SCMCommand {
     }
 
     private void updateSubmodule() {
-        CommandLine updateCmd = gitWd().withArgs(gitSubmoduleConfigArgs()).withArgs("submodule", "update");
+        CommandLine updateCmd = gitWd().withArgs(gitSubmoduleConfigArgs()).withArgs("submodule", "update", "--init");
         runOrBomb(updateCmd);
     }
 
@@ -528,7 +499,7 @@ public class GitCommand extends SCMCommand {
 
     private boolean updateSubmoduleWithDepth(int depth) {
         try {
-            runOrBomb(gitWd().withArgs(gitSubmoduleConfigArgs()).withArgs("submodule", "update", "--depth=" + depth));
+            runOrBomb(gitWd().withArgs(gitSubmoduleConfigArgs()).withArgs("submodule", "update", "--init", "--depth=" + depth));
         } catch (Exception e) {
             LOG.warn(e.getMessage(), e);
             return false;
@@ -555,17 +526,17 @@ public class GitCommand extends SCMCommand {
         runOrBomb(gitWd().withArgs("clean", gitCleanArgs()));
     }
 
-    private void removeSubmoduleSectionsFromGitConfig(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Cleaning submodule configurations in .git/config");
-        for (String submoduleFolder : submoduleUrls().keySet()) {
-            configRemoveSection("submodule." + submoduleFolder);
+    /**
+     * Initialising a sub-module copies its update mode (e.g. {@code none}) from .gitmodules into .git/config, where it
+     * then takes precedence and is never re-copied. Remove any such copies so that sub-modules are updated according
+     * to .gitmodules at the revision being checked out, as their URLs are by {@code git submodule sync}.
+     */
+    private void unsetSubmoduleUpdateModes() {
+        // Exits non-zero when there are no matching keys
+        List<String> keys = runOrBomb(gitWd().withArgs("config", "--name-only", "--get-regexp", "^submodule\\..+\\.update$"), false).output();
+        for (String key : keys) {
+            runOrBomb(gitWd().withArgs("config", "--unset-all", key));
         }
-    }
-
-    private void configRemoveSection(String section) {
-        String[] args = new String[]{"config", "--remove-section", section};
-        CommandLine gitCmd = gitWd().withArgs(args);
-        runOrBomb(gitCmd, false);
     }
 
     /**

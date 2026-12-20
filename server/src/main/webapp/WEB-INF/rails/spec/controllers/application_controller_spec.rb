@@ -24,21 +24,41 @@ describe ApplicationController do
   end
 
   describe "error_handling" do
-    before do
-      class << controller
-        include ActionRescue
+    controller(ApplicationController) do
+      include ActionRescue
+
+      def index
+        case params[:error]
+        when 'ruby' then raise 'ruby boom'
+        when 'java' then raise java.lang.IllegalStateException.new('java boom')
+        when 'csrf' then raise ActionController::InvalidAuthenticityToken
+        end
       end
     end
 
-    it "should handle InvalidAuthenticityToken by redirecting to root_url" do
-      exception = ActionController::InvalidAuthenticityToken.new
-      expect(exception).to receive(:backtrace).and_return([])
-      nil.bomb rescue exception
+    it "should render the error page for ruby exceptions" do
+      expect(Rails.logger).to receive(:error).with(/ruby boom/)
+      get :index, params: {error: 'ruby'}
 
-      expect(Rails.logger).to receive(:error).with(anything)
-      expect(controller).to receive(:redirect_to).with(:root)
+      expect(response.status).to eq(500)
+      expect(response).to render_template('shared/error')
+      expect(assigns[:message]).to eq('Server error occurred. Check log for details.')
+    end
 
-      controller.rescue_action(exception)
+    it "should render the error page for java exceptions" do
+      expect(Rails.logger).to receive(:error).with(/java.lang.IllegalStateException: java boom/)
+      get :index, params: {error: 'java'}
+
+      expect(response.status).to eq(500)
+      expect(response).to render_template('shared/error')
+    end
+
+    it "should render the error page for invalid authenticity tokens" do
+      get :index, params: {error: 'csrf'}
+
+      expect(response.status).to eq(422)
+      expect(response).to render_template('shared/error')
+      expect(assigns[:message]).to eq('Your request could not be verified. Please reload the page and try again.')
     end
   end
 

@@ -68,8 +68,8 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("HttpUrlsUsage")
 @ExtendWith(SystemStubsExtension.class)
 public class GitMaterialTest {
-    public static final GitVersion GIT_VERSION_1_9 = GitVersion.parse("git version 1.9.0");
-    public static final GitVersion GIT_VERSION_1_5 = GitVersion.parse("git version 1.5.4.3");
+    public static final GitVersion GIT_VERSION_2_11 = GitVersion.parse("git version 2.11.0");
+    public static final GitVersion GIT_VERSION_2_10 = GitVersion.parse("git version 2.10.5");
 
     @SystemStub
     SystemProperties systemProperties;
@@ -149,17 +149,11 @@ public class GitMaterialTest {
 
         @Test
         void shouldGetLatestModificationUsingPassword() {
-            GitCommand git = new GitCommand(null, new File(""), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-
             GitMaterial gitMaterial = new GitMaterial("http://username:password@0.0.0.0");
             try {
                 gitMaterial.latestModification(workingDir, new TestSubprocessExecutionContext());
                 fail("should throw exception because url is not reachable");
             } catch (Exception e) {
-                if (!git.version().requiresSubmoduleCommandFix()) {
-                    //ugly hack for git >= 2.22. The error message has changed and shows 'connection refused' without any password
-                    assertThat(e.getMessage()).contains("******");
-                }
                 assertThat(e.getMessage()).doesNotContain("password");
             }
         }
@@ -419,14 +413,14 @@ public class GitMaterialTest {
 
     @Test
     void shouldReturnInvalidBeanWithRootCauseAsLowerVersionInstalled() {
-        ValidationBean validationBean = new GitMaterial("http://0.0.0.0").handleException(new Exception(), GIT_VERSION_1_5);
+        ValidationBean validationBean = new GitMaterial("http://0.0.0.0").handleException(new Exception(), GIT_VERSION_2_10);
         assertThat(validationBean.isValid()).isFalse();
-        assertThat(validationBean.getError()).isEqualTo("Please install Git-core 1.9 or above. Currently installed version is 1.5.4");
+        assertThat(validationBean.getError()).isEqualTo("Please install git 2.11 or above. Currently installed version is 2.10.5");
     }
 
     @Test
-    void shouldReturnInvalidBeanWithRootCauseAsRepositoryURLIsNotFoundIfVersionIsAbove19() {
-        ValidationBean validationBean = new GitMaterial("http://0.0.0.0").handleException(new Exception("not found!"), GIT_VERSION_1_9);
+    void shouldReturnInvalidBeanWithRootCauseAsRepositoryURLIsNotFoundIfVersionIsSupported() {
+        ValidationBean validationBean = new GitMaterial("http://0.0.0.0").handleException(new Exception("not found!"), GIT_VERSION_2_11);
         assertThat(validationBean.isValid()).isFalse();
         assertThat(validationBean.getError()).contains("not found!");
     }

@@ -78,6 +78,30 @@ describe("Edit environment variables modal", () => {
     expect(variablesToRemove[1].name()).toBe(oldNameForEnvVar2);
   });
 
+  it("should send added and removed environment variables on save", () => {
+    jasmine.Ajax.withMock(() => {
+      const removedVarName = environment.environmentVariables()[1].name();
+      helper.click(helper.allByTestId("remove-env-var-btn")[1]);
+
+      helper.clickByTestId("add-plain-text-variables-btn");
+      const names  = helper.allByTestId("env-var-name");
+      const values = helper.allByTestId("env-var-value");
+      helper.oninput(names[names.length - 1] as HTMLInputElement, "new-var");
+      helper.oninput(values[values.length - 1] as HTMLInputElement, "new-value");
+
+      helper.clickByTestId("save-button");
+
+      const request = jasmine.Ajax.requests.mostRecent();
+      expect(request.method).toBe("PATCH");
+      expect(JSON.parse(request.params)).toEqual({
+        environment_variables: {
+          add: [{name: "new-var", value: "new-value", secure: false}],
+          remove: [removedVarName],
+        }
+      });
+    });
+  });
+
   it('should render buttons', () => {
     expect(helper.byTestId("cancel-button")).toBeInDOM();
     expect(helper.byTestId("cancel-button")).toHaveText("Cancel");

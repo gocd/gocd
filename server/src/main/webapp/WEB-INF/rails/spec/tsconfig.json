@@ -2,18 +2,17 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "esModuleInterop": true,
-    "baseUrl": "..",
     "paths": {
       "*": [
-        "webpack/*",
-        "spec/webpack/*",
-        "spec/*"
+        "../webpack/*",
+        "../spec/webpack/*",
+        "../spec/*"
       ]
     }
   },
   "include": [
-    "webpack/**/*.ts",
-    "webpack/**/*.tsx",
-    "spec/webpack/**/*.ts"
+    "../webpack/**/*.ts",
+    "../webpack/**/*.tsx",
+    "./webpack/**/*.ts"
   ]
 }

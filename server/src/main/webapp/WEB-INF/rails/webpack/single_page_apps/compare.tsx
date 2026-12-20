@@ -23,5 +23,4 @@ export class CompareSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new CompareSPA();

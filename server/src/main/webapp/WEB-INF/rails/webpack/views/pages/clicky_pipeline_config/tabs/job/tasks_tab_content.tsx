@@ -35,6 +35,7 @@ import {Delete} from "views/components/icons";
 import {KeyValuePair} from "views/components/key_value_pair";
 import {Link} from "views/components/link";
 import {Table} from "views/components/table";
+import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
 import {EntityReOrderHandler} from "views/pages/clicky_pipeline_config/tabs/common/re_order_entity_widget";
 import {AbstractTaskModal} from "views/pages/clicky_pipeline_config/tabs/job/tasks/abstract";
 import {AntTaskModal} from "views/pages/clicky_pipeline_config/tabs/job/tasks/ant";
@@ -45,7 +46,6 @@ import {PluggableTaskModal} from "views/pages/clicky_pipeline_config/tabs/job/ta
 import {RakeTaskModal} from "views/pages/clicky_pipeline_config/tabs/job/tasks/rake";
 import styles from "views/pages/clicky_pipeline_config/tabs/job/tasks_tab.scss";
 import {TabContent} from "views/pages/clicky_pipeline_config/tabs/tab_content";
-import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
 import {OperationState} from "views/pages/page_operations";
 import {ConfirmationDialog} from "views/pages/pipeline_activity/confirmation_modal";
 
@@ -274,6 +274,9 @@ export class TasksWidget extends MithrilComponent<Attrs, State> {
       let deleteDisabledMessage: string | undefined;
       if (tasks.length === 1) {
         deleteDisabledMessage = "Can not delete the only task from the job.";
+      } else if (vnode.attrs.entityReOrderHandler.hasOrderChanged()) {
+        // Deleting saves the pipeline, which would save the new order too, without confirming it
+        deleteDisabledMessage = "Tasks reorder is in progress. Complete task reordering to delete a task.";
       }
 
       if (vnode.attrs.isEditable) {
@@ -335,6 +338,12 @@ export class TasksTabContent extends TabContent<Job> {
     const entityChanged = !_.isEqual(routeParams, this.entityPath);
     this.entityPath = routeParams;
 
+    if (entityChanged) {
+      // The tab is reused across jobs, so compare any reordering against the job now being viewed
+      this.originalTasks        = undefined;
+      this.entityReOrderHandler = undefined;
+    }
+
     const onReset = () => {
       this.entityReOrderHandler = undefined;
       return reset();
@@ -395,7 +404,7 @@ export class TasksTabContent extends TabContent<Job> {
                            pluginInfosResponse.do((successResponse) => {
                              this.pluginInfos(successResponse.body);
                              this.pageLoaded();
-                           }, super.pageLoadFailure);
+                           }, this.pageLoadFailure);
                          });
   }
 

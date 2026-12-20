@@ -23,5 +23,4 @@ export class PipelineActivitySPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new PipelineActivitySPA();

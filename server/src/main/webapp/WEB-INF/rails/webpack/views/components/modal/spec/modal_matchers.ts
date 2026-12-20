@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// tslint:disable
+/* eslint-disable */
 /// <reference path="./modal_matchers.d.ts"/>
 
 import _ from "lodash";

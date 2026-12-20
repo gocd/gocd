@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import Stream from "mithril/stream";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 
 export const Capabilities = function (data) {
   this.supportsPluginStatusReport  = Stream(s.defaultToIfBlank(data.supportsPluginStatusReport, false));

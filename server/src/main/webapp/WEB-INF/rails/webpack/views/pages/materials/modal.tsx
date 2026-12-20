@@ -170,12 +170,14 @@ class PaginationWidget extends MithrilViewComponent<PaginationAttrs> {
     const hasNextPage     = vnode.attrs.nextLink !== undefined;
     const onPreviousClick = (e: MouseEvent) => {
       e.stopPropagation();
+      e.preventDefault(); // don't follow the `#` href
       if (hasPreviousPage) {
         vnode.attrs.onPageChange(vnode.attrs.previousLink!);
       }
     };
     const onNextClick     = (e: MouseEvent) => {
       e.stopPropagation();
+      e.preventDefault(); // don't follow the `#` href
       if (hasNextPage) {
         vnode.attrs.onPageChange(vnode.attrs.nextLink!);
       }

@@ -33,14 +33,15 @@ import org.slf4j.helpers.MessageFormatter;
 import java.io.File;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.materials.git.GitMaterial.UNSHALLOW_TRYOUT_STEP;
 import static com.thoughtworks.go.config.materials.git.RefSpecHelper.REFS_HEADS;
 import static com.thoughtworks.go.domain.materials.ModifiedAction.parseGitAction;
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
+import static com.thoughtworks.go.util.SupplierUtils.memoize;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.lang.String.format;
 import static java.lang.String.join;
@@ -52,6 +53,11 @@ public class GitCommand extends SCMCommand {
     public static final String GIT_SUBMODULE_ALLOW_FILE_PROTOCOL = "toggle.agent.git.submodule.allow.file.protocol";
 
     private static final Logger LOG = LoggerFactory.getLogger(GitCommand.class);
+    // The git on the PATH is not expected to change while the JVM is running. Failures are not memoized.
+    private static final Supplier<GitVersion> VERSION = memoize(() -> GitVersion.parse(
+        CommandLine.createCommandLine("git").withEncoding(UTF_8).withArgs("version")
+            .runOrBomb(new NamedProcessTag("git version check")).outputAsString()
+    ));
 
     private static final Pattern GIT_SUBMODULE_STATUS_PATTERN = Pattern.compile("^.[0-9a-fA-F]{40} (.+?)( \\(.+\\))?$");
     private static final Pattern GIT_SUBMODULE_URL_PATTERN = Pattern.compile("^submodule\\.(.+)\\.url (.+)$");
@@ -202,7 +208,7 @@ public class GitCommand extends SCMCommand {
 
         submoduleSync();
 
-        if (shallow && version().supportsSubmoduleDepth()) {
+        if (shallow) {
             tryToShallowUpdateSubmodules();
         } else {
             updateSubmodule();
@@ -230,10 +236,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public GitVersion version() {
-        CommandLine gitVersion = git().withArgs("version");
-
-        String gitVersionString = gitVersion.runOrBomb(new NamedProcessTag("git version check")).outputAsString();
-        return GitVersion.parse(gitVersionString);
+        return VERSION.get();
     }
 
     @TestOnly
@@ -271,6 +274,17 @@ public class GitCommand extends SCMCommand {
             throw new RuntimeException(format("git fetch failed for [%s]", this.workingRepositoryUrl()));
         }
         gc(outputStreamConsumer);
+    }
+
+    // Fetch n more commits past the current shallow boundary with "git fetch --deepen=n". Unlike "--depth=n" (which is
+    // counted from the branch tip) this never makes the clone shallower. Failure is not fatal; callers are expected to
+    // check whether the clone is still missing what they need, and fall back to fully unshallowing.
+    public void deepen(ConsoleOutputStreamConsumer outputStreamConsumer, int commits) {
+        log(outputStreamConsumer, "Deepening shallow repository by {} commits", commits);
+        CommandLine gitFetch = gitWd().withArgs("fetch", "origin", format("--deepen=%d", commits));
+        if (run(gitFetch, outputStreamConsumer) != 0) {
+            LOG.warn("Deepening shallow repository failed for [{}]", this.workingRepositoryUrl().forDisplay());
+        }
     }
 
     // Unshallow a shallow cloned repository with "git fetch --depth n".
@@ -347,13 +361,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public void submoduleSync() {
-        String[] syncArgs = new String[]{"submodule", "sync"};
-        CommandLine syncCmd = gitWd().withArgs(syncArgs);
-        runOrBomb(syncCmd);
-
-        List<String> foreachArgs = submoduleForEachRecursive("git", "submodule", "sync");
-        CommandLine foreachCmd = gitWd().withArgs(foreachArgs);
-        runOrBomb(foreachCmd);
+        runOrBomb(gitWd().withArgs("submodule", "sync", "--recursive"));
     }
 
     public boolean isShallow() {
@@ -603,10 +611,9 @@ public class GitCommand extends SCMCommand {
         outputStreamConsumer.stdOutput(MessageFormatter.basicArrayFormat("[GIT] " + message, args));
     }
 
+    // Pass the command as a single argument, which "git submodule foreach" has always evaluated via the shell. Passing
+    // it as separate arguments breaks commands with options under --recursive on git 2.22.0 (fixed by 2.22.1/2.23.0).
     private List<String> submoduleForEachRecursive(String... args) {
-        return Stream.concat(
-            Stream.of("submodule", "foreach", "--recursive"),
-            version().requiresSubmoduleCommandFix() ? Stream.of(join(" ", args)) : Arrays.stream(args)
-        ).toList();
+        return List.of("submodule", "foreach", "--recursive", join(" ", args));
     }
 }

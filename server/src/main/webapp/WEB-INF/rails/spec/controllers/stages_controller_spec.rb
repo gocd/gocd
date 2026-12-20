@@ -45,7 +45,7 @@ describe StagesController do
     allow(controller).to receive(:go_config_service).and_return(@go_config_service)
     allow(controller).to receive(:system_environment).and_return(@system_environment)
 
-    allow(@go_config_service).to receive(:findGroupNameByPipeline).and_return(nil)
+    allow(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.empty)
     allow(@go_config_service).to receive(:isPipelineEditable)
 
     @pim = PipelineHistoryMother.singlePipeline("pipeline-name", StageInstanceModels.new)
@@ -155,6 +155,7 @@ describe StagesController do
       expect(@status).to receive(:canContinue).and_return(false)
       expect(@status).to receive(:detailedMessage).and_return("Not Found")
       expect(@status).to receive(:httpCode).and_return(404)
+      expect(@go_config_service).not_to receive(:findGroupNameByPipelineOptional)
 
       get :overview, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
       expect(response.status).to eq 404
@@ -536,12 +537,26 @@ describe StagesController do
       expect(@pipeline_history_service).to receive(:validate).and_return(nil)
       @security_service = double('stage service')
       allow(controller).to receive(:security_service).and_return(@security_service)
-      allow(controller).to receive(:can_continue).and_return(nil)
+      allow(controller).to receive(:can_continue).and_return(true)
       allow(controller).to receive(:load_stage_history).and_return(nil)
       allow(controller).to receive(:load_current_config_version).and_return(nil)
+      allow(@stage_service).to receive(:findStageSummaryByIdentifier).and_return(double('stage summary', getPipelineId: 100))
+      allow(@pipeline_history_service).to receive(:findPipelineInstance).and_return(:pim)
+      allow(@pipeline_lock_service).to receive(:lockedPipeline).and_return(nil)
       allow(@go_config_service).to receive(:isPipelineEditable).and_return(true)
-      expect(@go_config_service).to receive(:findGroupNameByPipeline).and_return('group')
+      allow(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.of('group'))
     end
+
+    it 'should return false if pipeline group cannot be found' do
+      login_as_admin
+      expect(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.empty)
+      expect(@security_service).not_to receive(:isUserAdminOfGroup)
+
+      get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
+
+      expect(controller.instance_variable_get(:@can_user_view_settings)).to eq(false)
+    end
+
     it 'should return false for normal users' do
       login_as_user
 

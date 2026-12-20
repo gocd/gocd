@@ -56,8 +56,16 @@ public class SubprocessLogger {
         return exitHook;
     }
 
+    public void logSubprocesses(String warnMessage) {
+        logSubprocesses(warnMessage, currentProcess);
+    }
+
     @VisibleForTesting
     void logSubprocess() {
+        logSubprocesses(warnMessage, currentProcess);
+    }
+
+    private static void logSubprocesses(String warnMessage, CurrentProcess currentProcess) {
         final StringBuffer processDetails = new StringBuffer();
 
         currentProcess.immediateChildren().forEach(processInfo ->

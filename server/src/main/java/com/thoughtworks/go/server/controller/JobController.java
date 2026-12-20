@@ -19,6 +19,9 @@ import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.config.Tabs;
 import com.thoughtworks.go.config.TrackingTool;
 import com.thoughtworks.go.config.elastic.ClusterProfile;
+import com.thoughtworks.go.config.exceptions.BadRequestException;
+import com.thoughtworks.go.config.exceptions.HttpException;
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.policy.SupportedEntity;
 import com.thoughtworks.go.domain.*;
@@ -50,7 +53,6 @@ import static com.thoughtworks.go.i18n.LocalizedMessage.resourceNotFound;
 import static com.thoughtworks.go.server.controller.ExceptionsPage.ERROR_MESSAGE_KEY;
 import static com.thoughtworks.go.server.controller.actions.JsonAction.jsonFound;
 import static com.thoughtworks.go.server.controller.actions.JsonAction.jsonNotFound;
-import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 import static com.thoughtworks.go.util.json.JsonAware.ERROR_KEY;
 import static org.apache.commons.lang3.StringUtils.isNumeric;
 
@@ -106,12 +108,12 @@ public class JobController {
         OptionalInt pipelineCounterValue = pipelineService.resolvePipelineCounter(pipelineName, pipelineCounter);
 
         if (pipelineCounterValue.isEmpty()) {
-            throw bomb(String.format("Expected numeric pipelineCounter or latest keyword, but received '%s' for [%s/%s/%s/%s/%s]", pipelineCounter, pipelineName, pipelineCounter, stageName,
+            throw new BadRequestException(String.format("Expected numeric pipelineCounter or latest keyword, but received '%s' for [%s/%s/%s/%s/%s]", pipelineCounter, pipelineName, pipelineCounter, stageName,
                     stageCounter, jobName));
         }
 
         if (!isValidCounter(stageCounter)) {
-            throw bomb(String.format("Expected numeric stageCounter or latest keyword, but received '%s' for [%s/%s/%s/%s/%s]", stageCounter, pipelineName, pipelineCounter, stageName,
+            throw new BadRequestException(String.format("Expected numeric stageCounter or latest keyword, but received '%s' for [%s/%s/%s/%s/%s]", stageCounter, pipelineName, pipelineCounter, stageName,
                     stageCounter, jobName));
 
         }
@@ -119,19 +121,31 @@ public class JobController {
         Pipeline pipeline = pipelineService.findPipelineByNameAndCounter(pipelineName, pipelineCounterValue.getAsInt());
 
         if (pipeline == null) {
-            throw bomb(String.format("Job %s/%s/%s/%s/%s not found", pipelineName, pipelineCounter, stageName,
-                    stageCounter, jobName));
+            throw jobNotFound(pipelineName, pipelineCounter, stageName, stageCounter, jobName);
         }
 
         StageIdentifier stageIdentifier = restfulService.translateStageCounter(pipeline.getIdentifier(), stageName, stageCounter);
 
         JobInstance instance = jobInstanceDao.mostRecentJobWithTransitions(new JobIdentifier(stageIdentifier, jobName));
+        if (instance.isNull()) {
+            throw jobNotFound(pipelineName, pipelineCounter, stageName, stageCounter, jobName);
+        }
         return getModelAndView(instance);
     }
 
+    private static RecordNotFoundException jobNotFound(String pipelineName, String pipelineCounter, String stageName, String stageCounter, String jobName) {
+        return new RecordNotFoundException(String.format("Job %s/%s/%s/%s/%s not found", pipelineName, pipelineCounter, stageName, stageCounter, jobName));
+    }
+
     @ErrorHandler
-    public ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Exception e) {
-        LOGGER.error("Job detail page error: ", e);
+    public ModelAndView handleError(HttpServletRequest request, HttpServletResponse response, Exception e) {
+        if (e instanceof HttpException httpException) {
+            LOGGER.warn("Job detail page error: {}", e.getMessage());
+            response.setStatus(httpException.getStatus().value());
+        } else {
+            LOGGER.error("Job detail page error: ", e);
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        }
         return new ModelAndView(ExceptionsPage.VIEW_NAME, Map.of(ERROR_MESSAGE_KEY, e.getMessage()));
     }
 

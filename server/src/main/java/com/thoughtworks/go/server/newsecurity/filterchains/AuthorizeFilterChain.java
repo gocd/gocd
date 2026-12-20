@@ -114,7 +114,9 @@ public class AuthorizeFilterChain extends FilterChainProxy {
             .addAuthorityFilterChain("/cctray.xml", apiAccessDeniedHandler, ROLE_USER)
             .addAuthorityFilterChain("/api/**", apiAccessDeniedHandler, ROLE_USER)
 
-            .addAuthorityFilterChain("/files/**", apiAccessDeniedHandler, ROLE_USER)
+            // Artifacts are served to both API clients and browsers (directly, or within iframes on job details page).
+            // Avoid basic auth challenges which trigger native browser login prompts for unauthenticated sub-resource requests.
+            .addAuthorityFilterChain("/files/**", genericAccessDeniedHandler, ROLE_USER)
 
             .addAuthorityFilterChain("/**", genericAccessDeniedHandler, ROLE_USER)
             .build());

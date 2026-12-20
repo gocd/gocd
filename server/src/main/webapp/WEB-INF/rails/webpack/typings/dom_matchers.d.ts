@@ -28,11 +28,11 @@ declare namespace jasmine {
     toContainHtml(html: string): boolean;
     toContainText(text: string): boolean;
     toExist(): boolean;
-    toHaveAttr(attributeName: string, expectedAttributeValue? : any): boolean;
+    toHaveAttr(attributeName: string, expectedAttributeValue?: any): boolean;
     toHaveHtml(html: string): boolean;
     toHaveLength(length: number): boolean;
-    toHaveProp(propertyName: string, expectedPropertyValue? : any): boolean;
+    toHaveProp(propertyName: string, expectedPropertyValue?: any): boolean;
     toHaveText(text: string): boolean;
-    toHaveValue(value : string): boolean;
+    toHaveValue(value: string): boolean;
   }
 }

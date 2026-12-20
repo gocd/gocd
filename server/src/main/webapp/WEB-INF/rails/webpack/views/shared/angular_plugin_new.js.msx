@@ -135,9 +135,9 @@ export const AngularPluginNew = {
   view(vnode) {
     return (
       <div class="plugin-view"
-           ng-controller={controllerName(vnode.attrs.configuration)}
-           oncreate={onCreate(vnode.state.$scope, vnode.attrs)}
-           onupdate={onUpdate(vnode.state.$scope, vnode.attrs)}>
+        ng-controller={controllerName(vnode.attrs.configuration)}
+        oncreate={onCreate(vnode.state.$scope, vnode.attrs)}
+        onupdate={onUpdate(vnode.state.$scope, vnode.attrs)}>
         {m.fragment({oncreate}, [pluginTemplate(vnode.attrs.pluginInfoSettings())])}
       </div>
     );

@@ -15,9 +15,9 @@
  */
 
 import {JsonUtils} from "helpers/json_utils";
+import * as s from "helpers/string-plus";
 import Stream from "mithril/stream";
 import {ValidatableMixin} from "models/mixins/new_validatable_mixin";
-import s from 'underscore.string';
 
 export interface ParameterJSON {
   name: string;

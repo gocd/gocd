@@ -107,8 +107,8 @@ const SelectedPipelineList = {
     const vm = vnode.attrs.vm;
 
     if (!vm) { return <div class="loading-pipelines">
-        <i class="spinner"/> Loading pipelines&hellip;
-      </div>;
+      <i class="spinner"/> Loading pipelines&hellip;
+    </div>;
     }
 
     const groups = vnode.attrs.vm.displayedList();
@@ -183,7 +183,7 @@ export const PersonalizationModalWidget = {
             <StageStateCriteria vm={vm}/>
             <div className="checkbox-help">
               <f.checkbox name="include-new-pipelines" model={vm} attrName="includeNewPipelines" label="Automatically include newly created pipelines"
-                          labelClass="checkbox-help_label"/>
+                labelClass="checkbox-help_label"/>
               <Tooltip vm={vm} name="include-new-pipelines">
                 {"De-selected pipelines below will act as a denylist, so that pipelines created since this view was updated will automatically be included."}
               </Tooltip>

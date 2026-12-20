@@ -53,8 +53,8 @@ public interface PluginInfoBuilder<T extends PluginInfo> {
             }
             pluggableInstanceSettings = new PluggableInstanceSettings(configurations(pluginSettingsConfiguration), new PluginView(pluginSettingsView));
         } catch (Exception e) {
-            LOGGER.warn("Failed to fetch Plugin Settings metadata for plugin {}. Maybe the plugin does not implement plugin settings and view?", descriptor.id());
-            LOGGER.debug(null, e);
+            // Already logged by PluginSettingsMetadataLoader
+            LOGGER.debug("Plugin {} does not provide plugin settings", descriptor.id(), e);
         }
         return pluggableInstanceSettings;
     }

@@ -14,14 +14,13 @@
  * limitations under the License.
  */
 import classNames from "classnames/bind";
+import * as s from "helpers/string-plus";
+import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {ServerHealthMessage, ServerHealthMessages} from "models/shared/server_health_messages/server_health_messages";
-import s from "underscore.string";
 import {Modal, Size} from "../modal";
 import styles from "./server_health_messages_count_widget.scss";
-
-import {timeFormatter as TimeFormatter} from "helpers/time_formatter";
 
 const classnames    = classNames.bind(styles);
 

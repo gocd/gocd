@@ -26,5 +26,4 @@ export class ServerConfigurationSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new ServerConfigurationSPA();

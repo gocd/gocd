@@ -53,9 +53,11 @@ dependencies {
   packagingInDefaultFilesDir project(path: ':tfs-impl-14', configuration: 'fatJarConfig')
 
   packagingInLibDir rootProject.deps.jetty
+  packagingInLibDir rootProject.deps.jettyCompressionGzip
+  packagingInLibDir rootProject.deps.jettyCompressionServer
   packagingInLibDir rootProject.deps.jettyJmx
   packagingInLibDir rootProject.deps.jettyUtil
-  packagingInLibDir rootProject.deps.jettyDeploy
+  packagingInLibDir rootProject.deps.jettyWebapp
   packagingInLibDir rootProject.deps.jettyWebsocket
 
   packagingInLibDir(project(':plugin-infra:go-plugin-activator')) {
@@ -111,6 +113,7 @@ tasks.register('mainJar', Jar) {
     include "**/SystemEnvironment*.class"
     include "**/UrlUtil.class"
     include "**/ConfigDirProvider.class"
+    include "**/DefaultSecurityHeaders.class"
     include "**/util/validators/*.class"
     include "**/SystemUtil.class"
 
@@ -180,29 +183,35 @@ tasks.register('verifyFatJar', VerifyJarTask) {
     ],
     "lib"         : [
       "go-plugin-activator.jar",
-      "jakarta.servlet-api-${rootProject.versions.servletApi}.jar",
       "jcl-over-slf4j-${rootProject.versions.slf4jBom}.jar",
-      "jetty-deploy-${rootProject.versions.jetty}.jar",
+      "jetty-compression-common-${rootProject.versions.jetty}.jar",
+      "jetty-compression-gzip-${rootProject.versions.jetty}.jar",
+      "jetty-compression-server-${rootProject.versions.jetty}.jar",
+      "jetty-ee-webapp-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-nested-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-security-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-servlet-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-webapp-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-websocket-jetty-api-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-websocket-jetty-common-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-websocket-jetty-server-${rootProject.versions.jetty}.jar",
+      "jetty-ee8-websocket-servlet-${rootProject.versions.jetty}.jar",
       "jetty-http-${rootProject.versions.jetty}.jar",
       "jetty-io-${rootProject.versions.jetty}.jar",
       "jetty-jmx-${rootProject.versions.jetty}.jar",
       "jetty-security-${rootProject.versions.jetty}.jar",
       "jetty-server-${rootProject.versions.jetty}.jar",
-      "jetty-servlet-${rootProject.versions.jetty}.jar",
+      "jetty-servlet-api-${rootProject.versions.servletApi}.jar",
+      "jetty-session-${rootProject.versions.jetty}.jar",
       "jetty-util-${rootProject.versions.jetty}.jar",
-      "jetty-webapp-${rootProject.versions.jetty}.jar",
+      "jetty-websocket-core-common-${rootProject.versions.jetty}.jar",
+      "jetty-websocket-core-server-${rootProject.versions.jetty}.jar",
       "jetty-xml-${rootProject.versions.jetty}.jar",
       "jul-to-slf4j-${rootProject.versions.slf4jBom}.jar",
       "logback-classic-${rootProject.versions.logback}.jar",
       "logback-core-${rootProject.versions.logback}.jar",
       "server-launcher-${project.version}-main.jar",
       "slf4j-api-${rootProject.versions.slf4jBom}.jar",
-      "websocket-core-common-${rootProject.versions.jetty}.jar",
-      "websocket-core-server-${rootProject.versions.jetty}.jar",
-      "websocket-jetty-api-${rootProject.versions.jetty}.jar",
-      "websocket-jetty-common-${rootProject.versions.jetty}.jar",
-      "websocket-jetty-server-${rootProject.versions.jetty}.jar",
-      "websocket-servlet-${rootProject.versions.jetty}.jar",
     ]
   ]
 }

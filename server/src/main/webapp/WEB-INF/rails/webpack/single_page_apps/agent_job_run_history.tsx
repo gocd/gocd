@@ -23,5 +23,4 @@ export class AgentJobRunHistorySPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new AgentJobRunHistorySPA();

@@ -94,6 +94,17 @@ describe("Stages Widget", () => {
     expect(helper.byTestId("stagetwo-delete-icon")).toBeDisabled();
   });
 
+  it("should disable deleting stages while a reorder is unsaved", () => {
+    const pipelineConfig = PipelineConfig.fromJSON(PipelineConfigTestData.withTwoStages());
+
+    mount(pipelineConfig.stages, pipelineConfig.isUsingTemplate(), true, [], true);
+
+    const expectedMsg = "Stages reorder is in progress. Complete stage reordering to delete a stage.";
+    expect(helper.byTestId("stageone-delete-icon")).toBeDisabled();
+    expect(helper.byTestId("stageone-delete-icon").title).toEqual(expectedMsg);
+    expect(helper.byTestId("stagetwo-delete-icon")).toBeDisabled();
+  });
+
   it("should not disable delete stages when there are more than one stage", () => {
     const pipelineConfig = PipelineConfig.fromJSON(PipelineConfigTestData.withTwoStages());
 
@@ -181,12 +192,13 @@ describe("Stages Widget", () => {
   function mount(stages: Stream<NameableSet<Stage>>,
                  isUsingTemplate                         = false,
                  isEditable                              = true,
-                 dependentPipelines: DependentPipeline[] = []) {
+                 dependentPipelines: DependentPipeline[] = [],
+                 orderChanged                            = false) {
 
     const onSave               = jasmine.createSpy().and.returnValue(Promise.resolve());
     const onReset              = jasmine.createSpy().and.returnValue(Promise.resolve());
     const flashMessage         = new FlashMessageModelWithTimeout();
-    const entityReOrderHandler = new EntityReOrderHandler("", flashMessage, onSave, onReset, () => false);
+    const entityReOrderHandler = new EntityReOrderHandler("", flashMessage, onSave, onReset, () => orderChanged);
 
     helper.mount(() => <StagesWidget stages={stages}
                                      entityReOrderHandler={entityReOrderHandler}

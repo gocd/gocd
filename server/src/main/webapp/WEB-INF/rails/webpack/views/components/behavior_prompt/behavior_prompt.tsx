@@ -15,7 +15,7 @@
  */
 
 import classnames from "classnames";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";

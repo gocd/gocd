@@ -27,8 +27,11 @@ import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
@@ -60,14 +63,69 @@ public class GoServerTest {
     }
 
     @Test
-    public void shouldRegisterSubprocessLoggerAsExit() throws Exception {
-        SystemEnvironment systemEnvironment = mock(SystemEnvironment.class);
-        Validation validation = mock(Validation.class);
-        when(validation.isSuccessful()).thenReturn(true);
-        StubGoServer goServer = new StubGoServer(systemEnvironment, validation);
+    public void shouldRegisterShutdownHookOnStartup() throws Exception {
+        StubGoServer goServer = new StubGoServer(mock(SystemEnvironment.class), Validation.SUCCESS);
         goServer.subprocessLogger = mock(SubprocessLogger.class);
+
         goServer.go();
-        verify(goServer.subprocessLogger).registerAsExitHook("Following processes were alive at shutdown: ");
+
+        assertThat(goServer.shutdownHooks).singleElement().satisfies(hook -> assertThat(hook.getName()).isEqualTo("gocd-server-shutdown"));
+    }
+
+    @Test
+    public void shouldStopServerAndLogSubprocessesBeforeRunningShutdownCallbackOnJvmShutdown() throws Exception {
+        List<String> events = new ArrayList<>();
+        AppServer appServer = mock(AppServer.class);
+        when(appServer.hasStarted()).thenReturn(true);
+        doAnswer(invocation -> events.add("server stopped")).when(appServer).stop();
+        ShutdownHookCapturingGoServer goServer = new ShutdownHookCapturingGoServer(appServer);
+        doAnswer(invocation -> events.add("subprocesses logged")).when(goServer.subprocessLogger).logSubprocesses("Following processes were alive at shutdown: ");
+        goServer.go(() -> events.add("shutdown callback"));
+
+        goServer.runShutdownHook();
+
+        assertThat(events).containsExactly("server stopped", "subprocesses logged", "shutdown callback");
+        verify(goServer.subprocessLogger, never()).registerAsExitHook(any());
+    }
+
+    @Test
+    public void shouldStillRunShutdownCallbackIfServerFailsToStopOnJvmShutdown() throws Exception {
+        List<String> events = new ArrayList<>();
+        AppServer appServer = mock(AppServer.class);
+        when(appServer.hasStarted()).thenReturn(true);
+        doThrow(new RuntimeException("boom")).when(appServer).stop();
+        ShutdownHookCapturingGoServer goServer = new ShutdownHookCapturingGoServer(appServer);
+        goServer.go(() -> events.add("shutdown callback"));
+
+        goServer.runShutdownHook();
+
+        assertThat(events).containsExactly("shutdown callback");
+        verify(goServer.subprocessLogger).logSubprocesses("Following processes were alive at shutdown: ");
+    }
+
+    @Test
+    public void shouldStillRunShutdownCallbackOnJvmShutdownIfServerFailedToBeCreated() {
+        List<String> events = new ArrayList<>();
+        ShutdownHookCapturingGoServer goServer = new ShutdownHookCapturingGoServer(null);
+        assertThatThrownBy(() -> goServer.go(() -> events.add("shutdown callback"))).hasMessage("Failed to configure server");
+
+        goServer.runShutdownHook();
+
+        assertThat(events).containsExactly("shutdown callback");
+    }
+
+    @Test
+    public void shouldRegisterShutdownHookWhenStartingServerWithoutValidation() throws Exception {
+        List<String> events = new ArrayList<>();
+        AppServer appServer = mock(AppServer.class);
+        when(appServer.hasStarted()).thenReturn(true);
+        doAnswer(invocation -> events.add("server stopped")).when(appServer).stop();
+        ShutdownHookCapturingGoServer goServer = new ShutdownHookCapturingGoServer(appServer);
+        goServer.startServer(() -> events.add("shutdown callback"));
+
+        goServer.runShutdownHook();
+
+        assertThat(events).containsExactly("server stopped", "shutdown callback");
     }
 
     @Test
@@ -136,6 +194,7 @@ public class GoServerTest {
     }
 
     private static class StubGoServer extends GoServer {
+        private final List<Thread> shutdownHooks = new ArrayList<>();
         private boolean wasStarted = false;
         private final Validation validation;
 
@@ -156,6 +215,45 @@ public class GoServerTest {
         @Override
         Validation validate() {
             return validation;
+        }
+
+        @Override
+        protected void registerShutdownHook(Thread hook) {
+            shutdownHooks.add(hook);
+        }
+    }
+
+    private static class ShutdownHookCapturingGoServer extends GoServer {
+        private final AppServer appServer;
+        private final List<Thread> shutdownHooks = new ArrayList<>();
+
+        ShutdownHookCapturingGoServer(AppServer appServer) {
+            super(mock(SystemEnvironment.class));
+            this.appServer = appServer;
+            this.subprocessLogger = mock(SubprocessLogger.class);
+        }
+
+        @Override
+        Validation validate() {
+            return Validation.SUCCESS;
+        }
+
+        @Override
+        AppServer configureServer() {
+            if (appServer == null) {
+                throw new IllegalStateException("Failed to configure server");
+            }
+            return appServer;
+        }
+
+        @Override
+        protected void registerShutdownHook(Thread hook) {
+            shutdownHooks.add(hook);
+        }
+
+        void runShutdownHook() {
+            assertThat(shutdownHooks).hasSize(1);
+            shutdownHooks.getFirst().run();
         }
     }
 

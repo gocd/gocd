@@ -102,12 +102,12 @@ export const MaterialInfoWidget = {
             <span class="commit_search value">
               <span class="search-icon">
                 <input type="text"
-                       class="material-revision-search"
-                       placeholder="Search by revision/SHA or comment or committer name"
-                       value={material.searchText()}
-                       oninput={(e) => {
-                         material.updateSearchText(e.target.value);
-                       }}/>
+                  class="material-revision-search"
+                  placeholder="Search by revision/SHA or comment or committer name"
+                  value={material.searchText()}
+                  oninput={(e) => {
+                    material.updateSearchText(e.target.value);
+                  }}/>
               </span>
               {material.searchInProgress() ? <span class="search-in-progress"/> : null}
               <MaterialSearchResultsWidget material={material}/>

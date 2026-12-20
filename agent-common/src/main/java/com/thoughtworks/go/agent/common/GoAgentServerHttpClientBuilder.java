@@ -17,13 +17,17 @@ package com.thoughtworks.go.agent.common;
 
 import com.thoughtworks.go.util.SslVerificationMode;
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.apache.http.client.config.CookieSpecs;
+import org.apache.http.config.RegistryBuilder;
 import org.apache.http.config.SocketConfig;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.conn.ssl.TrustStrategy;
+import org.apache.http.cookie.CookieSpecProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.DefaultConnectionKeepAliveStrategy;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.http.impl.cookie.RFC6265CookieSpecProvider;
 import org.apache.http.ssl.SSLContextBuilder;
 
 import javax.net.ssl.HostnameVerifier;
@@ -55,7 +59,14 @@ public class GoAgentServerHttpClientBuilder extends GoAgentServerClientBuilder<C
                         .setSoKeepAlive(true)
                         .build()
                 )
-                .setKeepAliveStrategy(DefaultConnectionKeepAliveStrategy.INSTANCE);
+                .setKeepAliveStrategy(DefaultConnectionKeepAliveStrategy.INSTANCE)
+                // HttpClient's default cookie spec rejects the RFC 1123 expiry dates the server sends, so the agent would never
+                // return its session cookie, and the server would create a new session for every request. Use RFC 6265 by
+                // default, including for requests with their own RequestConfig that does not specify a cookie spec.
+                .setDefaultCookieSpecRegistry(RegistryBuilder.<CookieSpecProvider>create()
+                        .register(CookieSpecs.DEFAULT, new RFC6265CookieSpecProvider())
+                        .register(CookieSpecs.STANDARD, new RFC6265CookieSpecProvider())
+                        .build());
 
         HostnameVerifier hostnameVerifier = sslVerificationMode.verifier();
         TrustStrategy trustStrategy = sslVerificationMode.trustStrategy();

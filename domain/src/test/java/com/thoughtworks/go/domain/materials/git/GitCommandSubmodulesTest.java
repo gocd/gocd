@@ -48,6 +48,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
+    @Override
+    protected boolean requiresLocalClone() {
+        return false;
+    }
+
     @Test
     void shouldOutputSubmoduleRevisionsAfterUpdate() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
@@ -141,6 +146,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
     @Test
     void shouldNotRunSubmoduleCommandsWhenRepositoryHasNeverHadSubmodules() throws Exception {
+        cloneLocalRepo();
         AtomicInteger submoduleUrlLookups = new AtomicInteger();
         GitCommand gitWithoutSubmodules = new GitCommand(null, gitLocalRepoDir, GitMaterialConfig.DEFAULT_BRANCH, false, null) {
             @Override
@@ -281,7 +287,8 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    void shouldRetrieveZeroSubmoduleUrlsIfTheyAreNotConfigured() {
+    void shouldRetrieveZeroSubmoduleUrlsIfTheyAreNotConfigured() throws IOException {
+        cloneLocalRepo();
         Map<String, String> submoduleUrls = git.submoduleUrls();
         assertTrue(submoduleUrls.isEmpty());
     }
@@ -387,6 +394,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
     @Test
     void shouldNotThrowExceptionWhenSubmoduleIsAddedWithACustomName() throws IOException {
+        cloneLocalRepo();
         GitTestRepo gitFooBranchBundle = GitTestRepo.testRepoAtBranch(GIT_FOO_BRANCH_BUNDLE, TEST_BRANCH, tempDir);
         git_C(gitLocalRepoDir, "-c", "protocol.file.allow=always", "submodule", "add", "--name", "Custom", gitFooBranchBundle.projectRepositoryUrl());
         git.fetchAndResetToHead(inMemoryConsumer(), false);

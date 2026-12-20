@@ -80,6 +80,75 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
+    void shouldRecoverWhenSubmoduleWasClonedButNotCheckedOut() throws Exception {
+        // As left behind when a "git submodule update" is interrupted between the submodule clone and its checkout
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    @Test
+    void shouldRecoverWhenSubmoduleRepositoryWasOnlyPartiallyCloned() throws Exception {
+        // As left behind when a "git submodule update" is forcibly killed while cloning the submodule
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+        File submoduleGitDir = new File(workingDir, ".git/modules/sub1");
+        FileUtils.deleteDirectory(new File(submoduleGitDir, "refs"));
+        Files.createDirectories(new File(submoduleGitDir, "refs").toPath());
+        Files.deleteIfExists(new File(submoduleGitDir, "packed-refs").toPath());
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    @Test
+    void shouldRecoverWhenShallowSubmoduleWasClonedButNotCheckedOut() throws Exception {
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), true);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    private File cloneAndResetRepoWithSubmodule(String submoduleFolder) throws Exception {
+        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
+        submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleFolder);
+        File workingDir = createTempWorkingDirectory();
+        GitCommand git = gitFor(workingDir);
+        git.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, submoduleFolder));
+        return workingDir;
+    }
+
+    private static GitCommand gitFor(File workingDir) {
+        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+    }
+
+    private static void deleteSubmoduleWorkingFilesAndIndex(File workingDir, String submoduleFolder) throws IOException {
+        File[] workingFiles = new File(workingDir, submoduleFolder).listFiles((dir, name) -> !".git".equals(name));
+        for (File file : workingFiles) {
+            FileUtils.forceDelete(file);
+        }
+        Files.delete(new File(workingDir, ".git/modules/" + submoduleFolder + "/index").toPath());
+    }
+
+    private void assertSubmoduleCheckedOutCleanly(File workingDir, File submoduleDir) {
+        String status = git_C(workingDir, "submodule", "status").outputAsString();
+        assertTrue(status.startsWith(" "), "Submodule should be checked out at the recorded revision, but was: " + status);
+        assertEquals("", git_C(submoduleDir, "status", "--porcelain").outputAsString());
+        assertNotEquals(0, submoduleDir.listFiles((dir, name) -> !".git".equals(name)).length);
+    }
+
+    @Test
     void shouldRetrieveListOfSubmoduleFolders() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");

@@ -175,9 +175,39 @@ public class GitCommand extends SCMCommand {
         cleanAllUnversionedFiles(outputStreamConsumer);
         removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
         resetHard(outputStreamConsumer, revision);
-        checkoutAllModifiedFilesInSubmodules(outputStreamConsumer);
-        updateSubmoduleWithInit(outputStreamConsumer, shallow);
+        resetSubmodules(outputStreamConsumer, shallow);
         cleanAllUnversionedFiles(outputStreamConsumer);
+    }
+
+    private void resetSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
+        try {
+            checkoutAllModifiedFilesInSubmodules(outputStreamConsumer);
+            updateSubmoduleWithInit(outputStreamConsumer, shallow);
+        } catch (RuntimeException e) {
+            if (!gitSubmoduleEnabled()) {
+                throw e;
+            }
+            // Submodules can be left in a state git cannot update from, e.g. if a previous "git submodule update" was
+            // interrupted after cloning a submodule but before checking it out. De-initialising removes the submodule
+            // working trees while retaining their repositories within .git/modules, so they can be re-populated.
+            LOG.warn("Failed to update git sub-modules in [{}]; de-initialising them and retrying", workingDir, e);
+            log(outputStreamConsumer, "Failed to update git sub-modules; de-initialising them and retrying");
+            try {
+                deinitAllSubmodules(outputStreamConsumer);
+                updateSubmoduleWithInit(outputStreamConsumer, shallow);
+            } catch (RuntimeException retryFailure) {
+                retryFailure.addSuppressed(e);
+                throw retryFailure;
+            }
+        }
+    }
+
+    private void deinitAllSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "De-initialising all git sub-modules");
+        int result = run(gitWd().withArgs("submodule", "deinit", "--force", "--all"), outputStreamConsumer);
+        if (result != 0) {
+            throw new RuntimeException(format("git submodule deinit failed for [%s]", this.workingDir));
+        }
     }
 
     public void resetHard(ConsoleOutputStreamConsumer outputStreamConsumer, Revision revision) {

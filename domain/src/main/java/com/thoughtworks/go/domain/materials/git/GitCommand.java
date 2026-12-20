@@ -172,7 +172,8 @@ public class GitCommand extends SCMCommand {
 
     public void resetWorkingDir(ConsoleOutputStreamConsumer outputStreamConsumer, Revision revision, boolean shallow) {
         log(outputStreamConsumer, "Reset working directory {}", workingDir);
-        cleanAllUnversionedFiles(outputStreamConsumer);
+        log(outputStreamConsumer, "Cleaning all unversioned files in working copy");
+        cleanUnversionedFiles();
         removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
         resetHard(outputStreamConsumer, revision);
         resetSubmodules(outputStreamConsumer, shallow);
@@ -184,7 +185,7 @@ public class GitCommand extends SCMCommand {
             return;
         }
         try {
-            checkoutAllModifiedFilesInSubmodules(outputStreamConsumer);
+            resetModifiedAndUnversionedFilesInSubmodules(outputStreamConsumer);
             updateSubmoduleWithInit(outputStreamConsumer, shallow);
         } catch (RuntimeException e) {
             if (!declaresSubmodules()) {
@@ -499,10 +500,10 @@ public class GitCommand extends SCMCommand {
         return GIT_DIFF_TREE_PATTERN.matcher(resultLine);
     }
 
-    private void checkoutAllModifiedFilesInSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Removing modified files in submodules");
-        List<String> submoduleForEachRecursive = submoduleForEachRecursive("git", "checkout", ".");
-        runOrBomb(gitWd().withArgs(submoduleForEachRecursive));
+    // Done in a single "git submodule foreach" since each invocation is relatively slow, especially with many submodules
+    private void resetModifiedAndUnversionedFilesInSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Removing modified and unversioned files in sub-modules");
+        runOrBomb(gitWd().withArgs(submoduleForEachRecursive("git", "checkout", ".", "&&", "git", "clean", gitCleanArgs())));
     }
 
     private String gitCleanArgs() {

@@ -559,6 +559,36 @@ class ConfigReposControllerV4Test implements SecurityServiceTrait, ControllerTra
     }
 
     @Test
+    void 'update fails when attempting to rename the repo'() {
+      String id = "test-repo"
+
+      ConfigRepoConfig existing = repo(id)
+      when(service.getConfigRepo(id)).thenReturn(existing)
+      when(entityHashingService.hashForEntity(existing)).thenReturn("digest")
+
+      putWithApiHeader(controller.controllerPath(id), ['If-Match': 'digest'], [
+        id           : "renamed-repo",
+        plugin_id    : TEST_PLUGIN_ID,
+        material     : [
+          type      : "hg",
+          attributes: [
+            name       : null,
+            url        : "${TEST_REPO_URL}/$id".toString(),
+            auto_update: true
+          ]
+        ],
+        configuration: []
+      ])
+
+      verify(service, never()).
+        updateConfigRepo(any() as String, any() as ConfigRepoConfig, any() as String, any() as Username, any())
+
+      assertThatResponse().
+        isUnprocessableEntity().
+        hasJsonMessage("Renaming of config repo is not supported by this API.")
+    }
+
+    @Test
     void 'should throw 403 if the user does not have permission to update config-repo'() {
       String id = "test-id"
 

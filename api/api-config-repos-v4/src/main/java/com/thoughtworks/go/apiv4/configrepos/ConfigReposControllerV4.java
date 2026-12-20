@@ -49,6 +49,7 @@ import java.util.function.Consumer;
 
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEntityAlreadyExists;
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEtagDoesNotMatch;
+import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseRenameOfEntityIsNotSupported;
 import static com.thoughtworks.go.config.policy.SupportedEntity.CONFIG_REPO;
 import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.net.HttpURLConnection.HTTP_CONFLICT;
@@ -163,6 +164,10 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         String id = req.params(":id");
         ConfigRepoConfig repoFromConfig = fetchEntityFromConfig(id);
         ConfigRepoConfig repoFromRequest = buildEntityFromRequestBody(req);
+
+        if (!id.equals(repoFromRequest.getId())) {
+            throw haltBecauseRenameOfEntityIsNotSupported("config repo");
+        }
 
         if (isPutRequestStale(req, repoFromConfig)) {
             throw haltBecauseEtagDoesNotMatch();

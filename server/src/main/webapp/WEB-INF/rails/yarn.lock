@@ -4865,7 +4865,7 @@ __metadata:
     url-parse: "npm:^1.5.10"
     uuid: "npm:^14.0.3"
     webpack: "npm:^5.113.0"
-    webpack-assets-manifest: "npm:^6.5.6"
+    webpack-assets-manifest: "npm:^6.5.7"
     webpack-cli: "npm:^7.3.3"
   languageName: unknown
   linkType: soft
@@ -7234,6 +7234,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"schema-utils@npm:^4.8.7":
+  version: 4.8.7
+  resolution: "schema-utils@npm:4.8.7"
+  dependencies:
+    "@types/json-schema": "npm:^7.0.15"
+    ajv: "npm:^8.20.0"
+    ajv-formats: "npm:^3.0.1"
+    ajv-keywords: "npm:^5.1.0"
+  peerDependencies:
+    webpack: ^5.0.0
+  peerDependenciesMeta:
+    webpack:
+      optional: true
+  bin:
+    schema-utils: bin/schema-utils.js
+  checksum: 10c0/99cc0692636d4266ffa040fd0e3e5000744c8024322c81ed7738122b2b06c0373f776c26e69caaba0234e5dfb0b2439b8ab06c0201a28f759cce4956d461103c
+  languageName: node
+  linkType: hard
+
 "selenium-webdriver@npm:^4.12.0":
   version: 4.54.0
   resolution: "selenium-webdriver@npm:4.54.0"
@@ -7823,7 +7842,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tapable@npm:^2.0.0, tapable@npm:^2.2.1, tapable@npm:^2.3.3, tapable@npm:^2.3.4":
+"tapable@npm:^2.0.0, tapable@npm:^2.2.1, tapable@npm:^2.3.3, tapable@npm:^2.3.4, tapable@npm:^2.3.6":
   version: 2.3.6
   resolution: "tapable@npm:2.3.6"
   checksum: 10c0/68452c4d7aa5c43d7fca2e6ae6e34681f6a82aa6f3aaf1ce3d61d56aa1450ee3bd1c3d5d6abb515b498ab1bcb5edc7ef433d016373b55ea6f8f34dabab34064a
@@ -8340,17 +8359,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-assets-manifest@npm:^6.5.6":
-  version: 6.5.6
-  resolution: "webpack-assets-manifest@npm:6.5.6"
+"webpack-assets-manifest@npm:^6.5.7":
+  version: 6.5.7
+  resolution: "webpack-assets-manifest@npm:6.5.7"
   dependencies:
     deepmerge: "npm:^4.3.1"
     proper-lockfile: "npm:^4.1.2"
-    schema-utils: "npm:^4.8.3"
-    tapable: "npm:^2.3.4"
+    schema-utils: "npm:^4.8.7"
+    tapable: "npm:^2.3.6"
   peerDependencies:
     webpack: ^5.61.0
-  checksum: 10c0/9ede2bf0ae07731d547bc0fc44b09b83c3910eb7ead24a4b48cdc0fd4471b501131334a99c8e4a1594f22b30cd1508d28262b3764fb0357aaf17fe316eb8bc6b
+  checksum: 10c0/b2c04afe16d7f1b981037e3001d7eed20e533adbc738c6941573f238dc39846f23c442e4e21b29e6981840a4e22333e065494f5f61ee0bdd81aedf1aa6fcd7f7
   languageName: node
   linkType: hard
 

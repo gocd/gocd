@@ -149,17 +149,11 @@ public class GitMaterialTest {
 
         @Test
         void shouldGetLatestModificationUsingPassword() {
-            GitCommand git = new GitCommand(null, new File(""), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-
             GitMaterial gitMaterial = new GitMaterial("http://username:password@0.0.0.0");
             try {
                 gitMaterial.latestModification(workingDir, new TestSubprocessExecutionContext());
                 fail("should throw exception because url is not reachable");
             } catch (Exception e) {
-                if (!git.version().requiresSubmoduleCommandFix()) {
-                    //ugly hack for git >= 2.22. The error message has changed and shows 'connection refused' without any password
-                    assertThat(e.getMessage()).contains("******");
-                }
                 assertThat(e.getMessage()).doesNotContain("password");
             }
         }

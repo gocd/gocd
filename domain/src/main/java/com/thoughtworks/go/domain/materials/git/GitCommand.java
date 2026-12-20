@@ -35,7 +35,6 @@ import java.time.Instant;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.materials.git.GitMaterial.UNSHALLOW_TRYOUT_STEP;
 import static com.thoughtworks.go.config.materials.git.RefSpecHelper.REFS_HEADS;
@@ -358,13 +357,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public void submoduleSync() {
-        String[] syncArgs = new String[]{"submodule", "sync"};
-        CommandLine syncCmd = gitWd().withArgs(syncArgs);
-        runOrBomb(syncCmd);
-
-        List<String> foreachArgs = submoduleForEachRecursive("git", "submodule", "sync");
-        CommandLine foreachCmd = gitWd().withArgs(foreachArgs);
-        runOrBomb(foreachCmd);
+        runOrBomb(gitWd().withArgs("submodule", "sync", "--recursive"));
     }
 
     public boolean isShallow() {
@@ -614,10 +607,9 @@ public class GitCommand extends SCMCommand {
         outputStreamConsumer.stdOutput(MessageFormatter.basicArrayFormat("[GIT] " + message, args));
     }
 
+    // Pass the command as a single argument, which "git submodule foreach" has always evaluated via the shell. Passing
+    // it as separate arguments breaks commands with options under --recursive on git 2.22.0 (fixed by 2.22.1/2.23.0).
     private List<String> submoduleForEachRecursive(String... args) {
-        return Stream.concat(
-            Stream.of("submodule", "foreach", "--recursive"),
-            version().requiresSubmoduleCommandFix() ? Stream.of(join(" ", args)) : Arrays.stream(args)
-        ).toList();
+        return List.of("submodule", "foreach", "--recursive", join(" ", args));
     }
 }

@@ -57,10 +57,4 @@ public class GitVersionTest {
         assertThat(GitVersion.parse("git version 2.10.5").isMinimumSupportedVersionOrHigher()).isFalse();
         assertThat(GitVersion.parse("git version 1.9.0").isMinimumSupportedVersionOrHigher()).isFalse();
     }
-
-    @Test
-    void shouldReturnTrueIfVersionRequiresSubmoduleCommandFix() {
-        GitVersion version = GitVersion.parse("git version 2.22.0");
-        assertThat(version.requiresSubmoduleCommandFix()).isTrue();
-    }
 }

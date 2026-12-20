@@ -475,12 +475,14 @@ public class GitMaterialTest {
         MaterialRevision materialRevision = materialRevisions.getMaterialRevision(0);
         materialRevision.updateTo(agentWorkingDir, inMemoryConsumer(), new TestSubprocessExecutionContext());
 
-        File localFile = submoduleRepos.files(GitRepoContainingSubmodule.NAME).getFirst();
-        assertThat(new File(agentWorkingDir, localFile.getName())).exists();
+        List<File> mainRepoFiles = submoduleRepos.files(GitRepoContainingSubmodule.NAME);
+        assertThat(mainRepoFiles).isNotEmpty();
+        assertThat(mainRepoFiles).allSatisfy(file -> assertThat(new File(agentWorkingDir, file.getName())).isFile());
 
-        File file = submoduleRepos.files(SUBMODULE).getFirst();
+        List<File> submoduleFiles = submoduleRepos.files(SUBMODULE);
+        assertThat(submoduleFiles).isNotEmpty();
         File workingSubmoduleFolder = new File(agentWorkingDir, "sub1");
-        assertThat(new File(workingSubmoduleFolder, file.getName())).exists();
+        assertThat(submoduleFiles).allSatisfy(file -> assertThat(new File(workingSubmoduleFolder, file.getName())).isFile());
     }
 
     @Test

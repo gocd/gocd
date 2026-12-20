@@ -33,7 +33,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -78,8 +78,11 @@ public class GitRepoContainingSubmodule extends TestRepo {
         return git(workingCopy(repoFolder)).currentRevision();
     }
 
+    /**
+     * @return the files committed to the given repository by this fixture, excluding e.g. {@code .git}
+     */
     public List<File> files(String repoFolder) {
-        return new ArrayList<>(List.of(workingCopy(repoFolder).listFiles()));
+        return Arrays.stream(workingCopy(repoFolder).listFiles((dir, name) -> name.startsWith("file-"))).sorted().toList();
     }
 
     public GitMaterial mainRepo() {

@@ -25,11 +25,14 @@ import com.thoughtworks.go.config.materials.mercurial.HgMaterialConfig;
 import com.thoughtworks.go.config.materials.svn.SvnMaterial;
 import com.thoughtworks.go.config.materials.svn.SvnMaterialConfig;
 import com.thoughtworks.go.domain.materials.git.GitCommand;
+import com.thoughtworks.go.domain.materials.svn.Subversion;
+import com.thoughtworks.go.domain.materials.svn.SvnExternal;
 import com.thoughtworks.go.helper.FilterMother;
 import com.thoughtworks.go.helper.GitRepoContainingSubmodule;
 import com.thoughtworks.go.helper.MaterialConfigsMother;
 import com.thoughtworks.go.helper.SvnTestRepoWithExternal;
 import com.thoughtworks.go.server.caching.GoCache;
+import com.thoughtworks.go.util.command.UrlArgument;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +46,7 @@ import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import static com.thoughtworks.go.helper.MaterialConfigsMother.svnMaterialConfig;
@@ -182,6 +186,38 @@ public class MaterialExpansionServiceTest {
         assertThat(materials.size()).isEqualTo(2);
         assertThat(materials.getFirst()).isEqualTo(svn);
         assertThat(((SvnMaterial) materials.getLast()).getUrl()).endsWith("end2end/");
+    }
+
+    @Test
+    public void shouldOnlyShareCredentialsWithSvnExternalsOnTheSameServer() {
+        SvnMaterialConfig svn = new SvnMaterialConfig();
+        svn.setUrl("https://svn.example.com/repo/trunk");
+        svn.setUserName("user");
+        svn.setPassword("pass");
+        svn.setCheckExternals(true);
+
+        Subversion subversion = mock(Subversion.class);
+        when(subversion.getUrl()).thenReturn(new UrlArgument(svn.getUrl()));
+        when(subversion.getAllExternalURLs()).thenReturn(List.of(
+            new SvnExternal("same", "https://SVN.example.com/other-repo/trunk"),
+            new SvnExternal("other-host", "https://evil.example.com/repo"),
+            new SvnExternal("other-scheme", "http://svn.example.com/repo"),
+            new SvnExternal("other-port", "https://svn.example.com:8443/repo")
+        ));
+        when(goCache.get(materialExpansionService.cacheKeyForSubversionMaterialCommand(svn.getFingerprint()))).thenReturn(subversion);
+
+        MaterialConfigs materialConfigs = new MaterialConfigs();
+        materialExpansionService.expandForScheduling(svn, materialConfigs);
+
+        assertThat(materialConfigs).hasSize(5);
+        SvnMaterialConfig sameServer = (SvnMaterialConfig) materialConfigs.get(1);
+        assertThat(sameServer.getUserName()).isEqualTo("user");
+        assertThat(sameServer.getPassword()).isEqualTo("pass");
+        for (int i = 2; i < materialConfigs.size(); i++) {
+            SvnMaterialConfig otherServer = (SvnMaterialConfig) materialConfigs.get(i);
+            assertThat(otherServer.getUserName()).as(otherServer.getUrl()).isNull();
+            assertThat(otherServer.getPassword()).as(otherServer.getUrl()).isNull();
+        }
     }
 
     @Test

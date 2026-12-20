@@ -29,7 +29,11 @@ import com.thoughtworks.go.server.caching.GoCache;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class MaterialExpansionService {
@@ -89,13 +93,35 @@ public class MaterialExpansionService {
         for (SvnExternal externalUrl : urLs) {
             SvnMaterialConfig svnMaterial = new SvnMaterialConfig();
             svnMaterial.setUrl(externalUrl.getURL());
-            svnMaterial.setUserName(svnMaterialConfig.getUserName());
-            svnMaterial.setPassword(svnMaterialConfig.getPassword());
+            if (isSameServer(svnMaterialConfig.getUrl(), externalUrl.getURL())) {
+                svnMaterial.setUserName(svnMaterialConfig.getUserName());
+                svnMaterial.setPassword(svnMaterialConfig.getPassword());
+            }
             svnMaterial.setCheckExternals(true);
             svnMaterial.setFolder(svnMaterialConfig.folderFor(externalUrl.getFolder()));
             svnMaterial.setFilter(svnMaterialConfig.filter());
             expandedMaterials.add(svnMaterial);
         }
+    }
+
+    /**
+     * Externals are defined by repository content, so the material's credentials are only shared with externals hosted
+     * on the same server.
+     */
+    private static boolean isSameServer(String url, String otherUrl) {
+        try {
+            URI uri = new URI(url);
+            URI other = new URI(otherUrl);
+            return uri.getScheme() != null && uri.getScheme().equalsIgnoreCase(other.getScheme())
+                && Objects.equals(lowerCase(uri.getHost()), lowerCase(other.getHost()))
+                && uri.getPort() == other.getPort();
+        } catch (URISyntaxException e) {
+            return false;
+        }
+    }
+
+    private static String lowerCase(String value) {
+        return value == null ? null : value.toLowerCase(Locale.ROOT);
     }
 
     private Subversion svn(SvnMaterialConfig materialConfig) {

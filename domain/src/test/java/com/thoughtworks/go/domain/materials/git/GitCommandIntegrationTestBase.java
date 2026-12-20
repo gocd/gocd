@@ -21,7 +21,6 @@ import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.CommandLine;
 import com.thoughtworks.go.util.command.ConsoleResult;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -53,6 +52,21 @@ abstract class GitCommandIntegrationTestBase {
 
     @BeforeEach
     void setup() throws IOException {
+        systemProperties.set(GitCommand.GIT_SUBMODULE_ALLOW_FILE_PROTOCOL, "Y");
+        if (requiresLocalClone()) {
+            cloneLocalRepo();
+        }
+    }
+
+    /**
+     * @return whether each test needs {@link #gitRepo} and a local clone of it in {@link #gitLocalRepoDir}; if not, tests
+     * needing them can call {@link #cloneLocalRepo()} themselves, saving the git processes otherwise needed for each test
+     */
+    protected boolean requiresLocalClone() {
+        return true;
+    }
+
+    protected void cloneLocalRepo() throws IOException {
         gitRepo = new GitTestRepo(tempDir);
         gitLocalRepoDir = createTempWorkingDirectory();
         git = new GitCommand(null, gitLocalRepoDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
@@ -63,13 +77,6 @@ abstract class GitCommandIntegrationTestBase {
         if (returnCode > 0) {
             fail(outputStreamConsumer.getAllOutput());
         }
-        systemProperties.set(GitCommand.GIT_SUBMODULE_ALLOW_FILE_PROTOCOL, "Y");
-    }
-
-    @AfterEach
-    void teardown() {
-        unsetColoring();
-        unsetLogDecoration();
     }
 
     protected File createTempWorkingDirectory() throws IOException {
@@ -105,17 +112,6 @@ abstract class GitCommandIntegrationTestBase {
 
     protected void setLogDecoration() {
         gitInRepo("config", "log.decorate", "true");
-    }
-
-    private void unsetLogDecoration() {
-        gitInRepo("config", "log.decorate", "off");
-    }
-
-    private void unsetColoring() {
-        gitInRepo("config", "color.diff", "auto");
-        gitInRepo("config", "color.status", "auto");
-        gitInRepo("config", "color.interactive", "auto");
-        gitInRepo("config", "color.branch", "auto");
     }
 
     protected void assertWorkingCopyNotCheckedOut() {

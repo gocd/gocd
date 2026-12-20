@@ -24,15 +24,19 @@ import com.thoughtworks.go.domain.materials.mercurial.StringRevision;
 import com.thoughtworks.go.util.MaterialFingerprintTag;
 import com.thoughtworks.go.util.NamedProcessTag;
 import com.thoughtworks.go.util.command.CommandLine;
+import org.apache.commons.io.FileUtils;
 import org.zeroturnaround.exec.ProcessExecutor;
 import org.zeroturnaround.exec.ProcessResult;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeoutException;
 
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
@@ -43,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class GitRepoContainingSubmodule extends TestRepo {
     public static final String NAME = "repo-containing-submodule";
+    private static final Map<String, File> TEMPLATE_REPOS = new ConcurrentHashMap<>();
     private final File workingDir;
     private File remoteRepoDir;
 
@@ -73,8 +78,11 @@ public class GitRepoContainingSubmodule extends TestRepo {
         return git(workingCopy(repoFolder)).currentRevision();
     }
 
+    /**
+     * @return the files committed to the given repository by this fixture, excluding e.g. {@code .git}
+     */
     public List<File> files(String repoFolder) {
-        return new ArrayList<>(List.of(workingCopy(repoFolder).listFiles()));
+        return Arrays.stream(workingCopy(repoFolder).listFiles((dir, name) -> name.startsWith("file-"))).sorted().toList();
     }
 
     public GitMaterial mainRepo() {
@@ -158,35 +166,59 @@ public class GitRepoContainingSubmodule extends TestRepo {
         return new File(workingDir, repoFolder);
     }
 
-    private File createRepo(String repoName) throws Exception {
-        File withSubmodules = new File(workingDir, repoName);
-        withSubmodules.mkdirs();
-        git(withSubmodules).init();
-        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(withSubmodules).withArgs("config", "user.name", "go_test").runOrBomb(true, new NamedProcessTag("git_config"));
-        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(withSubmodules).withArgs("config", "user.email", "go_test@go_test.me").runOrBomb(true, new NamedProcessTag("git_config"));
-        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(withSubmodules).withArgs("config", "commit.gpgSign", "false").runOrBomb(true, new NamedProcessTag("git_config"));
-
-        String fileName = "file-" + System.currentTimeMillis();
-        addAndCommitNewFile(withSubmodules, fileName, "Added " + fileName);
-
-        fileName = "file-" + System.currentTimeMillis();
-        addAndCommitNewFile(withSubmodules, fileName, "Added " + fileName);
-
-        return withSubmodules;
+    private File createRepo(String repoName) throws IOException {
+        File repo = new File(workingDir, repoName);
+        FileUtils.copyDirectory(templateRepoFor(repoName), repo);
+        return repo;
     }
 
-    private void addAndCommitNewFile(File repoFolder, String fileName, String comments) throws Exception {
+    /**
+     * Creating a repository with some history requires many git processes, which is relatively slow (especially on
+     * Windows), whereas the result only differs by name. Create each once per JVM, and copy it for each test.
+     */
+    private static File templateRepoFor(String repoName) throws IOException {
+        try {
+            return TEMPLATE_REPOS.computeIfAbsent(repoName, name -> {
+                try {
+                    Path templateDir = Files.createTempDirectory("gocd-git-submodule-test-repo-template");
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> FileUtils.deleteQuietly(templateDir.toFile())));
+                    File templateRepo = new File(templateDir.toFile(), name);
+                    initRepoWithHistory(templateRepo, name);
+                    return templateRepo;
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        }
+    }
+
+    private static void initRepoWithHistory(File repo, String repoName) throws IOException {
+        Files.createDirectories(repo.toPath());
+        git(repo).init();
+        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(repo).withArgs("config", "user.name", "go_test").runOrBomb(true, new NamedProcessTag("git_config"));
+        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(repo).withArgs("config", "user.email", "go_test@go_test.me").runOrBomb(true, new NamedProcessTag("git_config"));
+        createCommandLine("git").withEncoding(UTF_8).withWorkingDir(repo).withArgs("config", "commit.gpgSign", "false").runOrBomb(true, new NamedProcessTag("git_config"));
+
+        for (int i = 1; i <= 2; i++) {
+            String fileName = "file-" + repoName + "-" + i;
+            addAndCommitNewFile(repo, fileName, "Added " + fileName);
+        }
+    }
+
+    private static void addAndCommitNewFile(File repoFolder, String fileName, String comments) throws IOException {
         File testFile = new File(repoFolder, fileName);
         testFile.createNewFile();
         checkInOneFile(repoFolder, testFile, comments);
     }
 
-    private void checkInOneFile(File repoFolder, File testFile, String comments) {
+    private static void checkInOneFile(File repoFolder, File testFile, String comments) {
         git(repoFolder).add(testFile);
         git(repoFolder).commit(comments);
     }
 
-    private GitCommand git(File workingDir) {
+    private static GitCommand git(File workingDir) {
         return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
     }
 

@@ -172,12 +172,52 @@ public class GitCommand extends SCMCommand {
 
     public void resetWorkingDir(ConsoleOutputStreamConsumer outputStreamConsumer, Revision revision, boolean shallow) {
         log(outputStreamConsumer, "Reset working directory {}", workingDir);
-        cleanAllUnversionedFiles(outputStreamConsumer);
-        removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
+        cleanUnversionedFiles(outputStreamConsumer);
+
+        if (mayHaveSubmoduleState()) {
+            removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
+        }
+
         resetHard(outputStreamConsumer, revision);
-        checkoutAllModifiedFilesInSubmodules(outputStreamConsumer);
-        updateSubmoduleWithInit(outputStreamConsumer, shallow);
-        cleanAllUnversionedFiles(outputStreamConsumer);
+
+        if (mayHaveSubmoduleState()) {
+            // Needed only for sub-modules: "git reset --hard" leaves behind the working copies of any sub-modules
+            // which are not in the revision. Otherwise, all unversioned files were already cleaned before the reset.
+            cleanUnversionedFiles(outputStreamConsumer);
+            resetSubmodules(outputStreamConsumer, shallow);
+            cleanSubmoduleUnversionedFiles(outputStreamConsumer);
+        }
+    }
+
+    private void resetSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
+        try {
+            resetModifiedAndUnversionedFilesInSubmodules(outputStreamConsumer);
+            updateSubmoduleWithInit(outputStreamConsumer, shallow);
+        } catch (RuntimeException e) {
+            if (!declaresSubmodules()) {
+                throw e;
+            }
+            // Submodules can be left in a state git cannot update from, e.g. if a previous "git submodule update" was
+            // interrupted after cloning a submodule but before checking it out. De-initialising removes the submodule
+            // working trees while retaining their repositories within .git/modules, so they can be re-populated.
+            LOG.warn("Failed to update git sub-modules in [{}]; de-initialising them and retrying", workingDir, e);
+            log(outputStreamConsumer, "Failed to update git sub-modules; de-initialising them and retrying");
+            try {
+                deinitAllSubmodules(outputStreamConsumer);
+                updateSubmoduleWithInit(outputStreamConsumer, shallow);
+            } catch (RuntimeException retryFailure) {
+                retryFailure.addSuppressed(e);
+                throw retryFailure;
+            }
+        }
+    }
+
+    private void deinitAllSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "De-initialising all git sub-modules");
+        int result = run(gitWd().withArgs("submodule", "deinit", "--force", "--all"), outputStreamConsumer);
+        if (result != 0) {
+            throw new RuntimeException(format("git submodule deinit failed for [%s]", this.workingDir));
+        }
     }
 
     public void resetHard(ConsoleOutputStreamConsumer outputStreamConsumer, Revision revision) {
@@ -197,7 +237,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public void updateSubmoduleWithInit(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
-        if (!gitSubmoduleEnabled()) {
+        if (!declaresSubmodules()) {
             return;
         }
         log(outputStreamConsumer, "Updating git sub-modules");
@@ -213,9 +253,6 @@ public class GitCommand extends SCMCommand {
         } else {
             updateSubmodule();
         }
-
-        log(outputStreamConsumer, "Cleaning unversioned files and sub-modules");
-        printSubmoduleStatus(outputStreamConsumer);
     }
 
     public UrlArgument workingRepositoryUrl() {
@@ -466,10 +503,10 @@ public class GitCommand extends SCMCommand {
         return GIT_DIFF_TREE_PATTERN.matcher(resultLine);
     }
 
-    private void checkoutAllModifiedFilesInSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Removing modified files in submodules");
-        List<String> submoduleForEachRecursive = submoduleForEachRecursive("git", "checkout", ".");
-        runOrBomb(gitWd().withArgs(submoduleForEachRecursive));
+    // Done in a single "git submodule foreach" since each invocation is relatively slow, especially with many submodules
+    private void resetModifiedAndUnversionedFilesInSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Removing modified and unversioned files in sub-modules");
+        runOrBomb(gitWd().withArgs(submoduleForEachRecursive("git", "checkout", ".", "&&", "git", "clean", gitCleanArgs())));
     }
 
     private String gitCleanArgs() {
@@ -487,12 +524,6 @@ public class GitCommand extends SCMCommand {
         } else {
             return Collections.emptyList();
         }
-    }
-
-    private void printSubmoduleStatus(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Git sub-module status");
-        CommandLine gitCmd = gitWd().withArgs("submodule", "status");
-        run(gitCmd, outputStreamConsumer);
     }
 
     private CommandLine git() {
@@ -548,19 +579,22 @@ public class GitCommand extends SCMCommand {
         return true;
     }
 
-    private void cleanAllUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Cleaning all unversioned files in working copy");
-        cleanUnversionedFilesInAllSubmodules();
-        cleanUnversionedFiles();
+    // Prints the revision checked out in each submodule within the same "git submodule foreach", since each
+    // invocation of "git submodule" (including "status") is relatively slow
+    private void cleanSubmoduleUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Cleaning unversioned files in sub-modules");
+        List<String> submoduleStatus = runOrBomb(gitWd().withArgs("submodule", "foreach", "--quiet", "--recursive",
+            "git clean -q " + gitCleanArgs() + " && printf ' %s %s\\n' \"$(git rev-parse HEAD)\" \"$displaypath\""
+        )).output();
+        if (!submoduleStatus.isEmpty()) {
+            log(outputStreamConsumer, "Git sub-module status");
+            submoduleStatus.forEach(outputStreamConsumer::stdOutput);
+        }
     }
 
-    private void cleanUnversionedFiles() {
+    private void cleanUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Cleaning unversioned files in working copy");
         runOrBomb(gitWd().withArgs("clean", gitCleanArgs()));
-    }
-
-    private void cleanUnversionedFilesInAllSubmodules() {
-        List<String> args = submoduleForEachRecursive("git", "clean", gitCleanArgs());
-        runOrBomb(gitWd().withArgs(args));
     }
 
     private void removeSubmoduleSectionsFromGitConfig(ConsoleOutputStreamConsumer outputStreamConsumer) {
@@ -576,8 +610,20 @@ public class GitCommand extends SCMCommand {
         runOrBomb(gitCmd, false);
     }
 
-    private boolean gitSubmoduleEnabled() {
+    /**
+     * @return whether the checked-out revision declares any submodules, i.e. whether they need to be initialised/updated
+     */
+    private boolean declaresSubmodules() {
         return new File(workingDir, ".gitmodules").exists();
+    }
+
+    /**
+     * A cheap check for whether the working copy may contain submodule state needing to be reset or cleaned: submodules
+     * declared at the checked-out revision, or any cloned at some earlier revision. This avoids running
+     * {@code git submodule} commands, which are relatively slow to invoke, when there is nothing for them to do.
+     */
+    private boolean mayHaveSubmoduleState() {
+        return declaresSubmodules() || new File(workingDir, ".git/modules").isDirectory();
     }
 
     private void gc(ConsoleOutputStreamConsumer outputStreamConsumer) {

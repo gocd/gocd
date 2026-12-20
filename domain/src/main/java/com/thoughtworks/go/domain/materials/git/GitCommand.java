@@ -202,7 +202,7 @@ public class GitCommand extends SCMCommand {
 
         submoduleSync();
 
-        if (shallow && version().supportsSubmoduleDepth()) {
+        if (shallow) {
             tryToShallowUpdateSubmodules();
         } else {
             updateSubmodule();
@@ -273,16 +273,15 @@ public class GitCommand extends SCMCommand {
         gc(outputStreamConsumer);
     }
 
+    // Fetch n more commits past the current shallow boundary with "git fetch --deepen=n". Unlike "--depth=n" (which is
+    // counted from the branch tip) this never makes the clone shallower. Failure is not fatal; callers are expected to
+    // check whether the clone is still missing what they need, and fall back to fully unshallowing.
     public void deepen(ConsoleOutputStreamConsumer outputStreamConsumer, int commits) {
-        if (version().supportsRelativeDepth()) {
-            log(outputStreamConsumer, "Deepening shallow repository by {} commits", commits);
-            CommandLine gitFetch = gitWd().withArgs("fetch", "origin", format("--deepen=%d", commits));
-            if (run(gitFetch, outputStreamConsumer) == 0) {
-                return;
-            }
+        log(outputStreamConsumer, "Deepening shallow repository by {} commits", commits);
+        CommandLine gitFetch = gitWd().withArgs("fetch", "origin", format("--deepen=%d", commits));
+        if (run(gitFetch, outputStreamConsumer) != 0) {
+            LOG.warn("Deepening shallow repository failed for [{}]", this.workingRepositoryUrl().forDisplay());
         }
-        // Older Git clients and servers may not support relative deepening.
-        unshallow(outputStreamConsumer, commits);
     }
 
     // Unshallow a shallow cloned repository with "git fetch --depth n".

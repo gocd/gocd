@@ -28,9 +28,7 @@ public class GitVersion {
             "git version (\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?(.*)", Pattern.CASE_INSENSITIVE);
 
     private final Version version;
-    private final static Version MINIMUM_SUPPORTED_VERSION = Version.create(1, 9, 0);
-    private final static Version SUBMODULE_DEPTH_SUPPORT = Version.create(2, 10, 0);
-    private final static Version RELATIVE_DEPTH_SUPPORT = Version.create(2, 11, 0);
+    private final static Version MINIMUM_SUPPORTED_VERSION = Version.create(2, 11, 0);
     private final static Version SUBMODULE_FOREACH_RECURSIVE_BREAK = Version.create(2, 22, 0);
 
     private GitVersion(Version parsedVersion) {
@@ -53,14 +51,6 @@ public class GitVersion {
 
     public boolean isMinimumSupportedVersionOrHigher() {
         return this.version.compareTo(MINIMUM_SUPPORTED_VERSION) >= 0;
-    }
-
-    public boolean supportsSubmoduleDepth() {
-        return version.compareTo(SUBMODULE_DEPTH_SUPPORT) >= 0;
-    }
-
-    public boolean supportsRelativeDepth() {
-        return version.compareTo(RELATIVE_DEPTH_SUPPORT) >= 0;
     }
 
     public boolean requiresSubmoduleCommandFix() {

@@ -19,7 +19,6 @@ package com.thoughtworks.go.config.materials.git;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.RevisionContext;
 import com.thoughtworks.go.domain.materials.TestSubprocessExecutionContext;
-import com.thoughtworks.go.domain.materials.git.EnabledOnGitVersions;
 import com.thoughtworks.go.domain.materials.git.GitCommand;
 import com.thoughtworks.go.domain.materials.git.GitTestRepo;
 import com.thoughtworks.go.domain.materials.mercurial.StringRevision;
@@ -157,7 +156,6 @@ class GitMaterialShallowCloneTest {
     }
 
     @Test
-    @EnabledOnGitVersions(from = "2.11.0")
     void shouldStayShallowWhenTheRemoteAdvancesPastALargeChangeSet() {
         GitCommand remote = new GitCommand(null, repo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
         addEmptyCommits(120);

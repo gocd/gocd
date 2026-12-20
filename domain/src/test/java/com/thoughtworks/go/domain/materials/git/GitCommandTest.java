@@ -81,8 +81,7 @@ public class GitCommandTest {
             assertTrue(git.isShallow());
             assertTrue(git.containsRevisionInBranch(GitTestRepo.REVISION_4));
             assertTrue(git.containsRevisionInBranch(GitTestRepo.REVISION_3));
-            // can not assert on revision_2, because on old version of git (1.7)
-            // depth '2' actually clone 3 revisions
+            assertFalse(git.containsRevisionInBranch(GitTestRepo.REVISION_2));
             assertFalse(git.containsRevisionInBranch(GitTestRepo.REVISION_1));
             assertFalse(git.containsRevisionInBranch(GitTestRepo.REVISION_0));
 
@@ -95,8 +94,7 @@ public class GitCommandTest {
             git.unshallow(inMemoryConsumer(), 3);
             assertTrue(git.isShallow());
             assertTrue(git.containsRevisionInBranch(GitTestRepo.REVISION_2));
-            // can not assert on revision_1, because on old version of git (1.7)
-            // depth '3' actually clone 4 revisions
+            assertFalse(git.containsRevisionInBranch(GitTestRepo.REVISION_1));
             assertFalse(git.containsRevisionInBranch(GitTestRepo.REVISION_0));
 
             git.unshallow(inMemoryConsumer(), Integer.MAX_VALUE);

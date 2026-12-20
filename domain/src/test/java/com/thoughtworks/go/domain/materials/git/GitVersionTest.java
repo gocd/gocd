@@ -47,24 +47,15 @@ public class GitVersionTest {
     }
 
     @Test
-    void shouldReturnTrueIfVersionIsGreaterThanOrEqualToOneDotNine() {
-        GitVersion version = GitVersion.parse("git version 1.9.0");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isTrue();
-
-        version = GitVersion.parse("git version 1.10.0");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isTrue();
+    void shouldReturnTrueIfVersionIsGreaterThanOrEqualToMinimum() {
+        assertThat(GitVersion.parse("git version 2.11.0").isMinimumSupportedVersionOrHigher()).isTrue();
+        assertThat(GitVersion.parse("git version 2.53.0").isMinimumSupportedVersionOrHigher()).isTrue();
     }
 
     @Test
-    void shouldReturnFalseIfVersionLowerThan1Dot9() {
-        GitVersion version = GitVersion.parse("git version 1.5.0.1");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isFalse();
-    }
-
-    @Test
-    void shouldSupportRelativeDepthStartingWithGit211() {
-        assertThat(GitVersion.parse("git version 2.10.5").supportsRelativeDepth()).isFalse();
-        assertThat(GitVersion.parse("git version 2.11.0").supportsRelativeDepth()).isTrue();
+    void shouldReturnFalseIfVersionLowerThanMinimum() {
+        assertThat(GitVersion.parse("git version 2.10.5").isMinimumSupportedVersionOrHigher()).isFalse();
+        assertThat(GitVersion.parse("git version 1.9.0").isMinimumSupportedVersionOrHigher()).isFalse();
     }
 
     @Test

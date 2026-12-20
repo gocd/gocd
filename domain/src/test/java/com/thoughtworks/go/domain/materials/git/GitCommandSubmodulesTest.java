@@ -242,32 +242,19 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     void shouldNotThrowErrorWhenConfigRemoveSectionFails() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null) {
-            //hack to reproduce synchronization issue
+        File workingDir = createTempWorkingDirectory();
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null) {
+            // A submodule without a section in .git/config, so removing the section fails
             @Override
             public Map<String, String> submoduleUrls() {
                 return Map.of("submodule", "submodule");
             }
         };
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
+        gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
 
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
+        gitWithSubmodule.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
 
-    }
-
-    @Test
-    void shouldNotFailIfUnableToRemoveSubmoduleEntryFromConfig() throws Exception {
-        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        List<String> folders = gitWithSubmodule.submoduleFolders();
-        assertEquals(1, folders.size());
-        assertEquals("sub1", folders.getFirst());
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
     }
 
     @Test

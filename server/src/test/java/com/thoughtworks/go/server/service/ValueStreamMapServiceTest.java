@@ -337,7 +337,7 @@ public class ValueStreamMapServiceTest {
 
         GitMaterial gitMaterial = new GitMaterial("git");
         MaterialConfig gitConfig = gitMaterial.config();
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("git", null, "master", "submodule", "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("git", null, "master", "flyweight");
         BuildCause p2buildCause = createBuildCause(new ArrayList<>(), List.of(gitMaterial));
         Modification gitModification = p2buildCause.getMaterialRevisions().getRevisions().getFirst().getModifications().getFirst();
         String gitRevision = gitModification.getRevision();
@@ -937,7 +937,7 @@ public class ValueStreamMapServiceTest {
         String userName = "looser";
         GitMaterial gitMaterial = new GitMaterial("git");
         MaterialConfig gitConfig = gitMaterial.config();
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("url", null, "branch", "submodule", "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("url", null, "branch", "flyweight");
         PipelineConfigs groups = new BasicPipelineConfigs(groupName, new Authorization(), PipelineConfigMother.pipelineConfig(pipelineName, new MaterialConfigs(gitConfig)));
         CruiseConfig cruiseConfig = new BasicCruiseConfig(groups);
         when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);

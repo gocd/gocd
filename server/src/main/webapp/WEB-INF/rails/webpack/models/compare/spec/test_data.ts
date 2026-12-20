@@ -119,7 +119,6 @@ export class ComparisonData {
               auto_update:      true,
               url:              "git@github.com:sample_repo/example.git",
               branch:           "master",
-              submodule_folder: null,
               shallow_clone:    false,
               display_type:     "Git",
               description:      "URL: git@github.com:sample_repo/example.git, Branch: master"

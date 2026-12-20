@@ -90,7 +90,7 @@ public class MaterialRepositoryTest {
 
     @Test
     public void shouldNotSaveAndClearCacheWhenThereAreNoModifications() {
-        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", null, UUID.randomUUID().toString());
+        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", UUID.randomUUID().toString());
         materialRepository.saveModifications(materialInstance, new ArrayList<>());
         verifyNoInteractions(mockHibernateTemplate);
         verifyNoInteractions(goCache);

@@ -575,14 +575,12 @@ public class GitMaterialTest {
     @Nested
     class Equals {
         @Test
-        void shouldBeEqualIfObjectsHaveSameUrlBranchAndSubModuleFolder() {
+        void shouldBeEqualIfObjectsHaveSameUrlAndBranch() {
             final GitMaterial material_1 = new GitMaterial("http://example.com", "master");
             material_1.setUserName("bob");
-            material_1.setSubmoduleFolder("/var/lib/git");
 
             final GitMaterial material_2 = new GitMaterial("http://example.com", "master");
             material_2.setUserName("bob");
-            material_2.setSubmoduleFolder("/var/lib/git");
 
             assertThat(material_1.equals(material_2)).isTrue();
         }
@@ -604,7 +602,7 @@ public class GitMaterialTest {
     class ConfigToMaterial {
         @Test
         void shouldBuildFromConfigObject() {
-            final GitMaterialConfig materialConfig = git(new UrlArgument("http://example.com"), "bob", "pass", "master", "sub_module_folder",
+            final GitMaterialConfig materialConfig = git(new UrlArgument("http://example.com"), "bob", "pass", "master",
                 true, Filter.create("igrnored"), false, "destination",
                 cis("example"), false);
 
@@ -614,7 +612,6 @@ public class GitMaterialTest {
             assertThat(gitMaterial.getUserName()).isEqualTo(materialConfig.getUserName());
             assertThat(gitMaterial.getPassword()).isEqualTo(materialConfig.getPassword());
             assertThat(gitMaterial.getBranch()).isEqualTo(materialConfig.getBranch());
-            assertThat(gitMaterial.getSubmoduleFolder()).isEqualTo(materialConfig.getSubmoduleFolder());
             assertThat(gitMaterial.getAutoUpdate()).isEqualTo(materialConfig.getAutoUpdate());
             assertThat(gitMaterial.getInvertFilter()).isEqualTo(materialConfig.getInvertFilter());
             assertThat(gitMaterial.getFolder()).isEqualTo(materialConfig.getFolder());
@@ -628,7 +625,7 @@ public class GitMaterialTest {
     class MaterialToConfig {
         @Test
         void shouldBuildConfigFromMaterialObject() {
-            final GitMaterial gitMaterial = new GitMaterial("http://example.com", "master", "sub_module_folder", true);
+            final GitMaterial gitMaterial = new GitMaterial("http://example.com", "master", "destination", true);
             gitMaterial.setUserName("bob");
             gitMaterial.setPassword("pass");
             gitMaterial.setAutoUpdate(true);
@@ -643,7 +640,6 @@ public class GitMaterialTest {
             assertThat(gitMaterial.getUserName()).isEqualTo(materialConfig.getUserName());
             assertThat(gitMaterial.getPassword()).isEqualTo(materialConfig.getPassword());
             assertThat(gitMaterial.getBranch()).isEqualTo(materialConfig.getBranch());
-            assertThat(gitMaterial.getSubmoduleFolder()).isEqualTo(materialConfig.getSubmoduleFolder());
             assertThat(gitMaterial.getAutoUpdate()).isEqualTo(materialConfig.getAutoUpdate());
             assertThat(gitMaterial.getInvertFilter()).isEqualTo(materialConfig.getInvertFilter());
             assertThat(gitMaterial.getFolder()).isEqualTo(materialConfig.getFolder());

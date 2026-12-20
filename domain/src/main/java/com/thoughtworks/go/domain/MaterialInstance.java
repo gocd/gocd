@@ -40,7 +40,6 @@ public abstract class MaterialInstance extends PersistentObject {
     protected String view;
     protected Boolean useTickets;
     protected String branch;
-    protected String submoduleFolder;
     protected String flyweightName;
     protected String fingerprint;
     protected Boolean checkExternals;
@@ -54,13 +53,12 @@ public abstract class MaterialInstance extends PersistentObject {
     protected MaterialInstance() {
     }
 
-    public MaterialInstance(String url, String username, String pipelineName, String stageName, String view, Boolean useTickets, String branch, String submoduleFolder, String flyweightName,
+    public MaterialInstance(String url, String username, String pipelineName, String stageName, String view, Boolean useTickets, String branch, String flyweightName,
                             final Boolean checkExternals, String projectPath, String domain, String configuration) {
         bombIfNull(flyweightName, "Flyweight name cannot be null.");
 
         this.url = url;
         this.username = username;
-        this.submoduleFolder = submoduleFolder;
         this.checkExternals = checkExternals;
         this.pipelineName = pipelineName;
         this.stageName = stageName;
@@ -97,7 +95,6 @@ public abstract class MaterialInstance extends PersistentObject {
             Objects.equals(view, that.view) &&
             Objects.equals(useTickets, that.useTickets) &&
             Objects.equals(branch, that.branch) &&
-            Objects.equals(submoduleFolder, that.submoduleFolder) &&
             Objects.equals(checkExternals, that.checkExternals) &&
             Objects.equals(workspace, that.workspace) &&
             Objects.equals(projectPath, that.projectPath) &&

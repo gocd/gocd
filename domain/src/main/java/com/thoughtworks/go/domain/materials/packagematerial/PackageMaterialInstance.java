@@ -30,7 +30,7 @@ public class PackageMaterialInstance extends MaterialInstance {
     }
 
     public PackageMaterialInstance(String configuration, String flyweight) {
-        super(null, null, null, null, null, null, null, null, flyweight, null, null, null, configuration);
+        super(null, null, null, null, null, null, null, flyweight, null, null, null, configuration);
     }
 
     @Override

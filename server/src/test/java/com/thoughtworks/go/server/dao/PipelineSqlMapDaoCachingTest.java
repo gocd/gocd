@@ -382,7 +382,7 @@ class PipelineSqlMapDaoCachingTest {
 
     @Test
     void shouldCachePipelineInstancesTriggeredOutOfMaterialRevision() {
-        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "submodule", "flyweight");
+        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "flyweight");
         List<PipelineIdentifier> results = List.of(new PipelineIdentifier("p1", 1));
         String cacheKey = pipelineDao.cacheKeyForPipelineInstancesTriggeredWithDependencyMaterial("p1", materialInstance.getFingerprint(), "r1");
         doReturn(results).when(mockTemplate).queryForList(eq("pipelineInstancesTriggeredOffOfMaterialRevision"), any());
@@ -399,7 +399,7 @@ class PipelineSqlMapDaoCachingTest {
 
     @Test
     void shouldCacheEmptyPipelineInstancesTriggeredOutOfMaterialRevision() {
-        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "submodule", "flyweight");
+        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "flyweight");
         String cacheKey = pipelineDao.cacheKeyForPipelineInstancesTriggeredWithDependencyMaterial("p1", materialInstance.getFingerprint(), "r1");
         when(mockTemplate.queryForList(eq("pipelineInstancesTriggeredOffOfMaterialRevision"), any())).thenReturn(List.of());
 
@@ -412,7 +412,7 @@ class PipelineSqlMapDaoCachingTest {
     @SuppressWarnings("unchecked")
     @Test
     void shouldInvalidateCacheOfPipelineInstancesTriggeredWithMaterialRevision() {
-        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "submodule", "flyweight");
+        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "flyweight");
         String cacheKey = pipelineDao.cacheKeyForPipelineInstancesTriggeredWithDependencyMaterial("p1", materialInstance.getFingerprint(), "r1");
         List<PipelineIdentifier> result = List.of(new PipelineIdentifier("p1", 1, "1"));
         doReturn(result).when(mockTemplate).queryForList(eq("pipelineInstancesTriggeredOffOfMaterialRevision"), any());
@@ -439,7 +439,7 @@ class PipelineSqlMapDaoCachingTest {
 
     @Test
     void shouldNotInvalidateCacheOfPipelineInstancesTriggeredWithMaterialRevision_WhenAPipelineInstanceIsCreatedWithDifferentMaterial() {
-        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "submodule", "flyweight");
+        GitMaterialInstance materialInstance = new GitMaterialInstance("url", null, "branch", "flyweight");
         String cacheKey = pipelineDao.cacheKeyForPipelineInstancesTriggeredWithDependencyMaterial("p1", materialInstance.getFingerprint(), "r1");
         List<PipelineIdentifier> result = List.of(new PipelineIdentifier("p1", 1, "1"));
         doReturn(result).when(mockTemplate).queryForList(eq("pipelineInstancesTriggeredOffOfMaterialRevision"), any());

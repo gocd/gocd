@@ -168,7 +168,11 @@ public class GitRepoContainingSubmodule extends TestRepo {
 
     private File createRepo(String repoName) throws IOException {
         File repo = new File(workingDir, repoName);
-        FileUtils.copyDirectory(templateRepoFor(repoName), repo);
+        // Reuse a repository already created by this instance, since copying over it can fail, e.g. as git objects
+        // are read-only on Windows
+        if (!repo.exists()) {
+            FileUtils.copyDirectory(templateRepoFor(repoName), repo);
+        }
         return repo;
     }
 

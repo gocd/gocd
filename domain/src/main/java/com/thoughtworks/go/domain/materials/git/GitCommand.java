@@ -506,7 +506,7 @@ public class GitCommand extends SCMCommand {
     // Done in a single "git submodule foreach" since each invocation is relatively slow, especially with many submodules
     private void resetModifiedAndUnversionedFilesInSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer) {
         log(outputStreamConsumer, "Removing modified and unversioned files in sub-modules");
-        runOrBomb(gitWd().withArgs(submoduleForEachRecursive("git", "checkout", ".", "&&", "git", "clean", gitCleanArgs())));
+        runOrBomb(gitWd().withArgs(submoduleForEachRecursive(false, "git checkout . && git clean " + gitCleanArgs())));
     }
 
     private String gitCleanArgs() {
@@ -583,9 +583,10 @@ public class GitCommand extends SCMCommand {
     // invocation of "git submodule" (including "status") is relatively slow
     private void cleanSubmoduleUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
         log(outputStreamConsumer, "Cleaning unversioned files in sub-modules");
-        List<String> submoduleStatus = runOrBomb(gitWd().withArgs("submodule", "foreach", "--quiet", "--recursive",
-            "git clean -q " + gitCleanArgs() + " && printf ' %s %s\\n' \"$(git rev-parse HEAD)\" \"$displaypath\""
-        )).output();
+        // "set -f" and an empty IFS disable globbing and field splitting, so the expansions needn't be double-quoted
+        List<String> submoduleStatus = runOrBomb(gitWd().withArgs(submoduleForEachRecursive(true,
+            "set -f; IFS=; git clean -q " + gitCleanArgs() + " && printf ' %s %s\\n' $(git rev-parse HEAD) $displaypath"
+        ))).output();
         if (!submoduleStatus.isEmpty()) {
             log(outputStreamConsumer, "Git sub-module status");
             submoduleStatus.forEach(outputStreamConsumer::stdOutput);
@@ -659,7 +660,14 @@ public class GitCommand extends SCMCommand {
 
     // Pass the command as a single argument, which "git submodule foreach" has always evaluated via the shell. Passing
     // it as separate arguments breaks commands with options under --recursive on git 2.22.0 (fixed by 2.22.1/2.23.0).
-    private List<String> submoduleForEachRecursive(String... args) {
-        return List.of("submodule", "foreach", "--recursive", join(" ", args));
+    // The command is run by git with "sh -c". It must not contain double quotes, since on Windows these are not escaped
+    // when the arguments are passed to git, which would then split the command at them.
+    private static List<String> submoduleForEachRecursive(boolean quiet, String command) {
+        if (command.contains("\"")) {
+            throw new IllegalArgumentException("git submodule foreach command must not contain double quotes: " + command);
+        }
+        return quiet
+            ? List.of("submodule", "foreach", "--quiet", "--recursive", command)
+            : List.of("submodule", "foreach", "--recursive", command);
     }
 }

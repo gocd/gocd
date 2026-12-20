@@ -35,7 +35,6 @@ import com.thoughtworks.go.server.view.artifacts.ArtifactsView;
 import com.thoughtworks.go.server.view.artifacts.LocalArtifactsView;
 import com.thoughtworks.go.server.web.*;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +55,7 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.thoughtworks.go.util.ArtifactUtil.*;
 import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
@@ -281,15 +281,15 @@ public class ArtifactsController {
         }
         try {
             JobInstance job = jobInstanceDao.buildByIdWithTransitions(jobIdentifier.getBuildId());
-            return !Strings.CS.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) || !isSameJob(job.getIdentifier(), jobIdentifier);
+            return !Objects.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) || !isSameJob(job.getIdentifier(), jobIdentifier);
         } catch (DataRetrievalFailureException e) {
             return true;
         }
     }
 
     private static boolean isSameJob(JobIdentifier allocated, JobIdentifier requested) {
-        return Strings.CI.equals(allocated.getStageIdentifier().getStageLocator(), requested.getStageIdentifier().getStageLocator())
-            && Strings.CI.equals(allocated.getBuildName(), requested.getBuildName());
+        return allocated.getStageIdentifier().getStageLocator().equalsIgnoreCase(requested.getStageIdentifier().getStageLocator())
+            && allocated.getBuildName().equalsIgnoreCase(requested.getBuildName());
     }
 
     private static ModelAndView jobNotAllocatedToAgent(JobIdentifier jobIdentifier) {

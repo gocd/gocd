@@ -156,7 +156,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
 
     @Override
     public ValidationBean checkConnection(final SubprocessExecutionContext execCtx) {
-        GitCommand gitCommand = new GitCommand(null, null, refSpecOrBranch, false, secrets());
+        GitCommand gitCommand = new GitCommand(null, null, refSpecOrBranch, secrets());
         try {
             gitCommand.checkConnection(new UrlArgument(urlForCommandLine()));
             return ValidationBean.valid();
@@ -346,7 +346,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     private GitCommand git(ConsoleOutputStreamConsumer outputStreamConsumer, final File workingFolder, int preferredCloneDepth, SubprocessExecutionContext executionContext) {
-        GitCommand gitCommand = new GitCommand(getFingerprint(), workingFolder, refSpecOrBranch, false, secrets());
+        GitCommand gitCommand = new GitCommand(getFingerprint(), workingFolder, refSpecOrBranch, secrets());
         if (!isGitRepository(workingFolder) || isRepositoryChanged(gitCommand, workingFolder)) {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Invalid git working copy or repository changed. Delete folder: {}", workingFolder);

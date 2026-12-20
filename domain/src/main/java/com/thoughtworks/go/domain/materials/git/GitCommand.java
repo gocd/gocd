@@ -65,14 +65,12 @@ public class GitCommand extends SCMCommand {
     private final File workingDir;
     private final List<SecretRedactor> secrets;
     private final String branch;
-    private final boolean isSubmodule;
 
-    public GitCommand(String materialFingerprint, File workingDir, String branch, boolean isSubmodule, List<SecretRedactor> secrets) {
+    public GitCommand(String materialFingerprint, File workingDir, String branch, List<SecretRedactor> secrets) {
         super(materialFingerprint);
         this.workingDir = workingDir;
         this.secrets = secrets != null ? secrets : new ArrayList<>();
         this.branch = defaultIfBlank(branch, GitMaterialConfig.DEFAULT_BRANCH);
-        this.isSubmodule = isSubmodule;
     }
 
     private static boolean hasExactlyOneMatchingBranch(ConsoleResult branchList) {
@@ -411,9 +409,7 @@ public class GitCommand extends SCMCommand {
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
 
         try {
-            if (!isSubmodule) {
-                fetch(outputStreamConsumer);
-            }
+            fetch(outputStreamConsumer);
         } catch (Exception e) {
             throw new RuntimeException(format("Working directory: %s\n%s", workingDir, outputStreamConsumer.getStdError()), e);
         }

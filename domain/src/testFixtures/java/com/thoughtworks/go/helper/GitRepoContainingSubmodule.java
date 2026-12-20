@@ -214,7 +214,7 @@ public class GitRepoContainingSubmodule extends TestRepo {
     }
 
     private static GitCommand git(File workingDir) {
-        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 
     private void changeFile(File parentDir, String fileName, String newFileContent) throws IOException {

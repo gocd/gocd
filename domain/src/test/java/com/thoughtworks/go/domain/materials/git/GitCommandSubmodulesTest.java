@@ -56,7 +56,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         File submodule = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
         File workingDir = createTempWorkingDirectory();
-        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
 
@@ -74,7 +74,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub.path name", "dir with space");
         submoduleRepos.addSubmodule("submodule-2", "sub2", "nested/dir");
         File workingDir = createTempWorkingDirectory();
-        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
 
@@ -90,7 +90,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     void shouldBombForResetWorkingDirWhenSubmoduleUpdateFails() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         File submoduleFolder = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         FileUtils.deleteDirectory(submoduleFolder);
 
@@ -149,7 +149,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     void shouldNotRunSubmoduleCommandsWhenRepositoryHasNeverHadSubmodules() throws Exception {
         cloneLocalRepo();
         AtomicInteger submoduleUrlLookups = new AtomicInteger();
-        GitCommand gitWithoutSubmodules = new GitCommand(null, gitLocalRepoDir, GitMaterialConfig.DEFAULT_BRANCH, false, null) {
+        GitCommand gitWithoutSubmodules = new GitCommand(null, gitLocalRepoDir, GitMaterialConfig.DEFAULT_BRANCH, null) {
             @Override
             protected Map<String, String> submoduleUrls() {
                 submoduleUrlLookups.incrementAndGet();
@@ -207,7 +207,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     private static GitCommand gitFor(File workingDir) {
-        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 
     private static void deleteSubmoduleWorkingFilesAndIndex(File workingDir, String submoduleFolder) throws IOException {
@@ -231,7 +231,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
         File workingDir = createTempWorkingDirectory();
-        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null) {
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null) {
             // A submodule without a section in .git/config, so removing the section fails
             @Override
             public Map<String, String> submoduleUrls() {
@@ -258,7 +258,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         String submoduleDirectoryName = "local-submodule";
         submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine()); // Clone repository without submodules
         clonedCopy.resetWorkingDir(outputStreamConsumer, new StringRevision("HEAD"), false);  // Pull submodules to working copy - Pipeline counter 1
@@ -280,7 +280,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         File remoteSubmoduleLocation = submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
         /* Simulate an agent checkout of code. */
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
         clonedCopy.resetWorkingDir(outputStreamConsumer, new StringRevision("HEAD"), false);
 
@@ -308,7 +308,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
         submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, false);
 
@@ -325,7 +325,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         repoContainingSubmodule.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, TestRepo.toFileURI(repoContainingSubmodule.mainRepo().urlForCommandLine()), 1);
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, true);
         ConsoleResult consoleResult = git_C(new File(cloneDirectory, submoduleDirectoryName),
@@ -343,7 +343,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         repoContainingSubmodule.goBackOneCommitInSubmoduleAndUpdateMainRepo(submoduleDirectoryName);
 
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, TestRepo.toFileURI(repoContainingSubmodule.mainRepo().urlForCommandLine()), 1);
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, true);
         ConsoleResult consoleResult = git_C(new File(cloneDirectory, submoduleDirectoryName),

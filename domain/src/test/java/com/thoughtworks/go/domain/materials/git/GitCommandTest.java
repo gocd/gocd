@@ -36,11 +36,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GitCommandTest {
     static GitCommand withBranch(String branch) {
-        return new GitCommand(null, null, branch, false, null);
+        return new GitCommand(null, null, branch, null);
     }
 
     static GitCommand withBranch(String branch, File cwd) {
-        return new GitCommand(null, cwd, branch, false, null);
+        return new GitCommand(null, cwd, branch, null);
     }
 
     @Nested
@@ -67,7 +67,7 @@ public class GitCommandTest {
         void freshCloneOnAgentSideShouldHaveWorkingCopyCheckedOut() throws IOException {
             InMemoryStreamConsumer output = inMemoryConsumer();
             File workingDir = createTempWorkingDirectory();
-            GitCommand git = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+            GitCommand git = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
 
             git.clone(output, repoUrl);
 

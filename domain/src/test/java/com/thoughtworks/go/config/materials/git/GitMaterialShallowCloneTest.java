@@ -157,7 +157,7 @@ class GitMaterialShallowCloneTest {
 
     @Test
     void shouldStayShallowWhenTheRemoteAdvancesPastALargeChangeSet() {
-        GitCommand remote = new GitCommand(null, repo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand remote = new GitCommand(null, repo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, null);
         addEmptyCommits(120);
         StringRevision oldest = new StringRevision(remote.currentRevision());
         addEmptyCommits(100);
@@ -211,6 +211,6 @@ class GitMaterialShallowCloneTest {
     }
 
     private GitCommand localRepoFor(GitMaterial material) {
-        return new GitCommand(material.getFingerprint(), workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        return new GitCommand(material.getFingerprint(), workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 }

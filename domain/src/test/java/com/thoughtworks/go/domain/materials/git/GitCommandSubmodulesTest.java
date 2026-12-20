@@ -34,8 +34,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static com.thoughtworks.go.domain.materials.git.GitTestRepo.GIT_FOO_BRANCH_BUNDLE;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
@@ -54,17 +52,21 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    void shouldOutputSubmoduleRevisionsAfterUpdate() throws Exception {
+    void shouldUpdateSubmodulesAndOutputTheirRevisions() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
+        File submodule = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
         File workingDir = createTempWorkingDirectory();
         GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
+
         gitWithSubmodule.resetWorkingDir(outConsumer, new StringRevision("HEAD"), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
         String expectedRevision = git_C(new File(workingDir, "sub1"), "rev-parse", "HEAD").outputAsString();
-        Matcher matcher = compile(".*^ " + expectedRevision + " sub1$.*", Pattern.MULTILINE | Pattern.DOTALL).matcher(outConsumer.getAllOutput());
-        assertTrue(matcher.matches(), outConsumer.getAllOutput());
+        assertTrue(outConsumer.getStdLines().contains(" " + expectedRevision + " sub1"), outConsumer.getAllOutput());
+        assertEquals(List.of("sub1"), gitWithSubmodule.submoduleFolders());
+        assertEquals(Map.of("sub1", TestRepo.toFileURI(submodule)), gitWithSubmodule.submoduleUrls());
     }
 
     @Test
@@ -225,20 +227,6 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    void shouldRetrieveListOfSubmoduleFolders() throws Exception {
-        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        List<String> folders = gitWithSubmodule.submoduleFolders();
-        assertEquals(1, folders.size());
-        assertEquals("sub1", folders.getFirst());
-    }
-
-    @Test
     void shouldNotThrowErrorWhenConfigRemoveSectionFails() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
@@ -255,22 +243,6 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         gitWithSubmodule.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
 
         assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
-    }
-
-    @Test
-    void shouldRetrieveSubmoduleUrls() throws Exception {
-        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        File submodule = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        Map<String, String> urls = gitWithSubmodule.submoduleUrls();
-        assertEquals(1, urls.size());
-        assertTrue(urls.containsKey("sub1"));
-        assertEquals(TestRepo.toFileURI(submodule), urls.get("sub1"));
     }
 
     @Test

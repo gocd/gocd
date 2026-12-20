@@ -52,12 +52,32 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     void shouldOutputSubmoduleRevisionsAfterUpdate() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        File workingDir = createTempWorkingDirectory();
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
         gitWithSubmodule.resetWorkingDir(outConsumer, new StringRevision("HEAD"), false);
-        Matcher matcher = compile(".*^\\s[a-f0-9A-F]{40} sub1 \\(heads/master\\)$.*", Pattern.MULTILINE | Pattern.DOTALL).matcher(outConsumer.getAllOutput());
-        assertTrue(matcher.matches());
+        String expectedRevision = git_C(new File(workingDir, "sub1"), "rev-parse", "HEAD").outputAsString();
+        Matcher matcher = compile(".*^ " + expectedRevision + " sub1$.*", Pattern.MULTILINE | Pattern.DOTALL).matcher(outConsumer.getAllOutput());
+        assertTrue(matcher.matches(), outConsumer.getAllOutput());
+    }
+
+    @Test
+    void shouldOutputRevisionsOfSubmodulesWithUnusualNamesAndPaths() throws Exception {
+        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
+        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub.path name", "dir with space");
+        submoduleRepos.addSubmodule("submodule-2", "sub2", "nested/dir");
+        File workingDir = createTempWorkingDirectory();
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
+
+        gitWithSubmodule.resetWorkingDir(outConsumer, new StringRevision("HEAD"), false);
+
+        for (String path : List.of("dir with space", "nested/dir")) {
+            String expectedRevision = git_C(new File(workingDir, path), "rev-parse", "HEAD").outputAsString();
+            assertTrue(outConsumer.getStdLines().contains(" " + expectedRevision + " " + path), outConsumer.getAllOutput());
+        }
     }
 
     @Test

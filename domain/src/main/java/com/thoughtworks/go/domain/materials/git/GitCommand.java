@@ -172,18 +172,24 @@ public class GitCommand extends SCMCommand {
 
     public void resetWorkingDir(ConsoleOutputStreamConsumer outputStreamConsumer, Revision revision, boolean shallow) {
         log(outputStreamConsumer, "Reset working directory {}", workingDir);
-        log(outputStreamConsumer, "Cleaning all unversioned files in working copy");
-        cleanUnversionedFiles();
-        removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
+        cleanUnversionedFiles(outputStreamConsumer);
+
+        if (mayHaveSubmoduleState()) {
+            removeSubmoduleSectionsFromGitConfig(outputStreamConsumer);
+        }
+
         resetHard(outputStreamConsumer, revision);
-        resetSubmodules(outputStreamConsumer, shallow);
-        cleanAllUnversionedFiles(outputStreamConsumer);
+
+        if (mayHaveSubmoduleState()) {
+            // Needed only for sub-modules: "git reset --hard" leaves behind the working copies of any sub-modules
+            // which are not in the revision. Otherwise, all unversioned files were already cleaned before the reset.
+            cleanUnversionedFiles(outputStreamConsumer);
+            resetSubmodules(outputStreamConsumer, shallow);
+            cleanSubmoduleUnversionedFiles(outputStreamConsumer);
+        }
     }
 
     private void resetSubmodules(ConsoleOutputStreamConsumer outputStreamConsumer, boolean shallow) {
-        if (!mayHaveSubmoduleState()) {
-            return;
-        }
         try {
             resetModifiedAndUnversionedFilesInSubmodules(outputStreamConsumer);
             updateSubmoduleWithInit(outputStreamConsumer, shallow);
@@ -247,9 +253,6 @@ public class GitCommand extends SCMCommand {
         } else {
             updateSubmodule();
         }
-
-        log(outputStreamConsumer, "Cleaning unversioned files and sub-modules");
-        printSubmoduleStatus(outputStreamConsumer);
     }
 
     public UrlArgument workingRepositoryUrl() {
@@ -523,12 +526,6 @@ public class GitCommand extends SCMCommand {
         }
     }
 
-    private void printSubmoduleStatus(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Git sub-module status");
-        CommandLine gitCmd = gitWd().withArgs("submodule", "status");
-        run(gitCmd, outputStreamConsumer);
-    }
-
     private CommandLine git() {
         CommandLine git = CommandLine.createCommandLine("git").withEncoding(UTF_8);
         return git.withNonArgSecrets(secrets);
@@ -582,27 +579,25 @@ public class GitCommand extends SCMCommand {
         return true;
     }
 
-    private void cleanAllUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        log(outputStreamConsumer, "Cleaning all unversioned files in working copy");
-        if (mayHaveSubmoduleState()) {
-            cleanUnversionedFilesInAllSubmodules();
+    // Prints the revision checked out in each submodule within the same "git submodule foreach", since each
+    // invocation of "git submodule" (including "status") is relatively slow
+    private void cleanSubmoduleUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Cleaning unversioned files in sub-modules");
+        List<String> submoduleStatus = runOrBomb(gitWd().withArgs("submodule", "foreach", "--quiet", "--recursive",
+            "git clean -q " + gitCleanArgs() + " && printf ' %s %s\\n' \"$(git rev-parse HEAD)\" \"$displaypath\""
+        )).output();
+        if (!submoduleStatus.isEmpty()) {
+            log(outputStreamConsumer, "Git sub-module status");
+            submoduleStatus.forEach(outputStreamConsumer::stdOutput);
         }
-        cleanUnversionedFiles();
     }
 
-    private void cleanUnversionedFiles() {
+    private void cleanUnversionedFiles(ConsoleOutputStreamConsumer outputStreamConsumer) {
+        log(outputStreamConsumer, "Cleaning unversioned files in working copy");
         runOrBomb(gitWd().withArgs("clean", gitCleanArgs()));
     }
 
-    private void cleanUnversionedFilesInAllSubmodules() {
-        List<String> args = submoduleForEachRecursive("git", "clean", gitCleanArgs());
-        runOrBomb(gitWd().withArgs(args));
-    }
-
     private void removeSubmoduleSectionsFromGitConfig(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        if (!mayHaveSubmoduleState()) {
-            return;
-        }
         log(outputStreamConsumer, "Cleaning submodule configurations in .git/config");
         for (String submoduleFolder : submoduleUrls().keySet()) {
             configRemoveSection("submodule." + submoduleFolder);

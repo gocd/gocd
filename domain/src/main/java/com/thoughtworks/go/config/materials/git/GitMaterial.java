@@ -55,7 +55,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     public static final String GO_MATERIAL_BRANCH = "GO_MATERIAL_BRANCH";
     //TODO: use iBatis to set the type for us, and we can get rid of this field.
     public static final String TYPE = "GitMaterial";
-    public static final String ERR_GIT_OLD_VERSION = "Please install Git-core 1.9 or above. Currently installed version is ";
+    public static final String ERR_GIT_OLD_VERSION = "Please install git 2.11 or above. Currently installed version is ";
     private static final Logger LOG = LoggerFactory.getLogger(GitMaterial.class);
     private static final String ERR_GIT_NOT_FOUND = "Failed to find 'git' on your PATH. Please ensure 'git' is executable by the Go Server and on the Go Agents where this material will be used.";
     private final UrlArgument url;
@@ -404,11 +404,11 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     // Unshallow local repo to include a revision operating on via two step process:
-    // First try to fetch forward 100 level with "git fetch -depth 100". If revision still missing,
-    // unshallow the whole repo with "git fetch --2147483647".
+    // First try to deepen by 100 commits from the current shallow boundary with "git fetch --deepen=100". If the
+    // revision is still missing (or deepening failed), unshallow the whole repo with "git fetch --depth=2147483647".
     private void unshallowIfNeeded(GitCommand gitCommand, ConsoleOutputStreamConsumer streamConsumer, Revision revision) {
         if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
-            gitCommand.unshallow(streamConsumer, UNSHALLOW_TRYOUT_STEP);
+            gitCommand.deepen(streamConsumer, UNSHALLOW_TRYOUT_STEP);
 
             if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
                 fullyUnshallow(gitCommand, streamConsumer);

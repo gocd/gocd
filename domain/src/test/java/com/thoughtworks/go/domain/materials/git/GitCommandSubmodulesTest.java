@@ -213,7 +213,6 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    @EnabledOnGitVersions(from = "2.10.0")
     void shouldShallowCloneSubmodulesWhenSpecified() throws Exception {
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
         GitRepoContainingSubmodule repoContainingSubmodule = new GitRepoContainingSubmodule(tempDir);
@@ -230,7 +229,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    @EnabledOnGitVersions(from = "2.10.0", through = "2.25.4")
+    @EnabledOnGitVersions(through = "2.25.4")
     void shouldUnshallowSubmodulesIfSubmoduleUpdateFails() throws Exception {
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
         GitRepoContainingSubmodule repoContainingSubmodule = new GitRepoContainingSubmodule(tempDir);

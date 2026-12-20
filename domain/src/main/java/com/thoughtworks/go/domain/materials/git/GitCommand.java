@@ -33,6 +33,7 @@ import org.slf4j.helpers.MessageFormatter;
 import java.io.File;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -40,6 +41,7 @@ import static com.thoughtworks.go.config.materials.git.GitMaterial.UNSHALLOW_TRY
 import static com.thoughtworks.go.config.materials.git.RefSpecHelper.REFS_HEADS;
 import static com.thoughtworks.go.domain.materials.ModifiedAction.parseGitAction;
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
+import static com.thoughtworks.go.util.SupplierUtils.memoize;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.lang.String.format;
 import static java.lang.String.join;
@@ -51,6 +53,11 @@ public class GitCommand extends SCMCommand {
     public static final String GIT_SUBMODULE_ALLOW_FILE_PROTOCOL = "toggle.agent.git.submodule.allow.file.protocol";
 
     private static final Logger LOG = LoggerFactory.getLogger(GitCommand.class);
+    // The git on the PATH is not expected to change while the JVM is running. Failures are not memoized.
+    private static final Supplier<GitVersion> VERSION = memoize(() -> GitVersion.parse(
+        CommandLine.createCommandLine("git").withEncoding(UTF_8).withArgs("version")
+            .runOrBomb(new NamedProcessTag("git version check")).outputAsString()
+    ));
 
     private static final Pattern GIT_SUBMODULE_STATUS_PATTERN = Pattern.compile("^.[0-9a-fA-F]{40} (.+?)( \\(.+\\))?$");
     private static final Pattern GIT_SUBMODULE_URL_PATTERN = Pattern.compile("^submodule\\.(.+)\\.url (.+)$");
@@ -229,10 +236,7 @@ public class GitCommand extends SCMCommand {
     }
 
     public GitVersion version() {
-        CommandLine gitVersion = git().withArgs("version");
-
-        String gitVersionString = gitVersion.runOrBomb(new NamedProcessTag("git version check")).outputAsString();
-        return GitVersion.parse(gitVersionString);
+        return VERSION.get();
     }
 
     @TestOnly

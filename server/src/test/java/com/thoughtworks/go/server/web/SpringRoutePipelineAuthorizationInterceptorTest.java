@@ -94,10 +94,10 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
     }
 
     private void assumeUserHasOperatePermissionForPipeline() {
-        when(securityService.hasOperatePermissionForPipeline(ANONYMOUS.getUsername(), "cruise")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(ANONYMOUS, "cruise")).thenReturn(true);
     }
 
     private void assumeUserHasOperatePermissionForStage() {
-        when(securityService.hasOperatePermissionForStage("cruise", "dev", CaseInsensitiveString.str(ANONYMOUS.getUsername()))).thenReturn(true);
+        when(securityService.hasOperatePermissionForStage(ANONYMOUS, "cruise", "dev")).thenReturn(true);
     }
 }

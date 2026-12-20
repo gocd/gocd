@@ -35,8 +35,8 @@ import com.thoughtworks.go.helper.PipelineMother;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
 import com.thoughtworks.go.server.presentation.models.ValueStreamMapPresentationModel;
+import com.thoughtworks.go.server.service.SecurityService.Denial;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
-import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 import com.thoughtworks.go.server.valuestreammap.DownstreamInstancePopulator;
 import com.thoughtworks.go.server.valuestreammap.RunStagesPopulator;
 import com.thoughtworks.go.server.valuestreammap.UnrunStagesPopulator;
@@ -50,6 +50,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -112,7 +113,7 @@ public class ValueStreamMapServiceTest {
 
     private void setupViewPermissionForGroups(String... groups) {
         for (String group : groups) {
-            when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(user.getUsername()), group)).thenReturn(true);
+            when(securityService.hasViewPermissionForGroup(user, group)).thenReturn(true);
         }
     }
 
@@ -219,7 +220,7 @@ public class ValueStreamMapServiceTest {
         when(materialRepository.findModificationWithRevision(material, revision)).thenReturn(materialRevision.getLatestModification());
         when(materialRepository.findMaterialInstance(materialConfig)).thenReturn(materialRevision.getMaterial().createMaterialInstance());
         when(goConfigService.groups()).thenReturn(cruiseConfig.getGroups());
-        when(securityService.hasViewPermissionForGroup(user.getUsername().toString(), cruiseConfig.getGroups().getFirst().getGroup())).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(user, cruiseConfig.getGroups().getFirst().getGroup())).thenReturn(true);
 
         ValueStreamMapPresentationModel graph = valueStreamMapService.getValueStreamMap(materialConfig.getFingerprint(), revision, user, result);
         assertThat(graph.getCurrentMaterial().getName()).isEqualTo(materialConfig.getDisplayName());
@@ -876,8 +877,8 @@ public class ValueStreamMapServiceTest {
 
         when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
         when(goConfigService.hasPipelineNamed(any())).thenReturn(true);
-        when(goConfigService.canEditPipeline("p1", user, result)).thenReturn(true);
-        when(goConfigService.canEditPipeline("p2", user, result)).thenReturn(false);
+        when(securityService.deniedAdminForPipeline(user, "p1")).thenReturn(Optional.empty());
+        when(securityService.deniedAdminForPipeline(user, "p2")).thenReturn(Optional.of(Denial.FORBIDDEN));
         when(pipelineService.findPipelineByNameAndCounter("p2", 1)).thenReturn(new Pipeline("p2", "p2-label", p2buildCause, new EnvironmentVariables()));
 
         ValueStreamMapPresentationModel graph = valueStreamMapService.getValueStreamMap(cis("p2"), 1, user, result);
@@ -907,11 +908,8 @@ public class ValueStreamMapServiceTest {
 
         when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
         when(goConfigService.hasPipelineNamed(any())).thenReturn(true);
-        doAnswer(invocation -> true).when(goConfigService).canEditPipeline("p1", user, result);
-        doAnswer(invocation -> {
-            invocation.<LocalizedOperationResult>getArgument(2).unprocessableEntity("Boom!!");
-            return false;
-        }).when(goConfigService).canEditPipeline("p2", user, result);
+        when(securityService.deniedAdminForPipeline(user, "p1")).thenReturn(Optional.empty());
+        when(securityService.deniedAdminForPipeline(user, "p2")).thenReturn(Optional.of(Denial.FORBIDDEN));
 
         when(pipelineService.findPipelineByNameAndCounter("p2", 1)).thenReturn(new Pipeline("p2", "p2-label", p2buildCause, new EnvironmentVariables()));
 
@@ -943,7 +941,7 @@ public class ValueStreamMapServiceTest {
         when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
         when(goConfigService.groups()).thenReturn(new PipelineGroups(groups));
 
-        when(securityService.hasViewPermissionForGroup(userName, groupName)).thenReturn(false);
+        when(securityService.hasViewPermissionForGroup(new Username(userName), groupName)).thenReturn(false);
 
         // unknown material
         valueStreamMapService.getValueStreamMap("unknown-material", "r1", new Username(cis(userName)), result);
@@ -956,7 +954,7 @@ public class ValueStreamMapServiceTest {
         assertResult(HTTP_FORBIDDEN, "You do not have view permissions for material with fingerprint '" + gitConfig.getFingerprint() + "'.");
 
         // material config exists but no material instance
-        when(securityService.hasViewPermissionForGroup(userName, groupName)).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(new Username(userName), groupName)).thenReturn(true);
         when(materialRepository.findMaterialInstance(gitConfig)).thenReturn(null);
 
         valueStreamMapService.getValueStreamMap(gitMaterial.getFingerprint(), "r1", new Username(cis(userName)), result);

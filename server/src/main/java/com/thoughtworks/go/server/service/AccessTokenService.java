@@ -65,7 +65,7 @@ public class AccessTokenService {
 
     public AccessToken find(long id, String username) {
         AccessToken token;
-        if (securityService.isUserAdmin(new Username(username))) {
+        if (securityService.hasAdminPermission(new Username(username))) {
             token = accessTokenDao.loadForAdminUser(id);
         } else {
             token = accessTokenDao.loadNotDeletedTokenForUser(id, username);

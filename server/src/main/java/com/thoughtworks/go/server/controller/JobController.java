@@ -228,7 +228,7 @@ public class JobController {
             data.put("clusterProfileId", clusterProfileId);
             data.put("elasticAgentProfileId", elasticProfileId);
             data.put("elasticAgentPluginId", pluginId);
-            data.put("doesUserHaveViewAccessToStatusReportPage", securityService.doesUserHasPermissions(SessionUtils.currentUsername(), SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfileId, clusterProfileId));
+            data.put("doesUserHaveViewAccessToStatusReportPage", securityService.hasPolicyPermission(SessionUtils.currentUsername(), SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfileId, clusterProfileId));
 
             final Agent agent = agentService.getAgentByUUID(jobInstance.getAgentUuid());
 

@@ -47,6 +47,6 @@ public class DeletePipelineConfigsCommand extends PipelineConfigsCommand {
             result.unprocessableEntity("Failed to delete group " + group.getGroup() + " because it was not empty.");
             return false;
         }
-        return isUserAdminOfGroup(group.getGroup());
+        return PipelineConfigCommand.authorizeGroupAdmin(securityService, currentUser, result, group.getGroup());
     }
 }

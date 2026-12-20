@@ -49,7 +49,7 @@ public class ExtractTemplateFromPipelineEntityConfigUpdateCommand implements Ent
     @Override
     public void update(CruiseConfig preprocessedConfig) {
         // set authorization on new template
-        if (securityService.isUserGroupAdmin(currentUser)) {
+        if (securityService.isConfiguredAsAdminOfSomeGroup(currentUser)) {
             newTemplate.setAuthorization(new Authorization(new AdminsConfig(new AdminUser(currentUser.getUsername()))));
         }
         // set the stages on the new template

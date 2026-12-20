@@ -140,7 +140,7 @@ public class AccessTokenAuthenticationFilter extends OncePerRequestFilter {
                 accessTokenCredential.getAccessToken().getUsername(),
                 request.getRequestURI(),
                 request.getHeader("User-Agent"),
-                securityService.isUserAdmin(new Username(accessTokenCredential.getAccessToken().getUsername())),
+                securityService.hasAdminPermission(new Username(accessTokenCredential.getAccessToken().getUsername())),
                 new Timestamp(System.currentTimeMillis())
             );
 

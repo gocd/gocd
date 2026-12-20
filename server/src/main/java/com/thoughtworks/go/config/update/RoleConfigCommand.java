@@ -83,7 +83,7 @@ abstract class RoleConfigCommand implements EntityConfigUpdateCommand<Role> {
     }
 
     final boolean isAuthorized() {
-        if (goConfigService.isUserAdmin(currentUser)) {
+        if (goConfigService.hasAdminPermission(currentUser)) {
             return true;
         }
         result.forbidden(EntityType.Role.forbiddenToEdit(role.getName(), currentUser.getUsername()), forbidden());

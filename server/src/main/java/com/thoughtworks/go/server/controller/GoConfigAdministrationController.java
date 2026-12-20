@@ -106,7 +106,7 @@ public class GoConfigAdministrationController {
     }
 
     private boolean isCurrentUserAdmin() {
-        return securityService.isUserAdmin(getCurrentUser());
+        return securityService.hasAdminPermission(getCurrentUser());
     }
 
     private CaseInsensitiveString getCurrentUsername() {

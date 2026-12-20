@@ -69,8 +69,8 @@ public class CreateSCMConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         CreateSCMConfigCommand command = new CreateSCMConfigCommand(scm, pluggableScmService, result, currentUser, goConfigService);
 
@@ -79,8 +79,8 @@ public class CreateSCMConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         CreateSCMConfigCommand command = new CreateSCMConfigCommand(scm, pluggableScmService, result, currentUser, goConfigService);
 
@@ -89,8 +89,8 @@ public class CreateSCMConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         CreateSCMConfigCommand command = new CreateSCMConfigCommand(scm, pluggableScmService, result, currentUser, goConfigService);
 

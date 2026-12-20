@@ -110,15 +110,15 @@ module ApplicationHelper
   end
 
   def is_user_a_group_admin?
-    security_service.isUserGroupAdmin(current_user)
+    security_service.isConfiguredAsAdminOfSomeGroup(current_user)
   end
 
   def is_user_an_admin?
-    security_service.isUserAdmin(current_user)
+    security_service.hasAdminPermission(current_user)
   end
 
   def is_user_authorized_to_view_templates?
-    security_service.isAuthorizedToViewTemplates(current_user)
+    security_service.hasViewPermissionForSomeTemplate(current_user)
   end
 
   def render_json(options = {})

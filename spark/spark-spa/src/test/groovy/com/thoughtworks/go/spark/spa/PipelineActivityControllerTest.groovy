@@ -26,7 +26,6 @@ import spark.ModelAndView
 import spark.Request
 import spark.Response
 
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.Mockito.mock
 import static org.mockito.Mockito.when
@@ -70,7 +69,7 @@ class PipelineActivityControllerTest implements ControllerTrait<PipelineActivity
     def pipelineName = "up42"
     def request = mock(Request)
     when(request.params("pipeline_name")).thenReturn(pipelineName)
-    when(securityService.hasOperatePermissionForPipeline(currentUserLoginName(), pipelineName)).thenReturn(true)
+    when(securityService.hasOperatePermissionForPipeline(currentUsername(), pipelineName)).thenReturn(true)
     ModelAndView modelAndView = controller.index(request, mock(Response))
 
     Map<Object, Object> model = modelAndView.getModel() as Map<Object, Object>
@@ -85,11 +84,6 @@ class PipelineActivityControllerTest implements ControllerTrait<PipelineActivity
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
       @Delegate ControllerTrait<PipelineActivityController> c = PipelineActivityControllerTest.this
       @Delegate SecurityServiceTrait s = PipelineActivityControllerTest.this
-
-      @BeforeEach
-      void setUp() {
-        when(goConfigService.hasPipelineNamed(cis(getPipelineName()))).thenReturn(true)
-      }
 
       @Override
       String getControllerMethodUnderTest() {

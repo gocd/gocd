@@ -82,7 +82,9 @@ public class PipelineConfigService {
                 if (!result.hasMessage()) {
                     result.unprocessableEntity(entityConfigValidationFailed(pipelineConfig.getClass().getAnnotation(ConfigTag.class).value(), str(pipelineConfig.name()), e.getMessage()));
                 }
-            } else if (!(e instanceof ConfigUpdateCheckFailedException)) {
+            } else if (!(e instanceof ConfigUpdateCheckFailedException) && !result.hasMessage()) {
+                // A command that already recorded a specific 4xx (e.g. notFound/unprocessableEntity) before aborting
+                // must not have it clobbered by a generic 500; only genuine, un-described failures become 500.
                 LOGGER.error(e.getMessage(), e);
                 result.internalServerError(saveFailedWithReason(e.getMessage()));
             }
@@ -95,24 +97,24 @@ public class PipelineConfigService {
                                      final String md5,
                                      final LocalizedOperationResult result) {
         validatePluggableTasks(pipelineConfig);
-        UpdatePipelineConfigCommand updatePipelineConfigCommand = new UpdatePipelineConfigCommand(goConfigService, entityHashingService, pipelineConfig, updatedGroupName, currentUser, md5, result, externalArtifactsService);
+        UpdatePipelineConfigCommand updatePipelineConfigCommand = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService, pipelineConfig, updatedGroupName, currentUser, md5, result, externalArtifactsService);
         update(currentUser, pipelineConfig, result, updatePipelineConfigCommand);
     }
 
     public PipelineGroups viewableGroupsFor(Username username) {
-        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.hasViewPermissionForGroup(str(username.getUsername()), pipelineConfigs.getGroup()));
+        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.hasViewPermissionForGroup(username, pipelineConfigs.getGroup()));
     }
 
     public PipelineGroups adminGroupsForIncludingConfigRepos(Username username) {
-        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.isUserAdminOfGroup(username.getUsername(), pipelineConfigs.getGroup()));
+        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.hasAdminPermissionForGroup(username, pipelineConfigs.getGroup()));
     }
 
     public PipelineGroups operableGroupsForIncludingConfigRepos(Username username) {
-        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.hasOperatePermissionForGroup(username.getUsername(), pipelineConfigs.getGroup()));
+        return groupsMatchingFilter(goConfigService.cruiseConfig(), pipelineConfigs -> securityService.hasOperatePermissionForGroup(username, pipelineConfigs.getGroup()));
     }
 
     public PipelineGroups viewableGroupsForUserIncludingConfigRepos(Username username) {
-        return groupsMatchingFilter(goConfigService.getMergedConfigForEditing(), pipelineConfigs -> securityService.hasViewPermissionForGroup(str(username.getUsername()), pipelineConfigs.getGroup()));
+        return groupsMatchingFilter(goConfigService.getMergedConfigForEditing(), pipelineConfigs -> securityService.hasViewPermissionForGroup(username, pipelineConfigs.getGroup()));
     }
 
     private PipelineGroups groupsMatchingFilter(CruiseConfig cruiseConfig, Predicate<PipelineConfigs> predicate) {
@@ -136,13 +138,13 @@ public class PipelineConfigService {
                                                                    LocalizedOperationResult result,
                                                                    String groupName) {
         validatePluggableTasks(pipelineConfig);
-        return new CreatePipelineConfigCommand(goConfigService, pipelineConfig, currentUser, result, groupName, externalArtifactsService);
+        return new CreatePipelineConfigCommand(goConfigService, securityService, pipelineConfig, currentUser, result, groupName, externalArtifactsService);
     }
 
     public void deletePipelineConfig(final Username currentUser,
                                      final PipelineConfig pipelineConfig,
                                      final LocalizedOperationResult result) {
-        DeletePipelineConfigCommand deletePipelineConfigCommand = new DeletePipelineConfigCommand(goConfigService, pipelineConfig, currentUser, result);
+        DeletePipelineConfigCommand deletePipelineConfigCommand = new DeletePipelineConfigCommand(securityService, pipelineConfig, currentUser, result);
         update(currentUser, pipelineConfig, result, deletePipelineConfigCommand);
         if (result.isSuccessful()) {
             result.setMessage(EntityType.Pipeline.deleteSuccessful(pipelineConfig.name()));

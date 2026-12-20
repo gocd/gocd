@@ -72,7 +72,7 @@ public abstract class PackageRepositoryCommand implements EntityConfigUpdateComm
     }
 
     private boolean isAuthorized() {
-        if (!(goConfigService.isUserAdmin(username) || goConfigService.isGroupAdministrator(username.getUsername()))) {
+        if (!(goConfigService.hasAdminPermission(username) || goConfigService.isConfiguredAsAdminOfSomeGroup(username))) {
             result.forbidden(EntityType.PackageRepository.forbiddenToEdit(repository.getId(), username.getUsername()), forbidden());
             return false;
         }

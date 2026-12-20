@@ -26,6 +26,7 @@ import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.perf.SchedulingPerformanceLogger;
+import com.thoughtworks.go.server.service.SecurityService.Denial;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import com.thoughtworks.go.server.transaction.TestTransactionSynchronizationManager;
 import com.thoughtworks.go.server.transaction.TestTransactionTemplate;
@@ -39,6 +40,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.domain.JobResult.*;
@@ -85,7 +87,7 @@ public class ScheduleServiceTest {
         Username admin = new Username(cis("admin"));
         doReturn(true).when(spiedStage).isActive();
         when(stageService.stageById(stageId)).thenReturn(spiedStage);
-        when(securityService.hasOperatePermissionForStage(pipeline.getName(), spiedStage.getName(), admin.getUsername().toString())).thenReturn(true);
+        when(securityService.deniedOperateForStage(admin, pipeline.getName(), spiedStage.getName())).thenReturn(Optional.empty());
         ScheduleService spyedService = spy(service);
         doNothing().when(spyedService).automaticallyTriggerRelevantStagesFollowingCompletionOf(spiedStage);
         Stage resultStage = spyedService.cancelAndTriggerRelevantStages(stageId, admin, result);
@@ -95,7 +97,7 @@ public class ScheduleServiceTest {
         assertThat(result.isSuccessful()).isTrue();
         assertThat(result.message()).isEqualTo("Stage cancelled successfully.");
 
-        verify(securityService).hasOperatePermissionForStage(pipeline.getName(), spiedStage.getName(), admin.getUsername().toString());
+        verify(securityService).deniedOperateForStage(admin, pipeline.getName(), spiedStage.getName());
         verify(stageService).cancelStage(spiedStage, admin.getUsername().toString());
         verify(spiedStage).isActive();
     }
@@ -129,14 +131,14 @@ public class ScheduleServiceTest {
 
         doReturn(true).when(spiedStage).isActive();
         when(stageService.stageById(stageId)).thenReturn(spiedStage);
-        when(securityService.hasOperatePermissionForStage(pipeline.getName(), spiedStage.getName(), admin.getUsername().toString())).thenReturn(false);
+        when(securityService.deniedOperateForStage(admin, pipeline.getName(), spiedStage.getName())).thenReturn(Optional.of(Denial.FORBIDDEN));
 
         Stage resultStage = service.cancelAndTriggerRelevantStages(stageId, admin, result);
 
         assertThat(resultStage).isNull();
         assertThat(result.httpCode()).isEqualTo(HTTP_FORBIDDEN);
         assertThat(result.isSuccessful()).isFalse();
-        verify(securityService).hasOperatePermissionForStage(pipeline.getName(), spiedStage.getName(), admin.getUsername().toString());
+        verify(securityService).deniedOperateForStage(admin, pipeline.getName(), spiedStage.getName());
         verify(stageService, never()).cancelStage(spiedStage, admin.getUsername().toString());
         verify(spiedStage).isActive();
     }

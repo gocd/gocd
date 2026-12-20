@@ -74,7 +74,7 @@ public class UpdateTemplateConfigCommand extends TemplateConfigCommand {
     }
 
     private boolean isUserAuthorized() {
-        if (!securityService.isAuthorizedToEditTemplate(templateConfig.name(), currentUser)) {
+        if (!securityService.hasAdminPermissionForTemplate(currentUser, templateConfig.name())) {
             result.forbidden(EntityType.Template.forbiddenToEdit(templateConfig.name(), currentUser.getUsername()), forbidden());
             return false;
         }

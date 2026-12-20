@@ -91,7 +91,7 @@ public class InternalEnvironmentsControllerV1 extends ApiController implements S
     public String indexMergedEnvironments(Request request, Response response) throws IOException {
         List<EnvironmentConfig> userSpecificEnvironments = new ArrayList<>();
         for (EnvironmentConfig env : environmentConfigService.getAllMergedEnvironments()) {
-            if (apiAuthorizationHelper.doesUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ENVIRONMENT, env.name().toString())) {
+            if (apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ENVIRONMENT, env.name().toString())) {
                 userSpecificEnvironments.add(env);
             }
         }

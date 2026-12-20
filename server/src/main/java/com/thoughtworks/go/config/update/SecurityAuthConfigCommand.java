@@ -54,7 +54,7 @@ public abstract class SecurityAuthConfigCommand extends PluginProfileCommand<Sec
 
     @Override
     protected final boolean isAuthorized() {
-        if (goConfigService.isUserAdmin(currentUser)) {
+        if (goConfigService.hasAdminPermission(currentUser)) {
             return true;
         }
         result.forbidden(EntityType.SecurityAuthConfig.forbiddenToEdit(profile.getId(), currentUser.getUsername()), forbidden());

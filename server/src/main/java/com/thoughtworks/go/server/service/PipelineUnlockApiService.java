@@ -65,7 +65,7 @@ public class PipelineUnlockApiService {
             result.notFound(msg, msg, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
             return false;
         }
-        if (!securityService.hasOperatePermissionForPipeline(username.getUsername(), pipelineName)) {
+        if (!securityService.hasOperatePermissionForPipeline(username, pipelineName)) {
             String msg = "user does not have operate permission on the pipeline";
             result.forbidden(msg, msg, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
             return false;

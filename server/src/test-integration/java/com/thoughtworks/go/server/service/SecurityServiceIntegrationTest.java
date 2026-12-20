@@ -77,23 +77,23 @@ public class SecurityServiceIntegrationTest {
     @Test
     public void shouldReturnTrueIfUserHasViewPermission() {
         configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
-        assertThat(securityService.hasViewPermissionForGroup(VIEWER, GROUP_NAME)).isTrue();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(VIEWER), GROUP_NAME)).isTrue();
     }
 
     @Test
     public void userShouldNotHaveViewPermissionToGroupWithNoAuth() {
-        assertThat(securityService.hasViewPermissionForGroup(VIEWER, GROUP_NAME)).isEqualTo(false);
+        assertThat(securityService.hasViewPermissionForGroup(new Username(VIEWER), GROUP_NAME)).isEqualTo(false);
     }
 
     @Test
     public void userShouldHavePermissionIfAGroupAdmin() {
         configHelper.setAdminPermissionForGroup(GROUP_NAME, PIPELINE_ADMIN);
-        assertThat(securityService.hasViewPermissionForGroup(PIPELINE_ADMIN, GROUP_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForGroup(cis(PIPELINE_ADMIN), GROUP_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForPipeline(cis(PIPELINE_ADMIN), PIPELINE_NAME)).isTrue();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(PIPELINE_ADMIN), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(PIPELINE_ADMIN), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(PIPELINE_ADMIN), PIPELINE_NAME)).isTrue();
         assertThat(securityService.hasViewPermissionForPipeline(Username.valueOf(PIPELINE_ADMIN), PIPELINE_NAME)).isTrue();
         assertThat(securityService.hasViewPermissionForPipeline(new Username(cis(PIPELINE_ADMIN)), PIPELINE_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, PIPELINE_ADMIN)).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(PIPELINE_ADMIN), PIPELINE_NAME, STAGE_NAME)).isTrue();
     }
 
     @Test
@@ -101,17 +101,17 @@ public class SecurityServiceIntegrationTest {
         String viewOnly = "view_only";
         configHelper.setViewPermissionForGroup(GROUP_NAME, viewOnly);
 
-        assertThat(securityService.hasViewPermissionForGroup(viewOnly, GROUP_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForGroup(cis(viewOnly), GROUP_NAME)).isFalse();
-        assertThat(securityService.hasOperatePermissionForPipeline(cis(viewOnly), PIPELINE_NAME)).isFalse();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(viewOnly), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(viewOnly), GROUP_NAME)).isFalse();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(viewOnly), PIPELINE_NAME)).isFalse();
         assertThat(securityService.hasViewPermissionForPipeline(Username.valueOf(viewOnly), PIPELINE_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, viewOnly)).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(viewOnly), PIPELINE_NAME, STAGE_NAME)).isFalse();
 
-        assertThat(securityService.hasViewPermissionForGroup(viewOnly, GROUP_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForGroup(cis(viewOnly), GROUP_NAME)).isFalse();
-        assertThat(securityService.hasOperatePermissionForPipeline(cis(viewOnly), PIPELINE_NAME)).isFalse();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(viewOnly), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(viewOnly), GROUP_NAME)).isFalse();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(viewOnly), PIPELINE_NAME)).isFalse();
         assertThat(securityService.hasViewPermissionForPipeline(Username.valueOf(viewOnly), PIPELINE_NAME)).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, viewOnly)).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(viewOnly), PIPELINE_NAME, STAGE_NAME)).isFalse();
     }
 
     @Test
@@ -119,26 +119,26 @@ public class SecurityServiceIntegrationTest {
         configHelper.setAdminPermissionForGroup(GROUP_NAME, PIPELINE_ADMIN);
         configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
         configHelper.setOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR);
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, PIPELINE_ADMIN)).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(PIPELINE_ADMIN), PIPELINE_NAME, STAGE_NAME)).isTrue();
     }
 
     @Test
     public void userShouldNotHaveOperatePermissionToGroupWithNoAuth() {
-        assertThat(securityService.hasOperatePermissionForGroup(cis(OPERATOR), GROUP_NAME)).isEqualTo(false);
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(OPERATOR), GROUP_NAME)).isEqualTo(false);
     }
 
     @Test
     public void userShouldNotHaveOperatePermissionToStageInGroupWithNoAuth_WhenStageOperatePermissionsAreNotDefined() {
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, VIEWER)).isFalse();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR)).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(VIEWER), PIPELINE_NAME, STAGE_NAME)).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(OPERATOR), PIPELINE_NAME, STAGE_NAME)).isFalse();
     }
 
     @Test
     public void operatePermissionOfStageIsNotInfluencedByDefaultPermissions_ForGroupsWithNoAuthDefined_ButWithStageOperatePermissionsDefined() {
         configHelper.setOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR);
 
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, VIEWER)).isFalse();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR)).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(VIEWER), PIPELINE_NAME, STAGE_NAME)).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(OPERATOR), PIPELINE_NAME, STAGE_NAME)).isTrue();
     }
 
     @Test
@@ -187,120 +187,229 @@ public class SecurityServiceIntegrationTest {
     @Test
     public void shouldReturnFalseIfUserDoesNotHaveViewPermission() {
         configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
-        assertThat(securityService.hasViewPermissionForGroup(HACKER, GROUP_NAME)).isFalse();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(HACKER), GROUP_NAME)).isFalse();
     }
 
     @Test
-    public void shouldNotCheckViewPermissionIfPipelineDoesNotExist() {
+    public void shouldDenyPermissionToNonAdminWhenPipelineDoesNotExist() {
+        // A pipeline missing from current config (deleted/renamed/moved) can no longer be resolved to a group,
+        // so we cannot confirm the user was authorized: fail closed for non-admins.
+        assertThat(securityService.hasViewPermissionForPipeline(Username.valueOf(VIEWER), "noSuchAPipeline")).isFalse();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(OPERATOR), "noSuchAPipeline")).isFalse();
+        assertThat(securityService.hasAdminPermissionForPipeline(new Username(VIEWER), "noSuchAPipeline")).isFalse();
+    }
+
+    @Test
+    public void shouldGrantBreakGlassAccessToSuperAdminWhenPipelineDoesNotExist() {
+        // Super-admins retain access to a deleted pipeline's data (history, console logs, comments) as break-glass.
+        assertThat(securityService.hasViewPermissionForPipeline(new Username(ADMIN), "noSuchAPipeline")).isTrue();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(ADMIN), "noSuchAPipeline")).isTrue();
+        assertThat(securityService.hasAdminPermissionForPipeline(new Username(ADMIN), "noSuchAPipeline")).isTrue();
+    }
+
+    @Test
+    public void shouldGrantAccessToMissingPipelineWhenSecurityIsDisabled() {
+        configHelper.turnOffSecurity();
         assertThat(securityService.hasViewPermissionForPipeline(Username.valueOf(VIEWER), "noSuchAPipeline")).isTrue();
+        assertThat(securityService.hasOperatePermissionForPipeline(new Username(OPERATOR), "noSuchAPipeline")).isTrue();
     }
 
     @Test
-    public void shouldNotCheckOperatePermissionIfPipelineDoesNotExist() {
-        assertThat(securityService.hasOperatePermissionForPipeline(cis(OPERATOR), "noSuchAPipeline")).isTrue();
+    public void shouldDenyPermissionToNonAdminWhenGroupDoesNotExist() {
+        assertThat(securityService.hasViewPermissionForGroup(new Username(VIEWER), "noSuchGroup")).isFalse();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(OPERATOR), "noSuchGroup")).isFalse();
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(VIEWER), "noSuchGroup")).isFalse();
     }
 
     @Test
-    public void shouldNotCheckAdminPermissionsIfPipelineDoesNotExist() {
-        assertThat(securityService.hasAdminPermissionsForPipeline(new Username(ADMIN), cis("non-existent-pipeline"))).isTrue();
+    public void shouldGrantBreakGlassAccessToSuperAdminWhenGroupDoesNotExist() {
+        assertThat(securityService.hasViewPermissionForGroup(new Username(ADMIN), "noSuchGroup")).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(ADMIN), "noSuchGroup")).isTrue();
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(ADMIN), "noSuchGroup")).isTrue();
+    }
+
+    @Test
+    public void shouldGrantAccessToMissingGroupWhenSecurityIsDisabled() {
+        configHelper.turnOffSecurity();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(VIEWER), "noSuchGroup")).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(OPERATOR), "noSuchGroup")).isTrue();
+    }
+
+    @Test
+    public void configuredPipelineViewCheckShouldFilterOutMissingPipelineEvenForSuperAdmin() {
+        // The strict "configured pipeline" check is for filtering listings: a missing pipeline is never viewable,
+        // not even by a super-admin, so deleted pipelines do not surface in collections.
+        assertThat(securityService.hasViewPermissionForConfiguredPipeline(new Username(ADMIN), "noSuchAPipeline")).isFalse();
+        assertThat(securityService.hasViewPermissionForConfiguredPipeline(Username.valueOf(VIEWER), "noSuchAPipeline")).isFalse();
+    }
+
+    @Test
+    public void configuredPipelineViewCheckShouldHonourGroupPermissionForExistingPipeline() {
+        configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
+        assertThat(securityService.hasViewPermissionForConfiguredPipeline(Username.valueOf(VIEWER), PIPELINE_NAME)).isTrue();
+        assertThat(securityService.hasViewPermissionForConfiguredPipeline(Username.valueOf(HACKER), PIPELINE_NAME)).isFalse();
+    }
+
+    @Test
+    public void deniedViewForPipelineShouldReportTheReasonInASingleCall() {
+        configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
+        // allowed -> empty
+        assertThat(securityService.deniedViewForPipeline(Username.valueOf(VIEWER), PIPELINE_NAME)).isEmpty();
+        // exists, but no permission -> 403
+        assertThat(securityService.deniedViewForPipeline(Username.valueOf(HACKER), PIPELINE_NAME)).contains(SecurityService.Denial.FORBIDDEN);
+        // missing pipeline, non-admin -> 403 (do not reveal existence)
+        assertThat(securityService.deniedViewForPipeline(Username.valueOf(VIEWER), "noSuchAPipeline")).contains(SecurityService.Denial.FORBIDDEN);
+        // missing pipeline, super-admin -> 404 (entitled to know it is gone)
+        assertThat(securityService.deniedViewForPipeline(new Username(ADMIN), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+    }
+
+    @Test
+    public void deniedForMissingPipelineShouldBeNotFoundWhenSecurityIsDisabled() {
+        configHelper.turnOffSecurity();
+        assertThat(securityService.deniedViewForPipeline(Username.valueOf(VIEWER), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+        assertThat(securityService.deniedOperateForPipeline(new Username(OPERATOR), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+        assertThat(securityService.deniedAdminForPipeline(new Username(OPERATOR), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+    }
+
+    @Test
+    public void deniedOperateAndAdminForPipelineShouldReportTheReason() {
+        configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
+        assertThat(securityService.deniedOperateForPipeline(new Username(OPERATOR), PIPELINE_NAME)).isEmpty();
+        assertThat(securityService.deniedOperateForPipeline(new Username(VIEWER), PIPELINE_NAME)).contains(SecurityService.Denial.FORBIDDEN);
+        assertThat(securityService.deniedOperateForPipeline(new Username(VIEWER), "noSuchAPipeline")).contains(SecurityService.Denial.FORBIDDEN);
+        assertThat(securityService.deniedOperateForPipeline(new Username(ADMIN), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+
+        assertThat(securityService.deniedAdminForPipeline(new Username(ADMIN), PIPELINE_NAME)).isEmpty();
+        assertThat(securityService.deniedAdminForPipeline(new Username(VIEWER), PIPELINE_NAME)).contains(SecurityService.Denial.FORBIDDEN);
+        assertThat(securityService.deniedAdminForPipeline(new Username(VIEWER), "noSuchAPipeline")).contains(SecurityService.Denial.FORBIDDEN);
+        assertThat(securityService.deniedAdminForPipeline(new Username(ADMIN), "noSuchAPipeline")).contains(SecurityService.Denial.NOT_FOUND);
+    }
+
+    @Test
+    public void hasAdminPermissionsForGroupShouldDenyAnUnknownGroupUnlessSuperAdmin() {
+        assertThat(securityService.hasAdminPermissionForGroup(Username.valueOf(VIEWER), "noSuchGroup")).isFalse();
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(ADMIN), "noSuchGroup")).isTrue();       // break-glass short-circuit
+    }
+
+    @Test
+    public void hasAdminPermissionsForGroupShouldAllowEveryoneWhenSecurityIsDisabled() {
+        configHelper.turnOffSecurity();
+        assertThat(securityService.hasAdminPermissionForGroup(Username.valueOf(VIEWER), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasAdminPermissionForGroup(Username.valueOf(VIEWER), "noSuchGroup")).isTrue();
+    }
+
+    @Test
+    public void deniedAdminForGroupShouldReportTheReasonConsistentlyWithDeniedAdminForPipeline() {
+        configHelper.setAdminPermissionForGroup(GROUP_NAME, PIPELINE_ADMIN);
+        // existing group
+        assertThat(securityService.deniedAdminForGroup(new Username(PIPELINE_ADMIN), GROUP_NAME)).isEmpty();                       // group admin -> allowed
+        assertThat(securityService.deniedAdminForGroup(Username.valueOf(VIEWER), GROUP_NAME)).contains(SecurityService.Denial.FORBIDDEN);
+        // absent group: 3-way, just like deniedAdminForPipeline
+        assertThat(securityService.deniedAdminForGroup(Username.valueOf(VIEWER), "noSuchGroup")).contains(SecurityService.Denial.FORBIDDEN);  // non-admin -> hide existence
+        assertThat(securityService.deniedAdminForGroup(new Username(ADMIN), "noSuchGroup")).contains(SecurityService.Denial.NOT_FOUND);       // super-admin -> entitled to know
     }
 
     @Test
     public void shouldReturnTrueForSuperAdminIfPipelineExists() {
-        assertThat(securityService.hasAdminPermissionsForPipeline(new Username(ADMIN), cis(PIPELINE_NAME))).isTrue();
+        assertThat(securityService.hasAdminPermissionForPipeline(new Username(ADMIN), PIPELINE_NAME)).isTrue();
     }
 
     @Test
     public void shouldReturnTrueForGroupAdminForPipeline() {
         configHelper.setAdminPermissionForGroup(GROUP_NAME, PIPELINE_ADMIN);
-        assertThat(securityService.hasAdminPermissionsForPipeline(new Username(PIPELINE_ADMIN), cis(PIPELINE_NAME))).isTrue();
+        assertThat(securityService.hasAdminPermissionForPipeline(new Username(PIPELINE_ADMIN), PIPELINE_NAME)).isTrue();
     }
 
     @Test
     public void shouldReturnFalseForNonAdminUserForPipeline() {
-        assertThat(securityService.hasAdminPermissionsForPipeline(new Username(VIEWER), cis(PIPELINE_NAME))).isFalse();
+        assertThat(securityService.hasAdminPermissionForPipeline(new Username(VIEWER), PIPELINE_NAME)).isFalse();
     }
 
     @Test
     public void shouldNotCheckViewPermissionIfSecurityIsTurnedOff() {
         configHelper.turnOffSecurity();
         configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
-        assertThat(securityService.hasViewPermissionForGroup(HACKER, GROUP_NAME)).isTrue();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(HACKER), GROUP_NAME)).isTrue();
     }
 
     @Test
     public void shouldNotCheckOperationPermissionIfSecurityIsTurnedOff() {
         configHelper.turnOffSecurity();
         configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
-        assertThat(securityService.hasOperatePermissionForGroup(cis(HACKER), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(HACKER), GROUP_NAME)).isTrue();
     }
 
     @Test
     public void shouldReturnTrueIfUserHasOperatePermission() {
         configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
-        assertThat(securityService.hasOperatePermissionForGroup(cis(OPERATOR), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(OPERATOR), GROUP_NAME)).isTrue();
     }
 
     @Test
     public void shouldGrantAdminViewPermissionForAllGroups() {
         configHelper.setViewPermissionForGroup(GROUP_NAME, VIEWER);
-        assertThat(securityService.hasViewPermissionForGroup(ADMIN, GROUP_NAME)).isTrue();
+        assertThat(securityService.hasViewPermissionForGroup(new Username(ADMIN), GROUP_NAME)).isTrue();
     }
 
     @Test
     public void shouldGrantAdminOperatePermissionForAllGroups() {
         configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
         configHelper.addAuthorizedUserForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR);
-        assertThat(securityService.hasOperatePermissionForGroup(cis(ADMIN), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForGroup(new Username(ADMIN), GROUP_NAME)).isTrue();
     }
 
     @Test
-    public void isUserAdminOfGroup_shouldBeTrueForASuperAdmin() {
+    public void hasAdminPermissionsForGroup_shouldBeTrueForASuperAdmin() {
         configHelper.addAdmins("root");
-        assertThat(securityService.isUserAdminOfGroup(cis("root"), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(cis("root")), GROUP_NAME)).isTrue();
     }
 
     @Test
-    public void isUserAdminOfGroup_shouldBeTrueForAGroupAdmin() {
+    public void hasAdminPermissionsForGroup_shouldBeTrueForAGroupAdmin() {
         configHelper.setAdminPermissionForGroup(GROUP_NAME, OPERATOR);
-        assertThat(securityService.isUserAdminOfGroup(cis(OPERATOR), GROUP_NAME)).isTrue();
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(cis(OPERATOR)), GROUP_NAME)).isTrue();
     }
 
     @Test
-    public void isUserAdminOfGroup_shouldBeFalseForANonGroupAdmin() {
-        assertThat(securityService.isUserAdminOfGroup(cis("some-unauthorized-user"), GROUP_NAME)).isFalse();
+    public void hasAdminPermissionsForGroup_shouldBeFalseForANonGroupAdmin() {
+        assertThat(securityService.hasAdminPermissionForGroup(new Username(cis("some-unauthorized-user")), GROUP_NAME)).isFalse();
     }
 
     @Test
     public void shouldGrantAdminOperatePermissionForAllStages() {
         configHelper.setOperatePermissionForGroup(GROUP_NAME, OPERATOR);
         configHelper.addAuthorizedUserForStage(PIPELINE_NAME, STAGE_NAME, OPERATOR);
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, ADMIN)).isTrue();
-    }
-
-    @Test
-    public void shouldReturnAllPipelinesThatUserHasViewPermissionsFor() throws Exception {
-        configHelper.saveFullConfig(CONFIG_WITH_2_GROUPS, true);
-        assertThat(securityService.viewablePipelinesFor(new Username(cis("blah"))).size()).isEqualTo(0);
-        assertThat(securityService.viewablePipelinesFor(new Username(cis("admin")))).isEqualTo(List.of(cis("pipeline1"), cis("pipeline2")));
-        assertThat(securityService.viewablePipelinesFor(new Username(cis("pavan")))).isEqualTo(List.of(cis("pipeline3")));
-    }
-
-    @Test
-    public void shouldReturnAllPipelinesWithNoSecurity() throws Exception {
-        configHelper.saveFullConfig(ConfigFileFixture.multipleMaterial("<hg url='http://localhost'/>"), true);
-        assertThat(securityService.viewablePipelinesFor(new Username(cis("admin")))).isEqualTo(List.of(cis("ecl"), cis("ec2"), cis("framework")));
-        assertThat(securityService.viewablePipelinesFor(Username.ANONYMOUS)).isEqualTo(List.of(cis("ecl"), cis("ec2"), cis("framework")));
+        assertThat(securityService.hasOperatePermissionForStage(new Username(ADMIN), PIPELINE_NAME, STAGE_NAME)).isTrue();
     }
 
     @Test
     public void shouldNotHaveOperatePermissionsOnStagesThatDoNotExist() {
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, "doesnt-exist", "raghu")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("raghu"), PIPELINE_NAME, "doesnt-exist")).isFalse();
     }
 
     @Test
     public void shouldNotHaveOperatePermissionsOnPipelinesThatDoNotExist() {
-        assertThat(securityService.hasOperatePermissionForStage("doesnt-exists", "doesnt-exist", "raghu")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("raghu"), "doesnt-exists", "doesnt-exist")).isFalse();
+    }
+
+    @Test
+    public void shouldNotGrantOperatePermissionToAnyoneOnStagesThatDoNotExist() {
+        assertThat(securityService.hasOperatePermissionForStage(new Username(ADMIN), PIPELINE_NAME, "doesnt-exist")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username(ADMIN), "doesnt-exists", "doesnt-exist")).isFalse();
+        configHelper.turnOffSecurity();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("raghu"), "doesnt-exists", "doesnt-exist")).isFalse();
+    }
+
+    @Test
+    public void shouldOnlyRevealStagesMissingFromConfigToSuperAdmins() {
+        assertThat(securityService.deniedOperateForStage(new Username(ADMIN), PIPELINE_NAME, STAGE_NAME)).isEmpty();
+        assertThat(securityService.deniedOperateForStage(new Username(ADMIN), PIPELINE_NAME, "doesnt-exist")).contains(SecurityService.Denial.NOT_FOUND);
+        assertThat(securityService.deniedOperateForStage(new Username(ADMIN), "doesnt-exists", "doesnt-exist")).contains(SecurityService.Denial.NOT_FOUND);
+        assertThat(securityService.deniedOperateForStage(new Username("raghu"), PIPELINE_NAME, STAGE_NAME)).contains(SecurityService.Denial.FORBIDDEN);
+        assertThat(securityService.deniedOperateForStage(new Username("raghu"), PIPELINE_NAME, "doesnt-exist")).contains(SecurityService.Denial.FORBIDDEN);
+        configHelper.turnOffSecurity();
+        assertThat(securityService.deniedOperateForStage(new Username("raghu"), PIPELINE_NAME, STAGE_NAME)).isEmpty();
+        assertThat(securityService.deniedOperateForStage(new Username("raghu"), PIPELINE_NAME, "doesnt-exist")).contains(SecurityService.Denial.NOT_FOUND);
     }
 
     @Test
@@ -309,7 +418,7 @@ public class SecurityServiceIntegrationTest {
         Authorization authorization = new Authorization(new AdminsConfig(new AdminUser(cis(templateAdmin))));
         configHelper.addTemplate("pipeline-name", authorization, "stage-name");
 
-        boolean isAuthorized = securityService.isAuthorizedToEditTemplates(new Username(cis(templateAdmin)));
+        boolean isAuthorized = securityService.hasAdminPermissionForSomeTemplate(new Username(cis(templateAdmin)));
 
         assertThat(isAuthorized).isTrue();
     }
@@ -321,7 +430,7 @@ public class SecurityServiceIntegrationTest {
         CaseInsensitiveString templateName = cis("pipeline-name");
         configHelper.addTemplate("pipeline-name", authorization, "stage-name");
 
-        boolean isAuthorized = securityService.isAuthorizedToEditTemplate(templateName, new Username(cis(templateAdmin)));
+        boolean isAuthorized = securityService.hasAdminPermissionForTemplate(new Username(cis(templateAdmin)), templateName);
 
         assertThat(isAuthorized).isTrue();
     }
@@ -334,7 +443,7 @@ public class SecurityServiceIntegrationTest {
         CaseInsensitiveString templateName = cis("pipeline-name");
         configHelper.addTemplate("pipeline-name", authorization, "stage-name");
 
-        boolean isAuthorized = securityService.isAuthorizedToEditTemplate(templateName, new Username(cis(templateAdminNotForThisTemplate)));
+        boolean isAuthorized = securityService.hasAdminPermissionForTemplate(new Username(cis(templateAdminNotForThisTemplate)), templateName);
 
         assertThat(isAuthorized).isFalse();
     }

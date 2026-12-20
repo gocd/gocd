@@ -66,7 +66,7 @@ public class UpdatePipelineConfigsCommand extends PipelineConfigsCommand {
 
     @Override
     public boolean canContinue(CruiseConfig cruiseConfig) {
-        return isRequestFresh(cruiseConfig) && isUserAdminOfGroup(oldPipelineGroup.getGroup()) && isValidRenameRequest();
+        return isRequestFresh(cruiseConfig) && PipelineConfigCommand.authorizeGroupAdmin(securityService, currentUser, result, oldPipelineGroup.getGroup()) && isValidRenameRequest();
     }
 
     private boolean isValidRenameRequest() {

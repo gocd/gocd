@@ -122,7 +122,7 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         ConfigReposConfig repos = allRepos();
 
         ConfigReposConfig userSpecificRepos = repos.stream()
-                .filter(configRepoConfig -> authHelper.doesUserHasPermissions(currentUsername(), getAction(req), CONFIG_REPO, configRepoConfig.getId()))
+                .filter(configRepoConfig -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, configRepoConfig.getId()))
                 .collect(toCollection(ConfigReposConfig::new));
 
         String etag = entityHashingService.hashForEntity(userSpecificRepos);

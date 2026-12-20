@@ -51,11 +51,6 @@ class InternalDependencyPipelinesControllerV1Test implements SecurityServiceTrai
       @Delegate SecurityServiceTrait s = InternalDependencyPipelinesControllerV1Test.this
       @Delegate ControllerTrait<InternalDependencyPipelinesControllerV1> c = InternalDependencyPipelinesControllerV1Test.this
 
-      @BeforeEach
-      void setUp() {
-        when(goConfigService.hasPipelineNamed(any(CaseInsensitiveString.class))).thenReturn(true)
-      }
-
       @Override
       String getControllerMethodUnderTest() {
         return "index"
@@ -94,7 +89,6 @@ class InternalDependencyPipelinesControllerV1Test implements SecurityServiceTrai
     @BeforeEach
     void setUp() {
       loginAsPipelineViewUser(groupName: "first", pipelineName: "pipeline1")
-      when(goConfigService.hasPipelineNamed(any(CaseInsensitiveString.class))).thenReturn(true)
     }
 
     @Test
@@ -125,6 +119,7 @@ class InternalDependencyPipelinesControllerV1Test implements SecurityServiceTrai
       when(goConfigService.getMergedConfigForEditing()).thenReturn(config)
       when(securityService.hasViewPermissionForPipeline(any(Username.class), anyString())).thenReturn(false)
       when(securityService.hasViewPermissionForPipeline(any(Username.class), eq("downstream"))).thenReturn(true)
+      when(securityService.deniedViewForPipeline(any(Username.class), eq("downstream"))).thenReturn(Optional.empty())
 
       getWithApiHeader(path('downstream', 'stage'))
 

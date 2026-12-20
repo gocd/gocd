@@ -23,8 +23,8 @@ public class GitMaterialInstance extends MaterialInstance {
     protected GitMaterialInstance() {
     }
 
-    public GitMaterialInstance(String url, String userName, String branch, String submoduleFolder, String flyweightName) {
-        super(url, userName, null, null, null, null, branch, submoduleFolder, flyweightName, null, null, null, null);
+    public GitMaterialInstance(String url, String userName, String branch, String flyweightName) {
+        super(url, userName, null, null, null, null, branch, flyweightName, null, null, null, null);
     }
 
     @Override
@@ -33,7 +33,6 @@ public class GitMaterialInstance extends MaterialInstance {
         setName(name, git);
         git.setUserName(username);
         git.setPassword(password);
-        git.setSubmoduleFolder(submoduleFolder);
         git.setId(id);
         return git;
     }

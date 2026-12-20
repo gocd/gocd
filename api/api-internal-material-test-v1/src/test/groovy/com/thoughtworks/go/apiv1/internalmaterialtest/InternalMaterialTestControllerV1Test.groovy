@@ -164,7 +164,6 @@ class InternalMaterialTestControllerV1Test implements SecurityServiceTrait, Cont
               "name"            : null,
               "auto_update"     : true,
               "branch"          : "master",
-              "submodule_folder": null,
               "shallow_clone"   : false
             ]
           ]

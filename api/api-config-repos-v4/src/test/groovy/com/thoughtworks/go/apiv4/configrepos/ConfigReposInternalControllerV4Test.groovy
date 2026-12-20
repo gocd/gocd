@@ -375,7 +375,6 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
             "name"            : null,
             "auto_update"     : true,
             "branch"          : "master",
-            "submodule_folder": null,
             "shallow_clone"   : false
           ]
         ]

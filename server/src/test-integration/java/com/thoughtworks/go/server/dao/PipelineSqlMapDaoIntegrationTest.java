@@ -682,23 +682,6 @@ public class PipelineSqlMapDaoIntegrationTest {
     }
 
     @Test
-    public void shouldSupportSubmoduleFolderInGitMaterials() {
-        Materials materials = MaterialsMother.gitMaterials("gitUrl", "submoduleFolder", null);
-        PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(materials.convertToConfigs());
-
-        Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(modifyOneFile(pipelineConfig),
-                Username.ANONYMOUS), new DefaultSchedulingContext(APPROVER_AUTOMATICALLY_TRIGGERED), md5, new TimeProvider());
-        assertNotInserted(pipeline.getId());
-        save(pipeline);
-        Pipeline pipelineFromDB = pipelineDao.loadPipeline(pipeline.getId());
-
-        Materials materialsFromDB = pipelineFromDB.getMaterials();
-        GitMaterial gitMaterial = (GitMaterial) materialsFromDB.getFirst();
-        assertThat(gitMaterial.getSubmoduleFolder()).isEqualTo("submoduleFolder");
-    }
-
-    @Test
     public void shouldHaveServerAndPortAndViewAndUseTicketsInP4Materials() {
         String p4view = "//depot/... //localhost/...";
         Materials p4Materials = MaterialsMother.p4Materials(p4view);

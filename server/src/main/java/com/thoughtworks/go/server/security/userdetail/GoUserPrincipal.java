@@ -29,6 +29,10 @@ public class GoUserPrincipal {
     private final String displayName;
     private final Username username;
 
+    public static GoUserPrincipal forAgent(String uuid) {
+        return new GoUserPrincipal("_go_agent_" + uuid, "", GoAuthority.ROLE_AGENT.asAuthority());
+    }
+
     public GoUserPrincipal(String username, String displayName, GrantedAuthority... authorities) {
         this(username, displayName, SetUtils.hashSet(authorities));
     }

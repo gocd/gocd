@@ -172,6 +172,12 @@ public class UrlRewriterIntegrationTest {
         "/go/remoting/api/agent/get_work",
         "/go/spark/remoting/api/agent/get_work", METHOD.POST);
 
+    private static final ResponseAssertion NO_REWRITE_WITH_DIFFERENT_CASE = of(
+        "/go/Home",
+        "/go/Home");
+    private static final ResponseAssertion NO_REWRITE_WITH_DIFFERENT_CASE_SPARK_API = of(
+        "/go/API/admin/pipeline_groups",
+        "/go/API/admin/pipeline_groups", METHOD.POST);
     // Identifiers are forwarded with their original encoding
     private static final ResponseAssertion SPARK_USER_WITH_SPECIAL_CHARACTERS = of(
         "/go/api/users/a%2Bb%40example.com",
@@ -231,6 +237,8 @@ public class UrlRewriterIntegrationTest {
             SPARK_ACCESS_TOKEN_REVOKE_API,
             SPARK_PACKAGE_USAGES_API,
             SPARK_AGENT_REMOTING_API,
+            NO_REWRITE_WITH_DIFFERENT_CASE,
+            NO_REWRITE_WITH_DIFFERENT_CASE_SPARK_API,
             SPARK_USER_WITH_SPECIAL_CHARACTERS,
             SPARK_USER_WITH_ENCODED_SPACE_AND_QUERY_CHARACTERS,
             LANDING_PAGE_SLASH,

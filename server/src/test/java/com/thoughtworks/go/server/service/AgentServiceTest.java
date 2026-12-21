@@ -1347,16 +1347,6 @@ class AgentServiceTest {
     }
 
     @Test
-    void shouldCreateAgentUsernameUsingSpecifiedInput() {
-        String uuid = "uuid1";
-        String ip = "127.0.0.1";
-        String hostNameForDisplay = "localhost";
-
-        Username username = agentService.createAgentUsername(uuid, ip, hostNameForDisplay);
-        assertThat(username.getDisplayName()).isEqualTo("agent_uuid1_127.0.0.1_localhost");
-    }
-
-    @Test
     void notifyJobCancelledEventShouldCallUpdateAgentAboutCancelledBuildOnItsAgentInstances() {
         String uuid = "uuid";
         doNothing().when(agentInstances).updateAgentAboutCancelledBuild(uuid, true);

@@ -29,7 +29,6 @@ import com.thoughtworks.go.listener.DatabaseEntityChangeListener;
 import com.thoughtworks.go.remote.AgentIdentifier;
 import com.thoughtworks.go.server.domain.AgentInstances;
 import com.thoughtworks.go.server.domain.ElasticAgentMetadata;
-import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.messaging.notifications.AgentStatusChangeNotifier;
 import com.thoughtworks.go.server.persistence.AgentDao;
 import com.thoughtworks.go.server.util.UuidGenerator;
@@ -227,10 +226,6 @@ public class AgentService implements DatabaseEntityChangeListener<Agent> {
         }
 
         agentInstances.updateAgentRuntimeInfo(agentRuntimeInfo);
-    }
-
-    public Username createAgentUsername(String uuId, String ipAddress, String hostNameForDisplay) {
-        return new Username(format("agent_%s_%s_%s", uuId, ipAddress, hostNameForDisplay));
     }
 
     public boolean requestRegistration(AgentRuntimeInfo agentRuntimeInfo) {

@@ -116,6 +116,7 @@ tasks.register('mainJar', Jar) {
     include "**/DefaultSecurityHeaders.class"
     include "**/util/validators/*.class"
     include "**/SystemUtil.class"
+    include "**/SupplierUtils*.class"
 
     into('/')
   }

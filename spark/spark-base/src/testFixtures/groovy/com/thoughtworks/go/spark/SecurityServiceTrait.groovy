@@ -43,7 +43,7 @@ trait SecurityServiceTrait {
   }
 
   void disableSecurity() {
-    SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_AUTHORITIES))
+    SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_USER_GRANTED_AUTHORITIES))
     when(securityService.isSecurityEnabled()).thenReturn(false)
     when(securityService.hasAdminPermission(any() as Username)).thenReturn(true)
   }
@@ -52,7 +52,7 @@ trait SecurityServiceTrait {
     if (securityService.isSecurityEnabled()) {
       SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ROLE_ANONYMOUS.asAuthority()))
     } else {
-      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_AUTHORITIES))
+      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_USER_GRANTED_AUTHORITIES))
     }
     when(securityService.hasAdminPermission(Username.ANONYMOUS)).thenReturn(false)
     if (securityService.isSecurityEnabled()) {

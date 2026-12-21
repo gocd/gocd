@@ -32,6 +32,7 @@ public class GoPlainSocketConnector implements GoSocketConnector {
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setOutputBufferSize(systemEnvironment.get(SystemEnvironment.RESPONSE_BUFFER_SIZE));
         httpConfig.setSendServerVersion(false);
+        httpConfig.addCustomizer(new DenylistedHeadersCustomizer());
         httpConfig.addCustomizer(new ForwardedRequestCustomizer());
 
         ServerConnector httpConnector = new ServerConnector(server.getServer(), new HttpConnectionFactory(httpConfig));

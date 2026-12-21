@@ -56,14 +56,10 @@ public class BuildCauseController extends ApiController implements SparkSpringCo
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(Routes.BuildCause.PATH), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
             before("/*", mimeType, apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
 
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             get("", mimeType, this::index);
         });

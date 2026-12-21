@@ -62,10 +62,6 @@ public class MaterialModificationsControllerV2 extends ApiController implements 
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", this.mimeType, this.apiAuthorizationHelper::checkUserAnd403);
             before("/*", this.mimeType, this.apiAuthorizationHelper::checkUserAnd403);
             get("", mimeType, this::modifications);

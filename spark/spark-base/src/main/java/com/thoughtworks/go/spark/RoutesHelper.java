@@ -65,8 +65,16 @@ public class RoutesHelper {
 
         controllers.forEach(this::addDeprecationHeaders);
 
-        controllers.forEach(sparkSpringController -> sparkSpringController.setupRoutes(RoutesHelper::exception));
-        sparkControllers.forEach(sparkController -> sparkController.setupRoutes(RoutesHelper::exception));
+        controllers.forEach(sparkSpringController -> {
+            if (sparkSpringController instanceof SparkController sparkController) {
+                sparkController.setupCommonFilters();
+            }
+            sparkSpringController.setupRoutes(RoutesHelper::exception);
+        });
+        sparkControllers.forEach(sparkController -> {
+            sparkController.setupCommonFilters();
+            sparkController.setupRoutes(RoutesHelper::exception);
+        });
 
         exception(HttpException.class, this::httpException);
 

@@ -59,8 +59,6 @@ public class JobInstanceControllerV1 extends ApiController implements SparkSprin
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.Job.JOB_HISTORY, mimeType, this.apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
             before(Routes.Job.JOB_INSTANCE, mimeType, this.apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);

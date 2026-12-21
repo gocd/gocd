@@ -83,8 +83,6 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
 
             before("", mimeType, (request, response) -> {
                 String resourceToOperateOn = "*";
@@ -100,8 +98,6 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
                 authHelper.checkUserHasPermissions(currentUsername(), getAction(request), CONFIG_REPO, resourceToOperateOn);
             });
 
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.ConfigRepos.REPO_PATH, mimeType, this::authorize);
             before(Routes.ConfigRepos.STATUS_PATH, mimeType, this::authorize);

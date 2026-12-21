@@ -58,7 +58,6 @@ public class UserSearchControllerV1 extends ApiController implements SparkSpring
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
 
             before("", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             get("", this.mimeType, this::show);

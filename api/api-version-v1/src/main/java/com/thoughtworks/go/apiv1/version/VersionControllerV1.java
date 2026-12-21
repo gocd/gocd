@@ -46,7 +46,6 @@ public class VersionControllerV1 extends ApiController implements SparkSpringCon
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             get("", mimeType, this::show);
         });
     }

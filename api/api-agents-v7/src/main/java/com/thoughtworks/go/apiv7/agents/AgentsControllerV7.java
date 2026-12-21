@@ -101,12 +101,9 @@ public class AgentsControllerV7 extends ApiController implements SparkSpringCont
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
             before("", mimeType, this::checkSecurityOr403);
             before("/*", mimeType, this::checkSecurityOr403);
 
-            before(Routes.AgentsAPI.KILL_RUNNING_TASKS, mimeType, this::verifyContentType);
             before(Routes.AgentsAPI.KILL_RUNNING_TASKS, mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
 
             get("", mimeType, this::index);

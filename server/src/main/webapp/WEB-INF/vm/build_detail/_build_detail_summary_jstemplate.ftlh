@@ -19,9 +19,9 @@
   {if build.agent_uuid != null }
     <span>
       {if ${isAgentAlive?c} }
-            <a id="agent_name" href="${req.getContextPath()}/agents/${r'${% build.agent_uuid %}'}">${r'${% _.escape(build.agent) %}'} (${r'${% build.agent_ip %}'})</a>
+            <a id="agent_name" href="${req.getContextPath()}/agents/${r'${% build.agent_uuid %}'}">${r'${% _.escape(build.agent) %}'} (${r'${% _.escape(build.agent_ip) %}'})</a>
       {else}
-        <#noparse><span id="agent_name">${% _.escape(build.agent) %} (${% build.agent_ip %})</span></#noparse>
+        <#noparse><span id="agent_name">${% _.escape(build.agent) %} (${% _.escape(build.agent_ip) %})</span></#noparse>
       {/if}
     </span>
   {else}

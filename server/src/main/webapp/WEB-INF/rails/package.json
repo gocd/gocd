@@ -64,7 +64,7 @@
     "@types/awesomplete": "^1.1.16",
     "@types/fs-extra": "^11.0.4",
     "@types/jasmine": "^7.0.0",
-    "@types/jasmine-ajax": "^3.3.5",
+    "@types/jasmine-ajax": "^3.3.6",
     "@types/jquery": "^3.5.34",
     "@types/license-checker": "^25.0.6",
     "@types/lodash": "^4.17.28",

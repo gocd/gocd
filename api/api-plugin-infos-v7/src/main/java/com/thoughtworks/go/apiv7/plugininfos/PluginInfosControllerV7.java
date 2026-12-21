@@ -71,8 +71,6 @@ public class PluginInfosControllerV7 extends ApiController implements SparkSprin
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", this.mimeType, this.apiAuthorizationHelper::checkUserAnd403);
             before(Routes.PluginInfoAPI.ID, this.mimeType, this.apiAuthorizationHelper::checkUserAnd403);

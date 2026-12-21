@@ -68,10 +68,6 @@ public class PipelineGroupsControllerV1 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", mimeType, onlyOn(apiAuthorizationHelper::checkAdminUserAnd403, HttpMethod.post));
             before("", mimeType, onlyOn(apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403, HttpMethod.get, HttpMethod.head));
             before(Routes.PipelineGroupsAdmin.NAME_PATH, mimeType, apiAuthorizationHelper::checkPipelineGroupAdminViaNameParamsAnd403);

@@ -57,8 +57,6 @@ public class ElasticProfileOperationControllerV1 extends ApiController implement
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before(Routes.ElasticProfileAPI.ID + Routes.ElasticProfileAPI.USAGES, mimeType, (request, response) -> {
                 ElasticProfile profile = elasticProfileService.findProfile(request.params(PROFILE_ID_PARAM));

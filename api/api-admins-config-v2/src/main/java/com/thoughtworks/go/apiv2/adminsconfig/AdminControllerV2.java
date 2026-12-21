@@ -64,10 +64,6 @@ public class AdminControllerV2 extends ApiController implements SparkSpringContr
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
 

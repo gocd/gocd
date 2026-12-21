@@ -50,8 +50,6 @@ public class CurrentUserAccessTokenControllerV1 extends AbstractUserAccessTokenC
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, this.apiAuthorizationHelper::ensureSecurityEnabled);
             before("/*", mimeType, this.apiAuthorizationHelper::ensureSecurityEnabled);

@@ -80,9 +80,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             before("", mimeType, authHelper::checkUserAnd403);
-            before("", mimeType, this::verifyContentType);
 
             before(Routes.ConfigRepos.CHECK_CONNECTION_PATH, mimeType, this::authorize);
 

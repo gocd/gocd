@@ -73,7 +73,6 @@ public class FeedsApiControllerV1 extends ApiController implements SparkSpringCo
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("/*", mimeType, super::setContentType);
             before("/*", mimeType, this.apiAuthorizationHelper::checkUserAnd403);
 
             get(Routes.FeedsAPI.PIPELINES_XML, this.mimeType, this::pipelinesXML);

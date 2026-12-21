@@ -20,7 +20,6 @@ import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
 import com.thoughtworks.go.server.controller.actions.TextAction;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
-import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.GoAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
@@ -31,6 +30,7 @@ import com.thoughtworks.go.server.service.RestfulService;
 import com.thoughtworks.go.server.web.ArtifactFolderViewFactory;
 import com.thoughtworks.go.server.web.ResponseCodeView;
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -204,6 +204,11 @@ public class ArtifactsControllerTest {
             when(consoleService.appendToConsoleLogIoSafe(any(File.class), any())).thenReturn(true);
         }
 
+        @AfterEach
+        void tearDown() {
+            SessionUtils.unsetCurrentUser();
+        }
+
         @Test
         void shouldAllowWritesFromAgentAllocatedTheJob() throws Exception {
             allocateJobTo("agent-uuid", jobIdentifier);
@@ -236,7 +241,15 @@ public class ArtifactsControllerTest {
 
         @Test
         void shouldNotRequireJobAllocationForUserWrites() throws Exception {
-            SessionUtils.setAuthenticationTokenWithoutRecreatingSession(new AuthenticationToken<>(new GoUserPrincipal("user", "user", GoAuthority.ROLE_USER.asAuthority()), null, null, 0, null), request);
+            SessionUtils.setCurrentUser(new GoUserPrincipal("user", "user", GoAuthority.ROLE_USER.asAuthority()));
+
+            assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
+            verifyNoInteractions(jobInstanceDao);
+        }
+
+        @Test
+        void shouldNotTreatUsersNamedLikeAgentsAsAgents() throws Exception {
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_agent-uuid", "", GoAuthority.ROLE_USER.asAuthority()));
 
             assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
             verifyNoInteractions(jobInstanceDao);
@@ -274,8 +287,7 @@ public class ArtifactsControllerTest {
         }
 
         private static void authenticateAsAgent(String agentUuid, MockHttpServletRequest request) {
-            GoUserPrincipal agent = new GoUserPrincipal("_go_agent_" + agentUuid, "", GoAuthority.ROLE_AGENT.asAuthority());
-            SessionUtils.setAuthenticationTokenWithoutRecreatingSession(new AuthenticationToken<>(agent, null, null, 0, null), request);
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_" + agentUuid, "", GoAuthority.ROLE_AGENT.asAuthority()));
             request.addHeader(REQUEST_UUID, agentUuid);
         }
     }

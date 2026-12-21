@@ -16,7 +16,7 @@
 package com.thoughtworks.go.server.web;
 
 import com.thoughtworks.go.ClearSingleton;
-import com.thoughtworks.go.config.CaseInsensitiveString;
+import com.thoughtworks.go.server.security.GoAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,9 +25,11 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static com.thoughtworks.go.server.domain.Username.ANONYMOUS;
+import static com.thoughtworks.go.server.newsecurity.SessionUtilsHelper.loginAs;
 import static com.thoughtworks.go.server.newsecurity.SessionUtilsHelper.loginAsAnonymous;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public class SpringRoutePipelineAuthorizationInterceptorTest {
@@ -87,6 +89,24 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
         request.setMethod("put");
         assumeUserHasOperatePermissionForPipeline();
         assertThat(permissionInterceptor.preHandle(request, response, null)).isTrue();
+    }
+
+    @Test
+    public void shouldNotCheckPermissionsForAgents() throws Exception {
+        loginAs(request, "_go_agent_uuid", GoAuthority.ROLE_AGENT.asAuthority());
+        request.setParameter("pipelineName", "cruise");
+        request.setMethod("post");
+        assertThat(permissionInterceptor.preHandle(request, response, null)).isTrue();
+        verifyNoInteractions(securityService);
+    }
+
+    @Test
+    public void shouldCheckPermissionsForUsersNamedLikeAgents() throws Exception {
+        loginAs(request, "_go_agent_uuid", GoAuthority.ROLE_USER.asAuthority());
+        request.setParameter("pipelineName", "cruise");
+        request.setMethod("get");
+        assertThat(permissionInterceptor.preHandle(request, response, null)).isFalse();
+        assertThat(response.getStatus()).isEqualTo(403);
     }
 
     private void assumeUserHasViewPermission() {

@@ -517,6 +517,25 @@ describe StagesController do
       expect(assigns(:start_end_dates)).to eq ["22 Feb 2008", "22 Feb 2008"]
     end
 
+    describe "rendering" do
+      render_views
+
+      it "should escape graph data for use in a script" do
+        scheduledTime = ZonedDateTime.of(2008, 2, 22, 10, 21, 23, 0, ZoneOffset.ofHoursMinutes(5, 30))
+        stage1 = StageMother.createPassedStageWithFakeDuration("pipeline-name", 1, "stage", 1, "dev", scheduledTime.to_instant, scheduledTime.plus_seconds(10).to_instant)
+        stage1.setPipelineId(100)
+        stage2 = StageMother.createPassedStageWithFakeDuration("pipeline-name", 2, "stage", 1, "dev", scheduledTime.to_instant, scheduledTime.plus_seconds(20).to_instant)
+        stage2.setPipelineId(101)
+        stage2.setIdentifier(StageIdentifier.new("pipeline-name", 2, "</script><script>alert(1)</script>", "stage", "1"))
+
+        setup_stubs(StageSummaryModel.new(stage1, nil, JobDurationStrategy::ALWAYS_ZERO, nil), StageSummaryModel.new(stage2, nil, JobDurationStrategy::ALWAYS_ZERO, nil))
+        get :stats_iframe, params:{:pipeline_name => "pipeline-name", :pipeline_counter => "1", :stage_name => "stage", :stage_counter => "1", :page_number => "2"}
+
+        expect(response.body).not_to include("</script><script>alert(1)")
+        expect(response.body).to include('"pipeline_label": "\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"')
+      end
+    end
+
     def setup_stubs(*stage_summary_models)
       models = StageSummaryModels.new
       models.addAll(stage_summary_models)

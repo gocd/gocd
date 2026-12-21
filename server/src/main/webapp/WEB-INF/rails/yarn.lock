@@ -2096,10 +2096,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/jasmine-ajax@npm:^3.3.5":
-  version: 3.3.5
-  resolution: "@types/jasmine-ajax@npm:3.3.5"
-  checksum: 10c0/fabd22dbd684514ee380099d0df4e0bed194e85b02e7dc28066fcac7d99429f0ffca27c98b0b74aa261faf5bd00433b3b411b97dadd808377cba32472770510f
+"@types/jasmine-ajax@npm:^3.3.6":
+  version: 3.3.6
+  resolution: "@types/jasmine-ajax@npm:3.3.6"
+  checksum: 10c0/1ee42ba967e86fd694c25dff26ec0adea878f5c85dbee815a010ee8a62d1c8388024a2e821b6609878e361870137f81b987e19a5a1695fcb0a39ba7f5d2266c3
   languageName: node
   linkType: hard
 
@@ -4789,7 +4789,7 @@ __metadata:
     "@types/awesomplete": "npm:^1.1.16"
     "@types/fs-extra": "npm:^11.0.4"
     "@types/jasmine": "npm:^7.0.0"
-    "@types/jasmine-ajax": "npm:^3.3.5"
+    "@types/jasmine-ajax": "npm:^3.3.6"
     "@types/jquery": "npm:^3.5.34"
     "@types/license-checker": "npm:^25.0.6"
     "@types/lodash": "npm:^4.17.28"

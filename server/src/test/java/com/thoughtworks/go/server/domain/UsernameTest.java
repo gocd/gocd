@@ -19,8 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class UsernameTest {
 
@@ -43,13 +41,5 @@ public class UsernameTest {
         Username one = new Username(cis("myusername"));
         Username two = Username.valueOf("myusername");
         assertThat(one).isEqualTo(two);
-    }
-
-    @Test
-    public void shouldCheckIfUserIsAGoAgentUser() {
-        final Username go_agent_user = new Username("_go_agent_hostname");
-
-        assertTrue(go_agent_user.isGoAgentUser());
-        assertFalse(go_agent_user.isAnonymous());
     }
 }

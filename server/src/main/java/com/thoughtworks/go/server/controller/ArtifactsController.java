@@ -23,7 +23,6 @@ import com.thoughtworks.go.domain.exception.IllegalArtifactLocationException;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
-import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.ConfirmationConstraint;
 import com.thoughtworks.go.server.service.ArtifactsService;
@@ -58,9 +57,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import static com.thoughtworks.go.util.ArtifactUtil.*;
-import static java.net.HttpURLConnection.HTTP_BAD_REQUEST;
-import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
-import static java.net.HttpURLConnection.HTTP_NOT_FOUND;
+import static java.net.HttpURLConnection.*;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
 @Controller
@@ -150,7 +147,7 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
-        if (isAgentWritingToJobNotAllocatedToIt(request, jobIdentifier)) {
+        if (SessionUtils.getCurrentUser().isAgent() && !uuidMatches(request, jobIdentifier)) {
             return jobNotAllocatedToAgent(jobIdentifier);
         }
 
@@ -232,7 +229,7 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
-        if (isAgentWritingToJobNotAllocatedToIt(request, jobIdentifier)) {
+        if (SessionUtils.getCurrentUser().isAgent() && !uuidMatches(request, jobIdentifier)) {
             return jobNotAllocatedToAgent(jobIdentifier);
         }
 
@@ -269,21 +266,13 @@ public class ArtifactsController {
         }
     }
 
-    /**
-     * Agents may only write artifacts and console output for the job the server allocated to them. User writes are
-     * instead authorized by {@link SpringRoutePipelineAuthorizationInterceptor}. The job id supplied by agents is not
-     * otherwise validated against the requested job, from which the artifact location is resolved.
-     */
-    private boolean isAgentWritingToJobNotAllocatedToIt(HttpServletRequest request, JobIdentifier jobIdentifier) {
-        AuthenticationToken<?> authenticationToken = SessionUtils.getAuthenticationToken(request);
-        if (authenticationToken == null || !authenticationToken.getUser().asUsernameObject().isGoAgentUser()) {
-            return false;
-        }
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    private boolean uuidMatches(HttpServletRequest request, JobIdentifier jobIdentifier) {
         try {
             JobInstance job = jobInstanceDao.buildByIdWithTransitions(jobIdentifier.getBuildId());
-            return !Objects.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) || !isSameJob(job.getIdentifier(), jobIdentifier);
+            return Objects.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) && isSameJob(job.getIdentifier(), jobIdentifier);
         } catch (DataRetrievalFailureException e) {
-            return true;
+            return false;
         }
     }
 

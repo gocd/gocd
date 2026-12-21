@@ -16,6 +16,7 @@
 package com.thoughtworks.go.server.security.userdetail;
 
 import com.thoughtworks.go.server.domain.Username;
+import com.thoughtworks.go.server.security.GoAuthority;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -52,6 +53,14 @@ public class GoUserPrincipal {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public boolean isAnonymous() {
+        return username.isAnonymous();
+    }
+
+    public boolean isAgent() {
+        return authorities.contains(GoAuthority.ROLE_AGENT.asAuthority());
     }
 
     @Override

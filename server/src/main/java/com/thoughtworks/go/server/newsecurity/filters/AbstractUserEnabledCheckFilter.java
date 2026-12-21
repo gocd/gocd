@@ -15,10 +15,8 @@
  */
 package com.thoughtworks.go.server.newsecurity.filters;
 
-import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
-import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.SecurityService;
@@ -84,14 +82,11 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
         Long userId = SessionUtils.getUserId(request);
         if (userId == null) {
             final GoUserPrincipal currentUser = SessionUtils.getCurrentUser();
-
-            Username userName = new Username(currentUser.getUsername());
-
-            if (userName.isAnonymous() || userName.isGoAgentUser()) {
+            if (currentUser.isAnonymous() || currentUser.isAgent()) {
                 return new NullUser();
             }
 
-            return userService.findUserByName(CaseInsensitiveString.str(userName.getUsername()));
+            return userService.findUserByName(currentUser.getUsername());
         } else {
             return userService.load(userId);
         }

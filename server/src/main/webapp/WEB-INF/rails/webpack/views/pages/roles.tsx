@@ -133,12 +133,12 @@ export class RolesPage extends Page<null, State> {
                       this.pageState           = PageState.OK;
                       const allAuthPluginInfos = successResponse.body;
                       vnode.state.pluginInfos  = allAuthPluginInfos.getPluginInfosWithAuthorizeCapabilities();
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
 
                     results[1].do((successResponse: SuccessResponse<AuthConfigs>) => {
                       this.pageState          = PageState.OK;
                       vnode.state.authConfigs = (successResponse.body);
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
 
                     results[2].do((successResponse: SuccessResponse<RolesWithSuggestions>) => {
                       this.pageState    = PageState.OK;
@@ -146,7 +146,7 @@ export class RolesPage extends Page<null, State> {
                       successResponse.body.autoCompletion.forEach((suggestion) => {
                         vnode.state.resourceAutocompleteHelper().set(suggestion.key, ["*"].concat(suggestion.value));
                       });
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
                   });
   }
 

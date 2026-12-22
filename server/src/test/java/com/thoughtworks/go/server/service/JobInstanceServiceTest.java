@@ -53,6 +53,8 @@ import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DataRetrievalFailureException;
+
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.helper.JobInstanceMother.completed;
 import static com.thoughtworks.go.helper.JobInstanceMother.scheduled;
@@ -521,6 +523,54 @@ public class JobInstanceServiceTest {
             assertThatCode(() -> jobService.getOldestAndLatestJobInstanceId(username, pipelineName, stageName, jobConfigName))
                     .isInstanceOf(NotAuthorizedException.class)
                     .hasMessage("User 'user' does not have permission to view pipeline with name 'pipeline'");
+        }
+    }
+
+    @Nested
+    class IsJobAllocatedToAgent {
+        private JobInstanceService jobService;
+        private JobInstance allocated;
+
+        @BeforeEach
+        void setUp() {
+            jobService = new JobInstanceService(jobInstanceDao, null, transactionTemplate, transactionSynchronizationManager, null, null, goConfigService, null, serverHealthService);
+            allocated = JobInstanceMother.assignAgent(JobInstanceMother.building("dev"), "agent-uuid");
+            allocated.setId(42L);
+            allocated.getIdentifier().setBuildId(42L);
+            when(jobInstanceDao.buildByIdWithTransitions(allocated.getId())).thenReturn(allocated);
+        }
+
+        @AfterEach
+        void verifyLookup() {
+            verify(jobInstanceDao, atLeastOnce()).buildByIdWithTransitions(allocated.getId());
+        }
+
+        @Test
+        void shouldBeAllocatedWhenAgentAndIdentifierMatch() {
+            assertThat(jobService.isJobAllocatedToAgent(new JobIdentifier(allocated.getIdentifier().getStageIdentifier(), "dev", allocated.getId()), "agent-uuid")).isTrue();
+        }
+
+        @Test
+        void shouldNotBeAllocatedToAnotherAgent() {
+            assertThat(jobService.isJobAllocatedToAgent(allocated.getIdentifier(), "other-agent-uuid")).isFalse();
+            assertThat(jobService.isJobAllocatedToAgent(allocated.getIdentifier(), null)).isFalse();
+        }
+
+        @Test
+        void shouldNotBeAllocatedWhenIdentifierIsForAnotherJob() {
+            StageIdentifier stage = allocated.getIdentifier().getStageIdentifier();
+            PipelineIdentifier pipeline = stage.pipelineIdentifier();
+
+            assertThat(jobService.isJobAllocatedToAgent(new JobIdentifier(stage, "other-job", allocated.getId()), "agent-uuid")).isFalse();
+            assertThat(jobService.isJobAllocatedToAgent(new JobIdentifier(new StageIdentifier(pipeline, "other-stage", stage.getStageCounter()), "dev", allocated.getId()), "agent-uuid")).isFalse();
+            assertThat(jobService.isJobAllocatedToAgent(new JobIdentifier(new StageIdentifier(pipeline, stage.getStageName(), "999"), "dev", allocated.getId()), "agent-uuid")).isFalse();
+            assertThat(jobService.isJobAllocatedToAgent(new JobIdentifier(new StageIdentifier("other-pipeline", pipeline.getCounter(), pipeline.getLabel(), stage.getStageName(), stage.getStageCounter()), "dev", allocated.getId()), "agent-uuid")).isFalse();
+        }
+
+        @Test
+        void shouldNotBeAllocatedWhenJobDoesNotExist() {
+            when(jobInstanceDao.buildByIdWithTransitions(allocated.getId())).thenThrow(new DataRetrievalFailureException("not found"));
+            assertThat(jobService.isJobAllocatedToAgent(allocated.getIdentifier(), "agent-uuid")).isFalse();
         }
     }
 }

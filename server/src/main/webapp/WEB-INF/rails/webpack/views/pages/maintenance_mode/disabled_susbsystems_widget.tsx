@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
+import {MaintenanceModeInfo, RunningSystem} from "models/maintenance_mode/types";
 import * as Icons from "views/components/icons";
 import styles from "./index.scss";
-
-import {MithrilViewComponent} from "jsx/mithril-component";
-import {MaintenanceModeInfo, RunningSystem} from "models/maintenance_mode/types";
 
 interface Attrs {
   maintenanceModeInfo: MaintenanceModeInfo;

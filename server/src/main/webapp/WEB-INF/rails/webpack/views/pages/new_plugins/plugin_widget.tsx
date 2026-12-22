@@ -15,12 +15,12 @@
  */
 import {docsUrl} from "gen/gocd_version";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
-import {ElasticAgentExtension} from "models/shared/plugin_infos_new/extensions";
 import {ExtensionTypeString} from "models/shared/plugin_infos_new/extension_type";
+import {ElasticAgentExtension} from "models/shared/plugin_infos_new/extensions";
 import {PluginInfo} from "models/shared/plugin_infos_new/plugin_info";
-import s from "underscore.string";
 import * as Buttons from "views/components/buttons";
 import {ButtonIcon} from "views/components/buttons";
 import {CollapsiblePanel} from "views/components/collapsible_panel";
@@ -89,7 +89,8 @@ export class PluginWidget extends MithrilViewComponent<Attrs> {
 
     if (this.deprecatedPluginInfo(pluginInfo)) {
       const content            = <p>Version {pluginInfo.about.version} of plugin is deprecated as it does not support <a
-        onclick={(e: MouseEvent) => this.goToClusterProfileDocs(e)} href={"#"}>ClusterProfiles</a>. This version of plugin will stop
+        href={docsUrl("configuration/elastic_agents.html")} target="_blank" rel="noopener noreferrer"
+        onclick={(e: MouseEvent) => e.stopPropagation()}>ClusterProfiles</a>. This version of plugin will stop
         working in upcoming release of GoCD, update to latest version of the plugin.</p>;
       deprecationWarningButton = <PluginDeprecationWarning content={content}/>;
     }
@@ -139,11 +140,6 @@ export class PluginWidget extends MithrilViewComponent<Attrs> {
   private deprecatedPluginInfo(pluginInfo: PluginInfo) {
     const elasticAgentExtension = pluginInfo.extensionOfType(ExtensionTypeString.ELASTIC_AGENTS) as ElasticAgentExtension;
     return elasticAgentExtension && !elasticAgentExtension.supportsClusterProfiles;
-  }
-
-  private goToClusterProfileDocs(event: Event): void {
-    event.stopPropagation();
-    window.open(docsUrl("configuration/elastic_agents.html"), "_blank");
   }
 
   private hasWarnings(pluginInfo: PluginInfo): boolean {

@@ -33,7 +33,20 @@ const StageOverviewState = {
     stageOverviewPipelineCounter = pCounter;
     stageOverviewStageName = stage;
     stageOverviewStageCounter = sCounter;
-    StageOverviewState.modelId(uuid());
+    const id = uuid();
+    StageOverviewState.modelId(id);
+    return id;
+  },
+
+  // Models are loaded asynchronously, so by the time one arrives the user may have opened a different stage overview,
+  // or closed it. Only accept the model if it is for the overview that is still open; otherwise discard it, so we don't
+  // render one stage's jobs under another and leave its poller running.
+  setModelIfCurrent: (id, model) => {
+    if (id !== undefined && StageOverviewState.modelId() === id) {
+      StageOverviewState.model(model);
+    } else {
+      model.stopRepeater();
+    }
   },
 
   hide: () => {

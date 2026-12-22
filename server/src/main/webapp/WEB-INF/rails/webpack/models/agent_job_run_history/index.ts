@@ -21,6 +21,7 @@ import {JobStateTransitionJSON} from "../shared/job_state_transition";
 
 export interface AgentJobRunHistoryAPIJSON {
   uuid: string;
+  hostname: string;
   jobs: JobRunHistoryJSON[];
   pagination: PaginationJSON;
 }

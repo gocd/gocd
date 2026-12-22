@@ -85,6 +85,8 @@ def configureMacZip(Zip zipTask, InstallerType installerType, Zip genericZipTask
 
     // puts the content of the tar under `go-{agent,server}-XXX/jre`
     from(tarTree(downloadMacJreArm64.outputs.files.singleFile)) {
+      // GoCD runs with compact object headers & compressed oops (heaps < 32GB) so only needs classes_coh.jsa CDS archive
+      exclude '**/server/classes.jsa', '**/server/classes_nocoops*.jsa'
       eachFile { FileCopyDetails fcd ->
         List<String> segments = fcd.relativePath.segments
         segments.set(1, "jre")
@@ -110,6 +112,7 @@ def serverMacArm64Zip = tasks.register('serverMacArm64Zip', Zip) { Zip thisTask 
   def packageTaskName = "${installerType.name}MacArm64Zip"
   tasks.register("${packageTaskName}Metadata", InstallerMetadataTask) {
     architecture = Architecture.aarch64
+    packagedJavaVersion = (rootProject.goVersions as GoVersions).packagedJavaVersion
     packageTask = project.tasks.named(packageTaskName)
     type = installerType
   }

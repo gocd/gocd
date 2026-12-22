@@ -815,19 +815,16 @@ public class AgentServiceIntegrationTest {
             "classpath:/testPropertyConfigurer.xml", "classpath:/spring-all-servlet.xml"})
     class RegistrationAndApproval {
         @Test
-        void shouldRegisterLocalAgentWithNonLoopbackIpAddress() throws Exception {
+        void shouldNotApproveLocalAgentWhenRequestingRegistration() throws Exception {
             String nonLoopbackIp = SystemUtil.getFirstLocalNonLoopbackIpAddress();
             InetAddress nonLoopbackIpAddress = InetAddress.getByName(nonLoopbackIp);
-            assertThat(SystemUtil.isLocalIpAddress(nonLoopbackIp)).isTrue();
+            assertThat(SystemUtil.isLocalhost(nonLoopbackIp)).isTrue();
 
             Agent agent = new Agent("uuid", nonLoopbackIpAddress.getHostName(), nonLoopbackIp);
             AgentRuntimeInfo agentRuntimeInfo = fromServer(agent, false, "/var/lib", 0L, "linux");
-            agentService.requestRegistration(agentRuntimeInfo);
+            assertThat(agentService.requestRegistration(agentRuntimeInfo)).isFalse();
 
-            AgentInstance agentInstance = agentService.findRegisteredAgents().findAgentAndRefreshStatus("uuid");
-
-            assertThat(agentInstance.getAgent().getIpaddress()).isEqualTo(nonLoopbackIp);
-            assertThat(agentInstance.getStatus()).isEqualTo(AgentStatus.Idle);
+            assertThat(agentService.findAgent("uuid").isPending()).isTrue();
         }
 
         @Test

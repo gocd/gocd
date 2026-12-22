@@ -100,9 +100,8 @@ describe("AddPipeline: TemplateEditor", () => {
 
 class TestCache extends TemplateCache {
   ready() { return true; }
-  // tslint:disable-next-line
   prime(onComplete: () => void) { onComplete(); }
-   // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {}
   contents() { return [{name: "two", parameters: []}, {name: "one", parameters: ["paramName"]}]; }
   failureReason() { return undefined; }
@@ -111,9 +110,8 @@ class TestCache extends TemplateCache {
 
 class EmptyTestCache extends TemplateCache {
   ready() { return true; }
-  // tslint:disable-next-line
   prime(onComplete: () => void) { onComplete(); }
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {}
   contents() { return []; }
   failureReason() { return undefined; }
@@ -125,7 +123,7 @@ class FailedTestCache extends TemplateCache {
   prime(onSuccess: () => void, onError?: () => void) { if (onError) {
     onError();
   }}
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {}
   contents() { return []; }
   failureReason() { return "Unauthorized to perform this action"; }

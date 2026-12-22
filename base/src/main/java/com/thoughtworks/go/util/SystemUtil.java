@@ -25,107 +25,63 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
+import java.util.function.Supplier;
 
 public class SystemUtil {
     private static final Logger LOG = LoggerFactory.getLogger(SystemUtil.class);
-    private static final List<NetworkInterface> localInterfaces;
-    private static String hostName;
 
-    static {
-        //This must be done only once
-        //This method call is extremely slow on JDK 1.7 + Windows combination
+    private static final Supplier<List<InetAddress>> localAddresses = SupplierUtils.memoize(() -> {
         try {
-            localInterfaces = Collections.list(NetworkInterface.getNetworkInterfaces());
+            return NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses).toList();
         } catch (SocketException e) {
             throw new RuntimeException("Could not retrieve local network interfaces", e);
         }
-    }
+    });
+    private static final Supplier<Optional<String>> resolvedHostName = SupplierUtils.memoize(() -> {
+        try {
+            return Optional.of(InetAddress.getLocalHost().getHostName());
+        } catch (UnknownHostException e) {
+            LOG.warn("Unable to resolve hostname: {}", e.getMessage());
+            return Optional.empty();
+        }
+    });
+    private static final Supplier<String> hostNameOrRandom = SupplierUtils.memoize(() -> resolvedHostName.get()
+        .orElseGet(() -> "unknown-host-" + Math.abs(new Random(System.currentTimeMillis()).nextInt()) % 1000));
 
     public static String getLocalhostName() {
-        try {
-            return InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException e) {
-            throw new RuntimeException(e);
-        }
+        return resolvedHostName.get().orElseThrow(() -> new RuntimeException("Unable to resolve hostname"));
     }
 
-    public static synchronized String getLocalhostNameOrRandomNameIfNotFound() {
-        if (hostName != null) {
-            return hostName;
-        }
-        try {
-            hostName = InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException e) {
-            hostName = "unknown-host-" + Math.abs(new Random(System.currentTimeMillis()).nextInt()) % 1000;
-            LOG.warn("Unable to resolve hostname: {}. Using: {}", e.getMessage(), hostName);
-        }
-        return hostName;
+    public static String getLocalhostNameOrRandomNameIfNotFound() {
+        return hostNameOrRandom.get();
     }
 
+    /**
+     * @return a non-loopback address of this host suitable for display, preferring IPv4 over (non link-local) IPv6, or
+     * {@code unknown} if there is none
+     */
     public static String getFirstLocalNonLoopbackIpAddress() {
-        SortedSet<String> addresses = new TreeSet<>();
-        for (NetworkInterface networkInterface : localInterfaces) {
-            Enumeration<InetAddress> inetAddressEnumeration = networkInterface.getInetAddresses();
-            while (inetAddressEnumeration.hasMoreElements()) {
-                InetAddress address = inetAddressEnumeration.nextElement();
-                if (!address.isLoopbackAddress() && !address.getHostAddress().contains(":")) {
-                    addresses.add(address.getHostAddress());
-                }
-            }
-        }
-        if (addresses.isEmpty()) {
-            throw new RuntimeException("Failed to get non-loopback local ip address!");
-        }
-        return addresses.first();
+        return firstNonLoopbackIpAddress(localAddresses.get());
     }
 
-    public static boolean isLocalIpAddress(String ipAddress) {
-        try {
-            InetAddress[] allAddresses = InetAddress.getAllByName(ipAddress);
-            boolean isLocal = false;
-            for (InetAddress address : allAddresses) {
-                isLocal = isLocal || address.isLoopbackAddress();
-            }
-            return isLocal || isLocalhostWithNonLoopbackIpAddress(ipAddress);
-        } catch (UnknownHostException e) {
-            throw new RuntimeException(e);
-        }
+    static String firstNonLoopbackIpAddress(List<InetAddress> addresses) {
+        return addresses.stream()
+            .filter(address -> !address.isLoopbackAddress() && !address.isLinkLocalAddress())
+            .min(Comparator.comparing((InetAddress address) -> address instanceof Inet6Address).thenComparing(InetAddress::getHostAddress))
+            .map(address -> address.getHostAddress().replaceFirst("%.*", ""))
+            .orElse("unknown");
     }
 
-    static boolean isLocalhost(String hostname, String ipAddress) {
-        return isLocalhostWithLoopbackIpAddress(hostname, ipAddress) || isLocalhostWithNonLoopbackIpAddress(ipAddress);
-    }
-
+    /**
+     * @return whether the given IP address literal is an address of this host
+     */
     public static boolean isLocalhost(String ipAddress) {
-        return isLocalhost(ipAddress, ipAddress);
-    }
-
-    private static boolean isLocalhostWithNonLoopbackIpAddress(String ipAddress) {
-        for (NetworkInterface networkInterface : localInterfaces) {
-            Enumeration<InetAddress> inetAddressEnumeration = networkInterface.getInetAddresses();
-            while (inetAddressEnumeration.hasMoreElements()) {
-                InetAddress address = inetAddressEnumeration.nextElement();
-                if (!address.isLoopbackAddress() && ipAddress.equalsIgnoreCase(address.getHostAddress())) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static boolean isLocalhostWithLoopbackIpAddress(String forAddress, final String ipAddress) {
-        InetAddress[] allMatchingAddresses;
         try {
-            allMatchingAddresses = InetAddress.getAllByName(forAddress);
+            InetAddress address = InetAddress.getByName(ipAddress);
+            return address.isLoopbackAddress() || localAddresses.get().contains(address);
         } catch (UnknownHostException e) {
             return false;
         }
-        for (InetAddress inetAddress : allMatchingAddresses) {
-            if (inetAddress.isLoopbackAddress() && inetAddress.getHostAddress().equals(ipAddress)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public static boolean isLocalhostReachable(int port) {

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 
 export class JsonUtils {
 

@@ -52,17 +52,9 @@ public class AgentRuntimeInfoTest {
     }
 
     @Test
-    public void shouldUsingIdleWhenRegistrationRequestIsFromLocalAgent() {
+    public void shouldBeUnknownWhenRegistrationRequestIsFromUnregisteredAgent() {
         AgentRuntimeInfo agentRuntimeInfo = AgentRuntimeInfo.fromServer(
                 new Agent("uuid", "localhost", "127.0.0.1"), false, "/var/lib", 0L, "linux");
-
-        assertThat(agentRuntimeInfo.getRuntimeStatus()).isEqualTo(Idle);
-    }
-
-    @Test
-    public void shouldBeUnknownWhenRegistrationRequestIsFromLocalAgent() {
-        AgentRuntimeInfo agentRuntimeInfo = AgentRuntimeInfo.fromServer(
-                new Agent("uuid", "localhost", "176.19.4.1"), false, "/var/lib", 0L, "linux");
 
         assertThat(agentRuntimeInfo.getRuntimeStatus()).isEqualTo(AgentRuntimeStatus.Unknown);
     }

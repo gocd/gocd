@@ -58,7 +58,7 @@ public class ArtifactStoreConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
         ArtifactStore artifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         StubCommand command = new StubCommand(goConfigService, artifactStore, extension, currentUser, result);
@@ -70,7 +70,7 @@ public class ArtifactStoreConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAuthorized() {
         ArtifactStore artifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         StubCommand command = new StubCommand(goConfigService, artifactStore, extension, currentUser, result);
@@ -82,8 +82,8 @@ public class ArtifactStoreConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsGroupAdmin() {
         ArtifactStore artifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         StubCommand command = new StubCommand(goConfigService, artifactStore, extension, currentUser, result);
@@ -119,7 +119,7 @@ public class ArtifactStoreConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
         ArtifactStore artifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         StubCommand command = new StubCommand(goConfigService, artifactStore, extension, currentUser, result);
@@ -132,8 +132,8 @@ public class ArtifactStoreConfigCommandTest {
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
         ArtifactStore artifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         StubCommand command = new StubCommand(goConfigService, artifactStore, extension, currentUser, result);

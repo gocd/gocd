@@ -201,7 +201,6 @@ class AgentServiceTest {
                 AgentInstance agentInstance2 = mock(AgentInstance.class);
                 Username username = new Username(cis("test"));
 
-                when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                 when(goConfigService.getEnvironments()).thenReturn(new EnvironmentsConfig());
                 when(agentInstances.findAgent("uuid1")).thenReturn(agentInstance1);
                 when(agentInstances.findAgent("uuid2")).thenReturn(agentInstance2);
@@ -223,7 +222,6 @@ class AgentServiceTest {
                 agent.disable();
                 AgentInstance fromConfigFile = AgentInstance.createFromAgent(agent, new SystemEnvironment(), null);
 
-                when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                 when(goConfigService.getEnvironments()).thenReturn(new EnvironmentsConfig());
                 when(agentInstances.findAgent("uuid")).thenReturn(pending);
                 when(agentInstances.findAgent("UUID2")).thenReturn(fromConfigFile);
@@ -383,7 +381,6 @@ class AgentServiceTest {
                 void shouldUpdateAgentAttributes() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
 
                     String hostname = "new-hostname";
@@ -397,7 +394,6 @@ class AgentServiceTest {
                 void shouldOnlyUpdateAttributesThatAreSpecified() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
 
                     AgentInstance agentInstance = agentService.updateAgentAttributes(uuid, null, null, "env1,env2", TRUE);
@@ -408,7 +404,6 @@ class AgentServiceTest {
                 void shouldResetEnvironmentsWhenEmptyEnvironmentsConfigIsSpecified() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
 
                     String hostname = "new-hostname";
@@ -422,7 +417,6 @@ class AgentServiceTest {
                 void shouldResetResourcesWhenEmptyCommaSeparatedStringOfResourcesIsSpecified() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
 
                     String hostname = "new-hostname";
@@ -436,7 +430,6 @@ class AgentServiceTest {
                 void shouldUpdatePendingAgentAttributesProvidedItIsEnableOrDisabled() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentInstance.isPending()).thenReturn(true);
                     when(agentInstance.getAgent()).thenReturn(agent);
 
@@ -454,7 +447,6 @@ class AgentServiceTest {
                     AgentInstance pending = pending();
                     String uuid = pending.getUuid();
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentInstances.findAgentAndRefreshStatus(uuid)).thenReturn(pending);
                     doThrow(RuntimeException.class).when(agentDao).saveOrUpdate(any());
 
@@ -486,7 +478,6 @@ class AgentServiceTest {
                     Username username = new Username(cis("test"));
                     AgentInstance mockAgentInstance = mock(AgentInstance.class);
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
                     when(agentInstances.findAgent(uuid)).thenReturn(mockAgentInstance);
                     when(mockAgentInstance.isNullAgent()).thenReturn(true);
@@ -502,7 +493,6 @@ class AgentServiceTest {
                 void shouldThrow400IfOperationsPerformedOnPendingAgentWithoutUpdatingTheState() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentInstance.isPending()).thenReturn(true);
                     when(agentInstance.getAgent()).thenReturn(agent);
 
@@ -516,7 +506,6 @@ class AgentServiceTest {
                 void shouldThrow422IfSpecifiedResourceNamesAreInvalid() {
                     Username username = new Username(cis("test"));
 
-                    when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
                     when(agentDao.fetchAgentFromDBByUUID(uuid)).thenReturn(agent);
 
                     AgentInstance agentInstance = agentService.updateAgentAttributes(uuid, "new-hostname", "res%^1", "env1", TRUE);
@@ -641,7 +630,6 @@ class AgentServiceTest {
                 AgentInstance mockAgentInstance = mock(AgentInstance.class);
                 Agent mockAgent = mock(Agent.class);
 
-                when(securityService.hasOperatePermissionForAgents(username)).thenReturn(true);
                 when(mockAgentInstance.canBeDeleted()).thenReturn(true);
 
                 when(agentInstances.findAgentAndRefreshStatus(uuid)).thenReturn(mockAgentInstance);
@@ -666,7 +654,6 @@ class AgentServiceTest {
                 AgentInstance mockAgentInstance = mock(AgentInstance.class);
                 Agent mockAgent = mock(Agent.class);
 
-                when(securityService.hasOperatePermissionForAgents(username)).thenReturn(true);
                 when(mockAgentInstance.canBeDeleted()).thenReturn(false);
                 when(agentInstances.findAgentAndRefreshStatus(uuid)).thenReturn(mockAgentInstance);
                 when(mockAgentInstance.getAgent()).thenReturn(mockAgent);
@@ -690,7 +677,6 @@ class AgentServiceTest {
 
                 Agent mockAgent = mock(Agent.class);
 
-                when(securityService.hasOperatePermissionForAgents(username)).thenReturn(true);
                 when(mockAgentInstance1.canBeDeleted()).thenReturn(true);
                 when(mockAgentInstance2.canBeDeleted()).thenReturn(false);
 
@@ -729,7 +715,6 @@ class AgentServiceTest {
                 AgentInstance mockAgentInstance = mock(AgentInstance.class);
                 Agent mockAgent = mock(Agent.class);
 
-                when(securityService.hasOperatePermissionForAgents(username)).thenReturn(true);
                 when(mockAgentInstance.canBeDeleted()).thenReturn(true);
                 when(agentInstances.findAgentAndRefreshStatus(uuid)).thenReturn(mockAgentInstance);
                 when(mockAgentInstance.getAgent()).thenReturn(mockAgent);
@@ -755,7 +740,6 @@ class AgentServiceTest {
 
                 Agent mockAgent = mock(Agent.class);
 
-                when(securityService.hasOperatePermissionForAgents(username)).thenReturn(true);
                 when(mockAgentInstance1.canBeDeleted()).thenReturn(true);
                 when(mockAgentInstance2.canBeDeleted()).thenReturn(true);
 
@@ -907,7 +891,6 @@ class AgentServiceTest {
             String uuid = "uuid";
             Agent agentConfigForUUID1 = mock(Agent.class);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
 
@@ -938,7 +921,6 @@ class AgentServiceTest {
             String uuid = "uuid";
             Agent agentConfigForUUID1 = mock(Agent.class);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
             when(agentConfigForUUID1.getEnvironments()).thenReturn("test");
@@ -968,7 +950,6 @@ class AgentServiceTest {
             when(agentConfigForUUID1.getEnvironments()).thenReturn("test");
             agent.setEnvironments("test");
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
 
@@ -1003,7 +984,6 @@ class AgentServiceTest {
             BasicEnvironmentConfig testEnv = new BasicEnvironmentConfig(cis("test"));
             envConfigs.add(testEnv);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(goConfigService.getEnvironments()).thenReturn(envConfigs);
 
             assertDoesNotThrow(() -> agentService.updateAgentsAssociationOfEnvironment(testEnv, emptyStrList));
@@ -1070,7 +1050,6 @@ class AgentServiceTest {
             String uuid = "uuid";
             Agent agentConfigForUUID1 = mock(Agent.class);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
 
@@ -1101,7 +1080,6 @@ class AgentServiceTest {
             String uuid = "uuid";
             Agent agentConfigForUUID1 = mock(Agent.class);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
             when(agentConfigForUUID1.getEnvironments()).thenReturn("test");
@@ -1131,7 +1109,6 @@ class AgentServiceTest {
             when(agentConfigForUUID1.getEnvironments()).thenReturn("test");
             agent.setEnvironments("test");
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(agentDao.getAgentByUUIDFromCacheOrDB(uuid)).thenReturn(agent);
             when(agentDao.getAgentByUUIDFromCacheOrDB("uuid1")).thenReturn(agentConfigForUUID1);
 
@@ -1166,7 +1143,6 @@ class AgentServiceTest {
             BasicEnvironmentConfig testEnv = new BasicEnvironmentConfig(cis("test"));
             envConfigs.add(testEnv);
 
-            when(goConfigService.isAdministrator(username.getUsername())).thenReturn(true);
             when(goConfigService.getEnvironments()).thenReturn(envConfigs);
 
             assertDoesNotThrow(() -> agentService.updateAgentsAssociationOfEnvironment(testEnv, emptyStrList, emptyStrList));
@@ -1368,16 +1344,6 @@ class AgentServiceTest {
 
             assertThat(agentService.getDistinctResourcesAcrossAgents()).containsExactly("a", "b", "c");
         }
-    }
-
-    @Test
-    void shouldCreateAgentUsernameUsingSpecifiedInput() {
-        String uuid = "uuid1";
-        String ip = "127.0.0.1";
-        String hostNameForDisplay = "localhost";
-
-        Username username = agentService.createAgentUsername(uuid, ip, hostNameForDisplay);
-        assertThat(username.getDisplayName()).isEqualTo("agent_uuid1_127.0.0.1_localhost");
     }
 
     @Test

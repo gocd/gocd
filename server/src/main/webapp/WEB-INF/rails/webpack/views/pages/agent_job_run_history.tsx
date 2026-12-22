@@ -16,11 +16,13 @@
 
 import m from "mithril";
 import Stream from "mithril/stream";
-import {Agent} from "models/agents/agents";
 import {AgentJobRunHistoryAPI, AgentJobRunHistoryAPIJSON} from "models/agent_job_run_history";
+import {Agent} from "models/agents/agents";
 import {FlashMessage, MessageType} from "views/components/flash_message";
+import {HeaderPanel} from "views/components/header_panel";
 import {AgentJobRunHistoryWidget} from "views/pages/agent-job-run-history/agent_job_run_history_widget";
 import {Page, PageState} from "views/pages/page";
+import {EntityHeaderTitle} from "views/pages/partials/entity_header_title";
 
 interface State {
   jobHistory: Stream<AgentJobRunHistoryAPIJSON>;
@@ -54,6 +56,11 @@ export class AgentJobRunHistoryPage extends Page<null, State> {
 
   helpText(): m.Children {
     return undefined;
+  }
+
+  protected headerPanel(vnode: m.Vnode<null, State>) {
+    const title = <EntityHeaderTitle label="Agent" name={vnode.state.jobHistory().hostname}/>;
+    return <HeaderPanel title={title} sectionName={this.pageName()} help={this.helpText()}/>;
   }
 
   private fetchJobHistoryForPage(vnode: m.Vnode<null, State>, pageNumber: number) {

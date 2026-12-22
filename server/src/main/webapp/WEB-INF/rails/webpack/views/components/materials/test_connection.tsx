@@ -70,18 +70,18 @@ export class TestConnection extends MithrilViewComponent<Attrs> {
     material.checkConnection(context).then((result: ApiResult<any>) => {
       result.do(() => {
         this.testConnectionSuccessful();
-        if (!!this.success) {
+        if (this.success) {
           this.success();
         }
       }, (err: ErrorResponse) => {
         this.testConnectionFailed(err);
-        if (!!this.failure) {
+        if (this.failure) {
           this.failure(err);
         }
       });
     }).finally(() => {
       this.testConnectionComplete();
-      if (!!this.complete) {
+      if (this.complete) {
         this.complete();
       }
     });

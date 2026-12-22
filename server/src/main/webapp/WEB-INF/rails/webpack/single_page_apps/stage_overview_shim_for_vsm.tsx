@@ -44,9 +44,9 @@ $(() => {
     const refreshEnabled = false;
 
     // @ts-ignore
-    window.stageOverviewStateForVSM.show(pipelineName, pipelineCounter, stageName, stageCounter);
+    const id = window.stageOverviewStateForVSM.show(pipelineName, pipelineCounter, stageName, stageCounter);
     // @ts-ignore
-    StageOverviewViewModel.initialize(pipelineName, pipelineCounter, stageName, stageCounter, status, refreshEnabled).then((result) => window.stageOverviewStateForVSM.model(result));
+    StageOverviewViewModel.initialize(pipelineName, pipelineCounter, stageName, stageCounter, status, refreshEnabled).then((result) => window.stageOverviewStateForVSM.setModelIfCurrent(id, result));
 
     // Has to match div ID in Graph_Renderer.renderPipelineInstance
     const stageOverviewContainer = document.getElementById(`stage-overview-container-for-pipeline-${pipelineName}-${pipelineCounter}-stage-${stageName}-${stageCounter}`)!;

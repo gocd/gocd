@@ -69,8 +69,6 @@ public class PluginSettingsControllerV1 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
             before("", mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
 

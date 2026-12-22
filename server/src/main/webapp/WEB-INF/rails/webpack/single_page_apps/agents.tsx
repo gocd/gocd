@@ -23,5 +23,4 @@ export class AgentsSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new AgentsSPA();

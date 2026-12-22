@@ -48,7 +48,6 @@ public class ServerHealthController extends ApiController implements SparkSpring
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             get("", mimeType, this::show);
         });
     }

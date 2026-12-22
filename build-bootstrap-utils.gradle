@@ -68,7 +68,6 @@ tasks.register('newSPA') {
             }
           }
 
-          //tslint:disable-next-line
           new ${entityName}SPA();
         """
       out.println(javaOrJavaScriptLicenseHeader + contents.stripIndent().trim() + "\n")
@@ -584,7 +583,7 @@ private void addUrlRewriteRule(String spaName) {
     """
         <rule>
           <name>${spaName}</name>
-          <from>^/admin/${spaName}(/?)\$</from>
+          <from casesensitive="true">^/admin/${spaName}(/?)\$</from>
           <to last="true">/spark/admin/${spaName}</to>
         </rule>
       """

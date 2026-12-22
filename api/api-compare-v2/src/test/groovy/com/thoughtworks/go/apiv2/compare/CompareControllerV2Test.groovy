@@ -18,7 +18,6 @@ package com.thoughtworks.go.apiv2.compare
 import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv2.compare.representers.ComparisonRepresenter
-import com.thoughtworks.go.config.CaseInsensitiveString
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException
 import com.thoughtworks.go.domain.MaterialRevision
 import com.thoughtworks.go.server.domain.Username
@@ -59,11 +58,6 @@ class CompareControllerV2Test implements SecurityServiceTrait, ControllerTrait<C
 
   @Nested
   class Index {
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(any(CaseInsensitiveString.class))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {

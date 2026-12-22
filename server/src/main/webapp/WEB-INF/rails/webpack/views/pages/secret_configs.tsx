@@ -139,7 +139,7 @@ export class SecretConfigsPage extends Page<null, State> {
                     results[0].do((successResponse) => {
                       vnode.state.pluginInfos = Stream(successResponse.body);
                       this.pageState          = PageState.OK;
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
 
                     results[1].do((successResponse) => {
                       this.pageState            = PageState.OK;
@@ -147,7 +147,7 @@ export class SecretConfigsPage extends Page<null, State> {
                       successResponse.body.autoCompletion.forEach((suggestion) => {
                         vnode.state.resourceAutocompleteHelper().set(suggestion.key, ["*"].concat(suggestion.value));
                       });
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
                   });
   }
 

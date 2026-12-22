@@ -18,7 +18,6 @@ import {ErrorResponse} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
 import m from "mithril";
 import Stream from "mithril/stream";
-import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {
   Package,
   PackageRepositories,
@@ -26,6 +25,7 @@ import {
   PackageUsages
 } from "models/package_repositories/package_repositories";
 import {PackageJSON} from "models/package_repositories/package_repositories_json";
+import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {Configurations} from "models/shared/configuration";
 import {PluginInfo, PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {Link} from "views/components/link";

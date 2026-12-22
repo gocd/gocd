@@ -18,12 +18,11 @@ package com.thoughtworks.go.domain;
 import com.thoughtworks.go.server.service.AgentBuildingInfo;
 import com.thoughtworks.go.util.SystemEnvironment;
 
-import static com.thoughtworks.go.domain.AgentInstance.AgentType.REMOTE;
 import static com.thoughtworks.go.domain.NullAgent.createNullAgent;
 
 public class NullAgentInstance extends AgentInstance {
     public NullAgentInstance(String uuid) {
-        super(createNullAgent(uuid), REMOTE, new SystemEnvironment(), null);
+        super(createNullAgent(uuid), new SystemEnvironment(), null);
     }
 
     @Override

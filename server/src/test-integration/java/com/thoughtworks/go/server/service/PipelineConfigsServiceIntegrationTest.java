@@ -32,6 +32,8 @@ import com.thoughtworks.go.util.TestFileUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
@@ -144,6 +146,25 @@ public class PipelineConfigsServiceIntegrationTest {
         assertThat(updated.getAuthorization().getViewConfig()).isEqualTo(viewConfig);
         assertThat(updated.getAuthorization().getOperationConfig()).isEqualTo(operationConfig);
         assertThat(updated.getAuthorization().getAdminsConfig()).isEqualTo(adminsConfig);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    public void shouldFailToRenamePipelineGroupToNameOfAnotherGroup(boolean differentCase) {
+        Username user = new Username("my-test-user" + UUID.randomUUID());
+        String groupName = "my-test-group" + UUID.randomUUID();
+        String otherGroupName = "my-other-group" + UUID.randomUUID();
+        pipelineConfigsService.createGroup(user, new BasicPipelineConfigs(groupName, new Authorization()), new HttpLocalizedOperationResult());
+        pipelineConfigsService.createGroup(user, new BasicPipelineConfigs(otherGroupName, new Authorization()), new HttpLocalizedOperationResult());
+
+        PipelineConfigs groupFromServer = goConfigService.getConfigForEditing().findGroup(groupName);
+        String newName = differentCase ? otherGroupName.toUpperCase() : otherGroupName;
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        pipelineConfigsService.updateGroup(user, new BasicPipelineConfigs(newName, new Authorization()), groupFromServer, result);
+
+        assertThat(result.isSuccessful()).isFalse();
+        assertThat(goConfigService.getConfigForEditing().findGroup(groupName).getGroup()).isEqualTo(groupName);
+        assertThat(goConfigService.getConfigForEditing().getGroups().stream().filter(g -> g.isNamed(otherGroupName)).count()).isEqualTo(1);
     }
 
     @Test

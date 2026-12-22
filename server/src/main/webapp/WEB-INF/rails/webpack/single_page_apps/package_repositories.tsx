@@ -29,5 +29,4 @@ export class PackageRepositoriesSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new PackageRepositoriesSPA();

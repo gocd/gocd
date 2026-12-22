@@ -79,7 +79,7 @@ class P4MaterialConfigTest {
     }
 
     @Test
-    void shouldNotDoAnyValidationOnP4PortExceptToEnsureThatItIsNotEmpty() {
+    void shouldOnlyLooselyValidateP4Port() {
         assertError("", "view", P4MaterialConfig.SERVER_AND_PORT, "P4 port cannot be empty.");
         assertError(" ", "view", P4MaterialConfig.SERVER_AND_PORT, "P4 port cannot be empty.");
 
@@ -91,6 +91,15 @@ class P4MaterialConfigTest {
         assertNoError(":abc", "view", P4MaterialConfig.SERVER_AND_PORT);
         assertNoError("1234", "view", P4MaterialConfig.SERVER_AND_PORT);
         assertNoError("tcp:abc:1234", "view", P4MaterialConfig.SERVER_AND_PORT);
+        assertNoError("rsh", "view", P4MaterialConfig.SERVER_AND_PORT);
+        assertNoError("tcp:rsh:1234", "view", P4MaterialConfig.SERVER_AND_PORT);
+    }
+
+    @Test
+    void validate_shouldRejectP4PortsWhichExecuteCommands() {
+        for (String port : new String[]{"rsh:p4d -i", "jsh:p4d -i", "RSH:p4d -i", "Jsh:p4d -i", "rsh:"}) {
+            assertError(port, "view", P4MaterialConfig.SERVER_AND_PORT, "P4 port cannot use the rsh or jsh protocols.");
+        }
     }
 
     @Test

@@ -18,15 +18,20 @@ package com.thoughtworks.go.server.controller;
 import com.thoughtworks.go.domain.JobIdentifier;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
 import com.thoughtworks.go.server.controller.actions.TextAction;
-import com.thoughtworks.go.server.dao.JobInstanceDao;
+import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
+import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.ArtifactsService;
 import com.thoughtworks.go.server.service.ConsoleActivityMonitor;
 import com.thoughtworks.go.server.service.ConsoleService;
+import com.thoughtworks.go.server.service.JobInstanceService;
 import com.thoughtworks.go.server.service.RestfulService;
 import com.thoughtworks.go.server.web.ArtifactFolderViewFactory;
 import com.thoughtworks.go.server.web.ResponseCodeView;
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockMultipartFile;
@@ -35,10 +40,12 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 
 import static com.thoughtworks.go.remote.StandardHeaders.Multipart;
 import static com.thoughtworks.go.remote.StandardHeaders.REQUEST_CONFIRM_MODIFICATION;
+import static com.thoughtworks.go.remote.StandardHeaders.REQUEST_UUID;
 import static java.net.HttpURLConnection.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -53,7 +60,7 @@ public class ArtifactsControllerTest {
     private ArtifactsService artifactService;
     private ConsoleService consoleService;
     private SystemEnvironment systemEnvironment;
-    private JobInstanceDao jobInstanceDao;
+    private JobInstanceService jobInstanceService;
 
     @BeforeEach
     public void setUp() {
@@ -62,9 +69,9 @@ public class ArtifactsControllerTest {
         restfulService = mock(RestfulService.class);
         artifactService = mock(ArtifactsService.class);
         consoleService = mock(ConsoleService.class);
-        jobInstanceDao = mock(JobInstanceDao.class);
+        jobInstanceService = mock(JobInstanceService.class);
         systemEnvironment = mock(SystemEnvironment.class);
-        artifactsController = new ArtifactsController(artifactService, restfulService, mock(ZipArtifactCache.class), jobInstanceDao, consoleActivityMonitor, consoleService, systemEnvironment);
+        artifactsController = new ArtifactsController(artifactService, restfulService, mock(ZipArtifactCache.class), jobInstanceService, consoleActivityMonitor, consoleService, systemEnvironment);
 
         request = new MockHttpServletRequest();
     }
@@ -88,7 +95,7 @@ public class ArtifactsControllerTest {
         JobIdentifier jobIdentifier = new JobIdentifier("pipeline", 10, "label-10", "stage", "2", "build", 103L);
         when(restfulService.findJob("pipeline", "10", "stage", "2", "build")).thenReturn(jobIdentifier);
 
-        when(jobInstanceDao.isJobCompleted(jobIdentifier)).thenReturn(true);
+        when(jobInstanceService.isJobCompleted(jobIdentifier)).thenReturn(true);
         when(consoleService.doesLogExist(jobIdentifier)).thenReturn(false);
 
         ModelAndView view = artifactsController.consoleOutput("pipeline", "10", "stage", "build", "2", 1L);
@@ -156,7 +163,7 @@ public class ArtifactsControllerTest {
     @Test
     public void shouldFunnelAll_GET_calls() throws Exception {
         final ModelAndView returnVal = new ModelAndView();
-        ArtifactsController controller = new ArtifactsController(artifactService, restfulService, mock(ZipArtifactCache.class), jobInstanceDao, consoleActivityMonitor, consoleService, systemEnvironment) {
+        ArtifactsController controller = new ArtifactsController(artifactService, restfulService, mock(ZipArtifactCache.class), jobInstanceService, consoleActivityMonitor, consoleService, systemEnvironment) {
             @Override
             ModelAndView getArtifact(String filePath, ArtifactFolderViewFactory folderViewFactory, String pipelineName, String counterOrLabel, String stageName, String stageCounter,
                                      String buildName, String sha) {
@@ -179,5 +186,87 @@ public class ArtifactsControllerTest {
         assertThat(codeView.getStatusCode()).isEqualTo(HTTP_BAD_REQUEST);
         assertThat(codeView.getContent()).isEqualTo("Missing required header 'X-GoCD-Confirm'");
 
+    }
+
+    @Nested
+    class AgentWrites {
+        private final JobIdentifier jobIdentifier = new JobIdentifier("pipeline", 10, "label-10", "stage", "2", "build", 103L);
+
+        @BeforeEach
+        void setUp() throws Exception {
+            when(restfulService.findJob("pipeline", "10", "stage", "2", "build", 103L)).thenReturn(jobIdentifier);
+            when(artifactService.findArtifact(any(), any())).thenReturn(new File("junk"));
+            when(artifactService.saveFile(any(), any(), anyBoolean(), anyInt())).thenReturn(true);
+            when(artifactService.saveOrAppendFile(any(), any())).thenReturn(true);
+            when(consoleService.consoleLogFile(any())).thenReturn(new File("junk"));
+            when(consoleService.appendToConsoleLogIoSafe(any(File.class), any())).thenReturn(true);
+        }
+
+        @AfterEach
+        void tearDown() {
+            SessionUtils.unsetCurrentUser();
+        }
+
+        @Test
+        void shouldAllowWritesFromAgentAllocatedTheJob() throws Exception {
+            when(jobInstanceService.isJobAllocatedToAgent(jobIdentifier, "agent-uuid")).thenReturn(true);
+
+            assertThat(postAs("agent-uuid")).isEqualTo(HTTP_CREATED);
+            assertThat(putAs("agent-uuid", "some-path")).isEqualTo(HTTP_OK);
+            assertThat(putAs("agent-uuid", "cruise-output/console.log")).isEqualTo(HTTP_OK);
+        }
+
+        @Test
+        void shouldRejectWritesFromAgentNotAllocatedTheJob() throws Exception {
+            when(jobInstanceService.isJobAllocatedToAgent(jobIdentifier, "other-agent-uuid")).thenReturn(true);
+
+            assertRejectedWritesFrom("agent-uuid");
+            verify(jobInstanceService, times(3)).isJobAllocatedToAgent(jobIdentifier, "agent-uuid");
+        }
+
+        @Test
+        void shouldNotRequireJobAllocationForUserWrites() throws Exception {
+            SessionUtils.setCurrentUser(new GoUserPrincipal("user", "user", GoAuthority.ROLE_USER.asAuthority()));
+
+            assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
+            verifyNoInteractions(jobInstanceService);
+        }
+
+        @Test
+        void shouldNotTreatUsersNamedLikeAgentsAsAgents() throws Exception {
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_agent-uuid", "", GoAuthority.ROLE_USER.asAuthority()));
+
+            assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
+            verifyNoInteractions(jobInstanceService);
+        }
+
+        private void assertRejectedWritesFrom(String agentUuid) throws Exception {
+            assertThat(postAs(agentUuid)).isEqualTo(HTTP_FORBIDDEN);
+            assertThat(putAs(agentUuid, "some-path")).isEqualTo(HTTP_FORBIDDEN);
+            assertThat(putAs(agentUuid, "cruise-output/console.log")).isEqualTo(HTTP_FORBIDDEN);
+            verify(artifactService, never()).saveFile(any(), any(), anyBoolean(), anyInt());
+            verify(artifactService, never()).saveOrAppendFile(any(), any());
+            verify(consoleService, never()).appendToConsoleLogIoSafe(any(File.class), any());
+        }
+
+        private int postAs(String agentUuid) throws IOException {
+            MockMultipartHttpServletRequest request = newMultiPartRequest();
+            request.addFile(new MockMultipartFile(Multipart.REGULAR_FILENAME, "content".getBytes()));
+            authenticateAsAgent(agentUuid, request);
+            return ((ResponseCodeView) artifactsController.postArtifact("pipeline", "10", "stage", "2", "build", 103L, "some-path", 1, request).getView()).getStatusCode();
+        }
+
+        private int putAs(String agentUuid, String path) throws Exception {
+            if (agentUuid != null) {
+                authenticateAsAgent(agentUuid, request);
+            }
+            request.setContent("content".getBytes());
+            return ((ResponseCodeView) artifactsController.putArtifact("pipeline", "10", "stage", "2", "build", 103L, path, null, request).getView()).getStatusCode();
+        }
+
+        private static void authenticateAsAgent(String agentUuid, MockHttpServletRequest request) {
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_" + agentUuid, "", GoAuthority.ROLE_AGENT.asAuthority()));
+            request.addHeader(REQUEST_UUID, agentUuid);
+        }
     }
 }

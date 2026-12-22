@@ -104,7 +104,7 @@ public class EnabledOnGitVersionCondition implements ExecutionCondition {
     }
 
     private Version fetchGitVersion() {
-        return new GitCommand(null, new File(""), GitMaterialConfig.DEFAULT_BRANCH, false, null)
+        return new GitCommand(null, new File(""), GitMaterialConfig.DEFAULT_BRANCH, null)
             .version()
             .getVersion();
     }

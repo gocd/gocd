@@ -22,13 +22,14 @@ import com.thoughtworks.go.domain.JarDetector;
 import com.thoughtworks.go.helper.AgentInstanceMother;
 import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.remote.StandardHeaders;
-import com.thoughtworks.go.server.domain.Username;
+import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -83,7 +84,6 @@ public class AgentRegistrationControllerTest {
         when(agentService.isRegistered("blahAgent-uuid")).thenReturn(false);
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        when(agentService.createAgentUsername("blahAgent-uuid", request.getRemoteAddr(), "blahAgent-host")).thenReturn(new Username("some-agent-login-name"));
 
         controller.agentRequest("blahAgent-host", "blahAgent-uuid", "blah-location", "34567", "osx", "", "", "", "", "", "", controller.hmacOf("blahAgent-uuid"), request);
 
@@ -98,7 +98,6 @@ public class AgentRegistrationControllerTest {
         final String token = controller.hmacOf(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
-        when(agentService.createAgentUsername(uuid, request.getRemoteAddr(), "host")).thenReturn(new Username("some-agent-login-name"));
 
         controller.agentRequest("host", uuid, "location", "233232", "osx", "someKey", "", "", "", "", "", token, request);
 
@@ -112,7 +111,6 @@ public class AgentRegistrationControllerTest {
         when(agentService.isRegistered(uuid)).thenReturn(false);
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        when(agentService.createAgentUsername(uuid, request.getRemoteAddr(), "autoregister-hostname")).thenReturn(new Username("some-agent-login-name"));
 
         controller.agentRequest("host", uuid, "location", "233232", "osx", "someKey", "", "", "autoregister-hostname", "", "", controller.hmacOf(uuid), request);
 
@@ -128,11 +126,65 @@ public class AgentRegistrationControllerTest {
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-        when(agentService.createAgentUsername(uuid, request.getRemoteAddr(), "host")).thenReturn(new Username("some-agent-login-name"));
         controller.agentRequest("host", uuid, "location", "233232", "osx", "", "", "", "", "", "", controller.hmacOf(uuid), request);
 
         verify(agentService).requestRegistration(AgentRuntimeInfo.fromServer(new Agent(uuid, "host", request.getRemoteAddr()), false, "location", 233232L, "osx"));
         verify(goConfigService, never()).updateConfig(any());
+    }
+
+    @Test
+    public void shouldAutoRegisterLocalAgentConnectingDirectly() {
+        when(systemEnvironment.isAutoRegisterLocalAgentEnabled()).thenReturn(true);
+        requestAgentRegistration("127.0.0.1");
+
+        ArgumentCaptor<Agent> agent = ArgumentCaptor.forClass(Agent.class);
+        verify(agentService).register(agent.capture());
+        assertThat(agent.getValue().getHostname()).isEqualTo("host");
+        assertThat(agent.getValue().getResourcesAsStream()).isEmpty();
+        assertThat(agent.getValue().getEnvironmentsAsStream()).isEmpty();
+    }
+
+    @Test
+    public void shouldAutoRegisterLocalAgentConnectingDirectlyOverIpv6() {
+        when(systemEnvironment.isAutoRegisterLocalAgentEnabled()).thenReturn(true);
+        requestAgentRegistration("[0:0:0:0:0:0:0:1]");
+
+        verify(agentService).register(any());
+    }
+
+    @Test
+    public void shouldNotAutoRegisterLocalAgentWhenDisabled() {
+        when(systemEnvironment.isAutoRegisterLocalAgentEnabled()).thenReturn(false);
+        requestAgentRegistration("127.0.0.1");
+
+        verify(agentService, never()).register(any());
+    }
+
+    @Test
+    public void shouldNotAutoRegisterRemoteAgent() {
+        when(systemEnvironment.isAutoRegisterLocalAgentEnabled()).thenReturn(true);
+        requestAgentRegistration("10.1.2.3");
+
+        verify(agentService, never()).register(any());
+    }
+
+    @Test
+    public void shouldNotAutoRegisterAgentWithForwardedLocalAddress() {
+        when(systemEnvironment.isAutoRegisterLocalAgentEnabled()).thenReturn(true);
+        request.setAttribute(AppServer.REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED, true);
+        requestAgentRegistration("127.0.0.1");
+
+        verify(agentService, never()).register(any());
+    }
+
+    private void requestAgentRegistration(String remoteAddress) {
+        String uuid = "uuid";
+        request.setRemoteAddr(remoteAddress);
+        when(agentService.isRegistered(uuid)).thenReturn(false);
+        ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
+        when(goConfigService.serverConfig()).thenReturn(serverConfig);
+
+        controller.agentRequest("host", uuid, "location", "233232", "osx", "", "linux", "prod", "autoregister-hostname", "", "", controller.hmacOf(uuid), request);
     }
 
     @Test
@@ -332,7 +384,6 @@ public class AgentRegistrationControllerTest {
         when(agentService.isRegistered("blahAgent-uuid")).thenReturn(false);
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        when(agentService.createAgentUsername("blahAgent-uuid", request.getRemoteAddr(), "blahAgent-host")).thenReturn(new Username("some-agent-login-name"));
 
         ResponseEntity<String> responseEntity = controller.agentRequest("blahAgent-host", "blahAgent-uuid", "blah-location", "34567", "osx", "", "", "", "", "", "", "an-invalid-token", request);
 
@@ -351,7 +402,6 @@ public class AgentRegistrationControllerTest {
         final String token = controller.hmacOf(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
-        when(agentService.createAgentUsername(uuid, request.getRemoteAddr(), "host")).thenReturn(new Username("some-agent-login-name"));
         when(ephemeralAutoRegisterKeyService.validateAndRevoke("someKey")).thenReturn(true);
 
         String elasticAgentId = "elastic-agent-id";
@@ -376,7 +426,6 @@ public class AgentRegistrationControllerTest {
         final String token = controller.hmacOf(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
-        when(agentService.createAgentUsername(uuid, request.getRemoteAddr(), "host")).thenReturn(new Username("some-agent-login-name"));
         when(ephemeralAutoRegisterKeyService.validateAndRevoke(any())).thenReturn(false);
 
         controller.agentRequest("host", uuid, "location", "233232", "osx", autoRegisterKey,

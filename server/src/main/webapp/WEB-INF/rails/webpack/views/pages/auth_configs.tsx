@@ -121,12 +121,12 @@ export class AuthConfigsPage extends Page<null, State> {
                     results[0].do((successResponse) => {
                       this.pageState = PageState.OK;
                       vnode.state.pluginInfos(successResponse.body);
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
 
                     results[1].do((success) => {
                       this.pageState          = PageState.OK;
                       vnode.state.authConfigs = success.body;
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
                   });
   }
 

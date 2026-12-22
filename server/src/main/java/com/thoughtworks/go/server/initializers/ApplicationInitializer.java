@@ -35,7 +35,6 @@ import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.server.service.support.ResourceMonitoring;
 import com.thoughtworks.go.server.service.support.toggle.FeatureToggleService;
 import com.thoughtworks.go.server.service.support.toggle.Toggles;
-import com.thoughtworks.go.server.util.ServletHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -179,7 +178,6 @@ public class ApplicationInitializer implements ApplicationListener<ContextRefres
             ccTrayActivityListener.initialize();
             dashboardActivityListener.initialize();
 
-            ServletHelper.init();
             // initialize static accessors
             Toggles.initializeWith(featureToggleService);
 

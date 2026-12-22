@@ -1422,7 +1422,7 @@ public class MagicalGoConfigXmlLoaderTest {
             """.formatted(GoConfigSchema.VERSION);
         CruiseConfig cruiseConfig = ConfigMigrator.loadWithMigration(content).config;
         assertThat(cruiseConfig.schemaVersion()).isEqualTo(GoConfigSchema.VERSION);
-        assertThat(cruiseConfig.findGroup("first").isUserAnAdmin(cis("foo"), new ArrayList<>())).isTrue();
+        assertThat(cruiseConfig.findGroup("first").hasAdminPermission(cis("foo"), new ArrayList<>())).isTrue();
     }
 
     @Test
@@ -1465,7 +1465,7 @@ public class MagicalGoConfigXmlLoaderTest {
             """.formatted(GoConfigSchema.VERSION);
         CruiseConfig cruiseConfig = ConfigMigrator.loadWithMigration(content).config;
         assertThat(cruiseConfig.schemaVersion()).isEqualTo(GoConfigSchema.VERSION);
-        assertThat(cruiseConfig.findGroup("first").isUserAnAdmin(cis("foo"), List.of(new RoleConfig(cis("bar"))))).isTrue();
+        assertThat(cruiseConfig.findGroup("first").hasAdminPermission(cis("foo"), List.of(new RoleConfig(cis("bar"))))).isTrue();
     }
 
     @Test

@@ -44,7 +44,6 @@ import org.mockito.quality.Strictness
 import java.util.stream.Stream
 
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static org.mockito.ArgumentMatchers.*
 import static org.mockito.Mockito.*
 
@@ -66,11 +65,6 @@ class JobInstanceControllerV1Test implements SecurityServiceTrait, ControllerTra
     String pipelineName = "up42"
     String stageName = "run-tests"
     String jobName = "java"
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
@@ -224,11 +218,6 @@ class JobInstanceControllerV1Test implements SecurityServiceTrait, ControllerTra
     String pipelineName = "up42"
     String stageName = "run-tests"
     String jobName = "java"
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {

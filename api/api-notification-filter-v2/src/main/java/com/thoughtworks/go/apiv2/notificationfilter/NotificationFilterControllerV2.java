@@ -78,13 +78,9 @@ public class NotificationFilterControllerV2 extends ApiController implements Spa
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
             before("", mimeType, this.apiAuthorizationHelper::checkUserAnd403);
             before("", mimeType, onlyOn(this::canConfigureNotificationFilters, HttpMethod.post));
 
-            before("/*", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::setContentType);
             before("/*", mimeType, this.apiAuthorizationHelper::checkUserAnd403);
             before("/*", mimeType, onlyOn(this::canConfigureNotificationFilters, HttpMethod.patch));
 

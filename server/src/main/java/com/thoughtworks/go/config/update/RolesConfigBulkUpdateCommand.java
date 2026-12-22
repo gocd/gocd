@@ -86,7 +86,7 @@ public class RolesConfigBulkUpdateCommand implements EntityConfigUpdateCommand<R
     }
 
     private boolean isAuthorized() {
-        if (goConfigService.isUserAdmin(currentUser)) {
+        if (goConfigService.hasAdminPermission(currentUser)) {
             return true;
         }
         result.forbidden(forbiddenToEdit(), forbidden());

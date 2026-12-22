@@ -175,7 +175,6 @@ describe('MaterialsAPISpec', () => {
             name:             'some-name',
             auto_update:      true,
             branch:           "master",
-            submodule_folder: null,
             shallow_clone:    false
           }
         },
@@ -408,7 +407,7 @@ describe('MaterialsSpec', () => {
     materials.push(new MaterialWithModification(new MaterialWithFingerprint("package", "some", new PackageMaterialAttributes())));
     materials.push(new MaterialWithModification(new MaterialWithFingerprint("plugin", "some", new PluggableScmMaterialAttributes(undefined, undefined, "", "scm_name"))));
 
-    materials.sortOnType();
+    materials.sortForDisplay();
 
     expect(materials[0].config.type()).toBe('git');
     expect(materials[1].config.type()).toBe('hg');
@@ -418,6 +417,42 @@ describe('MaterialsSpec', () => {
     expect(materials[5].config.type()).toBe('svn');
     expect(materials[6].config.type()).toBe('tfs');
   });
+
+  it('should sort within a type by url-like attributes, case-insensitively and with numbers in numeric order', () => {
+    const materials = Materials.fromJSON([]);
+    ["https://example.com/repo10", "HTTPS://example.com/b-repo", "https://example.com/repo2", "https://example.com/a-repo"]
+      .forEach((url) => materials.push(git(url, "main")));
+    materials.push(git("https://example.com/repo2", "develop"));
+
+    materials.sortForDisplay();
+
+    expect(materials.map((m) => m.config.attributesAsString())).toEqual([
+      "https://example.com/a-repo [ main ]",
+      "HTTPS://example.com/b-repo [ main ]",
+      "https://example.com/repo2 [ develop ]",
+      "https://example.com/repo2 [ main ]",
+      "https://example.com/repo10 [ main ]",
+    ]);
+  });
+
+  it('should break ties on url-like attributes by name, with unnamed materials last', () => {
+    const materials = Materials.fromJSON([]);
+    materials.push(svn("https://example.com/svn", undefined));
+    materials.push(svn("https://example.com/svn", "zeta"));
+    materials.push(svn("https://example.com/svn", "Alpha"));
+
+    materials.sortForDisplay();
+
+    expect(materials.map((m) => m.config.name())).toEqual(["Alpha", "zeta", ""]);
+  });
+
+  function git(url: string, branch: string) {
+    return new MaterialWithModification(new MaterialWithFingerprint("git", url + branch, new GitMaterialAttributes(undefined, false, url, branch)));
+  }
+
+  function svn(url: string, name: string | undefined) {
+    return new MaterialWithModification(new MaterialWithFingerprint("svn", `${url}${name}`, new SvnMaterialAttributes(name, false, url)));
+  }
 });
 
 describe('MaterialsWithModificationSpec', () => {

@@ -115,7 +115,7 @@ class AuthenticationControllerTest {
             void shouldRedirectToHomePageIfUserSuccessfullyAuthenticatedByPlugin() {
                 authenticateAsAnonymous();
 
-                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
                 final AuthenticationToken<UsernamePassword> usernamePasswordAuthenticationToken = new AuthenticationToken<>(goUserPrincipal, CREDENTIALS, null, 0, null);
 
                 when(authenticationProvider.authenticate(CREDENTIALS, null)).thenReturn(usernamePasswordAuthenticationToken);
@@ -125,7 +125,7 @@ class AuthenticationControllerTest {
                 final AuthenticationToken<?> authenticationToken = SessionUtils.getAuthenticationToken(request);
                 assertThat(authenticationToken.getUser().getUsername()).isEqualTo(BOB);
                 assertThat(authenticationToken.getCredentials()).isEqualTo(CREDENTIALS);
-                assertThat(authenticationToken.getUser().getAuthorities()).hasSize(1).containsExactly(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                assertThat(authenticationToken.getUser().getAuthorities()).hasSize(1).containsExactly(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
                 assertThat(originalSession).isNotSameAs(request.getSession(false));
 
                 assertThat(redirectView.getUrl()).isEqualTo("/go/pipelines");
@@ -135,7 +135,7 @@ class AuthenticationControllerTest {
             void shouldRedirectToLastSavedUrlIfCredentialsAreAuthenticatedByPlugin() {
                 authenticateAsAnonymous();
 
-                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
                 final AuthenticationToken<UsernamePassword> usernamePasswordAuthenticationToken = new AuthenticationToken<>(goUserPrincipal, CREDENTIALS, null, 0, null);
 
                 when(authenticationProvider.authenticate(CREDENTIALS, null)).thenReturn(usernamePasswordAuthenticationToken);
@@ -296,7 +296,7 @@ class AuthenticationControllerTest {
                 originalSession = request.getSession(false);
 
                 final AccessToken credentials = new AccessToken(Map.of("Foo", "Bar"));
-                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
                 final AuthenticationToken<AccessToken> usernamePasswordAuthenticationToken = new AuthenticationToken<>(goUserPrincipal, credentials, null, 0, null);
 
                 when(webBasedPluginAuthenticationProvider.fetchAccessToken(eq(PLUGIN_ID), any(), any(), any()))
@@ -313,7 +313,7 @@ class AuthenticationControllerTest {
                 assertThat(authenticationToken.getCredentials()).isEqualTo(credentials);
                 assertThat(authenticationToken.getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                    .contains(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
             }
 
             @Test
@@ -343,7 +343,7 @@ class AuthenticationControllerTest {
             void shouldRedirectToLastSavedUrlAfterSuccessfulAuthenticationByPlugin() {
                 authenticateAsAnonymous();
 
-                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_SUPERVISOR.asAuthority());
+                final GoUserPrincipal goUserPrincipal = new GoUserPrincipal(BOB, DISPLAY_NAME, GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
                 final AccessToken credentials = new AccessToken(Map.of("Foo", "Bar"));
                 final AuthenticationToken<AccessToken> usernamePasswordAuthenticationToken = new AuthenticationToken<>(goUserPrincipal, credentials, null, 0, null);
 

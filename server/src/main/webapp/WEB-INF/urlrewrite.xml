@@ -14,1029 +14,1033 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<!DOCTYPE urlrewrite PUBLIC "-//tuckey.org//DTD UrlRewrite 3.2//EN"
-    "http://www.tuckey.org/res/dtds/urlrewrite3.2.dtd">
+<!DOCTYPE urlrewrite PUBLIC "-//tuckey.org//DTD UrlRewrite 4.0//EN"
+    "http://www.tuckey.org/res/dtds/urlrewrite4.0.dtd">
 
 <!--
     Configuration file for UrlRewriteFilter
     http://tuckey.org/urlrewrite/
 -->
 
+<!--
+    Rules match against the raw (still encoded) request URI, so captured groups can be used as-is in paths
+    without re-escaping. Values placed into query strings need ${escape:${unescapePath:$N}}.
+-->
 <!--suppress XmlDefaultAttributeValue -->
-<urlrewrite>
+<urlrewrite decode-using="null">
 
   <rule>
     <name>Internal Secret Configs API</name>
-    <from>^/api/admin/internal/secret_configs$</from>
+    <from casesensitive="true">^/api/admin/internal/secret_configs$</from>
     <to last="true">/spark/api/admin/internal/secret_configs</to>
   </rule>
 
   <rule>
     <name>Internal Agents API for agent-server communication</name>
-    <from> /remoting/api/agent/(.*)$</from>
-    <to last="true">/spark/remoting/api/agent/${escape:$1}</to>
+    <from casesensitive="true"> /remoting/api/agent/(.*)$</from>
+    <to last="true">/spark/remoting/api/agent/$1</to>
   </rule>
 
   <rule>
     <name>Preference SPA</name>
-    <from>^/preferences/notifications(/?)$</from>
+    <from casesensitive="true">^/preferences/notifications(/?)$</from>
     <to last="true">/spark/preferences/notifications</to>
   </rule>
 
   <rule>
     <name>Internal Materials URL for listing modifications</name>
-    <from>^/api/internal/materials/([^/]+)/modifications(/?)$</from>
-    <to last="true">/spark/api/internal/materials/${escape:$1}/modifications</to>
+    <from casesensitive="true">^/api/internal/materials/([^/]+)/modifications(/?)$</from>
+    <to last="true">/spark/api/internal/materials/$1/modifications</to>
   </rule>
 
   <rule>
     <name>Internal Materials URL</name>
-    <from>^/api/internal/materials(/?)$</from>
+    <from casesensitive="true">^/api/internal/materials(/?)$</from>
     <to last="true">/spark/api/internal/materials</to>
   </rule>
 
   <rule>
     <name>Internal Materials URL for usages</name>
-    <from>^/api/internal/materials/([^/]+)/(usages|trigger_update)(/?)$</from>
-    <to last="true">/spark/api/internal/materials/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/internal/materials/([^/]+)/(usages|trigger_update)(/?)$</from>
+    <to last="true">/spark/api/internal/materials/$1/$2</to>
   </rule>
 
   <rule>
     <name>Materials SPA</name>
-    <from>^/materials(/?)$</from>
+    <from casesensitive="true">^/materials(/?)$</from>
     <to last="true">/spark/materials</to>
   </rule>
 
   <rule>
     <name>Template Config SPA</name>
-    <from>^/admin/templates/([^/]+)/edit(/?)$</from>
-    <to last="true">/spark/admin/templates/${escape:$1}/edit</to>
+    <from casesensitive="true">^/admin/templates/([^/]+)/edit(/?)$</from>
+    <to last="true">/spark/admin/templates/$1/edit</to>
   </rule>
 
   <rule>
     <name>Package Repositories Internal Verify Connection API</name>
-    <from>^/api/admin/internal/repositories/verify_connection(/?)$</from>
+    <from casesensitive="true">^/api/admin/internal/repositories/verify_connection(/?)$</from>
     <to last="true">/spark/api/admin/internal/repositories/verify_connection</to>
   </rule>
 
   <rule>
     <name>Packages Internal Verify Connection API</name>
-    <from>^/api/admin/internal/packages/verify_connection(/?)$</from>
+    <from casesensitive="true">^/api/admin/internal/packages/verify_connection(/?)$</from>
     <to last="true">/spark/api/admin/internal/packages/verify_connection</to>
   </rule>
 
   <rule>
     <name>SCMs Internal Verify Connection API</name>
-    <from>^/api/admin/internal/scms/verify_connection(/?)$</from>
+    <from casesensitive="true">^/api/admin/internal/scms/verify_connection(/?)$</from>
     <to last="true">/spark/api/admin/internal/scms/verify_connection</to>
   </rule>
 
   <rule>
     <name>Pluggable SCMs SPA</name>
-    <from>^/admin/scms(/?)$</from>
+    <from casesensitive="true">^/admin/scms(/?)$</from>
     <to last="true">/spark/admin/scms</to>
   </rule>
 
   <rule>
     <name>Internal Dependency Pipelines API</name>
-    <from>^/api/internal/pipelines/([^/]+)/([^/]+)/upstream(/?)$</from>
-    <to last="true">/spark/api/internal/pipelines/${escape:$1}/${escape:$2}/upstream</to>
+    <from casesensitive="true">^/api/internal/pipelines/([^/]+)/([^/]+)/upstream(/?)$</from>
+    <to last="true">/spark/api/internal/pipelines/$1/$2/upstream</to>
   </rule>
 
   <rule>
     <name>Package Repositories SPA with toggle</name>
-    <from>^/admin/package_repositories(/?)$</from>
+    <from casesensitive="true">^/admin/package_repositories(/?)$</from>
     <to last="true">/spark/admin/package_repositories</to>
   </rule>
 
   <rule>
     <name>Package Repositories SPA with toggle</name>
-    <from>^/admin/package_repositories/(.*)$</from>
+    <from casesensitive="true">^/admin/package_repositories/(.*)$</from>
     <to last="true">/spark/admin/package_repositories</to>
   </rule>
 
   <rule>
     <name>Clicky pipeline config SPA</name>
-    <from>^/admin/pipelines/([^/]+)/edit(/?)$</from>
-    <to last="true">/spark/admin/pipelines/${escape:$1}/edit</to>
+    <from casesensitive="true">^/admin/pipelines/([^/]+)/edit(/?)$</from>
+    <to last="true">/spark/admin/pipelines/$1/edit</to>
   </rule>
 
   <rule>
     <name>Permissions API</name>
-    <from>^/api/auth/permissions(/?)$</from>
+    <from casesensitive="true">^/api/auth/permissions(/?)$</from>
     <to last="true">/spark/api/auth/permissions</to>
   </rule>
 
   <rule>
     <name>Internal Compare APIs</name>
-    <from>^/api/internal/compare/([^/]+)/list(/?)$</from>
-    <to last="true">/spark/api/internal/compare/${escape:$1}/list</to>
+    <from casesensitive="true">^/api/internal/compare/([^/]+)/list(/?)$</from>
+    <to last="true">/spark/api/internal/compare/$1/list</to>
   </rule>
 
   <rule>
     <name>Webhook PR Trigger API</name>
-    <from>^/api/webhooks/([^/]+)/config_repos/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/webhooks/${escape:$1}/config_repos/${escape:$2}</to>
+    <from casesensitive="true">^/api/webhooks/([^/]+)/config_repos/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/webhooks/$1/config_repos/$2</to>
   </rule>
 
   <rule>
     <name>Webhook Notify API</name>
-    <from>^/api/webhooks/([^/]+)/notify(/?)$</from>
-    <to last="true">/spark/api/webhooks/${escape:$1}/notify</to>
+    <from casesensitive="true">^/api/webhooks/([^/]+)/notify(/?)$</from>
+    <to last="true">/spark/api/webhooks/$1/notify</to>
   </rule>
 
   <rule>
     <name>Feed APIs</name>
-    <from>^/api/feed/(.*)$</from>
+    <from casesensitive="true">^/api/feed/(.*)$</from>
     <to last="true">/spark/api/feed/$1</to>
   </rule>
 
   <rule>
     <name>Notification filter API</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v2)*\+json</condition>
-    <from>^/api/notification_filters(/?)$</from>
+    <from casesensitive="true">^/api/notification_filters(/?)$</from>
     <to last="true">/spark/api/notification_filters</to>
   </rule>
 
   <rule>
     <name>APIs info API</name>
-    <from>^/api/internal/apis(/?)$</from>
+    <from casesensitive="true">^/api/internal/apis(/?)$</from>
     <to last="true">/spark/api/internal/apis</to>
   </rule>
 
   <rule>
     <name>Notification filter CRUD APIs</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v2)*\+json</condition>
-    <from>^/api/notification_filters/(.*)$</from>
-    <to last="true">/spark/api/notification_filters/${escape:$1}</to>
+    <from casesensitive="true">^/api/notification_filters/(.*)$</from>
+    <to last="true">/spark/api/notification_filters/$1</to>
   </rule>
 
   <rule>
     <name>Material Test API</name>
-    <from>^/api/admin/internal/material_test(/?)$</from>
+    <from casesensitive="true">^/api/admin/internal/material_test(/?)$</from>
     <to last="true">/spark/api/admin/internal/material_test</to>
   </rule>
 
   <rule>
     <name>Agent Job History API</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-    <from>^/api/agents/([^/]+)/job_run_history(/?)$</from>
+    <from casesensitive="true">^/api/agents/([^/]+)/job_run_history(/?)$</from>
     <to last="true">/spark/api/agents/$1/job_run_history</to>
   </rule>
 
   <rule>
     <name>Agent Details Page Redirect to Agent Job History Page</name>
-    <from>^/agents/([^/]+)(/?)$</from>
-    <to type="redirect" last="true">/go/agents/${escape:$1}/job_run_history</to>
+    <from casesensitive="true">^/agents/([^/]+)(/?)$</from>
+    <to type="redirect" last="true">/go/agents/$1/job_run_history</to>
   </rule>
 
   <rule>
     <name>Agent Job History Page</name>
-    <from>^/agents/([^/]+)/job_run_history(/?)$</from>
-    <to last="true">/spark/agents/${escape:$1}/job_run_history</to>
+    <from casesensitive="true">^/agents/([^/]+)/job_run_history(/?)$</from>
+    <to last="true">/spark/agents/$1/job_run_history</to>
   </rule>
 
   <rule>
     <name>admin_templates UI</name>
-    <from>^/admin/templates(/?)$</from>
+    <from casesensitive="true">^/admin/templates(/?)$</from>
     <to last="true">/spark/admin/templates</to>
   </rule>
 
   <rule>
     <name>pipeline_activity UI</name>
-    <from>^/pipeline/activity/(.+)$</from>
+    <from casesensitive="true">^/pipeline/activity/(.+)$</from>
     <to last="true">/spark/pipeline/activity/$1</to>
   </rule>
 
   <rule>
     <name>admin_pipelines UI</name>
-    <from>^/admin/pipelines(/?)$</from>
+    <from casesensitive="true">^/admin/pipelines(/?)$</from>
     <to last="true">/spark/admin/pipelines</to>
   </rule>
 
   <rule>
     <name>server-configuration UI</name>
-    <from>^/admin/config/server(/?)$</from>
+    <from casesensitive="true">^/admin/config/server(/?)$</from>
     <to last="true">/spark/admin/server_configuration</to>
   </rule>
 
   <rule>
     <name>Package Definitions API</name>
-    <from>^/api/admin/packages(/?)$</from>
+    <from casesensitive="true">^/api/admin/packages(/?)$</from>
     <to last="true">/spark/api/admin/packages</to>
   </rule>
 
   <rule>
     <name>Package Definitions CRUD APIs</name>
-    <from>^/api/admin/packages/(.*)$</from>
-    <to last="true">/spark/api/admin/packages/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/packages/(.*)$</from>
+    <to last="true">/spark/api/admin/packages/$1</to>
   </rule>
 
   <rule>
     <name>Packages Usages API</name>
-    <from>^/api/admin/packages/([^/]+)/usages(/?)$</from>
-    <to last="true">/spark/api/admin/packages/${escape:$1}/usages</to>
+    <from casesensitive="true">^/api/admin/packages/([^/]+)/usages(/?)$</from>
+    <to last="true">/spark/api/admin/packages/$1/usages</to>
   </rule>
 
   <rule>
     <name>Package Repositories API</name>
-    <from>^/api/admin/repositories(/?)$</from>
+    <from casesensitive="true">^/api/admin/repositories(/?)$</from>
     <to last="true">/spark/api/admin/repositories</to>
   </rule>
 
   <rule>
     <name>Package Repositories CRUD APIs</name>
-    <from>^/api/admin/repositories/(.*)$</from>
-    <to last="true">/spark/api/admin/repositories/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/repositories/(.*)$</from>
+    <to last="true">/spark/api/admin/repositories/$1</to>
   </rule>
 
   <rule>
     <name>New Elastic Agent Configuration Page</name>
-    <from>^/admin/elastic_agents(/?)$</from>
+    <from casesensitive="true">^/admin/elastic_agents(/?)$</from>
     <to type="redirect" last="true">/go/admin/elastic_agent_configurations</to>
   </rule>
 
   <rule>
     <name>default-job-timeout</name>
-    <from>^/api/admin/config/server/default_job_timeout$</from>
+    <from casesensitive="true">^/api/admin/config/server/default_job_timeout$</from>
     <to last="true">/spark/api/admin/config/server/default_job_timeout</to>
   </rule>
 
   <rule>
     <name>artifacts API</name>
-    <from>^/api/admin/config/server/artifact_config$</from>
+    <from casesensitive="true">^/api/admin/config/server/artifact_config$</from>
     <to last="true">/spark/api/admin/config/server/artifact_config</to>
   </rule>
 
   <rule>
     <name>environments UI</name>
-    <from>^/admin/environments(/?)$</from>
+    <from casesensitive="true">^/admin/environments(/?)$</from>
     <to last="true">/spark/admin/new-environments</to>
   </rule>
 
   <rule>
       <name>Spark Job History API</name>
       <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-      <from>^/api/jobs/([^/]+)/([^/]+)/([^/]+)/history(/?)</from>
-      <to last="true">/spark/api/jobs/${escape:$1}/${escape:$2}/${escape:$3}/history</to>
+      <from casesensitive="true">^/api/jobs/([^/]+)/([^/]+)/([^/]+)/history(/?)</from>
+      <to last="true">/spark/api/jobs/$1/$2/$3/history</to>
   </rule>
 
   <rule>
     <name>Spark pipeline pause/unpause/unlock/trigger_view API/schedule API</name>
-    <from>^/api/pipelines/([^/]+)/(pause|unpause|unlock|trigger_options|schedule)</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/(pause|unpause|unlock|trigger_options|schedule)</from>
+    <to last="true">/spark/api/pipelines/$1/$2</to>
   </rule>
 
   <rule>
       <name>Spark Job Instance API</name>
       <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-      <from>^/api/jobs/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)(/?)</from>
-      <to last="true">/spark/api/jobs/${escape:$1}/${escape:$2}/${escape:$3}/${escape:$4}/${escape:$5}</to>
+      <from casesensitive="true">^/api/jobs/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)(/?)</from>
+      <to last="true">/spark/api/jobs/$1/$2/$3/$4/$5</to>
   </rule>
 
   <rule>
     <name>Comparison UI</name>
-    <from>^/compare/([^/]+)/([^/]+)/with/([^/]+)(/?)$</from>
-    <to last="true">/spark/compare/${escape:$1}/${escape:$2}/with/${escape:$3}</to>
+    <from casesensitive="true">^/compare/([^/]+)/([^/]+)/with/([^/]+)(/?)$</from>
+    <to last="true">/spark/compare/$1/$2/with/$3</to>
   </rule>
 
   <rule>
     <name>Compare API</name>
-    <from>^/api/pipelines/([^/]+)/compare/([^/]+)/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/compare/${escape:$2}/${escape:$3}</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/compare/([^/]+)/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/pipelines/$1/compare/$2/$3</to>
   </rule>
 
   <rule>
     <name>Pipeline Status API</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-    <from>^/api/pipelines/([^/]+)/status(/?)$</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/status</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/status(/?)$</from>
+    <to last="true">/spark/api/pipelines/$1/status</to>
   </rule>
 
   <rule>
     <name>Pipeline History API</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-    <from>^/api/pipelines/([^/]+)/history$</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/history</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/history$</from>
+    <to last="true">/spark/api/pipelines/$1/history</to>
   </rule>
 
   <rule>
     <name>Pipeline Instance API V1 and latest</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-    <from>^/api/pipelines/([^/]+)/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/${escape:$2}/instance</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/pipelines/$1/$2/instance</to>
   </rule>
 
   <rule>
     <name>Pipeline Instance comment API</name>
     <condition name="Accept">application\/vnd\.go\.cd(.v*)*\+json</condition>
-    <from>^/api/pipelines/([^/]+)/([^/]+)/comment$</from>
-    <to last="true">/spark/api/pipelines/${escape:$1}/${escape:$2}/comment</to>
+    <from casesensitive="true">^/api/pipelines/([^/]+)/([^/]+)/comment$</from>
+    <to last="true">/spark/api/pipelines/$1/$2/comment</to>
   </rule>
 
   <rule>
     <name>Feature Toggles Index API</name>
-    <from>^/api/admin/feature_toggles(/?)$</from>
+    <from casesensitive="true">^/api/admin/feature_toggles(/?)$</from>
     <to last="true">/spark/api/admin/feature_toggles</to>
   </rule>
 
   <rule>
     <name>Feature Toggles Index API</name>
-    <from>^/api/admin/feature_toggles/(.*)$</from>
-    <to last="true">/spark/api/admin/feature_toggles/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/feature_toggles/(.*)$</from>
+    <to last="true">/spark/api/admin/feature_toggles/$1</to>
   </rule>
 
   <rule>
     <name>Pipeline Structure Internal API</name>
-    <from>^/api/internal/pipeline_structure(/?)$</from>
+    <from casesensitive="true">^/api/internal/pipeline_structure(/?)$</from>
     <to last="true">/spark/api/internal/pipeline_structure</to>
   </rule>
 
   <rule>
     <name>Pipeline Groups Internal API</name>
-    <from>^/api/internal/pipeline_groups(/?)$</from>
+    <from casesensitive="true">^/api/internal/pipeline_groups(/?)$</from>
     <to last="true">/spark/api/internal/pipeline_groups</to>
   </rule>
 
   <rule>
     <name>pipeline_configs UI</name>
-    <from>^/admin/pipeline_configs(/?)$</from>
+    <from casesensitive="true">^/admin/pipeline_configs(/?)$</from>
     <to last="true">/spark/admin/pipeline_configs</to>
   </rule>
 
   <rule>
     <name>Mailhost API</name>
-    <from>^/api/config/mailserver(/?)$</from>
+    <from casesensitive="true">^/api/config/mailserver(/?)$</from>
     <to last="true">/spark/api/config/mailserver</to>
   </rule>
 
   <rule>
     <name>Mailhost Test Email API</name>
-    <from>^/api/config/mailserver/test$</from>
+    <from casesensitive="true">^/api/config/mailserver/test$</from>
     <to last="true">/spark/api/config/mailserver/test</to>
   </rule>
 
   <rule>
     <name>Internal Resources API</name>
-    <from>^/api/admin/internal/resources$</from>
+    <from casesensitive="true">^/api/admin/internal/resources$</from>
     <to last="true">/spark/api/admin/internal/resources</to>
   </rule>
 
   <rule>
     <name>Internal Environment API</name>
-    <from>^/api/admin/internal/environments$</from>
+    <from casesensitive="true">^/api/admin/internal/environments$</from>
     <to last="true">/spark/api/admin/internal/environments</to>
   </rule>
 
   <rule>
     <name>Internal Environment Merged API</name>
-    <from>^/api/admin/internal/environments/merged$</from>
+    <from casesensitive="true">^/api/admin/internal/environments/merged$</from>
     <to last="true">/spark/api/admin/internal/environments/merged</to>
   </rule>
 
   <rule>
     <name>Internal Environment Agents Association update API</name>
-    <from>^/api/admin/internal/environments/([^/]+)</from>
-    <to last="true">/spark/api/admin/internal/environments/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/internal/environments/([^/]+)</from>
+    <to last="true">/spark/api/admin/internal/environments/$1</to>
   </rule>
 
   <rule>
     <name>Backup Config API</name>
-    <from>^/api/config/backup$</from>
+    <from casesensitive="true">^/api/config/backup$</from>
     <to last="true">/spark/api/config/backup</to>
   </rule>
 
   <rule>
     <name>Server Info About SPA</name>
-    <from>^/about(/?)$</from>
+    <from casesensitive="true">^/about(/?)$</from>
     <to last="true">/spark/about</to>
   </rule>
 
   <rule>
     <name>Spark Materials Index API</name>
-    <from>^/api/config/materials(/?)$</from>
+    <from casesensitive="true">^/api/config/materials(/?)$</from>
     <to last="true">/spark/api/config/materials</to>
   </rule>
 
   <rule>
     <name>Spark Material Modifications API</name>
-    <from>^/api/materials/([^/]+)/modifications(/?)$</from>
-    <to last="true">/spark/api/materials/${escape:$1}/modifications</to>
+    <from casesensitive="true">^/api/materials/([^/]+)/modifications(/?)$</from>
+    <to last="true">/spark/api/materials/$1/modifications</to>
   </rule>
 
   <rule>
     <name>Spark Material Modifications with offset API</name>
-    <from>^/api/materials/([^/]+)/modifications/([^/+])(/?)$</from>
-    <to last="true">/spark/api/materials/${escape:$1}/modifications/${escape:$2}</to>
+    <from casesensitive="true">^/api/materials/([^/]+)/modifications/([^/+])(/?)$</from>
+    <to last="true">/spark/api/materials/$1/modifications/$2</to>
   </rule>
 
   <rule>
     <name>Spark Material Notify API</name>
-    <from>^/api/admin/materials/(svn|git|hg|scm)/notify(/?)$</from>
-    <to last="true">/spark/api/admin/materials/${escape:$1}/notify</to>
+    <from casesensitive="true">^/api/admin/materials/(svn|git|hg|scm)/notify(/?)$</from>
+    <to last="true">/spark/api/admin/materials/$1/notify</to>
   </rule>
 
   <rule>
     <name>secret_configs UI</name>
-    <from>^/admin/secret_configs(/?)$</from>
+    <from casesensitive="true">^/admin/secret_configs(/?)$</from>
     <to last="true">/spark/admin/secret_configs</to>
   </rule>
 
   <rule>
     <name>Login page</name>
-    <from>^/auth/login(/?)$</from>
+    <from casesensitive="true">^/auth/login(/?)$</from>
     <to last="true">/spark/auth/login</to>
   </rule>
 
   <rule>
     <name>Logout page</name>
-    <from>^/auth/logout(/?)$</from>
+    <from casesensitive="true">^/auth/logout(/?)$</from>
     <to last="true">/spark/auth/logout</to>
   </rule>
 
   <rule>
     <name>CCTray feed</name>
-    <from>/cctray.xml</from>
+    <from casesensitive="true">/cctray.xml</from>
     <to last="true">/spark/cctray.xml</to>
   </rule>
 
   <rule>
     <name>API support</name>
-    <from>^/api/support</from>
+    <from casesensitive="true">^/api/support</from>
     <to last="true">/spark/api/support</to>
   </rule>
 
   <rule>
     <name>Process list AP</name>
-    <from>^/api/support/process_list</from>
+    <from casesensitive="true">^/api/support/process_list</from>
     <to last="true">/spark/api/support/process_list</to>
   </rule>
 
   <rule>
     <name>Admin Access Tokens SPA</name>
-    <from>^/admin/admin_access_tokens(/?)$</from>
+    <from casesensitive="true">^/admin/admin_access_tokens(/?)$</from>
     <to last="true">/spark/admin/admin_access_tokens</to>
   </rule>
 
   <rule>
     <name>User Search API</name>
-    <from>^/api/user_search(/?)$</from>
+    <from casesensitive="true">^/api/user_search(/?)$</from>
     <to last="true">/spark/api/user_search</to>
   </rule>
 
   <rule>
     <name>Spark Plugin Settings Create API</name>
-    <from>^/api/admin/plugin_settings(/?)$</from>
+    <from casesensitive="true">^/api/admin/plugin_settings(/?)$</from>
     <to last="true">/spark/api/admin/plugin_settings</to>
   </rule>
 
   <rule>
     <name>Spark Plugin Settings Get and Update API</name>
-    <from>^/api/admin/plugin_settings/(.*)$</from>
-    <to last="true">/spark/api/admin/plugin_settings/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/plugin_settings/(.*)$</from>
+    <to last="true">/spark/api/admin/plugin_settings/$1</to>
   </rule>
 
   <rule>
     <name>Spark Cluster Profile Index API</name>
-    <from>^/api/admin/elastic/cluster_profiles(/?)$</from>
+    <from casesensitive="true">^/api/admin/elastic/cluster_profiles(/?)$</from>
     <to last="true">/spark/api/admin/elastic/cluster_profiles</to>
   </rule>
 
   <rule>
     <name>Spark Cluster Profile Get API</name>
-    <from>^/api/admin/elastic/cluster_profiles/(.*)$</from>
-    <to last="true">/spark/api/admin/elastic/cluster_profiles/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/elastic/cluster_profiles/(.*)$</from>
+    <to last="true">/spark/api/admin/elastic/cluster_profiles/$1</to>
   </rule>
 
   <rule>
     <name>Spark Pluggable SCMs Index API</name>
-    <from>^/api/admin/scms(/?)$</from>
+    <from casesensitive="true">^/api/admin/scms(/?)$</from>
     <to last="true">/spark/api/admin/scms</to>
   </rule>
 
   <rule>
     <name>Spark Pluggable SCM CRUD API</name>
-    <from>^/api/admin/scms/(.*)$</from>
-    <to last="true">/spark/api/admin/scms/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/scms/(.*)$</from>
+    <to last="true">/spark/api/admin/scms/$1</to>
   </rule>
 
   <rule>
     <name>Spark Plugin Info Index API</name>
-    <from>^/api/admin/plugin_info(/?)$</from>
+    <from casesensitive="true">^/api/admin/plugin_info(/?)$</from>
     <to last="true">/spark/api/admin/plugin_info</to>
   </rule>
 
   <rule>
     <name>Spark Plugin Info Get API</name>
-    <from>^/api/admin/plugin_info/(.*)$</from>
-    <to last="true">/spark/api/admin/plugin_info/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/plugin_info/(.*)$</from>
+    <to last="true">/spark/api/admin/plugin_info/$1</to>
   </rule>
 
   <rule>
     <name>Spark Users Index API</name>
-    <from>^/api/users(/?)$</from>
+    <from casesensitive="true">^/api/users(/?)$</from>
     <to last="true">/spark/api/users</to>
   </rule>
 
   <rule>
     <name>Spark Users Show and Delete API</name>
-    <from>^/api/users/(.*)$</from>
-    <to last="true">/spark/api/users/${escape:$1}</to>
+    <from casesensitive="true">^/api/users/(.*)$</from>
+    <to last="true">/spark/api/users/$1</to>
   </rule>
 
   <rule>
     <name>Access Token Index and Create API</name>
-    <from>^/api/(current_user|admin)/access_tokens(/?)$</from>
+    <from casesensitive="true">^/api/(current_user|admin)/access_tokens(/?)$</from>
     <to last="true">/spark/api/$1/access_tokens</to>
   </rule>
 
   <rule>
     <name>Spark Access Token Show API</name>
-    <from>^/api/(current_user|admin)/access_tokens/(.*)$</from>
-    <to last="true">/spark/api/$1/access_tokens/${escape:$2}</to>
+    <from casesensitive="true">^/api/(current_user|admin)/access_tokens/(.*)$</from>
+    <to last="true">/spark/api/$1/access_tokens/$2</to>
   </rule>
 
   <rule>
     <name>Spark Access Token Revoke API</name>
-    <from>^/api/(current_user|admin)/access_tokens/([^/]+)/([^/]+)/revoke</from>
-    <to last="true">/spark/api/$1/access_tokens/${escape:$2}/${escape:$3}/revoke</to>
+    <from casesensitive="true">^/api/(current_user|admin)/access_tokens/([^/]+)/([^/]+)/revoke</from>
+    <to last="true">/spark/api/$1/access_tokens/$2/$3/revoke</to>
   </rule>
 
   <rule>
     <name>users UI</name>
-    <from>^/admin/users(/?)$</from>
+    <from casesensitive="true">^/admin/users(/?)$</from>
     <to last="true">/spark/admin/users</to>
   </rule>
 
   <rule>
     <name>backup UI</name>
-    <from>^/admin/backup(/?)$</from>
+    <from casesensitive="true">^/admin/backup(/?)$</from>
     <to last="true">/spark/admin/backup</to>
   </rule>
 
   <rule>
     <name>Current Version detail</name>
-    <from>^/api/version$</from>
+    <from casesensitive="true">^/api/version$</from>
     <to last="true">/spark/api/version</to>
   </rule>
 
   <rule>
     <name>Root page</name>
-    <from>^/(home)?/?$</from>
+    <from casesensitive="true">^/(home)?/?$</from>
     <to type="redirect" last="true">/go/pipelines</to>
   </rule>
 
   <rule>
     <name>Spark Secret Configs Index API</name>
-    <from>^/api/admin/secret_configs$</from>
+    <from casesensitive="true">^/api/admin/secret_configs$</from>
     <to last="true">/spark/api/admin/secret_configs</to>
   </rule>
 
   <rule>
     <name>Spark Secret Configs API</name>
-    <from>^/api/admin/secret_configs/(.*)$</from>
-    <to last="true">/spark/api/admin/secret_configs/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/secret_configs/(.*)$</from>
+    <to last="true">/spark/api/admin/secret_configs/$1</to>
   </rule>
 
   <rule>
     <name>Spark Elastic Profile Index API</name>
-    <from>^/api/elastic/profiles$</from>
+    <from casesensitive="true">^/api/elastic/profiles$</from>
     <to last="true">/spark/api/elastic/profiles</to>
   </rule>
 
   <rule>
     <name>Spark Elastic Profiles API</name>
-    <from>^/api/elastic/profiles/(.*)$</from>
-    <to last="true">/spark/api/elastic/profiles/${escape:$1}</to>
+    <from casesensitive="true">^/api/elastic/profiles/(.*)$</from>
+    <to last="true">/spark/api/elastic/profiles/$1</to>
   </rule>
 
   <rule>
     <name>Spark Elastic Profiles Usage API</name>
-    <from>^/api/internal/elastic/profiles/(.*)/usages$</from>
-    <to last="true">/spark/api/internal/elastic/profiles/${escape:$1}/usages</to>
+    <from casesensitive="true">^/api/internal/elastic/profiles/(.*)/usages$</from>
+    <to last="true">/spark/api/internal/elastic/profiles/$1/usages</to>
   </rule>
 
   <rule>
     <name>Spark Artifact Store Index API</name>
-    <from>^/api/admin/artifact_stores(/?)$</from>
+    <from casesensitive="true">^/api/admin/artifact_stores(/?)$</from>
     <to last="true">/spark/api/admin/artifact_stores</to>
   </rule>
 
   <rule>
     <name>Spark Artifact Store API</name>
-    <from>^/api/admin/artifact_stores/(.*)$</from>
-    <to last="true">/spark/api/admin/artifact_stores/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/artifact_stores/(.*)$</from>
+    <to last="true">/spark/api/admin/artifact_stores/$1</to>
   </rule>
 
   <rule>
     <name>Spark Environment Index API</name>
-    <from>^/api/admin/environments(/?)$</from>
+    <from casesensitive="true">^/api/admin/environments(/?)$</from>
     <to last="true">/spark/api/admin/environments</to>
   </rule>
 
   <rule>
     <name>Spark Environment CRUD API</name>
-    <from>^/api/admin/environments/(.*)$</from>
-    <to last="true">/spark/api/admin/environments/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/environments/(.*)$</from>
+    <to last="true">/spark/api/admin/environments/$1</to>
   </rule>
 
   <rule>
     <name>Spark Config Export API</name>
-    <from>^/api/admin/export/(pipelines)/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/admin/export/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/admin/export/(pipelines)/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/admin/export/$1/$2</to>
   </rule>
 
   <rule>
     <name>Spark Pipeline Config API Base</name>
-    <from>^/api/admin/pipelines(/?)$</from>
+    <from casesensitive="true">^/api/admin/pipelines(/?)$</from>
     <to last="true">/spark/api/admin/pipelines</to>
   </rule>
 
   <rule>
     <name>Spark Pipeline Config API Individual Resource</name>
-    <from>^/api/admin/pipelines/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/admin/pipelines/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/pipelines/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/admin/pipelines/$1</to>
   </rule>
 
   <rule>
     <name>Spark API to extract template from pipeline config</name>
-    <from>^/api/admin/pipelines/([^/]+)/extract_to_template(/?)$</from>
-    <to last="true">/spark/api/admin/pipelines/${escape:$1}/extract_to_template</to>
+    <from casesensitive="true">^/api/admin/pipelines/([^/]+)/extract_to_template(/?)$</from>
+    <to last="true">/spark/api/admin/pipelines/$1/extract_to_template</to>
   </rule>
 
   <rule>
     <name>Spark Pipeline Groups Index API</name>
-    <from>^/api/admin/pipeline_groups(/?)$</from>
+    <from casesensitive="true">^/api/admin/pipeline_groups(/?)$</from>
     <to last="true">/spark/api/admin/pipeline_groups</to>
   </rule>
 
   <rule>
     <name>Spark Pipeline Groups API</name>
-    <from>^/api/admin/pipeline_groups/(.*)$</from>
-    <to last="true">/spark/api/admin/pipeline_groups/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/pipeline_groups/(.*)$</from>
+    <to last="true">/spark/api/admin/pipeline_groups/$1</to>
   </rule>
 
   <rule>
     <name>Spark Template Config Index API</name>
-    <from>^/api/admin/templates(/?)$</from>
+    <from casesensitive="true">^/api/admin/templates(/?)$</from>
     <to last="true">/spark/api/admin/templates</to>
   </rule>
 
   <rule>
     <name>Template Authorization Config API</name>
-    <from>^/api/admin/templates/([^/]+)/authorization(/?)$</from>
-    <to last="true">/spark/api/admin/templates/${escape:$1}/authorization</to>
+    <from casesensitive="true">^/api/admin/templates/([^/]+)/authorization(/?)$</from>
+    <to last="true">/spark/api/admin/templates/$1/authorization</to>
   </rule>
 
   <rule>
     <name>Spark Template Config API for parameters</name>
-    <from>^/api/admin/templates/([^/]+)/parameters(/?)$</from>
-    <to last="true">/spark/api/admin/templates/${escape:$1}/parameters</to>
+    <from casesensitive="true">^/api/admin/templates/([^/]+)/parameters(/?)$</from>
+    <to last="true">/spark/api/admin/templates/$1/parameters</to>
   </rule>
 
   <rule>
     <name>Spark Template Config API</name>
-    <from>^/api/admin/templates/(.*)$</from>
-    <to last="true">/spark/api/admin/templates/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/templates/(.*)$</from>
+    <to last="true">/spark/api/admin/templates/$1</to>
   </rule>
 
   <rule>
     <name>Spark Agents Index API</name>
-    <from>^/api/agents$</from>
+    <from casesensitive="true">^/api/agents$</from>
     <to last="true">/spark/api/agents</to>
   </rule>
 
   <rule>
     <name>Agent Force Cancel API</name>
-    <from>^/api/agents/([^/]+)/force_cancel$</from>
+    <from casesensitive="true">^/api/agents/([^/]+)/force_cancel$</from>
     <to last="true">/spark/api/agents/$1/force_cancel</to>
   </rule>
 
   <rule>
     <name>Spark Agents API</name>
-    <from>^/api/agents/(.*)$</from>
-    <to last="true">/spark/api/agents/${escape:$1}</to>
+    <from casesensitive="true">^/api/agents/(.*)$</from>
+    <to last="true">/spark/api/agents/$1</to>
   </rule>
 
 
   <rule>
     <name>Access Tokens SPA</name>
-    <from>^/access_tokens(/?)$</from>
+    <from casesensitive="true">^/access_tokens(/?)$</from>
     <to last="true">/spark/access_tokens</to>
   </rule>
 
   <rule>
     <name>Kitchen Sink SPA</name>
-    <from>^/kitchen-sink(/?)$</from>
+    <from casesensitive="true">^/kitchen-sink(/?)$</from>
     <to last="true">/spark/kitchen-sink</to>
   </rule>
 
   <rule>
     <name>Artifact Stores SPA</name>
-    <from>^/admin/artifact_stores(/?)$</from>
+    <from casesensitive="true">^/admin/artifact_stores(/?)$</from>
     <to last="true">/spark/admin/artifact_stores</to>
   </rule>
 
   <rule>
     <name>Plugins SPA</name>
-    <from>^/admin/plugins(/?)$</from>
+    <from casesensitive="true">^/admin/plugins(/?)$</from>
     <to last="true">/spark/admin/plugins</to>
   </rule>
 
   <rule>
     <name>Elastic Agent Configurations SPA</name>
-    <from>^/admin/elastic_agent_configurations(/?)$</from>
+    <from casesensitive="true">^/admin/elastic_agent_configurations(/?)$</from>
     <to last="true">/spark/admin/elastic_agent_configurations</to>
   </rule>
 
   <rule>
     <name>Config Repos SPA</name>
-    <from>^/admin/config_repos(/?)$</from>
+    <from casesensitive="true">^/admin/config_repos(/?)$</from>
     <to last="true">/spark/admin/config_repos</to>
   </rule>
 
   <rule>
     <name>Agents SPA</name>
-    <from>^/agents(/?)$</from>
+    <from casesensitive="true">^/agents(/?)$</from>
     <to last="true">/spark/agents</to>
   </rule>
 
   <rule>
     <name>Analytics SPA</name>
-    <from>^/analytics(/?)$</from>
+    <from casesensitive="true">^/analytics(/?)$</from>
     <to last="true">/spark/analytics</to>
   </rule>
 
   <rule>
     <name>Analytics Fetch API</name>
-    <from>^/analytics/([^/]+)/([^/]+)/([^/]+)</from>
-    <to last="true">/spark/analytics/${escape:$1}/${escape:$2}/${escape:$3}</to>
+    <from casesensitive="true">^/analytics/([^/]+)/([^/]+)/([^/]+)</from>
+    <to last="true">/spark/analytics/$1/$2/$3</to>
   </rule>
 
   <rule>
     <name>Build Cause API</name>
-    <from>^/api/internal/build_cause/([^/]+)/([^/]+)</from>
-    <to last="true">/spark/api/internal/build_cause/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/internal/build_cause/([^/]+)/([^/]+)</from>
+    <to last="true">/spark/api/internal/build_cause/$1/$2</to>
   </rule>
 
   <rule>
     <name>Spark pipeline selection internal API</name>
-    <from>^/api/internal/pipeline_selection(/?)$</from>
+    <from casesensitive="true">^/api/internal/pipeline_selection(/?)$</from>
     <to last="true">/spark/api/internal/pipeline_selection</to>
   </rule>
 
   <rule>
     <name>Spark pipeline selection pipelines data internal API</name>
-    <from>^/api/internal/pipeline_selection/pipelines_data(/?)$</from>
+    <from casesensitive="true">^/api/internal/pipeline_selection/pipelines_data(/?)$</from>
     <to last="true">/spark/api/internal/pipeline_selection/pipelines_data</to>
   </rule>
 
   <rule>
     <name>Pipeline Dependency Material Autocomplete API</name>
-    <from>^/api/internal/dependency_material/autocomplete_suggestions(/?)$</from>
+    <from casesensitive="true">^/api/internal/dependency_material/autocomplete_suggestions(/?)$</from>
     <to last="true">/spark/api/internal/dependency_material/autocomplete_suggestions</to>
   </rule>
 
   <rule>
     <name>Material Search API</name>
-    <from>^/api/internal/material_search(/?)$</from>
+    <from casesensitive="true">^/api/internal/material_search(/?)$</from>
     <to last="true">/spark/api/internal/material_search</to>
   </rule>
 
   <rule>
     <name>Spark Server Health Messages API</name>
-    <from>^/api/server_health_messages(/?)$</from>
+    <from casesensitive="true">^/api/server_health_messages(/?)$</from>
     <to last="true">/spark/api/server_health_messages</to>
   </rule>
 
   <rule>
     <name>Server Health Status API</name>
-    <from>^/api/v1/health(/?)$</from>
+    <from casesensitive="true">^/api/v1/health(/?)$</from>
     <to last="true">/spark/api/v1/health</to>
   </rule>
 
   <rule>
     <name>Spark Dashboard API</name>
-    <from>^/api/dashboard(/?)$</from>
+    <from casesensitive="true">^/api/dashboard(/?)$</from>
     <to last="true">/spark/api/dashboard</to>
   </rule>
 
   <rule>
     <name>Roles Config SPA</name>
-    <from>^/admin/security/roles(/?)$</from>
+    <from casesensitive="true">^/admin/security/roles(/?)$</from>
     <to last="true">/spark/admin/security/roles</to>
   </rule>
 
   <rule>
     <name>System Admins(AdminsConfig) API</name>
-    <from>^/api/admin/security/system_admins$</from>
+    <from casesensitive="true">^/api/admin/security/system_admins$</from>
     <to last="true">/spark/api/admin/security/system_admins</to>
   </rule>
 
   <rule>
     <name>Spark Security Role Configs API Index API</name>
-    <from>^/api/admin/security/roles(/?)$</from>
+    <from casesensitive="true">^/api/admin/security/roles(/?)$</from>
     <to last="true">/spark/api/admin/security/roles</to>
   </rule>
 
   <rule>
     <name>Spark Internal Role Configs API Index API</name>
-    <from>^/api/admin/internal/roles(/?)$</from>
+    <from casesensitive="true">^/api/admin/internal/roles(/?)$</from>
     <to last="true">/spark/api/admin/internal/roles</to>
   </rule>
 
   <rule>
     <name>Spark Security Role Configs API</name>
-    <from>^/api/admin/security/roles/(.*)$</from>
-    <to last="true">/spark/api/admin/security/roles/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/security/roles/(.*)$</from>
+    <to last="true">/spark/api/admin/security/roles/$1</to>
   </rule>
 
   <rule>
     <name>Spark Stage Operations API</name>
-    <from>^/api/stages/([^/]+)/([^/]+)/([^/]+)/run(/?)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/${escape:$3}/run</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/([^/]+)/run(/?)</from>
+    <to last="true">/spark/api/stages/$1/$2/$3/run</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos Operations API</name>
-    <from>^/api/admin/config_repo_ops/(preflight)(/?)</from>
-    <to last="true">/spark/api/admin/config_repo_ops/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/config_repo_ops/(preflight)(/?)</from>
+    <to last="true">/spark/api/admin/config_repo_ops/$1</to>
   </rule>
 
   <rule>
     <name>Spark Stage Instance API</name>
     <condition name="Accept">application\/vnd\.go\.cd\.v1\+json</condition>
-    <from>^/api/stages/([^/]+)/([^/]+)/instance/([^/]+)/([^/]+)(/?)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/instance/${escape:$3}/${escape:$4}</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/instance/([^/]+)/([^/]+)(/?)</from>
+    <to last="true">/spark/api/stages/$1/$2/instance/$3/$4</to>
   </rule>
 
   <rule>
     <name>Spark Stage Instance API V2 and latest</name>
-    <from>^/api/stages/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/${escape:$3}/${escape:$4}</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
+    <to last="true">/spark/api/stages/$1/$2/$3/$4</to>
   </rule>
 
   <rule>
     <name>Spark Stage History Offset API</name>
-    <from>^/api/stages/([^/]+)/([^/]+)/history/([^/]+)(/?)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/history/${escape:$3}</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/history/([^/]+)(/?)</from>
+    <to last="true">/spark/api/stages/$1/$2/history/$3</to>
   </rule>
 
   <rule>
     <name>Spark Stage History API</name>
-    <from>^/api/stages/([^/]+)/([^/]+)/history(/?)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/history</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/history(/?)</from>
+    <to last="true">/spark/api/stages/$1/$2/history</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos Internal Operations API</name>
-    <from>^/api/internal/config_repos/([^/]+)/(material_test|trigger_update|status|definitions)(/?)</from>
-    <to last="true">/spark/api/internal/config_repos/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/internal/config_repos/([^/]+)/(material_test|trigger_update|status|definitions)(/?)</from>
+    <to last="true">/spark/api/internal/config_repos/$1/$2</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos Internal API Base</name>
-    <from>^/api/internal/config_repos(/?)$</from>
+    <from casesensitive="true">^/api/internal/config_repos(/?)$</from>
     <to last="true">/spark/api/internal/config_repos</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos Internal API Individual Resource</name>
-    <from>^/api/internal/config_repos/([^/]+)(/?)</from>
-    <to last="true">/spark/api/internal/config_repos/${escape:$1}</to>
+    <from casesensitive="true">^/api/internal/config_repos/([^/]+)(/?)</from>
+    <to last="true">/spark/api/internal/config_repos/$1</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos Operations API</name>
-    <from>^/api/admin/config_repos/([^/]+)/(material_test|trigger_update|status|definitions)(/?)</from>
-    <to last="true">/spark/api/admin/config_repos/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/admin/config_repos/([^/]+)/(material_test|trigger_update|status|definitions)(/?)</from>
+    <to last="true">/spark/api/admin/config_repos/$1/$2</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos API Base</name>
-    <from>^/api/admin/config_repos(/?)$</from>
+    <from casesensitive="true">^/api/admin/config_repos(/?)$</from>
     <to last="true">/spark/api/admin/config_repos</to>
   </rule>
 
   <rule>
     <name>Spark Config Repos API Individual Resource</name>
-    <from>^/api/admin/config_repos/([^/]+)(/?)</from>
-    <to last="true">/spark/api/admin/config_repos/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/config_repos/([^/]+)(/?)</from>
+    <to last="true">/spark/api/admin/config_repos/$1</to>
   </rule>
 
   <rule>
     <name>Spark Stage Operations APIs for re-rerun/cancel</name>
-    <from>^/api/stages/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(run-failed-jobs|run-selected-jobs|cancel)(/?)</from>
-    <to last="true">/spark/api/stages/${escape:$1}/${escape:$2}/${escape:$3}/${escape:$4}/${escape:$5}</to>
+    <from casesensitive="true">^/api/stages/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(run-failed-jobs|run-selected-jobs|cancel)(/?)</from>
+    <to last="true">/spark/api/stages/$1/$2/$3/$4/$5</to>
   </rule>
 
   <rule>
     <name>Plugin Images</name>
-    <from>^/api/plugin_images/(.*)$</from>
+    <from casesensitive="true">^/api/plugin_images/(.*)$</from>
     <to last="true">/spark/api/plugin_images/$1</to>
   </rule>
 
   <rule>
     <name>Encryption API</name>
-    <from>^/api/admin/encrypt(/?)$</from>
+    <from casesensitive="true">^/api/admin/encrypt(/?)$</from>
     <to last="true">/spark/api/admin/encrypt</to>
   </rule>
 
   <rule>
     <name>Current User API</name>
-    <from>^/api/current_user(/?)$</from>
+    <from casesensitive="true">^/api/current_user(/?)$</from>
     <to last="true">/spark/api/current_user</to>
   </rule>
 
   <rule>
     <name>Backup Index API for create</name>
-    <from>^/api/backups$</from>
+    <from casesensitive="true">^/api/backups$</from>
     <to last="true">/spark/api/backups</to>
   </rule>
 
   <rule>
     <name>Backup API</name>
-    <from>^/api/backups/(.*)(/?)$</from>
+    <from casesensitive="true">^/api/backups/(.*)(/?)$</from>
     <to last="true">/spark/api/backups/$1</to>
   </rule>
 
   <rule>
     <name>Maintenance Mode APIs</name>
-    <from>^/api/admin/maintenance_mode/(.*)(/?)$</from>
+    <from casesensitive="true">^/api/admin/maintenance_mode/(.*)(/?)$</from>
     <to last="true">/spark/api/admin/maintenance_mode/$1</to>
   </rule>
 
   <rule>
     <name>Maintenance Mode UI</name>
-    <from>^/admin/maintenance_mode(/?)$</from>
+    <from casesensitive="true">^/admin/maintenance_mode(/?)$</from>
     <to last="true">/spark/admin/maintenance_mode</to>
   </rule>
 
   <rule>
     <name>Initialize for_rails</name>
-    <from>.*</from>
+    <from casesensitive="true">.*</from>
     <set name="rails_bound">false</set>
   </rule>
 
   <rule>
     <name>Static content when backup in progress</name>
     <note>Serve static content when backup in progress</note>
-    <from>^((/static/.*)|(/images/.*)|(/javascripts/.*)|(/stylesheets/.*)|(/compressed/.*))$</from>
+    <from casesensitive="true">^((/static/.*)|(/images/.*)|(/javascripts/.*)|(/stylesheets/.*)|(/compressed/.*))$</from>
     <to last="true">$1</to>
   </rule>
 
   <rule>
     <name>Spark Plugin Status Report call</name>
-    <from>^/admin/status_reports/(.*)$</from>
+    <from casesensitive="true">^/admin/status_reports/(.*)$</from>
     <to last="true">/spark/admin/status_reports/$1</to>
   </rule>
 
   <rule>
     <name>Spark Agent Status Report call</name>
-    <from>^/admin/status_reports/([^/]+)/(.*)</from>
+    <from casesensitive="true">^/admin/status_reports/([^/]+)/(.*)</from>
     <to last="true">/spark/admin/status_reports/$1/$2</to>
   </rule>
 
   <rule>
     <name>Dashboard UI</name>
-    <from>^/dashboard(/?)$</from>
+    <from casesensitive="true">^/dashboard(/?)$</from>
     <to last="true">/spark/dashboard</to>
   </rule>
 
   <rule>
     <name>Simplified Add Pipeline Pages</name>
-    <from>^/admin/pipelines/(create|as-code)(/?)$</from>
-    <to last="true">/spark/admin/pipelines/${escape:$1}</to>
+    <from casesensitive="true">^/admin/pipelines/(create|as-code)(/?)$</from>
+    <to last="true">/spark/admin/pipelines/$1</to>
   </rule>
 
   <rule>
     <name>Internal Pipelines as Code Supporting API</name>
-    <from>^/api/admin/internal/pac/(preview|config_files)/([^/]+)(/?)$</from>
-    <to last="true">/spark/api/admin/internal/pac/${escape:$1}/${escape:$2}</to>
+    <from casesensitive="true">^/api/admin/internal/pac/(preview|config_files)/([^/]+)(/?)$</from>
+    <to last="true">/spark/api/admin/internal/pac/$1/$2</to>
   </rule>
 
   <rule>
     <name>Default dashboard, based on toggle</name>
-    <from>^/pipelines(/?)$</from>
+    <from casesensitive="true">^/pipelines(/?)$</from>
     <to last="true">/spark/dashboard</to>
   </rule>
 
   <rule>
     <name>Auth Config SPA</name>
-    <from>^/admin/security/auth_configs(/?)$</from>
+    <from casesensitive="true">^/admin/security/auth_configs(/?)$</from>
     <to last="true">/spark/admin/security/auth_configs</to>
   </rule>
 
   <rule>
     <name>Rails Pipeline Snippet</name>
-    <from>^/(admin/pipelines/snippet/.*)$</from>
+    <from casesensitive="true">^/(admin/pipelines/snippet/.*)$</from>
     <to last="true">/rails/$1</to>
   </rule>
 
   <rule>
     <name>Redirect to Pipeline Config SPA</name>
-    <from>/admin/(pipelines|templates)/([^/]+)/(.*?)?$</from>
-    <to type="redirect" last="true">/go/admin/$1/${escape:$2}/edit</to>
+    <from casesensitive="true">/admin/(pipelines|templates)/([^/]+)/(.*?)?$</from>
+    <to type="redirect" last="true">/go/admin/$1/$2/edit</to>
   </rule>
 
   <rule>
@@ -1045,7 +1049,7 @@
       Prepends 'rails/' to Rails urls, so that the request does not go through Java at all
       (currently RackFilter passes a request to Rails only if Java returns a 40* HTTP response
     </note>
-    <from>
+    <from casesensitive="true">
       ^/((assets/.*)|(pipelines/.*)|(materials/.*)|(history/.*)|(admin/config_change/.*)|(admin/config_xml)|(admin/config_xml/.*)|(admin/pipelines/snippet)|(admin/pipelines/snippet/.*))$
     </from>
     <set name="rails_bound">true</set>
@@ -1054,25 +1058,25 @@
 
   <rule>
     <name>Security Auth Configs API Index API</name>
-    <from>^/api/admin/security/auth_configs</from>
+    <from casesensitive="true">^/api/admin/security/auth_configs</from>
     <to last="true">/spark/api/admin/security/auth_configs</to>
   </rule>
 
   <rule>
     <name>Security Auth Configs API</name>
-    <from>^/api/admin/security/auth_configs/(.*)$</from>
-    <to last="true">/spark/api/admin/security/auth_configs/${escape:$1}</to>
+    <from casesensitive="true">^/api/admin/security/auth_configs/(.*)$</from>
+    <to last="true">/spark/api/admin/security/auth_configs/$1</to>
   </rule>
 
   <rule>
     <name>Security Auth Configs internal API</name>
-    <from>^/api/admin/internal/security/auth_configs/verify_connection$</from>
+    <from casesensitive="true">^/api/admin/internal/security/auth_configs/verify_connection$</from>
     <to last="true">/spark/api/admin/internal/security/auth_configs/verify_connection</to>
   </rule>
 
   <rule>
     <name>Already rails bound</name>
-    <from>^/(rails/.*)$</from>
+    <from casesensitive="true">^/(rails/.*)$</from>
     <set name="rails_bound">true</set>
   </rule>
 
@@ -1081,99 +1085,92 @@
     <note>
       For agent to download/upload artifacts
     </note>
-    <from>^/remoting/files/(.*)</from>
+    <from casesensitive="true">^/remoting/files/(.*)</from>
     <to last="false">/files/$1</to>
   </rule>
 
   <!-- Spring/Java RESTful URLS -->
   <rule>
-    <name>Set _method attribute to METHOD type</name>
+    <name>Set restMethod attribute to METHOD type</name>
     <condition type="attribute" name="rails_bound">false</condition>
-    <from>.+</from>
-    <set name="_method">%{method}</set>
+    <from casesensitive="true">.+</from>
+    <set name="restMethod">%{method}</set>
   </rule>
 
-  <rule>
-    <name>Reset _method attribute if _method parameter is passed in</name>
-    <condition type="attribute" name="rails_bound">false</condition>
-    <condition type="parameter" name="_method">.+</condition>
-    <from>.+</from>
-    <set name="_method">%{parameter:_method}</set>
-  </rule>
 
   <rule>
     <condition type="request-uri">(.+)\.json$</condition>
-    <from>(.+)</from>
-    <set name="_type">json</set>
+    <from casesensitive="true">(.+)</from>
+    <set name="restType">json</set>
   </rule>
 
   <rule>
     <condition type="request-uri">(.+)\.xml$</condition>
-    <from>(.+)</from>
-    <set name="_type">xml</set>
+    <from casesensitive="true">(.+)</from>
+    <set name="restType">xml</set>
   </rule>
 
   <rule>
     <condition type="request-uri">(.+)\.zip$</condition>
-    <from>(.+)</from>
-    <set name="_type">zip</set>
+    <from casesensitive="true">(.+)</from>
+    <set name="restType">zip</set>
   </rule>
 
   <rule>
     <name>RESTful Artifacts - List All builds artifacts</name>
-    <from>^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+?)(\.json)?(\?.*)?$</from>
-    <to type="forward">/spring-internal/artifact/%{attribute:_method}/%{attribute:_type}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=</to>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+?)(\.json)?(\?.*)?$</from>
+    <to type="forward">/spring-internal/artifact/%{attribute:restMethod}/%{attribute:restType}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=</to>
   </rule>
 
   <rule>
     <name>RESTful Artifacts with start LineNumber</name>
     <condition type="parameter" name="startLineNumber"/>
-    <from>^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.*?)(\?.*)?$</from>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.*?)(\?.*)?$</from>
     <set name="startLineNumber">{parameter:startLineNumber}</set>
-    <to type="forward">/spring-internal/consoleout.json?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:$6}</to>
+    <to type="forward">/spring-internal/consoleout.json?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:${unescapePath:$6}}</to>
   </rule>
 
   <rule>
     <name>RESTful Artifacts with SHA1</name>
     <condition type="parameter" name="sha1"/>
-    <from>^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.*?)(\?.*)?$</from>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.*?)(\?.*)?$</from>
     <set name="sha1">{parameter:sha1}</set>
-    <to type="forward">/spring-internal/artifact/%{attribute:_method}/%{attribute:_type}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:$6}</to>
+    <to type="forward">/spring-internal/artifact/%{attribute:restMethod}/%{attribute:restType}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:${unescapePath:$6}}</to>
   </rule>
 
   <rule>
     <name>RESTful Artifacts without filepath</name>
-    <from>^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(\?.*)?$</from>
-    <to type="forward">/spring-internal/artifact/%{attribute:_method}/%{attribute:_type}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=</to>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(\?.*)?$</from>
+    <to type="forward">/spring-internal/artifact/%{attribute:restMethod}/%{attribute:restType}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=</to>
   </rule>
 
   <rule>
     <name>RESTful Artifacts with filepath</name>
-    <from>^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.+?)(\?.*)?$</from>
-    <to type="forward">/spring-internal/artifact/%{attribute:_method}/%{attribute:_type}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:$6}</to>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.+?)(\?.*)?$</from>
+    <to type="forward">/spring-internal/artifact/%{attribute:restMethod}/%{attribute:restType}?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:${unescapePath:$6}}</to>
   </rule>
 
   <rule>
     <name>Configuration Administration RESTful url - File</name>
-    <from>^/api/admin/config.xml$</from>
-    <to type="forward" last="true">/spring-internal/admin/configuration/file/%{attribute:_method}/xml</to>
+    <from casesensitive="true">^/api/admin/config.xml$</from>
+    <to type="forward" last="true">/spring-internal/admin/configuration/file/%{attribute:restMethod}/xml</to>
   </rule>
 
   <rule>
     <name>Specific Build Detail</name>
-    <from>/tab/build/detail/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
+    <from casesensitive="true">/tab/build/detail/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
     <to type="forward">/tab/build/recent?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;jobName=$5</to>
   </rule>
 
   <rule>
     <name>Stage Detail</name>
-    <from>/pipelines/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
+    <from casesensitive="true">/pipelines/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
     <to type="forward">/pipelines/history?pipelineName=$1&amp;label=$2&amp;stageName=$3&amp;counter=$4</to>
   </rule>
 
   <rule>
     <name>Site url API</name>
-    <from>^/api/admin/config/server/site_urls$</from>
+    <from casesensitive="true">^/api/admin/config/server/site_urls$</from>
     <to last="true">/spark/api/admin/config/server/site_urls</to>
   </rule>
 </urlrewrite>

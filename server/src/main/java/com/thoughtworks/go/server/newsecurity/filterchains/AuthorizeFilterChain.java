@@ -65,15 +65,15 @@ public class AuthorizeFilterChain extends FilterChainProxy {
             .addFilterChain("/api/webhooks/*/config_repos/*", allowAllAccessFilter)
 
             // for some kind of admins
-            .addAuthorityFilterChain("/admin/pipelines/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/pipeline_group/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/templates/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR, ROLE_TEMPLATE_SUPERVISOR, ROLE_TEMPLATE_VIEW_USER)
-            .addAuthorityFilterChain("/admin/plugins", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/pipeline/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/materials/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/package_repositories/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/package_definitions/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
-            .addAuthorityFilterChain("/admin/scms/**", genericAccessDeniedHandler, ROLE_SUPERVISOR, ROLE_GROUP_SUPERVISOR)
+            .addAuthorityFilterChain("/admin/pipelines/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/pipeline_group/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/templates/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN, ROLE_TEMPLATE_ADMIN, ROLE_TEMPLATE_VIEW)
+            .addAuthorityFilterChain("/admin/plugins", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/pipeline/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/materials/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/package_repositories/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/package_definitions/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
+            .addAuthorityFilterChain("/admin/scms/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN, ROLE_GROUP_ADMIN)
 
             // Things some users can administrator with delegation
             .addAuthorityFilterChain("/admin/environments/**", genericAccessDeniedHandler, ROLE_USER)
@@ -82,8 +82,8 @@ public class AuthorizeFilterChain extends FilterChainProxy {
             .addAuthorityFilterChain("/admin/elastic_agent_configurations/**", genericAccessDeniedHandler, ROLE_USER)
             .addAuthorityFilterChain("/admin/status_reports/**", genericAccessDeniedHandler, ROLE_USER)
 
-            .addAuthorityFilterChain("/admin/**", genericAccessDeniedHandler, ROLE_SUPERVISOR)
-            .addAuthorityFilterChain("/agents/*/job_run_history/**", genericAccessDeniedHandler, ROLE_SUPERVISOR)
+            .addAuthorityFilterChain("/admin/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN)
+            .addAuthorityFilterChain("/agents/*/job_run_history/**", genericAccessDeniedHandler, ROLE_SUPER_ADMIN)
 
             // new controllers, so we say `ROLE_USER`, and let the controller handle authorization
             .addAuthorityFilterChain("/api/admin/internal/*", apiAccessDeniedHandler, ROLE_USER)
@@ -106,15 +106,17 @@ public class AuthorizeFilterChain extends FilterChainProxy {
             .addAuthorityFilterChain("/api/admin/elastic/cluster_profiles/**", apiAccessDeniedHandler, ROLE_USER)
 
             // blanket role that requires supervisor access by default (often due to use by older admin APIs)
-            .addAuthorityFilterChain("/api/admin/**", apiAccessDeniedHandler, ROLE_SUPERVISOR)
-            .addAuthorityFilterChain("/api/config-repository.git/**", apiAccessDeniedHandler, ROLE_SUPERVISOR)
-            .addAuthorityFilterChain("/api/support/**", apiAccessDeniedHandler, ROLE_SUPERVISOR)
+            .addAuthorityFilterChain("/api/admin/**", apiAccessDeniedHandler, ROLE_SUPER_ADMIN)
+            .addAuthorityFilterChain("/api/config-repository.git/**", apiAccessDeniedHandler, ROLE_SUPER_ADMIN)
+            .addAuthorityFilterChain("/api/support/**", apiAccessDeniedHandler, ROLE_SUPER_ADMIN)
 
             // any other APIs require `ROLE_USER`
             .addAuthorityFilterChain("/cctray.xml", apiAccessDeniedHandler, ROLE_USER)
             .addAuthorityFilterChain("/api/**", apiAccessDeniedHandler, ROLE_USER)
 
-            .addAuthorityFilterChain("/files/**", apiAccessDeniedHandler, ROLE_USER)
+            // Artifacts are served to both API clients and browsers (directly, or within iframes on job details page).
+            // Avoid basic auth challenges which trigger native browser login prompts for unauthenticated sub-resource requests.
+            .addAuthorityFilterChain("/files/**", genericAccessDeniedHandler, ROLE_USER)
 
             .addAuthorityFilterChain("/**", genericAccessDeniedHandler, ROLE_USER)
             .build());

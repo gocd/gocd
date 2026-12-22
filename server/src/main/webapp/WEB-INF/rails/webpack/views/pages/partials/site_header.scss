@@ -45,10 +45,15 @@
     bottom: 0;
     top: 40px;
     width: 100%;
+    box-sizing: border-box;
     background: $site-header;
     height: 100vh;
     padding: 0 20px 40px;
     overflow-y: auto;
+
+    &.open {
+      display: block;
+    }
   }
 
   @media (min-width: $screen-md) {
@@ -98,6 +103,7 @@ $bar-spacing: 7px;
 
 .navbtn {
   border: none;
+  padding: 0;
   float: right;
   position: absolute;
   top: 11px;

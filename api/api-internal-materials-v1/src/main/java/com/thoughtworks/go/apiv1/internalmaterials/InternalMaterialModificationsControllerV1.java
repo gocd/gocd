@@ -59,8 +59,6 @@ public class InternalMaterialModificationsControllerV1 extends ApiController imp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
 
             before("", mimeType, this.apiAuthorizationHelper::checkUserAnd403);
 

@@ -21,6 +21,7 @@ import com.thoughtworks.go.config.exceptions.NotAuthorizedException;
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.config.materials.MaterialConfigs;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.result.OperationResult;
 import com.thoughtworks.go.serverhealth.HealthStateScope;
 import com.thoughtworks.go.serverhealth.HealthStateType;
@@ -50,7 +51,7 @@ public class MaterialConfigService {
         MaterialConfigs materialConfigs = new MaterialConfigs();
         Set<String> materialFingerprints = new HashSet<>();
         for (PipelineConfigs pipelineGroup : goConfigService.groups()) {
-            if (securityService.hasViewPermissionForGroup(username, pipelineGroup.getGroup())) {
+            if (securityService.hasViewPermissionForGroup(new Username(username), pipelineGroup.getGroup())) {
                 for (PipelineConfig pipelineConfig : pipelineGroup) {
                     for (MaterialConfig currentMaterialConfig : pipelineConfig.materialConfigs()) {
                         if (!materialFingerprints.contains(currentMaterialConfig.getFingerprint())) {
@@ -68,7 +69,7 @@ public class MaterialConfigService {
         MaterialConfig materialConfig = null;
         boolean hasViewPermissionForMaterial = false;
         for (PipelineConfigs pipelineGroup : goConfigService.groups()) {
-            boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(username, pipelineGroup.getGroup());
+            boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(new Username(username), pipelineGroup.getGroup());
             for (PipelineConfig pipelineConfig : pipelineGroup) {
                 for (MaterialConfig currentMaterialConfig : pipelineConfig.materialConfigs()) {
                     if (currentMaterialConfig.getFingerprint().equals(materialFingerprint)) {
@@ -97,7 +98,7 @@ public class MaterialConfigService {
     public List<String> getUsagesForMaterial(String username, String fingerprint) {
         return goConfigService.groups()
             .stream()
-            .filter(grp -> securityService.hasViewPermissionForGroup(username, grp.getGroup()))
+            .filter(grp -> securityService.hasViewPermissionForGroup(new Username(username), grp.getGroup()))
             .flatMap(grp -> grp.getPipelines()
                 .stream()
                 .filter(pipeline -> pipeline.materialConfigs().getByMaterialFingerPrint(fingerprint) != null))
@@ -110,9 +111,9 @@ public class MaterialConfigService {
         Map<String, MaterialConfig> materialFingerprints = new HashMap<>();
         goConfigService.groups()
             .stream()
-            .filter(grp -> securityService.hasViewPermissionForGroup(username, grp.getGroup()))
+            .filter(grp -> securityService.hasViewPermissionForGroup(new Username(username), grp.getGroup()))
             .forEach(grp -> grp.forEach(pipelineConfig -> {
-                boolean hasOperatePermission = securityService.hasOperatePermissionForGroup(cis(username), grp.getGroup());
+                boolean hasOperatePermission = securityService.hasOperatePermissionForGroup(new Username(username), grp.getGroup());
                 pipelineConfig.materialConfigs()
                     .forEach(materialConfig -> {
                         // Need to canonicalise the config we use, since we can have different configs with the same fingerprint
@@ -133,8 +134,8 @@ public class MaterialConfigService {
         boolean hasViewPermissionForMaterial = false;
         boolean hasOperatePermissionForMaterial = false;
         for (PipelineConfigs pipelineGroup : goConfigService.groups()) {
-            boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(username, pipelineGroup.getGroup());
-            boolean hasOperatePermissionForGroup = securityService.hasOperatePermissionForGroup(cis(username), pipelineGroup.getGroup());
+            boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(new Username(username), pipelineGroup.getGroup());
+            boolean hasOperatePermissionForGroup = securityService.hasOperatePermissionForGroup(new Username(username), pipelineGroup.getGroup());
             for (PipelineConfig pipelineConfig : pipelineGroup) {
                 for (MaterialConfig currentMaterialConfig : pipelineConfig.materialConfigs()) {
                     if (currentMaterialConfig.getFingerprint().equals(materialFingerprint)) {

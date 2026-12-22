@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.domain.PipelineGroupVisitor;
 import com.thoughtworks.go.helper.PipelineConfigMother;
@@ -44,7 +45,7 @@ public class SecurityFilterTest {
     public void shouldVisitPipelineConfigsIfPassViewPermissionCheck() {
         final PipelineConfigs group = new BasicPipelineConfigs("group1", new Authorization(), PipelineConfigMother.pipelineConfig("pipeline1"));
 
-        when(securityService.hasViewPermissionForGroup("anyone", "group1")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(new Username("anyone"), "group1")).thenReturn(true);
         securityFilter.visit(group);
         verify(pipelineGroupVisitor).visit(group);
     }
@@ -53,7 +54,7 @@ public class SecurityFilterTest {
     public void shouldNotVisitPipelineConfigsIfNotPassViewPermissionCheck() {
         final PipelineConfigs group = new BasicPipelineConfigs("group1", new Authorization(), PipelineConfigMother.pipelineConfig("pipeline1"));
 
-        when(securityService.hasViewPermissionForGroup("anyone", "group1")).thenReturn(false);
+        when(securityService.hasViewPermissionForGroup(new Username("anyone"), "group1")).thenReturn(false);
         securityFilter.visit(group);
         verifyNoMoreInteractions(pipelineGroupVisitor);
     }
@@ -62,7 +63,7 @@ public class SecurityFilterTest {
     public void shouldCallBackOnTheVisitorIfTheUserIsAPipelineGroupAdmin() {
         final PipelineConfigs group = new BasicPipelineConfigs("group1", new Authorization(new AdminsConfig(new AdminUser(cis("anyone")))), PipelineConfigMother.pipelineConfig("pipeline1"));
 
-        when(securityService.hasViewPermissionForGroup("anyone", "group1")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(new Username("anyone"), "group1")).thenReturn(true);
         when(goConfigService.rolesForUser(cis("anyone"))).thenReturn(new ArrayList<>());
         securityFilter.visit(group);
         verify(pipelineGroupVisitor).visit(group);

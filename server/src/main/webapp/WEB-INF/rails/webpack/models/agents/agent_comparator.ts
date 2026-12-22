@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import _ from "lodash";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import {Agent} from "models/agents/agents";
 
 export class AgentComparator {
@@ -94,12 +94,12 @@ export class AgentComparator {
   }
 
   private compareFreespace(first: string, other: string) {
-    const firstAsNumber = _.isNaN(parseInt(first, 10)) ? Number.MAX_SAFE_INTEGER : parseInt(first, 10);
-    const otherAsNumber = _.isNaN(parseInt(other, 10)) ? Number.MAX_SAFE_INTEGER : parseInt(other, 10);
+    const firstAsNumber = Number.isNaN(parseInt(first, 10)) ? Number.MAX_SAFE_INTEGER : parseInt(first, 10);
+    const otherAsNumber = Number.isNaN(parseInt(other, 10)) ? Number.MAX_SAFE_INTEGER : parseInt(other, 10);
     return firstAsNumber - otherAsNumber;
   }
 
   private compareString(first: string, other: string) {
-    return first.localeCompare(other);
+    return caseInsensitiveCompare(first, other);
   }
 }

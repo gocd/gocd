@@ -285,7 +285,7 @@ public class AuthenticationFilterChainTest {
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo("anonymous");
-            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_AUTHORITIES);
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
         }
 
         @ParameterizedTest

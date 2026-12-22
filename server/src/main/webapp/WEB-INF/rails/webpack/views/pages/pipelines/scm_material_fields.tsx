@@ -61,7 +61,7 @@ function markAllDisabled(vnodes: m.ChildArray) {
         markAllDisabled(vnode);
       } else {
         //@ts-ignore
-        if (FormField.isPrototypeOf(vnode.tag)) {
+        if (Object.prototype.isPrototypeOf.call(FormField, vnode.tag)) {
           (vnode.attrs as any).readonly = true;
           (vnode.attrs as any).disabled = true;
         } else {
@@ -169,14 +169,16 @@ abstract class ScmFields extends MithrilViewComponent<Attrs> {
 export class GitFields extends ScmFields {
   requiredFields(attrs: MaterialAttributes): m.ChildArray {
     const mat = attrs as GitMaterialAttributes;
-    return [<TextField label="Repository URL" property={mat.url} errorText={this.errs(attrs, "url")} required={true}/>];
+    return [
+      <TextField label="Repository URL" property={mat.url} errorText={this.errs(attrs, "url")} required={true}/>,
+      <TextField label="Repository Branch" property={mat.branch} errorText={this.errs(attrs, "branch")} placeholder="master"/>
+    ];
   }
 
   extraFields(attrs: MaterialAttributes, vnode: m.Vnode<Attrs>): m.ChildArray {
     const mat = attrs as GitMaterialAttributes;
 
     const fields = [
-      <TextField label="Repository Branch" property={mat.branch} errorText={this.errs(attrs, "branch")} placeholder="master"/>,
       <TextField label="Username" property={mat.username}/>,
       <PasswordField label="Password" property={mat.password}/>
     ];

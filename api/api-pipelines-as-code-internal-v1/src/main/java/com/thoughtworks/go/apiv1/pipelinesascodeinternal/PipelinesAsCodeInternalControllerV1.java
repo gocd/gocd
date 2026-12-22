@@ -115,8 +115,8 @@ public class PipelinesAsCodeInternalControllerV1 extends ApiController implement
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before(PREVIEW, this.mimeType, this::setContentType, this::verifyContentType, this.apiAuthorizationHelper::checkAdminUserAnd403);
-            before(CONFIG_FILES, this.mimeType, this::setContentType, this::verifyContentType, this.apiAuthorizationHelper::checkAdminUserAnd403);
+            before(PREVIEW, this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
+            before(CONFIG_FILES, this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
 
             post(PREVIEW, this.mimeType, this::preview);
 

@@ -77,7 +77,7 @@ public abstract class SCMConfigCommand implements EntityConfigUpdateCommand<SCM>
     }
 
     private boolean isAuthorized() {
-        if (!(goConfigService.isUserAdmin(currentUser) || goConfigService.isGroupAdministrator(currentUser.getUsername()))) {
+        if (!(goConfigService.hasAdminPermission(currentUser) || goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser))) {
             result.forbidden(EntityType.SCM.forbiddenToEdit(globalScmConfig.getId(), currentUser.getUsername()), forbidden());
             return false;
         }

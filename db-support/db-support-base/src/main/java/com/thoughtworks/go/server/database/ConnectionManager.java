@@ -16,7 +16,6 @@
 
 package com.thoughtworks.go.server.database;
 
-import com.thoughtworks.go.server.database.h2.DefaultH2DataSource;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.dbcp2.BasicDataSource;
@@ -61,7 +60,7 @@ public class ConnectionManager {
 
         final DbProperties dbProperties = getDbProperties();
         BasicDataSource basicDataSource = isDefaultH2Database(dbProperties)
-            ? DefaultH2DataSource.forBasicConnection(dbProperties)
+            ? forH2BasicConnection(dbProperties)
             : forGenericBasicConnection(dbProperties);
 
         // Set pool behaviour
@@ -84,6 +83,13 @@ public class ConnectionManager {
         basicDataSource.setPassword(dbProperties.password());
         basicDataSource.setConnectionProperties(dbProperties.connectionPropertiesAsString());
         return basicDataSource;
+    }
+
+    private static BasicDataSource forH2BasicConnection(DbProperties dbProperties) {
+        return ServiceLoader.load(H2DefaultDataSourceProvider.class)
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("An H2 default data source provider was not found, and no database URL was specified."))
+            .create(dbProperties);
     }
 
     private BackupProcessor createBackupProcessor() {
@@ -137,5 +143,12 @@ public class ConnectionManager {
 
     private static String dbConfigFilePath(Properties properties) {
         return properties.getProperty("go.db.config", "db.properties");
+    }
+
+    /**
+     * Provides the data source for the default (embedded) database, used when no database URL is configured.
+     */
+    public interface H2DefaultDataSourceProvider {
+        BasicDataSource create(DbProperties properties);
     }
 }

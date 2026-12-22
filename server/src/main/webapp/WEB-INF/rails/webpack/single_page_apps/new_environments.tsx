@@ -26,5 +26,4 @@ export class NewEnvironmentsSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new NewEnvironmentsSPA();

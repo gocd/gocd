@@ -18,7 +18,7 @@ module Admin
   module AuthorizationHelper
     def check_admin_user_and_403
       return unless security_service.isSecurityEnabled()
-      unless security_service.isUserAdmin(current_user)
+      unless security_service.hasAdminPermission(current_user)
         Rails.logger.info("User '#{current_user.getUsername}' attempted to perform an unauthorized action!")
         render 'shared/config_error', status: 403
       end

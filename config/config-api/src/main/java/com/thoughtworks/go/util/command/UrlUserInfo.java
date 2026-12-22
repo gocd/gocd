@@ -17,8 +17,9 @@ package com.thoughtworks.go.util.command;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Optional;
 
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.StringUtils.*;
 
 public class UrlUserInfo {
     static final String MASKED_VALUE = "******";
@@ -101,5 +102,32 @@ public class UrlUserInfo {
             builder.append(":").append(this.password);
         }
         return builder.toString();
+    }
+
+    /**
+     * The user info exactly as written in a URL, i.e. still encoded, without requiring it to be a valid URI. Tools
+     * such as Git accept URLs with e.g. an unencoded "@" or "|" in a password, so everything before the last "@" in the
+     * authority is treated as user info.
+     */
+    record RawUserInfo(String scheme, String userInfo, String afterUserInfo) {
+        static Optional<RawUserInfo> from(String url) {
+            if (urlCannotHaveUserInfo(url)) {
+                return Optional.empty();
+            }
+            String afterScheme = substringAfter(url, "://");
+            int authorityEnd = indexOfAny(afterScheme, "/?#");
+            int userInfoEnd = afterScheme.lastIndexOf('@', (authorityEnd == -1 ? afterScheme.length() : authorityEnd) - 1);
+            return userInfoEnd <= 0
+                ? Optional.empty()
+                : Optional.of(new RawUserInfo(
+                    substringBefore(url, "://"),
+                    afterScheme.substring(0, userInfoEnd),
+                    afterScheme.substring(userInfoEnd + 1)
+            ));
+        }
+
+        String replacedWith(String userInfo) {
+            return scheme + "://" + userInfo + "@" + afterUserInfo;
+        }
     }
 }

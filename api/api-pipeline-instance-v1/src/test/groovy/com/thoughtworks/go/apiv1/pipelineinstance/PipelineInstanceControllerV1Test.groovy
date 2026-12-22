@@ -28,6 +28,7 @@ import com.thoughtworks.go.presentation.pipelinehistory.PipelineInstanceModel
 import com.thoughtworks.go.presentation.pipelinehistory.PipelineInstanceModels
 import com.thoughtworks.go.presentation.pipelinehistory.StageInstanceModels
 import com.thoughtworks.go.server.domain.Username
+import com.thoughtworks.go.server.service.SecurityService
 import com.thoughtworks.go.server.service.PipelineHistoryService
 import com.thoughtworks.go.spark.ControllerTrait
 import com.thoughtworks.go.spark.GroupOperateUserSecurity
@@ -47,7 +48,6 @@ import java.time.Instant
 import java.util.stream.Stream
 
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static org.mockito.ArgumentMatchers.*
 import static org.mockito.Mockito.*
 
@@ -65,11 +65,6 @@ class PipelineInstanceControllerV1Test implements SecurityServiceTrait, Controll
   @Nested
   class Instance {
     private String pipelineName = "up42"
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
@@ -115,14 +110,23 @@ class PipelineInstanceControllerV1Test implements SecurityServiceTrait, Controll
       }
 
       @Test
-      void 'should throw 404 if the pipeline does not exist'() {
-        when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(false)
+      void 'should return 404 if the pipeline does not exist and the user may know that'() {
+        when(securityService.deniedViewForPipeline(any() as Username, eq(pipelineName))).thenReturn(Optional.of(SecurityService.Denial.NOT_FOUND))
 
         getWithApiHeader(controller.controllerPath(pipelineName, "4", "instance"))
 
         assertThatResponse()
           .isNotFound()
           .hasJsonMessage("Pipeline with name '${pipelineName}' was not found!")
+      }
+
+      @Test
+      void 'should return 403 if the pipeline does not exist and the user may not know that'() {
+        when(securityService.deniedViewForPipeline(any() as Username, eq(pipelineName))).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN))
+
+        getWithApiHeader(controller.controllerPath(pipelineName, "4", "instance"))
+
+        assertThatResponse().isForbidden()
       }
 
       @Test
@@ -161,11 +165,6 @@ class PipelineInstanceControllerV1Test implements SecurityServiceTrait, Controll
   @Nested
   class History {
     private String pipelineName = "up42"
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {

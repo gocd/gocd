@@ -47,6 +47,7 @@ import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.ArtifactStoreService;
 import com.thoughtworks.go.server.service.ExternalArtifactsService;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.result.DefaultLocalizedOperationResult;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import com.thoughtworks.go.serverhealth.HealthStateScope;
@@ -105,6 +106,8 @@ public class CachedGoConfigIntegrationTest {
     private ServerHealthService serverHealthService;
     @Autowired
     private GoConfigService goConfigService;
+    @Autowired
+    private SecurityService securityService;
     @Autowired
     private GoConfigDao goConfigDao;
     @Autowired
@@ -279,7 +282,7 @@ public class CachedGoConfigIntegrationTest {
         PipelineConfig dupPipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndSvnMaterialsAtUrl("pipe1", "ut",
             "www.spring.com");
 
-        assertThatThrownBy(() -> goConfigDao.updateConfig(new CreatePipelineConfigCommand(goConfigService, dupPipelineConfig, Username.ANONYMOUS, new DefaultLocalizedOperationResult(), "default", externalArtifactsService), Username.ANONYMOUS))
+        assertThatThrownBy(() -> goConfigDao.updateConfig(new CreatePipelineConfigCommand(goConfigService, securityService, dupPipelineConfig, Username.ANONYMOUS, new DefaultLocalizedOperationResult(), "default", externalArtifactsService), Username.ANONYMOUS))
             .isInstanceOf(RuntimeException.class);
 
         PipelineConfig pipe1 = goConfigService.pipelineConfigNamed(cis("pipe1"));

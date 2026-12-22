@@ -15,6 +15,7 @@
  */
 
 import {ApiResult, SuccessResponse} from "helpers/api_request_builder";
+import {SparkRoutes} from "helpers/spark_routes";
 import _ from "lodash";
 import m from "mithril";
 import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
@@ -181,7 +182,9 @@ export class PipelineConfigPage<T> extends TabHandler<T> {
 
   protected headerPanel(vnode: m.Vnode<null, T>): any {
     const pipelineName = PipelineConfigSPARouteHelper.routeInfo().params.pipeline_name;
-    const title        = <PipelineHeaderTitle pipelineName={pipelineName}/>;
+    const title        = <PipelineHeaderTitle pipelineName={pipelineName}
+                                               link={SparkRoutes.pipelineDashboardPath(pipelineName)}
+                                               linkTitle="View pipeline on dashboard"/>;
     const actions      = <PipelinePauseActions pipelineName={pipelineName}
                                                flashMessage={this.flashMessage}
                                                shouldShowPauseUnpause={true}

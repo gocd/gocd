@@ -18,11 +18,11 @@ import m from "mithril";
 import Stream from "mithril/stream";
 import {AgentJobRunHistoryAPI, AgentJobRunHistoryAPIJSON} from "models/agent_job_run_history";
 import {Agent} from "models/agents/agents";
-import {AgentsCRUD} from "models/agents/agents_crud";
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import {HeaderPanel} from "views/components/header_panel";
 import {AgentJobRunHistoryWidget} from "views/pages/agent-job-run-history/agent_job_run_history_widget";
 import {Page, PageState} from "views/pages/page";
+import {EntityHeaderTitle} from "views/pages/partials/entity_header_title";
 
 interface State {
   jobHistory: Stream<AgentJobRunHistoryAPIJSON>;
@@ -51,12 +51,7 @@ export class AgentJobRunHistoryPage extends Page<null, State> {
   fetchData(vnode: m.Vnode<null, State>): Promise<any> {
     vnode.state.jobHistory = Stream();
     vnode.state.agent      = Stream();
-
-    const agent = AgentsCRUD.get(this.getMeta().uuid).then((result) => {
-      result.do((successResponse) => vnode.state.agent(successResponse.body));
-    });
-
-    return Promise.all([agent, this.fetchJobHistoryForPage(vnode, 1)]);
+    return this.fetchJobHistoryForPage(vnode, 1);
   }
 
   helpText(): m.Children {
@@ -64,9 +59,8 @@ export class AgentJobRunHistoryPage extends Page<null, State> {
   }
 
   protected headerPanel(vnode: m.Vnode<null, State>) {
-    return <HeaderPanel title={this.pageName()}
-                        keyValuePair={{"Agent Name": vnode.state.agent()?.hostname || "Unknown",
-                                       "UUID": this.getMeta().uuid}}/>;
+    const title = <EntityHeaderTitle label="Agent" name={vnode.state.jobHistory().hostname}/>;
+    return <HeaderPanel title={title} sectionName={this.pageName()} help={this.helpText()}/>;
   }
 
   private fetchJobHistoryForPage(vnode: m.Vnode<null, State>, pageNumber: number) {

@@ -27,7 +27,7 @@ describe("AgentJobRunHistoryPage", () => {
     document.body.setAttribute("data-meta", JSON.stringify({uuid: agent.uuid}));
     jasmine.Ajax.stubRequest(`/go/api/agents/${agent.uuid}/job_run_history?offset=0`).andReturn({
       status: 200,
-      responseText: JSON.stringify({uuid: agent.uuid, jobs: [], pagination: {page_size: 10, offset: 0, total: 0}})
+      responseText: JSON.stringify({uuid: agent.uuid, hostname: agent.hostname, jobs: [], pagination: {page_size: 10, offset: 0, total: 0}})
     });
   });
 
@@ -37,28 +37,14 @@ describe("AgentJobRunHistoryPage", () => {
     document.body.removeAttribute("data-meta");
   });
 
-  it("shows the agent name and UUID above job history", async () => {
-    jasmine.Ajax.stubRequest(`/go/api/agents/${agent.uuid}`).andReturn({
-      status: 200,
-      responseText: JSON.stringify(agent)
-    });
-
+  it("shows the agent hostname from the job run history response above job history", async () => {
     helper.mountPage(() => new AgentJobRunHistoryPage());
     await helper.delayRedraw();
 
-    expect(helper.byTestId("key-value-value-agent-name")).toHaveText(agent.hostname);
-    expect(helper.byTestId("key-value-value-uuid")).toHaveText(agent.uuid);
+    expect(helper.byTestId("section-name")).toHaveText("Agent Job Run History");
+    expect(helper.byTestId("page-header-agent-label")).toHaveText("Agent");
+    expect(helper.byTestId("page-header-agent-name")).toHaveText(agent.hostname);
     expect(helper.byTestId("table")).toBeInDOM();
-  });
-
-  it("keeps the UUID and history visible when the agent no longer exists", async () => {
-    jasmine.Ajax.stubRequest(`/go/api/agents/${agent.uuid}`).andReturn({status: 404});
-
-    helper.mountPage(() => new AgentJobRunHistoryPage());
-    await helper.delayRedraw();
-
-    expect(helper.byTestId("key-value-value-agent-name")).toHaveText("Unknown");
-    expect(helper.byTestId("key-value-value-uuid")).toHaveText(agent.uuid);
-    expect(helper.byTestId("table")).toBeInDOM();
+    expect(jasmine.Ajax.requests.count()).toBe(1);
   });
 });

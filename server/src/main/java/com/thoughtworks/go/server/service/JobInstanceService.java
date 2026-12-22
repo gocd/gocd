@@ -42,6 +42,7 @@ import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
@@ -49,6 +50,7 @@ import org.springframework.transaction.support.TransactionSynchronizationAdapter
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -111,8 +113,21 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
         return jobInstanceDao.buildByIdWithTransitions(buildId);
     }
 
-    public JobInstance buildById(long buildId) {
+    public @NotNull JobInstance buildById(long buildId) {
         return jobInstanceDao.buildById(buildId);
+    }
+
+    public boolean isJobCompleted(JobIdentifier jobIdentifier) {
+        return jobInstanceDao.isJobCompleted(jobIdentifier);
+    }
+
+    public boolean isJobAllocatedToAgent(JobIdentifier jobIdentifier, String agentUuid) {
+        try {
+            JobInstance job = jobInstanceDao.buildByIdWithTransitions(jobIdentifier.getBuildId());
+            return Objects.equals(job.getAgentUuid(), agentUuid) && job.getIdentifier().equals(jobIdentifier);
+        } catch (DataRetrievalFailureException e) {
+            return false;
+        }
     }
 
     public void updateAssignedInfo(JobInstance jobInstance) {

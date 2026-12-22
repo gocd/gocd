@@ -17,17 +17,16 @@ package com.thoughtworks.go.server.controller;
 
 import com.thoughtworks.go.domain.ConsoleConsumer;
 import com.thoughtworks.go.domain.JobIdentifier;
-import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.StageIdentifier;
 import com.thoughtworks.go.domain.exception.IllegalArtifactLocationException;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
-import com.thoughtworks.go.server.dao.JobInstanceDao;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.ConfirmationConstraint;
 import com.thoughtworks.go.server.service.ArtifactsService;
 import com.thoughtworks.go.server.service.ConsoleActivityMonitor;
 import com.thoughtworks.go.server.service.ConsoleService;
+import com.thoughtworks.go.server.service.JobInstanceService;
 import com.thoughtworks.go.server.service.RestfulService;
 import com.thoughtworks.go.server.util.ErrorHandler;
 import com.thoughtworks.go.server.view.artifacts.ArtifactsView;
@@ -37,7 +36,6 @@ import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataRetrievalFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -54,7 +52,6 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.thoughtworks.go.util.ArtifactUtil.*;
 import static java.net.HttpURLConnection.*;
@@ -64,7 +61,7 @@ import static org.apache.commons.lang3.StringUtils.isEmpty;
 public class ArtifactsController {
     private static final Logger LOGGER = LoggerFactory.getLogger(ArtifactsController.class);
 
-    private final JobInstanceDao jobInstanceDao;
+    private final JobInstanceService jobInstanceService;
     private final ConsoleActivityMonitor consoleActivityMonitor;
     private final ArtifactFolderViewFactory zipFolderViewFactory;
     private final Charset consoleLogCharset;
@@ -74,11 +71,11 @@ public class ArtifactsController {
     private final ConfirmationConstraint confirmationConstraint;
 
     @Autowired
-    ArtifactsController(ArtifactsService artifactsService, RestfulService restfulService, ZipArtifactCache zipArtifactCache, JobInstanceDao jobInstanceDao,
+    ArtifactsController(ArtifactsService artifactsService, RestfulService restfulService, ZipArtifactCache zipArtifactCache, JobInstanceService jobInstanceService,
                         ConsoleActivityMonitor consoleActivityMonitor, ConsoleService consoleService, SystemEnvironment systemEnvironment) {
         this.artifactsService = artifactsService;
         this.restfulService = restfulService;
-        this.jobInstanceDao = jobInstanceDao;
+        this.jobInstanceService = jobInstanceService;
         this.consoleActivityMonitor = consoleActivityMonitor;
         this.consoleService = consoleService;
         this.zipFolderViewFactory = new ZipArtifactFolderViewFactory(zipArtifactCache);
@@ -147,7 +144,7 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
-        if (SessionUtils.getCurrentUser().isAgent() && !uuidMatches(request, jobIdentifier)) {
+        if (SessionUtils.getCurrentUser().isAgent() && !isAllocatedToRequestingAgent(request, jobIdentifier)) {
             return jobNotAllocatedToAgent(jobIdentifier);
         }
 
@@ -229,7 +226,7 @@ public class ArtifactsController {
             return buildNotFound(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
         }
 
-        if (SessionUtils.getCurrentUser().isAgent() && !uuidMatches(request, jobIdentifier)) {
+        if (SessionUtils.getCurrentUser().isAgent() && !isAllocatedToRequestingAgent(request, jobIdentifier)) {
             return jobNotAllocatedToAgent(jobIdentifier);
         }
 
@@ -256,7 +253,7 @@ public class ArtifactsController {
 
         try {
             JobIdentifier identifier = restfulService.findJob(pipelineName, pipelineCounter, stageName, stageCounter, buildName);
-            if (jobInstanceDao.isJobCompleted(identifier) && !consoleService.doesLogExist(identifier)) {
+            if (jobInstanceService.isJobCompleted(identifier) && !consoleService.doesLogExist(identifier)) {
                 return logsNotFound(identifier);
             }
             ConsoleConsumer streamer = consoleService.getStreamer(start == null ? 0 : start, identifier);
@@ -267,18 +264,8 @@ public class ArtifactsController {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    private boolean uuidMatches(HttpServletRequest request, JobIdentifier jobIdentifier) {
-        try {
-            JobInstance job = jobInstanceDao.buildByIdWithTransitions(jobIdentifier.getBuildId());
-            return Objects.equals(job.getAgentUuid(), request.getHeader(StandardHeaders.REQUEST_UUID)) && isSameJob(job.getIdentifier(), jobIdentifier);
-        } catch (DataRetrievalFailureException e) {
-            return false;
-        }
-    }
-
-    private static boolean isSameJob(JobIdentifier allocated, JobIdentifier requested) {
-        return allocated.getStageIdentifier().getStageLocator().equalsIgnoreCase(requested.getStageIdentifier().getStageLocator())
-            && allocated.getBuildName().equalsIgnoreCase(requested.getBuildName());
+    private boolean isAllocatedToRequestingAgent(HttpServletRequest request, JobIdentifier jobIdentifier) {
+        return jobInstanceService.isJobAllocatedToAgent(jobIdentifier, request.getHeader(StandardHeaders.REQUEST_UUID));
     }
 
     private static ModelAndView jobNotAllocatedToAgent(JobIdentifier jobIdentifier) {

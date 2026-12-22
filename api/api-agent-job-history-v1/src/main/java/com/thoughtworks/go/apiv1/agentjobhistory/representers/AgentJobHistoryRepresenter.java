@@ -17,19 +17,22 @@ package com.thoughtworks.go.apiv1.agentjobhistory.representers;
 
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.PaginationRepresenter;
+import com.thoughtworks.go.domain.AgentInstance;
 import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.JobStateTransition;
 import com.thoughtworks.go.server.ui.JobInstancesModel;
 import com.thoughtworks.go.spark.Routes;
 
 public class AgentJobHistoryRepresenter {
-    public static void toJSON(OutputWriter outputWriter, String uuid, JobInstancesModel jobInstances) {
+    public static void toJSON(OutputWriter outputWriter, AgentInstance agent, JobInstancesModel jobInstances) {
+        String uuid = agent.getUuid();
         outputWriter
             .addLinks(outputLinkWriter -> outputLinkWriter
                 .addAbsoluteLink("doc", Routes.AgentJobHistory.DOC)
                 .addLink("self", Routes.AgentJobHistory.forAgent(uuid))
                 .addLink("find", Routes.AgentsAPI.find()))
             .add("uuid", uuid)
+            .add("hostname", agent.getHostname())
             .addChildList("jobs", jobsOutputWriter -> jobInstances.forEach(jobInstance -> jobsOutputWriter.addChild(jobOutputWriter -> toJSON(jobInstance, jobOutputWriter))))
             .addChild("pagination", PaginationRepresenter.toJSON(jobInstances.getPagination()));
     }

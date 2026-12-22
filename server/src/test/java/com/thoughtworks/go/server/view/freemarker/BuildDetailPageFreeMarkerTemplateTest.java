@@ -64,10 +64,15 @@ public class BuildDetailPageFreeMarkerTemplateTest extends AbstractFreemarkerTem
     }
 
     @Test
-    public void shouldEscapeBuildCauseForJavaScriptViaTrimPathTemplate() {
-        Document actualDoc = parser.parseInput(view.render(createJobDetailModel()), "");
-        assertThat(actualDoc.select("#build-summary-template").last().html())
-            .contains("modified by Ernest Hemingway &amp;lt;oldman@sea.com&amp;gt;");
+    public void shouldPassBuildCauseToTrimPathTemplateAsData() {
+        String rendered = view.render(createJobDetailModel());
+        assertThat(rendered).contains("data-build-cause=\"modified by Ernest Hemingway &lt;oldman@sea.com&gt;\"");
+
+        Element template = parser.parseInput(rendered, "").select("#build-summary-template").last();
+        assertThat(template.attr("data-build-cause")).isEqualTo("modified by Ernest Hemingway <oldman@sea.com>");
+        assertThat(template.html())
+            .contains("${% _.escape(buildCause) %}")
+            .doesNotContain("Hemingway");
     }
 
     @Test

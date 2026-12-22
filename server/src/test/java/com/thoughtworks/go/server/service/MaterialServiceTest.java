@@ -385,7 +385,7 @@ public class MaterialServiceTest {
     @Test
     public void shouldDelegateToMaterialRepository_getTotalModificationsFor() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
 
         when(materialRepository.findMaterialInstance(materialConfig)).thenReturn(gitMaterialInstance);
 
@@ -399,7 +399,7 @@ public class MaterialServiceTest {
     @Test
     public void shouldDelegateToMaterialRepository_getModificationsFor() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Pagination pagination = Pagination.pageByOffset(0, 10, 10);
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment", "email", new Date(), "revision"));
@@ -442,7 +442,7 @@ public class MaterialServiceTest {
     @Test
     public void history_shouldCallDaoToFetchLatestModificationData() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
         modifications.add(new Modification("user", "comment 2", "email", Dates.from(ZonedDateTime.now().minusHours(2)), "revision"));
@@ -460,7 +460,7 @@ public class MaterialServiceTest {
     @Test
     public void history_shouldCallDaoToFetchModificationDataAfterTheGivenCursor() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
 
@@ -475,7 +475,7 @@ public class MaterialServiceTest {
     @Test
     public void history_shouldCallDaoToFetchModificationDataBeforeTheGivenCursor() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
 
@@ -490,7 +490,7 @@ public class MaterialServiceTest {
     @Test
     public void history_shouldThrowIfTheAfterCursorIsInvalid() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
 
         when(materialRepository.findMaterialInstance(materialConfig)).thenReturn(gitMaterialInstance);
 
@@ -505,7 +505,7 @@ public class MaterialServiceTest {
     @Test
     public void history_shouldThrowIfTheBeforeCursorIsInvalid() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
 
         when(materialRepository.findMaterialInstance(materialConfig)).thenReturn(gitMaterialInstance);
 
@@ -520,7 +520,7 @@ public class MaterialServiceTest {
     @Test
     public void shouldCallDaoToFetchLatestAndOlderModification() {
         GitMaterialConfig materialConfig = git("http://test.com");
-        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance gitMaterialInstance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         PipelineRunIdInfo value = new PipelineRunIdInfo(1, 2);
 
         when(materialRepository.findMaterialInstance(materialConfig)).thenReturn(gitMaterialInstance);
@@ -547,7 +547,7 @@ public class MaterialServiceTest {
     @Test
     public void findMatchingMods_shouldCallDaoToFetchLatestMatchingMods() {
         GitMaterialConfig config = git("http://test.com");
-        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
         modifications.add(new Modification("user", "comment 2", "email", Dates.from(ZonedDateTime.now().minusHours(2)), "revision"));
@@ -565,7 +565,7 @@ public class MaterialServiceTest {
     @Test
     public void findMatchingMods_shouldCallDaoToFetchMatchingModsAfterCursor() {
         GitMaterialConfig config = git("http://test.com");
-        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
         modifications.add(new Modification("user", "comment 2", "email", Dates.from(ZonedDateTime.now().minusHours(2)), "revision"));
@@ -583,7 +583,7 @@ public class MaterialServiceTest {
     @Test
     public void findMatchingMods_shouldCallDaoToFetchMatchingModsBeforeCursor() {
         GitMaterialConfig config = git("http://test.com");
-        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, null, "flyweight");
+        GitMaterialInstance instance = new GitMaterialInstance("http://test.com", null, null, "flyweight");
         Modifications modifications = new Modifications();
         modifications.add(new Modification("user", "comment 1", "email", Dates.from(ZonedDateTime.now().minusHours(1)), "revision"));
         modifications.add(new Modification("user", "comment 2", "email", Dates.from(ZonedDateTime.now().minusHours(2)), "revision"));

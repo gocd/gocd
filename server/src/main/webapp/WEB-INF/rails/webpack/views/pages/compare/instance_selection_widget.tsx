@@ -15,12 +15,12 @@
  */
 import {ErrorResponse} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {PipelineInstance, PipelineInstances, Stage} from "models/compare/pipeline_instance";
 import {PipelineInstanceCRUD} from "models/compare/pipeline_instance_crud";
-import s from "underscore.string";
 import {Warning} from "views/components/icons";
 import styles from "./index.scss";
 import {PipelineInstanceWidget} from "./pipeline_instance_widget";

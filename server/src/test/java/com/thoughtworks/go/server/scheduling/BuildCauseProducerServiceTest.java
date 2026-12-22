@@ -45,19 +45,20 @@ import com.thoughtworks.go.server.service.dd.NoModificationsPresentForDependentM
 import com.thoughtworks.go.server.service.result.HttpOperationResult;
 import com.thoughtworks.go.server.service.result.OperationResult;
 import com.thoughtworks.go.server.service.result.ServerHealthStateOperationResult;
-import com.thoughtworks.go.serverhealth.HealthStateScope;
-import com.thoughtworks.go.serverhealth.HealthStateType;
-import com.thoughtworks.go.serverhealth.ServerHealthService;
-import com.thoughtworks.go.serverhealth.ServerHealthState;
+import com.thoughtworks.go.serverhealth.*;
 import com.thoughtworks.go.util.SystemEnvironment;
+import com.thoughtworks.go.util.TestingClock;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
 
+import java.time.Instant;
 import java.util.*;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -107,6 +108,7 @@ public class BuildCauseProducerServiceTest {
     private HealthStateType healthStateType;
     private TriggerMonitor triggerMonitor;
     private BuildCauseProducerService buildCauseProducerService;
+    private TestingClock testingClock;
 
     @BeforeEach
     public void setUp() {
@@ -117,6 +119,13 @@ public class BuildCauseProducerServiceTest {
         buildCauseProducerService = createBuildCauseProducerService(mockMaterialUpdateStatusNotifier);
     }
 
+    @AfterEach
+    public void tearDown() {
+        if (testingClock != null) {
+            testingClock.close();
+        }
+    }
+
     private BuildCauseProducerService createBuildCauseProducerService(MaterialUpdateStatusNotifier materialUpdateStatusNotifier) {
         return new BuildCauseProducerService(mockSchedulingCheckerService, mockServerHealthService,
                 pipelineScheduleQueue, goConfigService, materialRepository, materialUpdateStatusNotifier,
@@ -125,9 +134,49 @@ public class BuildCauseProducerServiceTest {
     }
 
     @Test
-    public void onErrorShouldUpdateServerHealthWhenUpdateServerHealthStatusByDefault() {
-        buildCauseProducerService.manualSchedulePipeline(Username.CRUISE_TIMER, pipelineConfig.name(), new ScheduleOptions(), errorResult());
-        verify(mockServerHealthService).update(SERVER_ERROR);
+    public void manualTriggerRejectedUpFrontShouldOnlyBeReportedToTheCallerNotServerHealth() {
+        OperationResult result = errorResult();
+        buildCauseProducerService.manualSchedulePipeline(Username.CRUISE_TIMER, pipelineConfig.name(), new ScheduleOptions(), result);
+
+        assertThat(result.getServerHealthState()).isEqualTo(SERVER_ERROR);
+        verifyNoInteractions(mockServerHealthService);
+        verify(mockMaterialUpdateStatusNotifier, never()).registerListenerFor(any(), any());
+    }
+
+    @Test
+    public void manualTriggerRejectedAfterMaterialUpdateShouldBeReportedToServerHealthWithExpiry() {
+        testingClock = TestingClock.switchForSystem();
+        testingClock.setTime(Instant.now());
+        HgMaterial hgMaterial = new HgMaterial("url", null);
+        HgMaterialConfig hgMaterialConfig = hg("url", null);
+        pipelineConfig.addMaterialConfig(hgMaterialConfig);
+        when(materialConfigConverter.toMaterial(hgMaterialConfig)).thenReturn(hgMaterial);
+
+        HttpOperationResult result = new HttpOperationResult();
+        buildCauseProducerService.manualSchedulePipeline(Username.ANONYMOUS, pipelineConfig.name(), new ScheduleOptions(), result);
+        assertThat(result.httpCode()).isEqualTo(202);
+
+        // Simulate the stage becoming active (e.g. triggered by someone else) while waiting for the material update
+        when(mockSchedulingCheckerService.canTriggerManualPipeline(eq(pipelineConfig), anyString(), any(OperationResult.class))).thenAnswer(invocation -> {
+            OperationResult asyncResult = invocation.getArgument(2);
+            asyncResult.conflict("Failed to trigger pipeline [pipeline]", "Stage [stage] in pipeline [pipeline] is still in progress", healthStateType);
+            return false;
+        });
+        sendMaterialUpdateCompleteMessage(extractMaterialListenerInstanceFromRegisterCall(), hgMaterial);
+
+        ArgumentCaptor<ServerHealthState> captor = ArgumentCaptor.forClass(ServerHealthState.class);
+        verify(mockServerHealthService).update(captor.capture());
+        ServerHealthState published = captor.getValue();
+        assertThat(published.getLogLevel()).isEqualTo(HealthStateLevel.ERROR);
+        assertThat(published.getType()).isEqualTo(healthStateType);
+        assertThat(published.getMessage()).isEqualTo("Failed to trigger pipeline [pipeline]");
+        assertThat(published.getDescription()).isEqualTo("Stage [stage] in pipeline [pipeline] is still in progress");
+        assertThat(published.hasExpired()).isFalse();
+        testingClock.add(BuildCauseProducerService.ASYNC_TRIGGER_FAILURE_EXPIRY.plusMillis(1));
+        assertThat(published.hasExpired()).isTrue();
+
+        verify(pipelineScheduleQueue, never()).schedule(any(), any());
+        assertThat(triggerMonitor.isAlreadyTriggered(pipelineConfig.name())).isFalse();
     }
 
     @Test
@@ -274,7 +323,7 @@ public class BuildCauseProducerServiceTest {
         buildCauseProducerService = spy(createBuildCauseProducerService(notifier));
         buildCauseProducerService.manualSchedulePipeline(Username.ANONYMOUS, pipelineConfig.name(), new ScheduleOptions(), new ServerHealthStateOperationResult());
         final Map<String, String> stringStringHashMap = new HashMap<>();
-        doReturn(ServerHealthState.success(healthStateType)).when(buildCauseProducerService).newProduceBuildCause(
+        doReturn(ServerHealthState.success(healthStateType)).when(buildCauseProducerService).produceBuildCause(
                 eq(pipelineConfig), any(),
                 new ScheduleOptions(eq(EMPTY_REVISIONS), stringStringHashMap, new HashMap<>()), any(), eq(12345L));
 
@@ -285,7 +334,7 @@ public class BuildCauseProducerServiceTest {
         notifier.onMessage(new MaterialUpdateSuccessfulMessage(svnMaterial, 2222L));
 
         assertThat(notifier.hasListenerFor(pipelineConfig)).isFalse();
-        verify(buildCauseProducerService).newProduceBuildCause(eq(pipelineConfig), any(), eq(new ScheduleOptions()), any(), eq(2222L));
+        verify(buildCauseProducerService).produceBuildCause(eq(pipelineConfig), any(), eq(new ScheduleOptions()), any(), eq(2222L));
     }
 
     @Test
@@ -318,7 +367,7 @@ public class BuildCauseProducerServiceTest {
 
         ManualBuild buildType = new ManualBuild(Username.ANONYMOUS);
         final Map<String, String> stringStringHashMap = new HashMap<>();
-        buildCauseProducerService.newProduceBuildCause(pipelineConfig, buildType,
+        buildCauseProducerService.produceBuildCauseIfAllowed(pipelineConfig, buildType,
                 new ScheduleOptions(Map.of(dependencyMaterial.getPipelineUniqueFingerprint(), "upstream-pipeline/2/stage/1"),
                         stringStringHashMap, new HashMap<>()), new ServerHealthStateOperationResult(), 12345);
 
@@ -332,7 +381,7 @@ public class BuildCauseProducerServiceTest {
                 .thenThrow(new RuntimeException("Invalid specified revision"));
         ManualBuild buildType = new ManualBuild(Username.ANONYMOUS);
         final Map<String, String> stringStringHashMap = new HashMap<>();
-        buildCauseProducerService.newProduceBuildCause(pipelineConfig, buildType,
+        buildCauseProducerService.produceBuildCauseIfAllowed(pipelineConfig, buildType,
                 new ScheduleOptions(Map.of(dependencyMaterial.getPipelineUniqueFingerprint(), "upstream-pipeline/200/stage/1"),
                         stringStringHashMap, new HashMap<>()), new ServerHealthStateOperationResult(), 12345);
         verify(mockServerHealthService).update(argThat(hasErrorHealthState("Error while scheduling pipeline: pipeline", "Invalid specified revision")));
@@ -345,7 +394,7 @@ public class BuildCauseProducerServiceTest {
                 .thenThrow(new NullPointerException());
         ManualBuild buildType = new ManualBuild(Username.ANONYMOUS);
         final Map<String, String> stringStringHashMap = new HashMap<>();
-        buildCauseProducerService.newProduceBuildCause(pipelineConfig, buildType,
+        buildCauseProducerService.produceBuildCauseIfAllowed(pipelineConfig, buildType,
                 new ScheduleOptions(Map.of(dependencyMaterial.getPipelineUniqueFingerprint(), "upstream-pipeline/200/stage/1"), stringStringHashMap, new HashMap<>()),
                 new ServerHealthStateOperationResult(), 12345);
         verify(mockServerHealthService).update(argThat(hasErrorHealthState("Error while scheduling pipeline: pipeline", "Details not available, please check server logs.")));
@@ -495,7 +544,7 @@ public class BuildCauseProducerServiceTest {
         when(materialConfigConverter.toMaterials(knownMaterialConfigs)).thenReturn(materials);
 
         AutoBuild autoBuild = new AutoBuild(goConfigService, pipelineService, pipelineName, new SystemEnvironment(), null);
-        ServerHealthState serverHealthState = buildCauseProducerService.newProduceBuildCause(config, autoBuild, result, 12345);
+        ServerHealthState serverHealthState = buildCauseProducerService.produceBuildCauseIfAllowed(config, autoBuild, result, 12345);
 
         assertThat(serverHealthState.isSuccess()).isTrue();
     }

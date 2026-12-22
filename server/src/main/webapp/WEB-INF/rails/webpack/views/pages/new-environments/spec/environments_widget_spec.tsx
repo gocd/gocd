@@ -143,8 +143,7 @@ describe("Environments Widget", () => {
   });
 
   it('should render error info if the element specified in the anchor does not exist', () => {
-    let scrollManager: ScrollManager;
-    scrollManager = {
+    const scrollManager: ScrollManager = {
       hasTarget:    jasmine.createSpy().and.callFake(() => true),
       getTarget:    jasmine.createSpy().and.callFake(() => "env"),
       shouldScroll: jasmine.createSpy(),

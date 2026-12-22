@@ -27,5 +27,4 @@ export class AdminTemplatesSPA extends RoutedSinglePageApp {
   }
 }
 
-//tslint:disable-next-line
 new AdminTemplatesSPA();

@@ -251,7 +251,7 @@ class TemplateConfigControllerV7Test implements SecurityServiceTrait, Controller
   class Create {
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = TemplateConfigControllerV7Test.this
       @Delegate ControllerTrait<TemplateConfigControllerV7> c = TemplateConfigControllerV7Test.this
 

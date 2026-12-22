@@ -288,7 +288,7 @@ public class MaterialUpdateServiceTest {
 
         @Test
         void shouldReturn401WhenUserIsNotAnAdmin_WhenInvokingPostCommitHookMaterialUpdate() {
-            when(goConfigService.isUserAdmin(username)).thenReturn(false);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(false);
             service.notifyMaterialsForUpdate(username, Map.of(), result);
 
             HttpLocalizedOperationResult forbiddenResult = new HttpLocalizedOperationResult();
@@ -296,12 +296,12 @@ public class MaterialUpdateServiceTest {
 
             assertThat(result).isEqualTo(forbiddenResult);
 
-            verify(goConfigService).isUserAdmin(username);
+            verify(goConfigService).hasAdminPermission(username);
         }
 
         @Test
         void shouldReturn400WhenTypeIsMissing_WhenInvokingPostCommitHookMaterialUpdate() {
-            when(goConfigService.isUserAdmin(username)).thenReturn(true);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(true);
             service.notifyMaterialsForUpdate(username, Map.of(), result);
 
             HttpLocalizedOperationResult badRequestResult = new HttpLocalizedOperationResult();
@@ -309,12 +309,12 @@ public class MaterialUpdateServiceTest {
 
             assertThat(result).isEqualTo(badRequestResult);
 
-            verify(goConfigService).isUserAdmin(username);
+            verify(goConfigService).hasAdminPermission(username);
         }
 
         @Test
         void shouldReturn400WhenTypeIsInvalid_WhenInvokingPostCommitHookMaterialUpdate() {
-            when(goConfigService.isUserAdmin(username)).thenReturn(true);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(true);
             when(postCommitHookMaterialType.toType("some_invalid_type")).thenReturn(invalidMaterialType);
             Map<String, String> params = new HashMap<>();
             params.put(MaterialUpdateService.POST_COMMIT_HOOK_MATERIAL_ATTRIBUTE, "some_invalid_type");
@@ -325,12 +325,12 @@ public class MaterialUpdateServiceTest {
 
             assertThat(result).isEqualTo(badRequestResult);
 
-            verify(goConfigService).isUserAdmin(username);
+            verify(goConfigService).hasAdminPermission(username);
         }
 
         @Test
         void shouldReturn404WhenThereAreNoMaterialsToSchedule_WhenInvokingPostCommitHookMaterialUpdate() {
-            when(goConfigService.isUserAdmin(username)).thenReturn(true);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(true);
 
             PostCommitHookMaterialType materialType = mock(PostCommitHookMaterialType.class);
             when(postCommitHookMaterialType.toType("type")).thenReturn(materialType);
@@ -361,7 +361,7 @@ public class MaterialUpdateServiceTest {
         void shouldReturnImplementerOfSvnPostCommitHookAndPerformMaterialUpdate_WhenInvokingPostCommitHookMaterialUpdate() {
             Map<String, String> params = new HashMap<>();
             params.put(MaterialUpdateService.POST_COMMIT_HOOK_MATERIAL_ATTRIBUTE, "svn");
-            when(goConfigService.isUserAdmin(username)).thenReturn(true);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(true);
             final CruiseConfig cruiseConfig = new BasicCruiseConfig(PipelineConfigMother.createGroup("groupName", "pipeline1", "pipeline2"));
             when(goConfigService.currentCruiseConfig()).thenReturn(cruiseConfig);
             when(postCommitHookMaterialType.toType("svn")).thenReturn(validMaterialType);
@@ -391,7 +391,7 @@ public class MaterialUpdateServiceTest {
             Set<Material> allUniquePostCommitSchedulableMaterials = Stream.of(svnMaterial, gitMaterial).collect(toSet());
 
             when(goConfigService.currentCruiseConfig()).thenReturn(mock(CruiseConfig.class));
-            when(goConfigService.isUserAdmin(username)).thenReturn(true);
+            when(goConfigService.hasAdminPermission(username)).thenReturn(true);
             when(postCommitHookMaterialType.toType("svn")).thenReturn(validMaterialType);
             when(validMaterialType.getImplementer()).thenReturn(svnPostCommitHookImplementer);
             when(materialConfigConverter.toMaterials(anySet())).thenReturn(allUniquePostCommitSchedulableMaterials);

@@ -55,13 +55,12 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     public static final String GO_MATERIAL_BRANCH = "GO_MATERIAL_BRANCH";
     //TODO: use iBatis to set the type for us, and we can get rid of this field.
     public static final String TYPE = "GitMaterial";
-    public static final String ERR_GIT_OLD_VERSION = "Please install Git-core 1.9 or above. Currently installed version is ";
+    public static final String ERR_GIT_OLD_VERSION = "Please install git 2.11 or above. Currently installed version is ";
     private static final Logger LOG = LoggerFactory.getLogger(GitMaterial.class);
     private static final String ERR_GIT_NOT_FOUND = "Failed to find 'git' on your PATH. Please ensure 'git' is executable by the Go Server and on the Go Agents where this material will be used.";
     private final UrlArgument url;
     private String refSpecOrBranch = GitMaterialConfig.DEFAULT_BRANCH;
     private boolean shallowClone = false;
-    private String submoduleFolder;
 
     public GitMaterial(String url) {
         super(TYPE);
@@ -97,7 +96,6 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
         this.autoUpdate = config.getAutoUpdate();
         this.filter = config.rawFilter();
         this.name = config.getName();
-        this.submoduleFolder = config.getSubmoduleFolder();
         this.invertFilter = config.getInvertFilter();
         this.userName = config.getUserName();
         setPassword(config.getPassword());
@@ -109,7 +107,6 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
         gitMaterialConfig.setUrl(this.url.originalArgument());
         gitMaterialConfig.setUserName(this.userName);
         gitMaterialConfig.setPassword(getPassword());
-        gitMaterialConfig.setSubmoduleFolder(this.submoduleFolder);
         gitMaterialConfig.setAutoUpdate(this.autoUpdate);
         gitMaterialConfig.setFilter(this.filter);
         gitMaterialConfig.setInvertFilter(this.invertFilter);
@@ -138,7 +135,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
 
     @Override
     public MaterialInstance createMaterialInstance() {
-        return new GitMaterialInstance(url.originalArgument(), userName, refSpecOrBranch, submoduleFolder, UUID.randomUUID().toString());
+        return new GitMaterialInstance(url.originalArgument(), userName, refSpecOrBranch, UUID.randomUUID().toString());
     }
 
     @Override
@@ -159,7 +156,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
 
     @Override
     public ValidationBean checkConnection(final SubprocessExecutionContext execCtx) {
-        GitCommand gitCommand = new GitCommand(null, null, refSpecOrBranch, false, secrets());
+        GitCommand gitCommand = new GitCommand(null, null, refSpecOrBranch, secrets());
         try {
             gitCommand.checkConnection(new UrlArgument(urlForCommandLine()));
             return ValidationBean.valid();
@@ -229,13 +226,12 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
         }
         GitMaterial that = (GitMaterial) o;
         return Objects.equals(url, that.url) &&
-                Objects.equals(refSpecOrBranch, that.refSpecOrBranch) &&
-                Objects.equals(submoduleFolder, that.submoduleFolder);
+                Objects.equals(refSpecOrBranch, that.refSpecOrBranch);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), url, refSpecOrBranch, submoduleFolder);
+        return Objects.hash(super.hashCode(), url, refSpecOrBranch);
     }
 
     @Override
@@ -245,14 +241,6 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
 
     public String getBranch() {
         return this.refSpecOrBranch;
-    }
-
-    public String getSubmoduleFolder() {
-        return submoduleFolder;
-    }
-
-    public void setSubmoduleFolder(String submoduleFolder) {
-        this.submoduleFolder = submoduleFolder;
     }
 
     @Override
@@ -302,7 +290,6 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
                 "url=" + url +
                 ", branch='" + refSpecOrBranch + '\'' +
                 ", shallowClone=" + shallowClone +
-                ", submoduleFolder='" + submoduleFolder + '\'' +
                 '}';
     }
 
@@ -359,11 +346,7 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     private GitCommand git(ConsoleOutputStreamConsumer outputStreamConsumer, final File workingFolder, int preferredCloneDepth, SubprocessExecutionContext executionContext) {
-        if (isSubmoduleFolder()) {
-            return new GitCommand(getFingerprint(), new File(workingFolder.getPath()), GitMaterialConfig.DEFAULT_BRANCH, true, secrets());
-        }
-
-        GitCommand gitCommand = new GitCommand(getFingerprint(), workingFolder, refSpecOrBranch, false, secrets());
+        GitCommand gitCommand = new GitCommand(getFingerprint(), workingFolder, refSpecOrBranch, secrets());
         if (!isGitRepository(workingFolder) || isRepositoryChanged(gitCommand, workingFolder)) {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Invalid git working copy or repository changed. Delete folder: {}", workingFolder);
@@ -404,11 +387,11 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     // Unshallow local repo to include a revision operating on via two step process:
-    // First try to fetch forward 100 level with "git fetch -depth 100". If revision still missing,
-    // unshallow the whole repo with "git fetch --2147483647".
+    // First try to deepen by 100 commits from the current shallow boundary with "git fetch --deepen=100". If the
+    // revision is still missing (or deepening failed), unshallow the whole repo with "git fetch --depth=2147483647".
     private void unshallowIfNeeded(GitCommand gitCommand, ConsoleOutputStreamConsumer streamConsumer, Revision revision) {
         if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
-            gitCommand.unshallow(streamConsumer, UNSHALLOW_TRYOUT_STEP);
+            gitCommand.deepen(streamConsumer, UNSHALLOW_TRYOUT_STEP);
 
             if (gitCommand.isShallow() && !gitCommand.containsRevisionInBranch(revision)) {
                 fullyUnshallow(gitCommand, streamConsumer);
@@ -420,10 +403,6 @@ public class GitMaterial extends ScmMaterial implements PasswordAwareMaterial {
         if (gitCommand.isShallow()) {
             gitCommand.unshallow(streamConsumer, Integer.MAX_VALUE);
         }
-    }
-
-    private boolean isSubmoduleFolder() {
-        return getSubmoduleFolder() != null;
     }
 
     private boolean isGitRepository(File workingFolder) {

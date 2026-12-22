@@ -1321,7 +1321,7 @@ class AgentsControllerV7Test implements SecurityServiceTrait, ControllerTrait<Ag
 
       @Override
       void makeHttpCall() {
-        postWithApiHeader(controller.controllerPath('agent_uuid', 'kill_running_tasks'), ['X-GoCD-Confirm': 'true'])
+        postWithApiHeader(controller.controllerPath('agent_uuid', 'kill_running_tasks'), null)
       }
     }
 
@@ -1370,7 +1370,7 @@ class AgentsControllerV7Test implements SecurityServiceTrait, ControllerTrait<Ag
         @Test
         void 'bails if confirm header is missing'() {
           loginAsAdmin()
-          postWithApiHeader(controller.controllerPath('agent_uuid', 'kill_running_tasks'), null)
+          sendRequest('post', controller.controllerPath('agent_uuid', 'kill_running_tasks'), ['accept': controller.mimeType], null)
           assertThatResponse()
             .isBadRequest()
             .hasContentType(controller.mimeType)

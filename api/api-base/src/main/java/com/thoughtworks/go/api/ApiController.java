@@ -39,6 +39,8 @@ import java.util.Map;
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseConfirmHeaderMissing;
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseJsonContentTypeExpected;
 import static com.thoughtworks.go.remote.StandardHeaders.REQUEST_CONFIRM_MODIFICATION;
+import static spark.Spark.before;
+import static spark.Spark.path;
 
 public abstract class ApiController implements ControllerMethods, SparkController {
     protected static final String DEFAULT_PAGE_SIZE = "10";
@@ -60,6 +62,10 @@ public abstract class ApiController implements ControllerMethods, SparkControlle
     }
 
     protected void setContentType(Request req, Response res) {
+        setDefaultContentType(req, res);
+    }
+
+    private void setDefaultContentType(@SuppressWarnings("unused") Request req, Response res) {
         res.raw().setCharacterEncoding("utf-8");
         res.type(mimeType);
     }
@@ -74,18 +80,42 @@ public abstract class ApiController implements ControllerMethods, SparkControlle
         return NOTHING;
     }
 
-    protected void verifyContentType(Request request, @SuppressWarnings("unused") Response response) throws IOException {
+    @Override
+    public void setupCommonFilters() {
+        path(controllerBasePath(), () -> {
+            before("", mimeType, this::setDefaultContentType);
+            before("/*", mimeType, this::setDefaultContentType);
+
+            if (useDefaultCsrfProtection()) {
+                before("", mimeType, this::verifyContentType);
+                before("/*", mimeType, this::verifyContentType);
+            }
+        });
+    }
+
+    /**
+     * Whether modification requests must have a JSON body or the confirmation header, neither of which browsers can send
+     * cross-origin without a CORS preflight. Controllers which opt out must protect themselves some other way, e.g. by
+     * not authenticating via the session cookie.
+     */
+    protected boolean useDefaultCsrfProtection() {
+        return true;
+    }
+
+    void verifyContentType(Request request, @SuppressWarnings("unused") Response response) throws IOException {
         if (!UPDATE_HTTP_METHODS.contains(HttpMethod.get(request.requestMethod().toLowerCase()))) {
             return;
         }
 
         boolean requestHasBody = request.contentLength() >= 1 || request.raw().getInputStream().available() >= 1 || "chunked".equalsIgnoreCase(request.headers("Transfer-Encoding"));
 
+        boolean hasConfirmHeader = request.headers().stream().anyMatch(headerName -> headerName.equalsIgnoreCase(REQUEST_CONFIRM_MODIFICATION));
+
         if (requestHasBody) {
-            if (!isJsonContentType(request)) {
+            if (!isJsonContentType(request) && !hasConfirmHeader) {
                 throw haltBecauseJsonContentTypeExpected();
             }
-        } else if (request.headers().stream().noneMatch(headerName -> headerName.equalsIgnoreCase(REQUEST_CONFIRM_MODIFICATION))) {
+        } else if (!hasConfirmHeader) {
             throw haltBecauseConfirmHeaderMissing();
         }
     }

@@ -15,13 +15,13 @@
  */
 
 import {ErrorResponse} from "helpers/api_request_builder";
+import * as s from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {DependentPipeline} from "models/internal_pipeline_structure/pipeline_structure";
 import {NameableSet} from "models/pipeline_configs/nameable_set";
 import {Stage} from "models/pipeline_configs/stage";
-import s from "underscore.string";
 import {Secondary} from "views/components/buttons";
 import {FlashMessageModelWithTimeout, MessageType} from "views/components/flash_message";
 import {Delete} from "views/components/icons";
@@ -116,6 +116,11 @@ export class StagesWidget extends MithrilComponent<Attrs, State> {
 
       if (stageDependentPipelines.length > 0) {
         deleteDisabledMessage = `Can not delete stage '${stage.name()}' as pipeline(s) '${stageDependentPipelines}' depends on it.`;
+      }
+
+      // Deleting saves the pipeline, which would save the new order too, without confirming it
+      if (!deleteDisabledMessage && vnode.attrs.entityReOrderHandler.hasOrderChanged()) {
+        deleteDisabledMessage = "Stages reorder is in progress. Complete stage reordering to delete a stage.";
       }
 
       const cells: m.Child[] = [

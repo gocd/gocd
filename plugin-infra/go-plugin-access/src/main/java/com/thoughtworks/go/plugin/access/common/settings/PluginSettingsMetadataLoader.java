@@ -60,9 +60,11 @@ public class PluginSettingsMetadataLoader implements PluginChangeListener {
         List<ExtensionSettingsInfo> validMetadata = allSettingsAndViewPairsWhichAreValid(allMetadata);
 
         if (validMetadata.isEmpty()) {
-            LOGGER.warn("Failed to fetch plugin settings metadata for plugin {}. Maybe the plugin does not implement plugin settings and view?", pluginId);
-            LOGGER.warn("Plugin: {} - Metadata load info: {}", pluginId, allMetadata);
-            LOGGER.warn("Not all plugins are required to implement the request above. This error may be safe to ignore.");
+            // Plugin settings are optional for every extension, and plugins without them respond in all sorts of ways, so
+            // there's no telling this apart from a plugin failing to provide them
+            if (!allMetadata.isEmpty()) {
+                LOGGER.info("Plugin {} does not provide plugin settings, which is fine unless it needs them: {}", pluginId, allMetadata);
+            }
             return;
         }
 

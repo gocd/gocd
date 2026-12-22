@@ -53,9 +53,9 @@ describe("AddPipeline: PipelineInfoEditor", () => {
 
 class TestCache implements PipelineGroupCache<Option> {
   ready() { return true; }
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   prime(onComplete: () => void) {}
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {}
   contents() { return []; }
   pipelineGroups() { return []; }
@@ -66,9 +66,8 @@ class TestCache implements PipelineGroupCache<Option> {
 
 class EmptyTemplatesTestCache extends TemplateCache {
   ready() { return true; }
-  // tslint:disable-next-line
   prime(onComplete: () => void) { onComplete(); }
-  // tslint:disable-next-line
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   invalidate() {}
   contents() { return []; }
   templates() { return []; }

@@ -54,7 +54,7 @@ abstract class ArtifactStoreConfigCommand extends PluginProfileCommand<ArtifactS
 
     @Override
     protected final boolean isAuthorized() {
-        if (goConfigService.isUserAdmin(currentUser)) {
+        if (goConfigService.hasAdminPermission(currentUser)) {
             return true;
         }
         result.forbidden(EntityType.ArtifactStore.forbiddenToEdit(profile.getId(), currentUser.getUsername()), forbidden());

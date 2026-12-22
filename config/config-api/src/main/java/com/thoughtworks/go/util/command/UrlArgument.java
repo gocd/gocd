@@ -16,10 +16,10 @@
 package com.thoughtworks.go.util.command;
 
 import com.thoughtworks.go.config.ConfigAttributeValue;
+import com.thoughtworks.go.util.command.UrlUserInfo.RawUserInfo;
 import org.apache.http.client.utils.URIBuilder;
 import org.jetbrains.annotations.NotNull;
 
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.regex.Pattern;
 
@@ -48,21 +48,9 @@ public class UrlArgument extends CommandArgument {
     }
 
     static String modifyUserInfo(String url, UserInfoRedactor userInfoRedactor) {
-        // Short-circuit parsing of URLs without any userinfo.
-        if (urlCannotHaveUserInfo(url)) {
-            return url;
-        }
-
-        try {
-            URI uri = new URI(url);
-            if (uri.getUserInfo() != null) {
-                return new URI(uri.getScheme(), userInfoRedactor.redact(uri.getScheme(), uri.getUserInfo()), uri.getHost(), uri.getPort(), uri.getPath(), uri.getQuery(), uri.getFragment())
-                    .toString();
-            }
-            return url;
-        } catch (URISyntaxException ignore) {
-            return url;
-        }
+        return RawUserInfo.from(url)
+            .map(raw -> raw.replacedWith(userInfoRedactor.redact(raw.scheme(), raw.userInfo())))
+            .orElse(url);
     }
 
     interface UserInfoRedactor {
@@ -91,21 +79,13 @@ public class UrlArgument extends CommandArgument {
 
     @Override
     public @NotNull Redactable redactFrom(@NotNull Redactable toRedact) {
-        if (toRedact.isBlank() || urlCannotHaveUserInfo(url)) {
+        if (toRedact.isBlank()) {
             return toRedact;
         }
 
-        try {
-            final URI uri = new URI(url);
-            if (uri.getUserInfo() != null) {
-                UrlUserInfo urlUserInfo = new UrlUserInfo(uri.getUserInfo());
-                return toRedact.next(toRedact.value().replace(uri.getUserInfo(), urlUserInfo.maskedUserInfo()));
-            }
-        } catch (URISyntaxException ignore) {
-            // Ignore as url is not according to URI specs
-        }
-
-        return toRedact;
+        return RawUserInfo.from(url)
+            .map(raw -> toRedact.next(toRedact.value().replace(raw.userInfo(), new UrlUserInfo(raw.userInfo()).maskedUserInfo())))
+            .orElse(toRedact);
     }
 
     @Override

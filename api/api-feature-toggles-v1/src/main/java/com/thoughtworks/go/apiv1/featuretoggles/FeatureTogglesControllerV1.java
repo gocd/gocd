@@ -57,8 +57,6 @@ public class FeatureTogglesControllerV1 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);

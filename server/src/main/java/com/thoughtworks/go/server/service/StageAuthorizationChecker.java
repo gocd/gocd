@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.result.OperationResult;
 import com.thoughtworks.go.serverhealth.HealthStateScope;
 import com.thoughtworks.go.serverhealth.HealthStateType;
@@ -36,7 +37,7 @@ public class StageAuthorizationChecker implements SchedulingChecker {
     @Override
     public void check(OperationResult result) {
         HealthStateType id = HealthStateType.general(HealthStateScope.forPipeline(pipelineName));
-        if (!securityService.hasOperatePermissionForStage(pipelineName, stageName, username)) {
+        if (!securityService.hasOperatePermissionForStage(new Username(username), pipelineName, stageName)) {
             String message = String.format("Failed to trigger pipeline [%s]", pipelineName);
             result.forbidden(message,
                     "User " + username + " does not have permission to schedule " + pipelineName + "/" + stageName,

@@ -19,7 +19,7 @@ import Stream from "mithril/stream";
 import AnalyticsEndpoint from "rails-shared/plugin-endpoint";
 import {AnalyticsWidget} from "views/analytics/analytics_widget";
 import {PluginInfos} from "models/shared/plugin_infos";
-import {mixins} from "../helpers/string-plus";
+import {caseInsensitiveCompare} from "../helpers/string-plus";
 
 function metricsInfo(infos, method) {
   const metrics = {};
@@ -33,7 +33,7 @@ AnalyticsEndpoint.ensure("v1");
 
 $(() => {
   const analyticsElem = $('.analytics-container');
-  const pipelines     = JSON.parse(analyticsElem.attr('data-pipeline-list')).sort(mixins.caseInsensitiveCompare);
+  const pipelines     = JSON.parse(analyticsElem.attr('data-pipeline-list')).sort(caseInsensitiveCompare);
 
   function onSuccess(pluginInfos) {
     const pipelineMetrics = metricsInfo(pluginInfos, "supportedPipelineAnalytics");

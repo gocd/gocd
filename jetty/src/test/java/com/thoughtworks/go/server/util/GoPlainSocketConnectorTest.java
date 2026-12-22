@@ -60,4 +60,14 @@ public class GoPlainSocketConnectorTest {
     public void shouldNotSendAServerHeaderForSecurityReasons() {
         assertThat(configuration.getSendServerVersion()).isEqualTo(false);
     }
+
+    @Test
+    public void shouldRemoveDenylistedRequestHeaders() {
+        assertThat(configuration.getCustomizers()).hasAtLeastOneElementOfType(DenylistedHeadersCustomizer.class);
+    }
+
+    @Test
+    public void shouldMarkRequestsWithForwardedRemoteAddresses() {
+        assertThat(configuration.getCustomizers()).hasAtLeastOneElementOfType(GoPlainSocketConnector.MarkingForwardedRequestCustomizer.class);
+    }
 }

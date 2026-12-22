@@ -28,10 +28,10 @@ const GroupingSwitch = {
     const vm = vnode.attrs.vm;
 
     return <Dropdown model={vm}
-                     label="Group pipelines by:"
-                     attrName="scheme"
-                     class="grouping_select"
-                     items={vm.groupByItems}/>;
+      label="Group pipelines by:"
+      attrName="scheme"
+      class="grouping_select"
+      items={vm.groupByItems}/>;
   }
 };
 
@@ -78,17 +78,17 @@ export const DashboardWidget = {
           <section class="dashboard-modifiers">
             <GroupingSwitch vm={vm}/>
             <SearchBox width="350"
-                       class="pipeline-search_dashboard"
-                       model={vm} attrName="searchText"
-                       placeholder="Search pipelines"/>
+              class="pipeline-search_dashboard"
+              model={vm} attrName="searchText"
+              placeholder="Search pipelines"/>
           </section>
 
           {messageView}
           <DashboardGroupsWidget scheme={vm.scheme()}
-                                 testDrive={args.testDrive}
-                                 invalidateEtag={vm.invalidateEtag}
-                                 resolver={dashboard} {...sharedGroupArgs}
-                                 groups={vm.filteredGroups(personalizeVM.currentFilter())}/>
+            testDrive={args.testDrive}
+            invalidateEtag={vm.invalidateEtag}
+            resolver={dashboard} {...sharedGroupArgs}
+            groups={vm.filteredGroups(personalizeVM.currentFilter())}/>
         </div>
       </div>
     );

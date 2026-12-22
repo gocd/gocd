@@ -23,6 +23,13 @@ shared_examples :layout do
     expect(response.body).to have_title("My Title - Go")
   end
 
+  it "should render CSRF meta tags, so the session token is created before any concurrent requests" do
+    allow(view).to receive(:protect_against_forgery?).and_return(true)
+    render :inline => "<span>foo</span>", :layout => @layout_name
+
+    expect(response.body).to have_selector("meta[name='csrf-token']", visible: false)
+  end
+
   it "should render page error" do
     session[:notice] = FlashMessageModel.new("Some error message", "error")
     render :inline => "<span>foo</span>", :layout => @layout_name

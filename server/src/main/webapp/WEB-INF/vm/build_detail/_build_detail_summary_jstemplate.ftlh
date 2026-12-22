@@ -13,15 +13,15 @@
  See the License for the specific language governing permissions and
  limitations under the License.
  -->
-<textarea id="build-summary-template" style="display:none;">
+<textarea id="build-summary-template" style="display:none;" data-build-cause="${presenter.buildCauseMessage}">
 <li><span class="header">Scheduled on: </span><span id="build_scheduled_date">${r'${% build.build_scheduled_date %}'}</span></li>
 <li><span class="header">Agent: </span>
   {if build.agent_uuid != null }
     <span>
       {if ${isAgentAlive?c} }
-            <a id="agent_name" href="${req.getContextPath()}/agents/${r'${% build.agent_uuid %}'}">${r'${% _.escape(build.agent) %}'} (${r'${% build.agent_ip %}'})</a>
+            <a id="agent_name" href="${req.getContextPath()}/agents/${r'${% _.escape(build.agent_uuid) %}'}">${r'${% _.escape(build.agent) %}'} (${r'${% _.escape(build.agent_ip) %}'})</a>
       {else}
-        <#noparse><span id="agent_name">${% _.escape(build.agent) %} (${% build.agent_ip %})</span></#noparse>
+        <#noparse><span id="agent_name">${% _.escape(build.agent) %} (${% _.escape(build.agent_ip) %})</span></#noparse>
       {/if}
     </span>
   {else}
@@ -33,7 +33,7 @@
   </#if>
 </li>
   <li><span class="header">Completed on: </span><span id="build_completed_date">${r'${% build.build_completed_date %}'}</span></li>
-<li><span class="header">Build cause: </span><span id="stage-${r'${% build.id %}'}-buildCause"><#noautoesc>${presenter.buildCauseMessage?html?html}</#noautoesc></span></li>
+<li><span class="header">Build cause: </span><span id="stage-${r'${% build.id %}'}-buildCause">${r'${% _.escape(buildCause) %}'}</span></li>
   {if build.current_status.toLowerCase() == 'passed' ||  build.current_status.toLowerCase() == 'failed'}
 <li><span class="header">Duration: </span><span>${r"${% moment.duration(parseInt(build.current_build_duration), 's').humanizeForGoCD() %}"}</span></li>
 {/if}

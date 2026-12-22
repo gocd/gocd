@@ -27,8 +27,12 @@ import com.thoughtworks.go.remote.AgentInstruction
 import com.thoughtworks.go.remote.request.*
 import com.thoughtworks.go.remote.work.NoWork
 import com.thoughtworks.go.server.messaging.BuildRepositoryMessageProducer
+import com.thoughtworks.go.server.newsecurity.utils.SessionUtils
+import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal
 import com.thoughtworks.go.server.service.AgentRuntimeInfo
 import com.thoughtworks.go.spark.ControllerTrait
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.mockito.Mock
@@ -48,6 +52,34 @@ class InternalAgentControllerV1Test implements ControllerTrait<InternalAgentCont
   @Override
   InternalAgentControllerV1 createControllerInstance() {
     new InternalAgentControllerV1(buildRepositoryMessageProducer)
+  }
+
+  @BeforeEach
+  void authenticateAsAgent() {
+    SessionUtils.setCurrentUser(GoUserPrincipal.forAgent('uuid'))
+  }
+
+  @AfterEach
+  void clearCurrentUser() {
+    SessionUtils.unsetCurrentUser()
+  }
+
+  @Nested
+  class Authentication {
+    @Test
+    void 'should reject requests from users who are not agents'() {
+      SessionUtils.setCurrentUser(new GoUserPrincipal('uuid', 'uuid'))
+
+      pingAsAgentWithUuid('uuid')
+
+      assertThatResponse().isForbidden()
+    }
+
+    private void pingAsAgentWithUuid(String uuid) {
+      def runtimeInfo = AgentRuntimeInfo.fromAgent(new Agent(uuid, "localhost", "176.19.4.1").getAgentIdentifier(), AgentRuntimeStatus.Idle, currentWorkingDirectory(),
+              "20.1.0", "20.9.0", () -> "Mac OS X")
+      postWithApiHeader(controller.controllerPath("/ping"), ['X-Agent-GUID': uuid], PingRequestRepresenter.toJSON(new PingRequest(runtimeInfo)))
+    }
   }
 
   @Nested

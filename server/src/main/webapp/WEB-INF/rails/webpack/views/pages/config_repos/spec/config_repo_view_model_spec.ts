@@ -71,13 +71,13 @@ function createVm() {
 }
 
 class MockResources implements FlashContainer, RequiresPluginInfos, SaveOperation, WebhookUrlGenerator {
-  // tslint:disable-next-line no-empty
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   flash = { clear() {}, success() {}, alert() {} };
   pluginInfos: Stream<PluginInfos> = Stream();
   resourceAutocompleteHelper: Stream<Map<string, string[]>> = Stream(new Map());
-  // tslint:disable-next-line no-empty
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   onError() {}
-  // tslint:disable-next-line no-empty
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   onSuccessfulSave() {}
 
   webhookUrlFor(type: string, id: string): string {

@@ -73,7 +73,7 @@ public class AdminsConfigUpdateCommandTest {
     public void shouldNotContinueIfUserIsNotAnAdmin() {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
 
         AdminsConfigUpdateCommand command = new AdminsConfigUpdateCommand(goConfigService, new AdminsConfig(), currentUser, result, entityHashingService, null);
 
@@ -87,7 +87,7 @@ public class AdminsConfigUpdateCommandTest {
         String digest = "digest";
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         when(entityHashingService.hashForEntity(cruiseConfig.server().security().adminsConfig())).thenReturn(digest);
 
         AdminsConfigUpdateCommand command = new AdminsConfigUpdateCommand(goConfigService, adminsConfig, currentUser, result, entityHashingService, "stale_digest");
@@ -102,7 +102,7 @@ public class AdminsConfigUpdateCommandTest {
         String digest = "digest";
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         when(entityHashingService.hashForEntity(cruiseConfig.server().security().adminsConfig())).thenReturn(digest);
 
         AdminsConfigUpdateCommand command = new AdminsConfigUpdateCommand(goConfigService, adminsConfig, currentUser, result, entityHashingService, "digest");

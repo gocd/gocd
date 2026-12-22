@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 import _ from "lodash";
-import {Configuration} from "models/shared/configuration";
 import {PlainTextValue} from "models/shared/config_value";
+import {Configuration} from "models/shared/configuration";
 
 export class PluginSettings {
   public static readonly API_VERSION: string = "v1";

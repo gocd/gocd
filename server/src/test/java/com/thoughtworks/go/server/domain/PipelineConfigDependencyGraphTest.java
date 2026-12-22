@@ -97,7 +97,7 @@ public class PipelineConfigDependencyGraphTest {
         HgMaterialConfig common1 = MaterialConfigsMother.hgMaterialConfig("hg-url", "one-folder");
         HgMaterialConfig common2 = MaterialConfigsMother.hgMaterialConfig("hg-url", "another-folder");
         SvnMaterialConfig firstOrderSVNMaterial = MaterialConfigsMother.svnMaterialConfig();
-        GitMaterialConfig firstOrderGitMaterial = MaterialConfigsMother.gitMaterialConfig("url", "submodule", "branch", false);
+        GitMaterialConfig firstOrderGitMaterial = MaterialConfigsMother.git("url", "branch", false);
         P4MaterialConfig firstOrderP4Material = MaterialConfigsMother.p4MaterialConfig();
 
         DependencyMaterialConfig up1DependencyMaterial = new DependencyMaterialConfig(cis("up1"), cis("first"));
@@ -135,7 +135,7 @@ public class PipelineConfigDependencyGraphTest {
     public void shouldReturnTheSetOfFingerprintsOfAllMaterials() {
         HgMaterialConfig common = MaterialConfigsMother.hgMaterialConfig();
         SvnMaterialConfig firstOrderSVNMaterial = MaterialConfigsMother.svnMaterialConfig();
-        GitMaterialConfig firstOrderGitMaterial = MaterialConfigsMother.gitMaterialConfig("url", "submodule", "branch", false);
+        GitMaterialConfig firstOrderGitMaterial = MaterialConfigsMother.git("url", "branch", false);
         P4MaterialConfig firstOrderP4Material = MaterialConfigsMother.p4MaterialConfig();
 
         DependencyMaterialConfig up1DependencyMaterial = new DependencyMaterialConfig(cis("up1"), cis("first"));

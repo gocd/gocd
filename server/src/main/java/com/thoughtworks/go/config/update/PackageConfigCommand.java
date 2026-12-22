@@ -64,7 +64,7 @@ abstract class PackageConfigCommand implements EntityConfigUpdateCommand<Package
     }
 
     protected boolean isAuthorized() {
-        if (!(goConfigService.isUserAdmin(username) || goConfigService.isGroupAdministrator(username.getUsername()))) {
+        if (!(goConfigService.hasAdminPermission(username) || goConfigService.isConfiguredAsAdminOfSomeGroup(username))) {
             result.forbidden(EntityType.PackageDefinition.forbiddenToEdit(packageDefinition.getId(), username.getUsername()), forbidden());
             return false;
         }

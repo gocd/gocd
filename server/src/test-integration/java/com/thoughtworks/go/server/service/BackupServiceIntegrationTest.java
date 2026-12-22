@@ -253,7 +253,7 @@ public class BackupServiceIntegrationTest {
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
         when(configService.adminEmail()).thenReturn("mail@admin.com");
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
 
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.of(2023, 10, 1, 12, 0, 4, 5600);
@@ -281,7 +281,7 @@ public class BackupServiceIntegrationTest {
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
         when(configService.adminEmail()).thenReturn("mail@admin.com");
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
 
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();
@@ -304,7 +304,7 @@ public class BackupServiceIntegrationTest {
 
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
 
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();
@@ -337,7 +337,7 @@ public class BackupServiceIntegrationTest {
 
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
 
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();
@@ -451,7 +451,7 @@ public class BackupServiceIntegrationTest {
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
         when(configService.adminEmail()).thenReturn("mail@admin.com");
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();
         when(timeProvider.currentLocalDateTime()).thenReturn(now);
@@ -480,7 +480,7 @@ public class BackupServiceIntegrationTest {
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
         when(configService.adminEmail()).thenReturn("mail@admin.com");
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();
         when(timeProvider.currentLocalDateTime()).thenReturn(now);
@@ -507,7 +507,7 @@ public class BackupServiceIntegrationTest {
         GoMailSender goMailSender = mock(GoMailSender.class);
         when(configService.getMailSender()).thenReturn(goMailSender);
         when(configService.adminEmail()).thenReturn("mail@admin.com");
-        when(configService.isUserAdmin(admin)).thenReturn(true);
+        when(configService.hasAdminPermission(admin)).thenReturn(true);
 
         TimeProvider timeProvider = mock(TimeProvider.class);
         LocalDateTime now = LocalDateTime.now();

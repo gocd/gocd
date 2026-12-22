@@ -66,7 +66,7 @@ class MaterialRevisionsRepresenterTest {
   }
 
   static List<MaterialRevision> getRevisions(Date checkinTime) {
-    ScmMaterial git = MaterialsMother.gitMaterial("http://github.com", null, "master")
+    ScmMaterial git = MaterialsMother.gitMaterial("http://github.com", "master")
     git.setFolder("git")
     ScmMaterial hg = MaterialsMother.hgMaterial()
     hg.setFolder("hg")

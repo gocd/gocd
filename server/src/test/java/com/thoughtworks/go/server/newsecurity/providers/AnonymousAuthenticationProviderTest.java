@@ -24,7 +24,6 @@ import com.thoughtworks.go.util.TestingClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.core.GrantedAuthority;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -90,8 +89,7 @@ class AnonymousAuthenticationProviderTest {
 
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
-            assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(GoAuthority.ALL_AUTHORITIES.toArray(new GrantedAuthority[0]));
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }
@@ -102,8 +100,7 @@ class AnonymousAuthenticationProviderTest {
 
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
-            assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(GoAuthority.ALL_AUTHORITIES.toArray(new GrantedAuthority[0]));
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }

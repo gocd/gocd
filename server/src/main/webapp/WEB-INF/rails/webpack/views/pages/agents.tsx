@@ -156,7 +156,7 @@ export class AgentsPage extends Page<null, State> {
     const metaData = Page.readAttribute("data-meta");
     if (metaData) {
       const parsedMetadata = JSON.parse(metaData);
-      if (parsedMetadata.hasOwnProperty("data-should-show-analytics-icon")) {
+      if (Object.hasOwn(parsedMetadata, "data-should-show-analytics-icon")) {
         return parsedMetadata["data-should-show-analytics-icon"];
       }
     }

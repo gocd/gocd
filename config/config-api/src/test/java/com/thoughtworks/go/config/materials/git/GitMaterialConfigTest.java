@@ -317,14 +317,12 @@ class GitMaterialConfigTest {
     @Nested
     class Equals {
         @Test
-        void shouldBeEqualIfObjectsHaveSameUrlBranchAndSubModuleFolder() {
+        void shouldBeEqualIfObjectsHaveSameUrlAndBranch() {
             final GitMaterialConfig material_1 = git("http://example.com", "master");
             material_1.setUserName("bob");
-            material_1.setSubmoduleFolder("/var/lib/git");
 
             final GitMaterialConfig material_2 = git("http://example.com", "master");
             material_2.setUserName("alice");
-            material_2.setSubmoduleFolder("/var/lib/git");
 
             assertEquals(material_1, material_2);
         }

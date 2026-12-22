@@ -22,5 +22,4 @@ export class KitchenSinkSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new KitchenSinkSPA();

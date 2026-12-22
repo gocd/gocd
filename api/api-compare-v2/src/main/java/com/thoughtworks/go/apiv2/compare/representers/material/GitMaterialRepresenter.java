@@ -24,7 +24,6 @@ public class GitMaterialRepresenter {
         ScmMaterialRepresenter.toJSON(jsonWriter, gitMaterialConfig);
         jsonWriter.add("url", gitMaterialConfig.getUriForDisplay());
         jsonWriter.addWithDefaultIfBlank("branch", gitMaterialConfig.getBranch(), "master");
-        jsonWriter.add("submodule_folder", gitMaterialConfig.getSubmoduleFolder());
         jsonWriter.add("shallow_clone", gitMaterialConfig.isShallowClone());
     }
 }

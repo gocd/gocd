@@ -30,6 +30,7 @@ import com.thoughtworks.go.server.presentation.models.JobDetailPresentationModel
 import com.thoughtworks.go.server.service.ArtifactsService;
 import org.apache.commons.text.StringEscapeUtils;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -63,10 +64,15 @@ public class BuildDetailPageFreeMarkerTemplateTest extends AbstractFreemarkerTem
     }
 
     @Test
-    public void shouldEscapeBuildCauseForJavaScriptViaTrimPathTemplate() {
-        Document actualDoc = parser.parseInput(view.render(createJobDetailModel()), "");
-        assertThat(actualDoc.select("#build-summary-template").last().html())
-            .contains("modified by Ernest Hemingway &amp;lt;oldman@sea.com&amp;gt;");
+    public void shouldPassBuildCauseToTrimPathTemplateAsData() {
+        String rendered = view.render(createJobDetailModel());
+        assertThat(rendered).contains("data-build-cause=\"modified by Ernest Hemingway &lt;oldman@sea.com&gt;\"");
+
+        Element template = parser.parseInput(rendered, "").select("#build-summary-template").last();
+        assertThat(template.attr("data-build-cause")).isEqualTo("modified by Ernest Hemingway <oldman@sea.com>");
+        assertThat(template.html())
+            .contains("${% _.escape(buildCause) %}")
+            .doesNotContain("Hemingway");
     }
 
     @Test
@@ -103,6 +109,21 @@ public class BuildDetailPageFreeMarkerTemplateTest extends AbstractFreemarkerTem
         Document actualDoc = parser.parseInput(view.render(minimalModelFrom(jobDetailPresentationModel)), "");
         assertThat(actualDoc.select("#tab-content-of-tests").last().html())
             .contains("<iframe sandbox=\"allow-scripts\"");
+    }
+
+    @Test
+    public void shouldLazilyLoadTestsTabIframeOnlyWhenTabIsOpened() {
+        JobDetailPresentationModel jobDetailPresentationModel = mock(JobDetailPresentationModel.class, RETURNS_SMART_NULLS);
+        when(jobDetailPresentationModel.hasTests()).thenReturn(true);
+        when(jobDetailPresentationModel.getIndexPageURL()).thenReturn("files/pipeline/1/stage/1/job/testoutput/index.html");
+        when(jobDetailPresentationModel.getCustomizedTabs()).thenReturn(new Tabs());
+
+        Document actualDoc = parser.parseInput(view.render(minimalModelFrom(jobDetailPresentationModel)), "");
+        Element iframe = actualDoc.select("#tab-content-of-tests iframe").first();
+        assertThat(iframe).isNotNull();
+        assertThat(iframe.hasAttr("src")).isFalse();
+        assertThat(iframe.attr("data-src")).isEqualTo("/files/pipeline/1/stage/1/job/testoutput/index.html");
+        assertThat(actualDoc.select("#tab-content-of-tests script").html()).contains("tab-content-of-tests_callback");
     }
 
     private Map<String, Object> createJobDetailModel() {

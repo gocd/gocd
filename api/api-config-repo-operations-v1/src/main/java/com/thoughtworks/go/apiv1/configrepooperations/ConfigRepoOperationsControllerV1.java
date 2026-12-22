@@ -80,11 +80,8 @@ public class ConfigRepoOperationsControllerV1 extends ApiController implements S
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             before("", mimeType, authorizationHelper::checkAdminUserAnd403);
-            before("", mimeType, this::verifyContentType);
 
-            before("/*", mimeType, this::setContentType);
             before("/*", mimeType, authorizationHelper::checkAdminUserAnd403);
             before(PREFLIGHT_PATH, mimeType, this::setMultipartUpload);
 

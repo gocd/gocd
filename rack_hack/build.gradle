@@ -16,9 +16,9 @@
 
 description = 'GoCD Rack Delegator'
 dependencies {
-  implementation project(':app-server')
   compileOnly rootProject.deps.servletApi
-  testCompileOnly rootProject.deps.servletApi
+  compileOnly rootProject.deps.jrubyRack
+  testImplementation rootProject.deps.servletApi
   testImplementation(testFixtures(project(':test:test-utils')))
   testImplementation rootProject.deps.mockitoCore
   testImplementation rootProject.deps.mockitoJunit5

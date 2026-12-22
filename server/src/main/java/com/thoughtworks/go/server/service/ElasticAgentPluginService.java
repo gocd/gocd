@@ -43,7 +43,6 @@ import com.thoughtworks.go.serverhealth.HealthStateScope;
 import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.serverhealth.ServerHealthState;
 import com.thoughtworks.go.util.TimeProvider;
-import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
@@ -56,7 +55,6 @@ import org.springframework.util.LinkedMultiValueMap;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Predicate;
 
 import static com.thoughtworks.go.serverhealth.HealthStateScope.forJob;
 import static com.thoughtworks.go.serverhealth.HealthStateType.general;
@@ -184,26 +182,18 @@ public class ElasticAgentPluginService {
         return new AgentMetadata(obj.elasticAgentId(), obj.agentState().toString(), obj.buildState().toString(), obj.configStatus().toString());
     }
 
+    /**
+     * Requests agents for jobs that are newly scheduled, or have waited too long since their last request. Requests are
+     * made in the order of {@code newPlan} (the order jobs were scheduled), so where capacity is limited, jobs scheduled
+     * earlier tend to get agents first.
+     */
     public void createAgentsFor(List<JobPlan> old, List<JobPlan> newPlan) {
-        Collection<JobPlan> starvingJobs = new ArrayList<>();
-        for (JobPlan jobPlan : newPlan) {
-            if (jobPlan.requiresElasticAgent()) {
-                if (!jobCreationTimeMap.containsKey(jobPlan.getJobId())) {
-                    continue;
-                }
-                long lastTryTime = jobCreationTimeMap.get(jobPlan.getJobId());
-                if (timeProvider.currentTimeMillis() - lastTryTime >= goConfigService.elasticJobStarvationThreshold()) {
-                    starvingJobs.add(jobPlan);
-                }
-            }
-        }
-
-        List<JobPlan> jobsThatRequireAgent = new ArrayList<>();
-        jobsThatRequireAgent.addAll(SetUtils.difference(new HashSet<>(newPlan), new HashSet<>(old)));
-        jobsThatRequireAgent.addAll(starvingJobs);
-
-        List<JobPlan> plansThatRequireElasticAgent = jobsThatRequireAgent.stream().filter(isElasticAgent()).toList();
-//      messageTimeToLive is lesser than the starvation threshold to ensure there are no duplicate create agent message
+        Set<JobPlan> oldPlans = new HashSet<>(old);
+        List<JobPlan> plansThatRequireElasticAgent = newPlan.stream()
+            .filter(JobPlan::requiresElasticAgent)
+            .filter(plan -> !oldPlans.contains(plan) || isStarving(plan))
+            .toList();
+        // messageTimeToLive is lesser than the starvation threshold to ensure there are no duplicate create agent message
         long messageTimeToLive = goConfigService.elasticJobStarvationThreshold() - 10000;
 
         for (JobPlan plan : plansThatRequireElasticAgent) {
@@ -352,8 +342,9 @@ public class ElasticAgentPluginService {
         }
     }
 
-    private Predicate<JobPlan> isElasticAgent() {
-        return JobPlan::requiresElasticAgent;
+    private boolean isStarving(JobPlan plan) {
+        Long lastTryTime = jobCreationTimeMap.get(plan.getJobId());
+        return lastTryTime != null && timeProvider.currentTimeMillis() - lastTryTime >= goConfigService.elasticJobStarvationThreshold();
     }
 
     private HealthStateScope scope(String pluginId) {

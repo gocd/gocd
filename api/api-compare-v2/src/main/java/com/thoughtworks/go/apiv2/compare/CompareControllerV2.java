@@ -60,11 +60,7 @@ public class CompareControllerV2 extends ApiController implements SparkSpringCon
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
 
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before("", mimeType, this.apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
             before("/*", mimeType, this.apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);

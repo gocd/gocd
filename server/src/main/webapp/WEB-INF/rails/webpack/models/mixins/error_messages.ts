@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import s from "underscore.string";
+import _ from "lodash";
 
 export namespace ErrorMessages {
   export function idFormat(attr: string) {
@@ -54,6 +54,6 @@ export namespace ErrorMessages {
   }
 
   function humanize(str: string) {
-    return s.capitalize(s.trim(s.underscored(str).replace(/_/g, " ")));
+    return _.upperFirst(_.lowerCase(str));
   }
 }

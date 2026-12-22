@@ -31,24 +31,22 @@ class AuthorityVerifierTest {
 
     @Test
     void shouldAnswerTrueWhenAuthoritiesMatch() {
-        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_SUPERVISOR, ROLE_TEMPLATE_SUPERVISOR));
+        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_ADMIN, ROLE_TEMPLATE_ADMIN));
 
-        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_GROUP_SUPERVISOR)))
-                .isTrue();
-        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_USER, ROLE_GROUP_SUPERVISOR)))
-                .isTrue();
+        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_GROUP_ADMIN))).isTrue();
+        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_USER, ROLE_GROUP_ADMIN))).isTrue();
     }
 
     @Test
     void shouldAnswerFalseWhenAuthoritiesDoNotMatch() {
-        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_SUPERVISOR, ROLE_TEMPLATE_SUPERVISOR));
-        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_AGENT, ROLE_SUPERVISOR)))
+        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_ADMIN, ROLE_TEMPLATE_ADMIN));
+        assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet(ROLE_AGENT, ROLE_SUPER_ADMIN)))
                 .isFalse();
     }
 
     @Test
     void shouldAnswerFalseWhenAuthoritiesAreEmpty() {
-        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_SUPERVISOR, ROLE_TEMPLATE_SUPERVISOR));
+        AuthorityVerifier authorityVerifier = new AuthorityVerifier(authoritySet(ROLE_GROUP_ADMIN, ROLE_TEMPLATE_ADMIN));
         assertThat(authorityVerifier.hasAnyAuthorityMatching(authoritySet()))
                 .isFalse();
     }

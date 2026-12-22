@@ -91,15 +91,19 @@ export class EnvironmentVariable extends ValidatableMixin {
   }
 }
 
-//tslint:disable-next-line
 export interface EnvironmentVariables extends ValidatableMixin {
 }
 
 export class EnvironmentVariables<T extends EnvironmentVariable = EnvironmentVariable> extends Array<T> implements ValidatableMixin {
+  // Arrays derived via map(), filter(), slice() etc. are plain arrays, as callers rely on (e.g. when serializing the
+  // results of filter() + map(), which would otherwise go through toJSON() below again)
+  static get [Symbol.species]() {
+    return Array;
+  }
+
   constructor(...environmentVariables: T[]) {
     super(...environmentVariables);
-    Object.setPrototypeOf(this, Object.create(EnvironmentVariables.prototype));
-    ValidatableMixin.call(this);
+    ValidatableMixin.mixInto(this);
   }
 
   static fromJSON(environmentVariables: EnvironmentVariableJSON[]) {

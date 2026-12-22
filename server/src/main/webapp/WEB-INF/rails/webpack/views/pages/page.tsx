@@ -67,9 +67,10 @@ export abstract class Page<Attrs = {}, State = {}> extends MithrilComponent<Attr
     return <HeaderPanel title={this.pageName()} help={this.helpText()}/>;
   }
 
-  protected setErrorState() {
+  // An arrow function, so it can be passed as a callback
+  protected setErrorState = () => {
     this.pageState = PageState.FAILED;
-  }
+  };
 
   protected getMeta(): any {
     const meta = document.body.getAttribute("data-meta");

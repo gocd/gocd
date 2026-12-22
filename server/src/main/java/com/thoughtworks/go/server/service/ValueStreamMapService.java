@@ -135,7 +135,7 @@ public class ValueStreamMapService {
             boolean hasViewPermissionForMaterial = false;
             List<PipelineConfig> downstreamPipelines = new ArrayList<>();
             for (PipelineConfigs pipelineGroup : goConfigService.groups()) {
-                boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), pipelineGroup.getGroup());
+                boolean hasViewPermissionForGroup = securityService.hasViewPermissionForGroup(username, pipelineGroup.getGroup());
                 for (PipelineConfig pipelineConfig : pipelineGroup) {
                     for (MaterialConfig currentMaterialConfig : pipelineConfig.materialConfigs()) {
                         if (currentMaterialConfig.getFingerprint().equals(materialFingerprint)) {
@@ -205,7 +205,7 @@ public class ValueStreamMapService {
                     pipelineDependencyNode.setNoPermission();
                 }
 
-                pipelineDependencyNode.setCanEdit(goConfigService.canEditPipeline(pipelineName, username, new HttpLocalizedOperationResult()));
+                pipelineDependencyNode.setCanEdit(securityService.deniedAdminForPipeline(username, pipelineName).isEmpty());
                 pipelineDependencyNode.setTemplateName(
                         Optional.ofNullable(goConfigService.findPipelineByName(cis(pipelineName)))
                                 .map(PipelineConfig::getTemplateName)

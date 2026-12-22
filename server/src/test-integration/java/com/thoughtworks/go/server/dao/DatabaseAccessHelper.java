@@ -166,14 +166,30 @@ public class DatabaseAccessHelper extends HibernateDaoSupport {
     public void onSetUp() throws Exception {
         databaseTester.onSetup();
         pipelineTimeline.clearWhichIsEvilAndShouldNotBeUsedInRealWorld();
+        // DbUnit wipes tables via plain JDBC, which Hibernate/mybatis cannot see. Any results cached before
+        // this point (e.g. agents loaded when the Spring context booted from rows a previous test JVM left behind)
+        // would otherwise still be considered up-to-date, and reference rows that no longer exist.
+        clearMybatisCaches();
+        clearHibernateCaches();
+        // Also cleared on setup since the registry is synced from the (shared, on-disk) database when the Spring
+        // context boots - which can capture rows left behind by a test run in a previously forked JVM.
+        clearInMemoryAgentRegistry();
+    }
+
+    private void clearMybatisCaches() {
         if (sqlMapClient != null) {
             for (Cache cache : sqlMapClient.getConfiguration().getCaches()) {
                 cache.clear();
             }
         }
-        // Also cleared on setup since the registry is synced from the (shared, on-disk) database when the Spring
-        // context boots - which can capture agents registered by tests still running in a previously forked JVM.
-        clearInMemoryAgentRegistry();
+    }
+
+    private void clearHibernateCaches() {
+        org.hibernate.Cache hibernateCache = getSessionFactory().getCache();
+        hibernateCache.evictDefaultQueryRegion(); // not included in evictQueryRegions() on Hibernate 3.6
+        hibernateCache.evictQueryRegions();
+        hibernateCache.evictEntityRegions();
+        hibernateCache.evictCollectionRegions();
     }
 
     public void onTearDown() throws Exception {

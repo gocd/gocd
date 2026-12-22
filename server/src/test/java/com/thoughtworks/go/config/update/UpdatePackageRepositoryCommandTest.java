@@ -186,7 +186,7 @@ public class UpdatePackageRepositoryCommandTest {
 
     @Test
     public void shouldNotContinueIfTheUserDontHavePermissionsToOperateOnPackageRepositories() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
         UpdatePackageRepositoryCommand command = new UpdatePackageRepositoryCommand(goConfigService, packageRepositoryService, newPackageRepo, currentUser, "digest", entityHashingService, result, repoId);
 
         HttpLocalizedOperationResult expectedResult = new HttpLocalizedOperationResult();
@@ -198,7 +198,7 @@ public class UpdatePackageRepositoryCommandTest {
 
     @Test
     public void shouldNotContinueIfTheUserSubmittedStaleEtag() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         when(goConfigService.getPackageRepository(repoId)).thenReturn(oldPackageRepo);
         when(entityHashingService.hashForEntity(oldPackageRepo)).thenReturn("foobar");
         HttpLocalizedOperationResult expectResult = new HttpLocalizedOperationResult();
@@ -212,7 +212,7 @@ public class UpdatePackageRepositoryCommandTest {
 
     @Test
     public void shouldNotContinueIfRepoIdIsChanged() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         HttpLocalizedOperationResult expectResult = new HttpLocalizedOperationResult();
         expectResult.unprocessableEntity("Changing the repository id is not supported by this API.");
 
@@ -224,8 +224,8 @@ public class UpdatePackageRepositoryCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
         when(entityHashingService.hashForEntity(nullable(PackageRepository.class))).thenReturn("digest");
 
         UpdatePackageRepositoryCommand command = new UpdatePackageRepositoryCommand(goConfigService, packageRepositoryService, newPackageRepo, currentUser, "digest", entityHashingService, result, repoId);
@@ -235,8 +235,8 @@ public class UpdatePackageRepositoryCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
         when(entityHashingService.hashForEntity(nullable(PackageRepository.class))).thenReturn("digest");
 
         UpdatePackageRepositoryCommand command = new UpdatePackageRepositoryCommand(goConfigService, packageRepositoryService, newPackageRepo, currentUser, "digest", entityHashingService, result, repoId);

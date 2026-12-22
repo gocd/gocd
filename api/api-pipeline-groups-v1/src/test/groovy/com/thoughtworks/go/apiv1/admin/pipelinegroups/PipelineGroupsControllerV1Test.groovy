@@ -62,7 +62,7 @@ class PipelineGroupsControllerV1Test implements SecurityServiceTrait, Controller
   @Nested
   class Index {
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PipelineGroupsControllerV1Test.this
       @Delegate ControllerTrait<PipelineGroupsControllerV1> c = PipelineGroupsControllerV1Test.this
 

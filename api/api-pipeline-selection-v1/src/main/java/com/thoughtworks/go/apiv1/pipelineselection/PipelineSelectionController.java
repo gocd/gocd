@@ -37,7 +37,6 @@ import com.thoughtworks.go.server.service.PipelineSelectionsService;
 import com.thoughtworks.go.spark.GlobalExceptionMapper;
 import com.thoughtworks.go.spark.Routes;
 import com.thoughtworks.go.spark.spring.SparkSpringController;
-import com.thoughtworks.go.util.SystemEnvironment;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -45,6 +44,7 @@ import spark.Request;
 import spark.Response;
 
 import java.net.HttpURLConnection;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,26 +58,23 @@ import static spark.Spark.*;
 
 @Component
 public class PipelineSelectionController extends ApiController implements SparkSpringController {
-    private static final int ONE_YEAR = 3600 * 24 * 365;
     private static final String COOKIE_NAME = "selected_pipelines";
+    private static final Duration COOKIE_MAX_AGE = Duration.ofDays(365);
 
     private static final String DATA_IS_OUT_OF_DATE = "Update failed because the view is out-of-date. Try refreshing the page.";
 
     private final ApiAuthorizationHelper apiAuthorizationHelper;
     private final PipelineSelectionsService pipelineSelectionsService;
     private final PipelineConfigService pipelineConfigService;
-    private final SystemEnvironment systemEnvironment;
 
     @Autowired
     public PipelineSelectionController(ApiAuthorizationHelper apiAuthorizationHelper,
                                        PipelineSelectionsService pipelineSelectionsService,
-                                       PipelineConfigService pipelineConfigService,
-                                       SystemEnvironment systemEnvironment) {
+                                       PipelineConfigService pipelineConfigService) {
         super(ApiVersion.v1);
         this.apiAuthorizationHelper = apiAuthorizationHelper;
         this.pipelineSelectionsService = pipelineSelectionsService;
         this.pipelineConfigService = pipelineConfigService;
-        this.systemEnvironment = systemEnvironment;
     }
 
     @Override
@@ -88,10 +85,6 @@ public class PipelineSelectionController extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             get(Routes.PipelineSelection.PIPELINES_DATA, mimeType, this::pipelinesData);
             get("", mimeType, this::show);
@@ -147,7 +140,7 @@ public class PipelineSelectionController extends ApiController implements SparkS
         Long recordId = pipelineSelectionsService.save(fromCookie, userId, filters);
 
         if (!apiAuthorizationHelper.securityEnabled()) {
-            response.cookie(WEBAPP_CONTEXT_PATH, COOKIE_NAME, String.valueOf(recordId), ONE_YEAR, systemEnvironment.isSessionCookieSecure(), true);
+            response.cookie(WEBAPP_CONTEXT_PATH, COOKIE_NAME, String.valueOf(recordId), (int) COOKIE_MAX_AGE.getSeconds(), request.raw().isSecure(), true);
         }
 
         response.status(HttpURLConnection.HTTP_OK);

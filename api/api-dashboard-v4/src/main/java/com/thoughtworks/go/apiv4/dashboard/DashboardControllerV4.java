@@ -77,8 +77,6 @@ public class DashboardControllerV4 extends ApiController implements SparkSpringC
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
             before("", mimeType, apiAuthorizationHelper::checkUserAnd403);
 
             get("", mimeType, this::index);

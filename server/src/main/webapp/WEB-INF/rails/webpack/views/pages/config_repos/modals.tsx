@@ -506,7 +506,7 @@ export class EditConfigRepoModal extends ConfigRepoModal {
         (successResponse) => {
           this.repoWithEtag(successResponse.body);
           this.initProperties(this.getRepo());
-        }, this.onRepoGetFailure));
+        }, (errorResponse) => this.onRepoGetFailure(errorResponse)));
   }
 
   title(): string {

@@ -302,6 +302,7 @@ public class PackageDefinition implements Serializable, Validatable, ParamsAttri
         if (repoWithSameFieldValue == null) {
             nameMap.put(name.toLowerCase(), this);
         } else {
+            repoWithSameFieldValue.addError(NAME, errorMessageForDuplicateName);
             addError(NAME, errorMessageForDuplicateName);
         }
     }

@@ -41,6 +41,14 @@ public abstract class BaseWebhookController extends ApiController implements Spa
         return Routes.Webhook.BASE;
     }
 
+    /**
+     * Webhooks are authenticated by their payload signatures rather than the session, and may not send JSON.
+     */
+    @Override
+    protected boolean useDefaultCsrfProtection() {
+        return false;
+    }
+
     protected String success(final Response response) {
         return accepted(response, SUCCESS_RESPONSE);
     }

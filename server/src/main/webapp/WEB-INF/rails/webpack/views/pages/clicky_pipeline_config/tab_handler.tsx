@@ -170,9 +170,13 @@ export abstract class TabHandler<T> extends Page<null, T> {
                   contents={
                     Array.from(this.currentSelectionTabs().keys()).map((k) => {
                       if (m.route.param().tab_name === k) {
+                        const routeInfo = PipelineConfigSPARouteHelper.routeInfoIfExists(this.getEntity());
+                        if (!routeInfo) {
+                          return <Spinner/>; // Until the route catches up with a renamed stage or job
+                        }
                         return this.tab().content(this.getEntity(),
                                                   this.getAssociatedTemplateWithPipeline()!,
-                                                  PipelineConfigSPARouteHelper.routeInfo().params,
+                                                  routeInfo.params,
                                                   this.ajaxOperationMonitor,
                                                   this.flashMessage,
                                                   this.save.bind(this),

@@ -22,5 +22,4 @@ export class ElasticProfilesSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new ElasticProfilesSPA();

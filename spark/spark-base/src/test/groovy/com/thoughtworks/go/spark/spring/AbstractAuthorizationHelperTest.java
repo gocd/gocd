@@ -16,7 +16,6 @@
 
 package com.thoughtworks.go.spark.spring;
 
-import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,13 +110,12 @@ class AbstractAuthorizationHelperTest {
         }
 
         @Test
-        void shouldFailWhenPipelineSpecifiedByGroupNotFound() {
+        void shouldForbidWhenPipelineNotFoundToAvoidRevealingWhetherItExists() {
             when(request.queryParams("pipeline_name")).thenReturn("pipeline-from-query");
             when(goConfigService.findGroupNameByPipelineOptional(any())).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> helper.getPipelineGroupFrom(request))
-                .isInstanceOf(RecordNotFoundException.class)
-                .hasMessage("Pipeline with name 'pipeline-from-query' was not found!");
+                .isInstanceOf(HaltException.class);
         }
 
         @Test

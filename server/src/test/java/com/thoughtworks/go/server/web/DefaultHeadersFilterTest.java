@@ -61,10 +61,12 @@ public class DefaultHeadersFilterTest {
         filter.doFilter(request, response, chain);
 
         verify(response).isCommitted();
-        verify(response).setHeader("X-XSS-Protection", "1; mode=block");
         verify(response).setHeader("X-Content-Type-Options", "nosniff");
         verify(response).setHeader("X-Frame-Options", "SAMEORIGIN");
-        verify(response).setHeader("X-UA-Compatible", "chrome=1");
+        verify(response).setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+        verify(response).setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        verify(response, never()).setHeader(eq("X-XSS-Protection"), anyString());
+        verify(response, never()).setHeader(eq("X-UA-Compatible"), anyString());
         verify(response).setHeader("Strict-Transport-Security", "max-age=31536000");
     }
 
@@ -74,10 +76,12 @@ public class DefaultHeadersFilterTest {
         filter.doFilter(request, response, chain);
 
         verify(response).isCommitted();
-        verify(response).setHeader("X-XSS-Protection", "1; mode=block");
         verify(response).setHeader("X-Content-Type-Options", "nosniff");
         verify(response).setHeader("X-Frame-Options", "SAMEORIGIN");
-        verify(response).setHeader("X-UA-Compatible", "chrome=1");
+        verify(response).setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+        verify(response).setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        verify(response, never()).setHeader(eq("X-XSS-Protection"), anyString());
+        verify(response, never()).setHeader(eq("X-UA-Compatible"), anyString());
         verify(response, never()).setHeader(eq("Strict-Transport-Security"), anyString());
     }
 

@@ -22,18 +22,21 @@ import com.thoughtworks.go.config.exceptions.EntityType;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.ExternalArtifactsService;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 
 import static com.thoughtworks.go.config.update.PipelineConfigErrorCopier.copyErrors;
 import static com.thoughtworks.go.serverhealth.HealthStateType.forbidden;
 
 public class CreatePipelineConfigCommand extends PipelineConfigCommand {
+    private final SecurityService securityService;
     private final Username currentUser;
     private final LocalizedOperationResult result;
     private final String groupName;
 
-    public CreatePipelineConfigCommand(GoConfigService goConfigService, PipelineConfig pipelineConfig, Username currentUser, LocalizedOperationResult result, final String groupName, ExternalArtifactsService externalArtifactsService) {
+    public CreatePipelineConfigCommand(GoConfigService goConfigService, SecurityService securityService, PipelineConfig pipelineConfig, Username currentUser, LocalizedOperationResult result, final String groupName, ExternalArtifactsService externalArtifactsService) {
         super(pipelineConfig, goConfigService, externalArtifactsService);
+        this.securityService = securityService;
         this.currentUser = currentUser;
         this.result = result;
         this.groupName = groupName;
@@ -60,10 +63,9 @@ public class CreatePipelineConfigCommand extends PipelineConfigCommand {
 
     @Override
     public boolean canContinue(CruiseConfig cruiseConfig) {
-        if (goConfigService.groups().hasGroup(groupName) && !goConfigService.isUserAdminOfGroup(currentUser.getUsername(), groupName)) {
-            result.forbidden(EntityType.PipelineGroup.forbiddenToEdit(groupName, currentUser.getUsername()), forbidden());
-            return false;
+        if (!goConfigService.groups().hasGroup(groupName)) {
+            return true;   // creating a new group; authorized by the upstream create-pipeline permission
         }
-        return true;
+        return authorizeGroupAdmin(securityService, currentUser, result, groupName);
     }
 }

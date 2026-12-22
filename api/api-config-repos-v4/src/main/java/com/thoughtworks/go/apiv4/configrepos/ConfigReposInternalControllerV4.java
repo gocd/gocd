@@ -80,9 +80,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             before("", mimeType, authHelper::checkUserAnd403);
-            before("", mimeType, this::verifyContentType);
 
             before(Routes.ConfigRepos.CHECK_CONNECTION_PATH, mimeType, this::authorize);
 
@@ -93,7 +91,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
 
     String listRepos(Request req, Response res) throws IOException {
         List<ConfigRepoWithResult> userSpecificRepos = allRepos().stream()
-                .filter(repo -> authHelper.doesUserHasPermissions(currentUsername(), getAction(req), CONFIG_REPO, repo.repo().getId()))
+                .filter(repo -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, repo.repo().getId()))
                 .collect(toList());
 
         final String etag = etagFor(userSpecificRepos);
@@ -128,7 +126,8 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
     private String etagFor(ConfigRepoWithResult entity) {
         return digestMany(
                 entityHashingService.hashForEntity(entity.repo()),
-                entityHashingService.hashForEntity(entity.result())
+                entityHashingService.hashForEntity(entity.result()),
+                String.valueOf(entity.isMaterialUpdateInProgress())
         );
     }
 

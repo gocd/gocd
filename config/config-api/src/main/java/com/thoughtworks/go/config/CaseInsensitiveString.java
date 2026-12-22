@@ -86,10 +86,6 @@ public class CaseInsensitiveString implements Comparable<CaseInsensitiveString>,
         return name == null ? null : name.toUpperCase();
     }
 
-    public boolean startsWith(String prefix) {
-        return CI.startsWith(name, prefix);
-    }
-
     public static CaseInsensitiveString cis(String string) {
         return new CaseInsensitiveString(string);
     }

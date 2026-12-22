@@ -22,6 +22,7 @@ import com.thoughtworks.go.config.ParamsAttributeAware;
 import com.thoughtworks.go.config.materials.PasswordAwareMaterial;
 import com.thoughtworks.go.config.materials.ScmMaterialConfig;
 import com.thoughtworks.go.util.command.UrlArgument;
+import org.apache.commons.lang3.Strings;
 import org.jetbrains.annotations.TestOnly;
 
 import java.util.Map;
@@ -132,6 +133,9 @@ public class P4MaterialConfig extends ScmMaterialConfig implements ParamsAttribu
         }
         if (isBlank(getServerAndPort())) {
             errors.add(SERVER_AND_PORT, "P4 port cannot be empty.");
+        } else if (Strings.CI.startsWithAny(getServerAndPort().stripLeading(), "rsh:", "jsh:")) {
+            // p4 treats these "protocols" as a command to execute locally
+            errors.add(SERVER_AND_PORT, "P4 port cannot use the rsh or jsh protocols.");
         }
 
         validateEncryptedPassword();

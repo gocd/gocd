@@ -64,7 +64,6 @@ public class InternalMaterialTestControllerV1 extends AbstractMaterialTestContro
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
 
             before("", mimeType, this.apiAuthorizationHelper::checkPipelineGroupAdminViaNameParamsAnd403);
             post("", mimeType, this::testConnection);

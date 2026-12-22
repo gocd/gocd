@@ -222,7 +222,6 @@ class TestData {
         name: "Dummy git",
         auto_update: true,
         branch: "master",
-        submodule_folder: "/var/run",
         shallow_clone: false
       },
       mdu_start_time: "1970-01-01T02:46:40Z"

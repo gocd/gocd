@@ -52,7 +52,6 @@ import static java.lang.String.format;
  * Understands runtime and configuration information of a builder machine
  */
 public class AgentInstance implements Comparable<AgentInstance> {
-    private final AgentType agentType;
     private final AgentStatusChangeListener agentStatusChangeListener;
     private final TimeProvider timeProvider;
     private final SystemEnvironment systemEnvironment;
@@ -67,26 +66,19 @@ public class AgentInstance implements Comparable<AgentInstance> {
     private volatile @Nullable Instant cancelledAt;
 
     @VisibleForTesting
-    AgentInstance(@NotNull Agent agent, AgentType agentType, SystemEnvironment systemEnvironment,
+    AgentInstance(@NotNull Agent agent, SystemEnvironment systemEnvironment,
                   AgentStatusChangeListener agentStatusChangeListener, TimeProvider timeProvider) {
         this.systemEnvironment = systemEnvironment;
         this.agentRuntimeInfo = AgentRuntimeInfo.initialState(agent);
         this.agentStatusChangeListener = agentStatusChangeListener;
         this.agentConfigStatus = new AtomicReference<>(Pending);
         this.agent = agent;
-        this.agentType = agentType;
         this.timeProvider = timeProvider;
     }
 
-    AgentInstance(@NotNull Agent agent, AgentType agentType, SystemEnvironment systemEnvironment,
+    AgentInstance(@NotNull Agent agent, SystemEnvironment systemEnvironment,
                             AgentStatusChangeListener agentStatusChangeListener) {
-        this(agent, agentType, systemEnvironment, agentStatusChangeListener, new TimeProvider());
-    }
-
-    AgentInstance(@NotNull Agent agent, AgentType agentType, SystemEnvironment systemEnvironment,
-                            AgentStatusChangeListener agentStatusChangeListener, AgentRuntimeInfo agentRuntimeInfo) {
-        this(agent, agentType, systemEnvironment, agentStatusChangeListener);
-        this.agentRuntimeInfo = agentRuntimeInfo;
+        this(agent, systemEnvironment, agentStatusChangeListener, new TimeProvider());
     }
 
     public String getHostname() {
@@ -235,10 +227,6 @@ public class AgentInstance implements Comparable<AgentInstance> {
         return ToStringBuilder.reflectionToString(this);
     }
 
-    public AgentType getType() {
-        return agentType;
-    }
-
     public void update(AgentRuntimeInfo newRuntimeInfo) {
         syncRuntimeStatus(newRuntimeInfo.getRuntimeStatus());
         syncIp(newRuntimeInfo);
@@ -247,8 +235,7 @@ public class AgentInstance implements Comparable<AgentInstance> {
     }
 
     private void syncIp(AgentRuntimeInfo info) {
-        String ipAddress = agentType == AgentType.LOCAL || agentType == AgentType.REMOTE ? info.getIpAddress() : agent.getIpaddress();
-        this.agent.setIpaddress(ipAddress);
+        this.agent.setIpaddress(info.getIpAddress());
     }
 
     public boolean isIpChangeRequired(String newIpAddress) {
@@ -387,14 +374,9 @@ public class AgentInstance implements Comparable<AgentInstance> {
         return NONE;
     }
 
-    public enum AgentType {
-        LOCAL, REMOTE
-    }
-
     public static AgentInstance createFromAgent(Agent agent, SystemEnvironment systemEnvironment,
                                                 AgentStatusChangeListener agentStatusChangeListener) {
-        AgentType type = agent.isFromLocalHost() ? AgentType.LOCAL : AgentType.REMOTE;
-        AgentInstance agentInstance = new AgentInstance(agent, type, systemEnvironment, agentStatusChangeListener);
+        AgentInstance agentInstance = new AgentInstance(agent, systemEnvironment, agentStatusChangeListener);
         agentInstance.agentConfigStatus.set(agent.isDisabled() ? Disabled : Enabled);
         agentInstance.errors.addAll(agent.errors());
 
@@ -404,18 +386,8 @@ public class AgentInstance implements Comparable<AgentInstance> {
     public static AgentInstance createFromLiveAgent(AgentRuntimeInfo agentRuntimeInfo, SystemEnvironment sysEnv,
                                                     AgentStatusChangeListener agentStatusChangeListener) {
         Agent agent = agentRuntimeInfo.agent();
-        AgentType type = agent.isFromLocalHost() ? AgentType.LOCAL : AgentType.REMOTE;
-        AgentInstance instance;
-        if (sysEnv.isAutoRegisterLocalAgentEnabled() && agent.isFromLocalHost()) {
-            instance = new AgentInstance(agent, type, sysEnv, agentStatusChangeListener, agentRuntimeInfo);
-            instance.agentConfigStatus.set(Enabled);
-            instance.agentRuntimeInfo.idle();
-            instance.update(agentRuntimeInfo);
-            return instance;
-        } else {
-            instance = new AgentInstance(agent, type, sysEnv, agentStatusChangeListener);
-            instance.update(agentRuntimeInfo);
-        }
+        AgentInstance instance = new AgentInstance(agent, sysEnv, agentStatusChangeListener);
+        instance.update(agentRuntimeInfo);
         return instance;
     }
 
@@ -436,13 +408,12 @@ public class AgentInstance implements Comparable<AgentInstance> {
             agent.equals(that.agent) &&
             agentRuntimeInfo.equals(that.agentRuntimeInfo) &&
             agentConfigStatus.get().equals(that.agentConfigStatus.get()) &&
-            agentType == that.agentType &&
             Objects.equals(lastHeardTime, that.lastHeardTime);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(agent, agentRuntimeInfo, agentConfigStatus, agentType, lastHeardTime);
+        return Objects.hash(agent, agentRuntimeInfo, agentConfigStatus, lastHeardTime);
     }
 
     public boolean canRemove() {

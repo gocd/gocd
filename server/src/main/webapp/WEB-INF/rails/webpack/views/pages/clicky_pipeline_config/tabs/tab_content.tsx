@@ -55,9 +55,10 @@ export abstract class TabContent<T> {
     }
   }
 
-  public pageLoadFailure() {
+  // An arrow function, so it can be passed as a callback
+  public pageLoadFailure = () => {
     this.pageState = PageState.FAILED;
-  }
+  };
 
   public pageLoading() {
     this.pageState = PageState.LOADING;

@@ -15,7 +15,6 @@
  */
 package com.thoughtworks.go.server.web;
 
-import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.service.SecurityService;
@@ -41,14 +40,13 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
-        if (SessionUtils.getAuthenticationToken(request).getUser().asUsernameObject().isGoAgentUser()) {
+        if (SessionUtils.getCurrentUser().isAgent()) {
             return true;
         }
 
         String pipelineName = request.getParameter("pipelineName");
         if (pipelineName != null) {
             Username username = SessionUtils.currentUsername();
-            String name = CaseInsensitiveString.str(username.getUsername());
             if (request.getMethod().equalsIgnoreCase("get")) {
                 if (!securityService.hasViewPermissionForPipeline(username, pipelineName)) {
                     response.sendError(HTTP_FORBIDDEN);
@@ -57,12 +55,12 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
             } else if (request.getMethod().equalsIgnoreCase("post") || request.getMethod().equalsIgnoreCase("put")) {
                 String stageName = request.getParameter("stageName");
                 if (stageName != null) {
-                    if (!securityService.hasOperatePermissionForStage(pipelineName, stageName, name)) {
+                    if (!securityService.hasOperatePermissionForStage(username, pipelineName, stageName)) {
                         response.sendError(HTTP_FORBIDDEN);
                         return false;
                     }
                 } else {
-                    if (!securityService.hasOperatePermissionForPipeline(username.getUsername(), pipelineName)) {
+                    if (!securityService.hasOperatePermissionForPipeline(username, pipelineName)) {
                         response.sendError(HTTP_FORBIDDEN);
                         return false;
                     }

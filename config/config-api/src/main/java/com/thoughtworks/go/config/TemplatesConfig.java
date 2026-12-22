@@ -86,15 +86,15 @@ public class TemplatesConfig extends BaseCollection<PipelineTemplateConfig> impl
         return this.stream().anyMatch(templateConfig -> canUserEditTemplate(templateConfig, username, roles));
     }
 
-    public boolean canUserViewTemplates(CaseInsensitiveString username, List<Role> roles, boolean isGroupAdministrator) {
-        return this.stream().anyMatch(templateConfig -> hasViewAccessToTemplate(templateConfig, username, roles, isGroupAdministrator));
+    public boolean canUserViewTemplates(CaseInsensitiveString username, List<Role> roles, boolean isConfiguredAsAdminOfSomeGroup) {
+        return this.stream().anyMatch(templateConfig -> hasViewAccessToTemplate(templateConfig, username, roles, isConfiguredAsAdminOfSomeGroup));
     }
 
     public boolean canUserEditTemplate(PipelineTemplateConfig template, CaseInsensitiveString username, List<Role> roles) {
         return template.getAuthorization().isUserAnAdmin(username, roles);
     }
 
-    public boolean hasViewAccessToTemplate(PipelineTemplateConfig template, CaseInsensitiveString username, List<Role> roles, boolean isGroupAdministrator) {
-        return template.getAuthorization().isViewUser(username, roles) || (template.isAllowGroupAdmins() && isGroupAdministrator);
+    public boolean hasViewAccessToTemplate(PipelineTemplateConfig template, CaseInsensitiveString username, List<Role> roles, boolean isConfiguredAsAdminOfSomeGroup) {
+        return template.getAuthorization().isViewUser(username, roles) || (template.isAllowGroupAdmins() && isConfiguredAsAdminOfSomeGroup);
     }
 }

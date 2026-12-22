@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import classNames from "classnames/bind";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 
-import classNames from "classnames/bind";
 import * as Icons from "views/components/icons";
 import {InfoCircle, QuestionCircle} from "views/components/icons";
 import styles from "./index.scss";

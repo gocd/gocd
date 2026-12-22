@@ -608,7 +608,7 @@ public abstract class CruiseConfigTestBase implements FunctionalUtils {
     public void getAllUniquePostCommitSchedulableMaterials_shouldReturnMaterialsWithAutoUpdateFalse() {
         GitMaterialConfig gitAutoMaterial = MaterialConfigsMother.gitMaterialConfig("url");
         PipelineConfig pipelineAuto = pipelineConfig("pipelineAuto", new MaterialConfigs(gitAutoMaterial));
-        GitMaterialConfig gitNonAutoMaterial = git(new UrlArgument("other-url"), null, null, "master", "dest", false, null, false, null, cis("git"), false);
+        GitMaterialConfig gitNonAutoMaterial = git(new UrlArgument("other-url"), null, null, "master", false, null, false, null, cis("git"), false);
         PipelineConfig pipelineTriggerable = pipelineConfig("pipelineTriggerable", new MaterialConfigs(gitNonAutoMaterial));
         PipelineConfigs defaultGroup = createGroup("defaultGroup", pipelineAuto, pipelineTriggerable);
         cruiseConfig.getGroups().add(defaultGroup);
@@ -621,7 +621,7 @@ public abstract class CruiseConfigTestBase implements FunctionalUtils {
     public void getAllUniquePostCommitSchedulableMaterials_shouldReturnMaterialsAndConfigReposWithAutoUpdateFalse() {
         GitMaterialConfig gitMaterialAuto = MaterialConfigsMother.gitMaterialConfig("url");
         PipelineConfig pipelineAuto = pipelineConfig("pipelineAuto", new MaterialConfigs(gitMaterialAuto));
-        GitMaterialConfig gitMaterialManual = git(new UrlArgument("other-url"), null, null, "master", "dest", false, null, false, null, cis("git"), false);
+        GitMaterialConfig gitMaterialManual = git(new UrlArgument("other-url"), null, null, "master", false, null, false, null, cis("git"), false);
         PipelineConfig pipelineTriggerable = pipelineConfig("pipelineTriggerable", new MaterialConfigs(gitMaterialManual));
         PipelineConfigs defaultGroup = createGroup("defaultGroup", pipelineAuto, pipelineTriggerable);
 

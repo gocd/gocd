@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
-import _ from "lodash";
 import m from "mithril";
 
 import {PluginInfo, PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
@@ -67,7 +67,7 @@ export class PluginsWidget extends MithrilComponent<Attrs, State> {
     return (
       <div data-test-id="plugins-list">
         <FlashMessage type={MessageType.success} message={vnode.state.successMessage}/>
-        {_.sortBy(vnode.attrs.pluginInfos, (pluginInfo) => pluginInfo.id).map((pluginInfo: PluginInfo) => {
+        {[...vnode.attrs.pluginInfos].sort((a, b) => caseInsensitiveCompare(a.id, b.id)).map((pluginInfo: PluginInfo) => {
           return (
             <PluginWidget key={pluginInfo.id}
                           pluginInfo={pluginInfo}

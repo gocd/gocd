@@ -16,6 +16,7 @@
 
 import {ApiRequestBuilder, ApiResult, ApiVersion} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import _ from "lodash";
 import Stream from "mithril/stream";
 import {stringOrUndefined} from "models/compare/pipeline_instance_json";
@@ -479,7 +480,7 @@ export class Materials extends Array<MaterialWithModification> {
     this.sort((m1, m2) => {
       const [key1, key2] = [sortKey(m1), sortKey(m2)];
       for (let i = 0; i < key1.length; i++) {
-        const result = key1[i].localeCompare(key2[i], undefined, {sensitivity: "base", numeric: true});
+        const result = caseInsensitiveCompare(key1[i], key2[i]);
         if (result !== 0) {
           return result;
         }

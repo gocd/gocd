@@ -27,7 +27,7 @@ import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {FlashMessageModelWithTimeout} from "views/components/flash_message";
 import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
 import {EntityReOrderHandler} from "views/pages/clicky_pipeline_config/tabs/common/re_order_entity_widget";
-import {TasksTabContent, TasksWidget} from "views/pages/clicky_pipeline_config/tabs/job/tasks_tab_content";
+import {Attrs, State, TasksTabContent, TasksWidget} from "views/pages/clicky_pipeline_config/tabs/job/tasks_tab_content";
 import {OperationState} from "views/pages/page_operations";
 import {TestHelper} from "views/pages/spec/test_helper";
 
@@ -109,6 +109,37 @@ describe("Tasks Tab Content", () => {
     helper.clickByTestId("primary-action-button", body);
 
     expect(job.tasks()).toHaveLength(1);
+  });
+
+  describe("Save failure", () => {
+    it("should list the errors the page could not display against any field", async () => {
+      const task         = new ExecTask("ls", []);
+      const tasks        = Stream([new ExecTask("pwd", [])]);
+      const save         = jasmine.createSpy("pipelineConfigSave");
+      const modal        = TasksWidget.getTaskModal("Custom Command", task, () => Promise.resolve(), false,
+                                                    new PluginInfos(), save, () => undefined);
+      const flashMessage = new FlashMessageModelWithTimeout();
+      const vnode: m.Vnode<Attrs, State> = {
+        tag:   "div",
+        attrs: {tasks, flashMessage, pipelineConfigSave: save} as unknown as Attrs,
+        state: {modal, allTaskTypes: [], selectedTaskTypeToAdd: Stream("Custom Command")}
+      };
+      // The page binds field errors to the model itself, so these must not be listed again
+      const data = {stages: [{jobs: [{tasks: [{}, {attributes: {errors: {command: ["Command is not allowed"]}}}]}]}]};
+      save.and.returnValue(Promise.reject(JSON.stringify({
+        body:         JSON.stringify({message: "Save failed", data}),
+        hiddenErrors: ["Something else is wrong."]
+      })));
+      helper.mount(() => modal.renderFlashMessage());
+
+      await new TasksWidget().onTaskSave(vnode);
+      helper.redraw();
+
+      expect(helper.root).toContainText("Save failed");
+      expect(helper.root).toContainText("Something else is wrong.");
+      expect(helper.root).not.toContainText("Command is not allowed");
+      expect(tasks()).toHaveLength(1);
+    });
   });
 
   describe("Exec Task", () => {

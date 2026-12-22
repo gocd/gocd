@@ -233,9 +233,11 @@ export abstract class TabHandler<T> extends Page<null, T> {
 
     //this redraw is needed to show the newly added config errors on the view.
     m.redraw.sync();
-    this.updateFlashMessage(errorResponse);
+    const hiddenErrors = this.getErrorsNotDisplayedOnTheView();
+    this.updateFlashMessage(errorResponse, hiddenErrors);
 
-    return Promise.reject(JSON.stringify(errorResponse));
+    // modals replace the page's flash message with their own, so let them show the errors not displayed on the view too
+    return Promise.reject(JSON.stringify({...errorResponse, hiddenErrors}));
   }
 
   protected getSaveAndResetButtons(): m.Children {
@@ -271,10 +273,9 @@ export abstract class TabHandler<T> extends Page<null, T> {
     return saveAndResetButtons;
   }
 
-  private updateFlashMessage(errorResponse: ErrorResponse) {
+  private updateFlashMessage(errorResponse: ErrorResponse, hiddenErrors: any) {
     const parsed            = errorResponse.body ? JSON.parse(errorResponse.body!) : {};
     let message: m.Children = parsed.message ? parsed.message : errorResponse.message;
-    const hiddenErrors      = this.getErrorsNotDisplayedOnTheView();
 
     if (hiddenErrors) {
       message = (<div>{message}

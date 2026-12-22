@@ -205,9 +205,9 @@ export class TasksWidget extends MithrilComponent<Attrs, State> {
     if (errorResponse) {
       const parsed = JSON.parse(errorResponse);
       if (parsed.body) {
-        const errorData        = JSON.parse(parsed.body);
-        const unconsumedErrors = vnode.state.modal.getTask()!.consumeErrorsResponse(errorData.data);
-        vnode.state.modal.flashMessage.setMessage(MessageType.alert, <span>{errorData.message}<br/> {unconsumedErrors.allErrorsForDisplay().join(" ")}</span>);
+        // The page has already bound field errors to this task, and lists those not displayed against any field
+        const hiddenErrors: string[] = parsed.hiddenErrors ?? [];
+        vnode.state.modal.flashMessage.setMessage(MessageType.alert, <span>{JSON.parse(parsed.body).message}<br/> {_.flatten(hiddenErrors).join(" ")}</span>);
       } else {
         vnode.state.modal.flashMessage.setMessage(MessageType.alert, parsed.message);
       }

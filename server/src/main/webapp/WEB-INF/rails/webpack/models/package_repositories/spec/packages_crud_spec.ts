@@ -16,8 +16,8 @@
 
 import {ApiResult, ObjectWithEtag, SuccessResponse} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
-import {PackagesCRUD} from "../packages_crud";
 import {Package, Packages, PackageUsages} from "../package_repositories";
+import {PackagesCRUD} from "../packages_crud";
 import {getPackage} from "./test_data";
 
 describe('PackagesCRUDSpec', () => {

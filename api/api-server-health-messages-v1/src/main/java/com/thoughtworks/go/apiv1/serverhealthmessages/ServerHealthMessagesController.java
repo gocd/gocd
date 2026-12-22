@@ -52,8 +52,6 @@ public class ServerHealthMessagesController extends ApiController implements Spa
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(Routes.ServerHealthMessages.BASE, () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, apiAuthorizationHelper::checkUserAnd403);
             before("/*", mimeType, apiAuthorizationHelper::checkUserAnd403);

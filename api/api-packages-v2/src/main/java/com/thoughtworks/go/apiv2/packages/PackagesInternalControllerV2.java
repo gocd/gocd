@@ -71,7 +71,6 @@ public class PackagesInternalControllerV2 extends ApiController implements Spark
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before(Routes.Packages.VERIFY_CONNECTION, mimeType, this::setContentType);
             before(Routes.Packages.VERIFY_CONNECTION, mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
 
             post(Routes.Packages.VERIFY_CONNECTION, mimeType, this::verifyConnection);

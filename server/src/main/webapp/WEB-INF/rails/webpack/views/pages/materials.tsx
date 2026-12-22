@@ -171,7 +171,7 @@ export class MaterialsPage extends Page<null, State> {
     apiResult.do((successResponse) => {
       this.pageState = PageState.OK;
       vnode.state.materials(successResponse.body);
-      vnode.state.materials().sortOnType();
+      vnode.state.materials().sortForDisplay();
     }, (errorResponse: ErrorResponse) => {
       this.flashMessage.alert(errorResponse.message);
       if (errorResponse.body) {

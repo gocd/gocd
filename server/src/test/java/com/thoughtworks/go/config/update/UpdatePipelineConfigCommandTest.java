@@ -29,6 +29,9 @@ import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.EntityHashingService;
 import com.thoughtworks.go.server.service.ExternalArtifactsService;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.SecurityService;
+
+import java.util.Optional;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 import com.thoughtworks.go.serverhealth.HealthStateType;
@@ -45,6 +48,7 @@ class UpdatePipelineConfigCommandTest {
 
     private EntityHashingService entityHashingService;
     private GoConfigService goConfigService;
+    private SecurityService securityService;
     private Username username;
     private LocalizedOperationResult localizedOperationResult;
     private PipelineConfig pipelineConfig;
@@ -56,6 +60,7 @@ class UpdatePipelineConfigCommandTest {
         entityHashingService = mock(EntityHashingService.class);
         externalArtifactsService = mock(ExternalArtifactsService.class);
         goConfigService = mock(GoConfigService.class);
+        securityService = mock(SecurityService.class);
         username = mock(Username.class);
         localizedOperationResult = new HttpLocalizedOperationResult();
         pipelineConfig = PipelineConfigMother.pipelineConfig("p1");
@@ -64,11 +69,11 @@ class UpdatePipelineConfigCommandTest {
 
     @Test
     void shouldDisallowStaleRequest() {
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, entityHashingService,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService,
             pipelineConfig, "group1", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         when(goConfigService.findGroupNameByPipeline(pipelineConfig.name())).thenReturn("group1");
-        when(goConfigService.canEditPipeline(pipelineConfig.name().toString(), username, localizedOperationResult, "group1")).thenReturn(true);
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.empty());
         when(entityHashingService.hashForEntity(pipelineConfig, "group1")).thenReturn("latest_digest");
 
         BasicCruiseConfig basicCruiseConfig = new BasicCruiseConfig(new BasicPipelineConfigs(pipelineConfig));
@@ -77,11 +82,11 @@ class UpdatePipelineConfigCommandTest {
 
     @Test
     void shouldDisallowUpdateIfPipelineEditIsDisAllowed() {
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipelineConfig, "", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         when(goConfigService.findGroupNameByPipeline(pipelineConfig.name())).thenReturn("group1");
-        when(goConfigService.canEditPipeline(pipelineConfig.name().toString(), username, localizedOperationResult, "group1")).thenReturn(false);
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
         assertThat(command.canContinue(mock(CruiseConfig.class))).isFalse();
 
         HttpLocalizedOperationResult expectedResult = new HttpLocalizedOperationResult();
@@ -92,7 +97,7 @@ class UpdatePipelineConfigCommandTest {
 
     @Test
     void shouldInvokeUpdateMethodOfCruiseConfig() {
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipelineConfig, "group1", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         CruiseConfig cruiseConfig = mock(CruiseConfig.class);
@@ -105,7 +110,7 @@ class UpdatePipelineConfigCommandTest {
     @Test
     void shouldEncryptSecurePropertiesOfPipelineConfig() {
         PipelineConfig pipelineConfig = mock(PipelineConfig.class);
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipelineConfig, "group1", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         when(pipelineConfig.name()).thenReturn(cis("p1"));
@@ -135,7 +140,7 @@ class UpdatePipelineConfigCommandTest {
         PipelineConfig pipeline = PipelineConfigMother.pipelineConfig("P1", new StageConfig(cis("S1"), new JobConfigs(job1)),
             new StageConfig(cis("S2"), new JobConfigs(job2)));
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipeline, "group", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         BasicCruiseConfig preprocessedConfig = GoConfigMother.defaultCruiseConfig();
@@ -165,7 +170,7 @@ class UpdatePipelineConfigCommandTest {
             new StageConfig(cis("S2"), new JobConfigs(job2))
         );
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipeline, "group", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
 
@@ -205,7 +210,7 @@ class UpdatePipelineConfigCommandTest {
 
         assertThat(pipelineGroups.hasGroup("updated_group")).isFalse();
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null,
             pipelineConfig, "updated_group", username, "stale_digest", localizedOperationResult, externalArtifactsService);
 
         command.update(cruiseConfig);
@@ -224,11 +229,11 @@ class UpdatePipelineConfigCommandTest {
         PipelineGroups pipelineGroups = new PipelineGroups(pipelineConfigs, pipelineConfigs1);
 
         when(goConfigService.findGroupNameByPipeline(pipelineConfig.name())).thenReturn("group1");
-        when(goConfigService.canEditPipeline(anyString(), any(), any(), anyString())).thenReturn(true);
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.empty());
         when(goConfigService.groups()).thenReturn(pipelineGroups);
-        when(goConfigService.isUserAdminOfGroup(username.getUsername(), "group2")).thenReturn(false);
+        when(securityService.deniedAdminForGroup(username, "group2")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, entityHashingService,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService,
             pipelineConfig, "group2", username, "digest", localizedOperationResult, externalArtifactsService);
 
         boolean canContinue = command.canContinue(cruiseConfig);
@@ -249,14 +254,14 @@ class UpdatePipelineConfigCommandTest {
         PipelineGroups pipelineGroups = new PipelineGroups(pipelineConfigs, pipelineConfigs1);
 
         when(goConfigService.findGroupNameByPipeline(pipelineConfig.name())).thenReturn("group1");
-        when(goConfigService.canEditPipeline(anyString(), any(), any(), anyString())).thenReturn(true);
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.empty());
         when(goConfigService.groups()).thenReturn(pipelineGroups);
         when(username.getUsername()).thenReturn(cis("user"));
-        when(goConfigService.isUserAdminOfGroup(any(), eq("group2"))).thenReturn(true);
+        when(securityService.deniedAdminForGroup(any(), eq("group2"))).thenReturn(Optional.empty());
         when(cruiseConfig.getPipelineConfigByName(pipelineConfig.name())).thenReturn(pipelineConfig);
         when(entityHashingService.hashForEntity(pipelineConfig, "group1")).thenReturn("digest");
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, entityHashingService,
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService,
             pipelineConfig, "group2", username, "digest", localizedOperationResult, externalArtifactsService);
 
         boolean canContinue = command.canContinue(cruiseConfig);
@@ -272,7 +277,7 @@ class UpdatePipelineConfigCommandTest {
         job.addTask(task);
         PipelineConfig pipeline = PipelineConfigMother.pipelineConfig("P1", new StageConfig(cis("S1"), new JobConfigs(job)));
 
-        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, null, pipeline, "group", username, "stale_digest", localizedOperationResult, externalArtifactsService);
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, null, pipeline, "group", username, "stale_digest", localizedOperationResult, externalArtifactsService);
         BasicCruiseConfig preprocessedConfig = GoConfigMother.defaultCruiseConfig();
         preprocessedConfig.addPipelineWithoutValidation("group", pipeline);
 

@@ -28,15 +28,13 @@ dependencies {
   testFixturesRuntimeOnly findProject(':api').subprojects.collect { project(it.path) }
   testFixturesRuntimeOnly findProject(':spark').subprojects.collect { project(it.path) }
   testFixturesRuntimeOnly rootProject.deps.jetty
+  testFixturesRuntimeOnly rootProject.deps.jettyCompressionGzip
+  testFixturesRuntimeOnly rootProject.deps.jettyCompressionServer
   testFixturesRuntimeOnly rootProject.deps.jettyJmx
   testFixturesRuntimeOnly rootProject.deps.jettyUtil
-  testFixturesRuntimeOnly rootProject.deps.jettyDeploy
+  testFixturesRuntimeOnly rootProject.deps.jettyWebapp
   testFixturesRuntimeOnly rootProject.deps.jettyWebsocket
 
-  testFixturesRuntimeOnly(rootProject.deps.jgitServer) {
-    exclude(module: 'jsch')
-    exclude(module: 'jzlib')
-  }
   testFixturesRuntimeOnly project(':jetty')
   testFixturesImplementation rootProject.deps.servletApi
   testFixturesImplementation rootProject.deps.slf4jApi

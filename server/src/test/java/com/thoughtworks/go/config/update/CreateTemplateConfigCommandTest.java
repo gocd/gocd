@@ -67,7 +67,7 @@ public class CreateTemplateConfigCommandTest {
 
     @Test
     public void shouldAddNewTemplateToConfigWithAuthorizationSetForGroupAdmin() {
-        when(securityService.isUserGroupAdmin(currentUser)).thenReturn(true);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
         CreateTemplateConfigCommand createTemplateConfigCommand = new CreateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, externalArtifactsService);
         assertThat(cruiseConfig.getTemplates().contains(pipelineTemplateConfig)).isFalse();
         createTemplateConfigCommand.update(cruiseConfig);
@@ -77,7 +77,7 @@ public class CreateTemplateConfigCommandTest {
 
     @Test
     public void shouldAddNewTemplateToConfigWithoutAuthorizationForSuperAdmin() {
-        when(securityService.isUserGroupAdmin(currentUser)).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
         CreateTemplateConfigCommand createTemplateConfigCommand = new CreateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, externalArtifactsService);
         assertThat(cruiseConfig.getTemplates().contains(pipelineTemplateConfig)).isFalse();
         createTemplateConfigCommand.update(cruiseConfig);
@@ -87,7 +87,7 @@ public class CreateTemplateConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
-        when(securityService.isUserAdmin(currentUser)).thenReturn(false);
+        when(securityService.hasAdminPermission(currentUser)).thenReturn(false);
 
         CreateTemplateConfigCommand command = new CreateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, externalArtifactsService);
 
@@ -97,8 +97,8 @@ public class CreateTemplateConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIsUserIsAGroupAdmin() {
-        when(securityService.isUserAdmin(currentUser)).thenReturn(false);
-        when(securityService.isUserGroupAdmin(currentUser)).thenReturn(true);
+        when(securityService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         CreateTemplateConfigCommand command = new CreateTemplateConfigCommand(pipelineTemplateConfig, currentUser, securityService, result, externalArtifactsService);
 

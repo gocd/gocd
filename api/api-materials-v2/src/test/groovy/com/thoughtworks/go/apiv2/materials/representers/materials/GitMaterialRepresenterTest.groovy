@@ -36,8 +36,8 @@ class GitMaterialRepresenterTest implements MaterialRepresenterTrait<GitMaterial
   }
 
   GitMaterialConfig existingMaterialWithErrors() {
-    def gitConfig = git(new UrlArgument(''), null, null, '', '', true, null, false, '', cis('!nV@l!d'), false)
-    def dupGitMaterial = git(new UrlArgument(''), null, null, '', '', true, null, false, '', cis('!nV@l!d'), false)
+    def gitConfig = git(new UrlArgument(''), null, null, '', true, null, false, '', cis('!nV@l!d'), false)
+    def dupGitMaterial = git(new UrlArgument(''), null, null, '', true, null, false, '', cis('!nV@l!d'), false)
     def materialConfigs = new MaterialConfigs(gitConfig)
     materialConfigs.add(dupGitMaterial)
 
@@ -61,7 +61,6 @@ class GitMaterialRepresenterTest implements MaterialRepresenterTrait<GitMaterial
         name            : null,
         auto_update     : true,
         branch          : "master",
-        submodule_folder: null,
         shallow_clone   : false
       ]
     ])
@@ -83,7 +82,6 @@ class GitMaterialRepresenterTest implements MaterialRepresenterTrait<GitMaterial
         name            : null,
         auto_update     : true,
         branch          : "master",
-        submodule_folder: null,
         shallow_clone   : false
       ]
     ])
@@ -101,7 +99,6 @@ class GitMaterialRepresenterTest implements MaterialRepresenterTrait<GitMaterial
         name            : "!nV@l!d",
         auto_update     : true,
         branch          : "master",
-        submodule_folder: "",
         shallow_clone   : false,
       ],
       errors     : [
@@ -125,7 +122,6 @@ class GitMaterialRepresenterTest implements MaterialRepresenterTrait<GitMaterial
         ],
         invert_filter   : false,
         branch          : 'branch',
-        submodule_folder: 'sub_module_folder',
         shallow_clone   : true,
         name            : 'AwesomeGitMaterial',
         auto_update     : false,

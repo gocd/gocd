@@ -31,7 +31,6 @@ import com.thoughtworks.go.spark.Routes
 import com.thoughtworks.go.spark.SecurityServiceTrait
 import com.thoughtworks.go.spark.util.Random
 import com.thoughtworks.go.testhelpers.FiltersHelper
-import com.thoughtworks.go.util.SystemEnvironment
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
@@ -45,7 +44,6 @@ import static org.mockito.Mockito.when
 class PipelineSelectionControllerTest implements SecurityServiceTrait, ControllerTrait<PipelineSelectionController> {
   PipelineSelectionsService pipelineSelectionsService = mock(PipelineSelectionsService.class)
   PipelineConfigService pipelineConfigService = mock(PipelineConfigService.class)
-  SystemEnvironment systemEnvironment = mock(SystemEnvironment.class)
 
   @Nested
   class Show {
@@ -222,7 +220,6 @@ class PipelineSelectionControllerTest implements SecurityServiceTrait, Controlle
 
         when(pipelineSelectionsService.load(cookie, currentUserLoginId())).thenReturn(initial, updated)
         when(pipelineSelectionsService.save(cookie, currentUserLoginId(), filters)).thenReturn(recordId)
-        when(systemEnvironment.isSessionCookieSecure()).thenReturn(false)
 
         httpRequestBuilder.withCookies(new Cookie("selected_pipelines", cookie))
         putWithApiHeader(controller.controllerBasePath(), ['If-Match': initial.etag()], payload)
@@ -235,7 +232,7 @@ class PipelineSelectionControllerTest implements SecurityServiceTrait, Controlle
       }
 
       @Test
-      void 'sets the secure flag of the cookie as per session cookie config'() {
+      void 'sets the secure flag of the cookie for secure requests'() {
         disableSecurity()
         loginAsAnonymous()
 
@@ -254,8 +251,8 @@ class PipelineSelectionControllerTest implements SecurityServiceTrait, Controlle
 
         when(pipelineSelectionsService.load(cookie, currentUserLoginId())).thenReturn(initial, updated)
         when(pipelineSelectionsService.save(cookie, currentUserLoginId(), filters)).thenReturn(recordId)
-        when(systemEnvironment.isSessionCookieSecure()).thenReturn(true)
 
+        httpRequestBuilder.build().setSecure(true)
         httpRequestBuilder.withCookies(new Cookie("selected_pipelines", cookie))
         putWithApiHeader(controller.controllerBasePath(), ['If-Match': initial.etag()], payload)
 
@@ -271,6 +268,6 @@ class PipelineSelectionControllerTest implements SecurityServiceTrait, Controlle
   @Override
   PipelineSelectionController createControllerInstance() {
     return new PipelineSelectionController(new ApiAuthorizationHelper(securityService, goConfigService),
-      pipelineSelectionsService, pipelineConfigService, systemEnvironment)
+      pipelineSelectionsService, pipelineConfigService)
   }
 }

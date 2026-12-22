@@ -131,7 +131,7 @@ public class ChangesetService {
             fingerprints.add(materialConfig.getFingerprint());
         }
         for (PipelineConfigDependencyGraph upstream : graph.getUpstreamDependencies()) {
-            if (securityService.hasViewPermissionForPipeline(username, CaseInsensitiveString.str(upstream.getCurrent().name()))) {
+            if (securityService.hasViewPermissionForConfiguredPipeline(username, CaseInsensitiveString.str(upstream.getCurrent().name()))) {
                 populateViewableMaterialsStartingAt(upstream, username, fingerprints);
             }
         }

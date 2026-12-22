@@ -81,7 +81,7 @@ public class MagicalMaterialAndMaterialConfigConversionTest {
     private static Stream<MaterialConfig> testMaterials() {
         return Stream.of(
                 svn(url("svn-url"), "user", "pass", true, true, filterFor("*.txt"), false, "folder", cis("name1")),
-                git(url("git-url"), null, "pass", "branch", "submodule", true, filterFor("*.doc"), false, "folder", cis("gitMaterial"), false),
+                git(url("git-url"), null, "pass", "branch", true, filterFor("*.doc"), false, "folder", cis("gitMaterial"), false),
                 hg(new HgUrlArgument("hg-url"), null, "pass", null, true, filterFor("*.png"), false, "folder", cis("hgMaterial")),
                 p4("localhost:9090", "user", "pass", true, "view", cis("p4Material"), true, filterFor("*.jpg"), false, "folder"),
                 tfs(url("tfs-url"), "user", "domain", "pass", "prj-path", true, filterFor("*.txt"), false, "folder", cis("tfsMaterial")),

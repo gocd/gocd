@@ -81,7 +81,15 @@ class UrlArgumentTest {
                     Arguments.of("http://:@somehere", "http://:******@somehere"),
                     Arguments.of("http://:password@somehere", "http://:******@somehere"),
                     Arguments.of("http://username:@somehere", "http://username:******@somehere"),
-                    Arguments.of("http://something/somewhere", "http://something/somewhere")
+                    Arguments.of("http://something/somewhere", "http://something/somewhere"),
+                    Arguments.of("http://something/some@where", "http://something/some@where"),
+                    Arguments.of("file:///some/path@where", "file:///some/path@where"),
+                    Arguments.of("git@somehere:some/repo.git", "git@somehere:some/repo.git"),
+                    Arguments.of("https://username:p@ss@somehere/repo", "https://username:******@somehere/repo"),
+                    Arguments.of("https://username:p|a{s}s^w[o]r\\d`<>\"@somehere/repo", "https://username:******@somehere/repo"),
+                    Arguments.of("https://username:p%zz@somehere/repo?a=b#c", "https://username:******@somehere/repo?a=b#c"),
+                    Arguments.of("https://username:p%40ss@somehere/repo", "https://username:******@somehere/repo"),
+                    Arguments.of("https://user%3Aname:p%2Fss@somehere/repo", "https://user%3Aname:******@somehere/repo")
             );
         }
 

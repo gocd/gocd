@@ -22,5 +22,4 @@ export class PluginsSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new PluginsSPA();

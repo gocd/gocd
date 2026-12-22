@@ -52,7 +52,7 @@ class BackupsControllerV2Test implements SecurityServiceTrait, ControllerTrait<B
 
       @Override
       void makeHttpCall() {
-        postWithApiHeader(controller.controllerBasePath(), ['X-GoCD-Confirm': 'true'], null)
+        postWithApiHeader(controller.controllerBasePath(), null)
       }
     }
 
@@ -65,7 +65,7 @@ class BackupsControllerV2Test implements SecurityServiceTrait, ControllerTrait<B
 
         doReturn(backup).when(backupService).scheduleBackup(eq(currentUsername()))
 
-        postWithApiHeader(controller.controllerBasePath(), ['X-GoCD-Confirm': 'true'], null)
+        postWithApiHeader(controller.controllerBasePath(), null)
 
         verify(backupService).scheduleBackup(eq(currentUsername()))
 
@@ -82,7 +82,7 @@ class BackupsControllerV2Test implements SecurityServiceTrait, ControllerTrait<B
       @Test
       void 'bails if confirm header is missing'() {
         loginAsAdmin()
-        postWithApiHeader(controller.controllerBasePath(), null)
+        sendRequest('post', controller.controllerBasePath(), ['accept': controller.mimeType], null)
         assertThatResponse()
           .isBadRequest()
           .hasContentType(controller.mimeType)

@@ -61,7 +61,7 @@ function markAllDisabled(vnodes: m.ChildArray) {
         markAllDisabled(vnode);
       } else {
         //@ts-ignore
-        if (FormField.isPrototypeOf(vnode.tag)) {
+        if (Object.prototype.isPrototypeOf.call(FormField, vnode.tag)) {
           (vnode.attrs as any).readonly = true;
           (vnode.attrs as any).disabled = true;
         } else {

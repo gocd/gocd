@@ -34,6 +34,8 @@ export interface Attrs {
 }
 
 export class SiteHeader extends MithrilViewComponent<Attrs> {
+  private menuOpen = false;
+
   view(vnode: m.Vnode<Attrs>) {
     const showAnalyticsDashboard = vnode.attrs.showAnalyticsDashboard;
     const canViewAdminPage       = vnode.attrs.canViewAdminPage;
@@ -66,10 +68,14 @@ export class SiteHeader extends MithrilViewComponent<Attrs> {
     return (
       <header class={styles.siteHeader}>
         <a aria-label="GoCD Logo" href="/go/pipelines" class={styles.gocdLogo}/>
-        <div class={styles.navbtn}>
-          <div class={styles.bar}/>
-        </div>
-        <div class={styles.mainNavigation}>
+        <button class={styles.navbtn}
+                aria-label="Menu"
+                aria-expanded={String(this.menuOpen)}
+                data-test-id="site-menu-toggle"
+                onclick={() => this.menuOpen = !this.menuOpen}>
+          <div class={classnames(styles.bar, {[styles.animate]: this.menuOpen})}/>
+        </button>
+        <div class={classnames(styles.mainNavigation, {[styles.open]: this.menuOpen})}>
           <div class={styles.siteHeaderLeft}>
             <SiteMenu showAnalytics={showAnalyticsDashboard}
                       canViewAdminPage={canViewAdminPage}

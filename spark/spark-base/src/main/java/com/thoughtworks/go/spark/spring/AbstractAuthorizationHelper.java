@@ -73,18 +73,18 @@ public abstract class AbstractAuthorizationHelper {
     }
 
     public void checkAdminUserAnd403(@SuppressWarnings("unused") Request req, @SuppressWarnings("unused") Response res) {
-        if (!securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.hasAdminPermission(currentUsername())) {
             throw renderForbiddenResponse();
         }
     }
 
-    public boolean doesUserHasPermissions(Username username, SupportedAction action, SupportedEntity entity, String resource) {
-        return doesUserHasPermissions(username, action, entity, resource, null);
+    public boolean hasPolicyPermission(Username username, SupportedAction action, SupportedEntity entity, String resource) {
+        return hasPolicyPermission(username, action, entity, resource, null);
     }
 
-    public boolean doesUserHasPermissions(Username username, SupportedAction action, SupportedEntity entity, String resource, String resourceToOperateWithin) {
+    public boolean hasPolicyPermission(Username username, SupportedAction action, SupportedEntity entity, String resource, String resourceToOperateWithin) {
         //admin user has access to everything
-        if (securityService.isUserAdmin(username)) {
+        if (securityService.hasAdminPermission(username)) {
             return true;
         }
 
@@ -105,49 +105,49 @@ public abstract class AbstractAuthorizationHelper {
     }
 
     public void checkUserHasPermissions(Username username, SupportedAction action, SupportedEntity entity, String resource) {
-        if (!doesUserHasPermissions(username, action, entity, resource, null)) {
+        if (!hasPolicyPermission(username, action, entity, resource, null)) {
             String message = String.format("User '%s' does not have permissions to %s '%s' %s(s).", username.getDisplayName(), action.getAction(), resource, entity.getType());
             throw renderForbiddenResponse(message);
         }
     }
 
     public void checkUserHasPermissions(Username username, SupportedAction action, SupportedEntity entity, String resource, String resourceToOperateWithin) {
-        if (!doesUserHasPermissions(username, action, entity, resource, resourceToOperateWithin)) {
+        if (!hasPolicyPermission(username, action, entity, resource, resourceToOperateWithin)) {
             String message = String.format("User '%s' does not have permissions to %s '%s' %s(s).", username.getDisplayName(), action.getAction(), resource, entity.getType());
             throw renderForbiddenResponse(message);
         }
     }
 
     public void checkPipelineGroupAdminViaNameParamsAnd403(Request request, @SuppressWarnings("unused") Response response) {
-        if (!securityService.isSecurityEnabled() || securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.isSecurityEnabled() || securityService.hasAdminPermission(currentUsername())) {
             return;
         }
         String groupName = getPipelineGroupFrom(request);
-        if (!securityService.isUserAdminOfGroup(currentUsername(), groupName)) {
+        if (!securityService.hasAdminPermissionForGroup(currentUsername(), groupName)) {
             throw renderForbiddenResponse();
         }
     }
 
     public void checkPipelineGroupOperateViaNameParamsAnd403(Request request, @SuppressWarnings("unused") Response response) {
-        if (!securityService.isSecurityEnabled() || securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.isSecurityEnabled() || securityService.hasAdminPermission(currentUsername())) {
             return;
         }
         String groupName = getPipelineGroupFrom(request);
-        if (!securityService.hasOperatePermissionForGroup(currentUserLoginName(), groupName)) {
+        if (!securityService.hasOperatePermissionForGroup(currentUsername(), groupName)) {
             throw renderForbiddenResponse();
         }
     }
 
     public void checkAdminOrTemplateAdminAnd403(Request request, @SuppressWarnings("unused") Response response) {
-        if (!securityService.isSecurityEnabled() || securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.isSecurityEnabled() || securityService.hasAdminPermission(currentUsername())) {
             return;
         }
         String templateName = request.params("template_name");
-        if (isNotBlank(templateName) && !securityService.isAuthorizedToEditTemplate(cis(templateName), currentUsername())) {
+        if (isNotBlank(templateName) && !securityService.hasAdminPermissionForTemplate(currentUsername(), cis(templateName))) {
             throw renderForbiddenResponse();
         }
 
-        if (isBlank(templateName) && !securityService.isAuthorizedToEditTemplates(currentUsername())) {
+        if (isBlank(templateName) && !securityService.hasAdminPermissionForSomeTemplate(currentUsername())) {
             throw renderForbiddenResponse();
         }
     }
@@ -161,22 +161,22 @@ public abstract class AbstractAuthorizationHelper {
     }
 
     public void checkViewAccessToTemplateAnd403(Request request, @SuppressWarnings("unused") Response response, Function<Request, String> templateNameExtractor) {
-        if (!securityService.isSecurityEnabled() || securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.isSecurityEnabled() || securityService.hasAdminPermission(currentUsername())) {
             return;
         }
 
         String templateName = templateNameExtractor.apply(request);
-        if (isNotBlank(templateName) && !securityService.isAuthorizedToViewTemplate(cis(templateName), currentUsername())) {
+        if (isNotBlank(templateName) && !securityService.hasViewPermissionForTemplate(currentUsername(), cis(templateName))) {
             throw renderForbiddenResponse();
         }
 
-        if (isBlank(templateName) && !securityService.isAuthorizedToViewTemplates(currentUsername())) {
+        if (isBlank(templateName) && !securityService.hasViewPermissionForSomeTemplate(currentUsername())) {
             throw renderForbiddenResponse();
         }
     }
 
     public void checkPipelineCreationAuthorizationAnd403(Request request, @SuppressWarnings("unused") Response response) {
-        if (!securityService.isSecurityEnabled() || securityService.isUserAdmin(currentUsername())) {
+        if (!securityService.isSecurityEnabled() || securityService.hasAdminPermission(currentUsername())) {
             return;
         }
 
@@ -186,7 +186,7 @@ public abstract class AbstractAuthorizationHelper {
         } else {
             String groupName = group.getAsString();
             boolean groupDoesNotExists = !goConfigService.groups().hasGroup(groupName);
-            boolean userNotAdminOfTheGrp = !securityService.isUserAdminOfGroup(currentUsername(), groupName);
+            boolean userNotAdminOfTheGrp = !securityService.hasAdminPermissionForGroup(currentUsername(), groupName);
             if (isNotBlank(groupName) && (groupDoesNotExists || userNotAdminOfTheGrp)) {
                 throw renderForbiddenResponse();
             }
@@ -198,7 +198,7 @@ public abstract class AbstractAuthorizationHelper {
             return;
         }
 
-        if (!(securityService.isUserAdmin(currentUsername()) || securityService.isUserGroupAdmin(currentUsername()))) {
+        if (!(securityService.hasAdminPermission(currentUsername()) || securityService.isConfiguredAsAdminOfSomeGroup(currentUsername()))) {
             throw renderForbiddenResponse();
         }
 
@@ -209,7 +209,7 @@ public abstract class AbstractAuthorizationHelper {
             return;
         }
 
-        if (!(securityService.isUserAdmin(currentUsername()) || securityService.isUserGroupAdmin(currentUsername()) || securityService.isAuthorizedToViewTemplates(currentUsername()))) {
+        if (!(securityService.hasAdminPermission(currentUsername()) || securityService.isConfiguredAsAdminOfSomeGroup(currentUsername()) || securityService.hasViewPermissionForSomeTemplate(currentUsername()))) {
             throw renderForbiddenResponse();
         }
     }
@@ -234,16 +234,12 @@ public abstract class AbstractAuthorizationHelper {
         }
 
         CaseInsensitiveString pipelineName = getPipelineNameFrom(request).orElseThrow(this::renderForbiddenResponse);
-
-        // we check if pipeline exists because hasViewPermission returns true in case the group or pipeline does not exist!
-        if (!goConfigService.hasPipelineNamed(pipelineName)) {
-            throw new RecordNotFoundException(Pipeline, pipelineName);
-        }
-
-        Username username = currentUsername();
-        if (!(securityService.isUserAdmin(username) || securityService.hasViewPermissionForPipeline(username, pipelineName.toString()))) {
-            throw renderForbiddenResponse();
-        }
+        securityService.deniedViewForPipeline(currentUsername(), pipelineName.toString()).ifPresent(denial -> {
+            throw switch (denial) {
+                case NOT_FOUND -> new RecordNotFoundException(Pipeline, pipelineName);
+                case FORBIDDEN -> renderForbiddenResponse();
+            };
+        });
     }
 
     @VisibleForTesting
@@ -255,8 +251,9 @@ public abstract class AbstractAuthorizationHelper {
 
         // Find group implied by pipeline; and if found ensure it is the same as any groupName specified
         return pipeline.map(pn -> {
+                // Only reached by non-admins, so do not reveal whether a pipeline missing from config exists
                 String groupFromPipeline = goConfigService.findGroupNameByPipelineOptional(pn)
-                    .orElseThrow(() -> new RecordNotFoundException(Pipeline, pn)); // Pipeline name non-blank, but no matching group found
+                    .orElseThrow(this::renderForbiddenResponse);
 
                 if (group.isPresent() && !groupFromPipeline.equals(group.get())) {
                     // Group found, but doesn't match request param

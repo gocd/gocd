@@ -79,10 +79,6 @@ public class ServerMaintenanceModeControllerV1 extends ApiController implements 
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.MaintenanceMode.ENABLE, mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
             before(Routes.MaintenanceMode.DISABLE, mimeType, apiAuthorizationHelper::checkAdminUserAnd403);

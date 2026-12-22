@@ -27,7 +27,6 @@ import com.thoughtworks.go.config.update.FullConfigUpdateCommand;
 import com.thoughtworks.go.config.update.PipelineConfigCommand;
 import com.thoughtworks.go.config.validation.GoConfigValidity;
 import com.thoughtworks.go.domain.*;
-import com.thoughtworks.go.domain.config.Admin;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.packagerepository.PackageDefinition;
 import com.thoughtworks.go.domain.packagerepository.PackageRepositories;
@@ -39,7 +38,6 @@ import com.thoughtworks.go.server.caching.GoCache;
 import com.thoughtworks.go.server.domain.PipelineConfigDependencyGraph;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.initializers.Initializer;
-import com.thoughtworks.go.server.security.GoAcl;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 import com.thoughtworks.go.util.Clock;
 import com.thoughtworks.go.util.Pair;
@@ -69,10 +67,6 @@ import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.config.validation.GoConfigValidity.*;
-import static com.thoughtworks.go.i18n.LocalizedMessage.forbiddenToEditPipeline;
-import static com.thoughtworks.go.serverhealth.HealthStateScope.forPipeline;
-import static com.thoughtworks.go.serverhealth.HealthStateType.forbiddenForPipeline;
-import static com.thoughtworks.go.serverhealth.HealthStateType.general;
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 import static java.lang.String.format;
 
@@ -141,32 +135,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         if (!dir.canWrite()) {
             bomb("Go does not have write permission on " + dir.getAbsolutePath());
         }
-    }
-
-    boolean canEditPipeline(String pipelineName, Username username, LocalizedOperationResult result) {
-        return canEditPipeline(pipelineName, username, result, findGroupNameByPipelineOptional(cis(pipelineName)).orElse(null));
-    }
-
-    public boolean canEditPipeline(String pipelineName,
-                                   Username username,
-                                   LocalizedOperationResult result,
-                                   @Nullable String groupName) {
-        if (!doesPipelineExist(pipelineName, result)) {
-            return false;
-        }
-        if (!isUserAdminOfGroup(username.getUsername(), groupName)) {
-            result.forbidden(forbiddenToEditPipeline(pipelineName), forbiddenForPipeline(pipelineName));
-            return false;
-        }
-        return true;
-    }
-
-    public boolean doesPipelineExist(String pipelineName, LocalizedOperationResult result) {
-        if (!getCurrentConfig().hasPipelineNamed(cis(pipelineName))) {
-            result.notFound(EntityType.Pipeline.notFoundMessage(pipelineName), general(forPipeline(pipelineName)));
-            return false;
-        }
-        return true;
     }
 
     public CruiseConfig currentCruiseConfig() {
@@ -272,35 +240,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         goConfigDao.registerListener(listener);
     }
 
-    GoAcl readAclBy(String pipelineName, String stageName) {
-        PipelineConfig pipelineConfig = pipelineConfigNamed(cis(pipelineName));
-        StageConfig stageConfig = pipelineConfig.findBy(cis(stageName));
-        AdminsConfig adminsConfig = stageConfig.getApproval().getAuthConfig();
-        List<CaseInsensitiveString> users = getAuthorizedUsers(adminsConfig);
-        return new GoAcl(users);
-    }
-
-    private List<CaseInsensitiveString> getAuthorizedUsers(AdminsConfig authorizedAdmins) {
-        List<CaseInsensitiveString> users = new ArrayList<>();
-        for (Admin admin : authorizedAdmins) {
-            if (admin instanceof AdminRole) {
-                addRoleUsers(users, admin.getName());
-            } else {
-                users.add(admin.getName());
-            }
-        }
-        return users;
-    }
-
-    private void addRoleUsers(List<CaseInsensitiveString> users, final CaseInsensitiveString roleName) {
-        Role role = security().getRoles().findByName(roleName);
-        if (role != null) {
-            for (RoleUser roleUser : role.getUsers()) {
-                users.add(roleUser.getName());
-            }
-        }
-    }
-
     public GoMailSender getMailSender() {
         return GoSmtpMailSender.createSender(serverConfig().mailHost());
     }
@@ -355,10 +294,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         }
         String translatedJobName = plan.translatedName(identifier.getJobName());
         return new JobConfigIdentifier(translatedPipelineName, translatedStageName, translatedJobName);
-    }
-
-    public boolean isAdministrator(String username) {
-        return getCurrentConfig().isAdministrator(username);
     }
 
     public CommentRenderer getCommentRendererFor(String pipelineName) {
@@ -572,35 +507,16 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return security().getRoles().memberRoles(new AdminUser(user));
     }
 
-    public boolean isGroupAdministrator(final CaseInsensitiveString userName) {
-        return getCurrentConfig().isGroupAdministrator(userName);
-    }
-
-    public boolean isGroupAdministrator(final Username userName) {
-        return getCurrentConfig().isGroupAdministrator(userName.getUsername());
+    public boolean isConfiguredAsAdminOfSomeGroup(final Username userName) {
+        return getCurrentConfig().isConfiguredAsAdminOfSomeGroup(userName.getUsername());
     }
 
     public boolean hasEnvironmentNamed(final CaseInsensitiveString environmentName) {
         return getCurrentConfig().getEnvironments().hasEnvironmentNamed(environmentName);
     }
 
-    public boolean isUserAdminOfGroup(final CaseInsensitiveString userName, @Nullable String groupName) {
-        if (!isSecurityEnabled()) {
-            return true;
-        }
-
-        // Ensure group exists
-        PipelineConfigs group = groupName == null ? null : getCurrentConfig().findGroup(groupName);
-
-        return isUserAdmin(new Username(userName)) || isUserAdminOfGroup(userName, group);
-    }
-
-    public boolean isUserAdminOfGroup(final CaseInsensitiveString userName, @Nullable PipelineConfigs group) {
-        return group != null && group.isUserAnAdmin(userName, rolesForUser(userName));
-    }
-
-    public boolean isUserAdmin(Username username) {
-        return isAdministrator(CaseInsensitiveString.str(username.getUsername()));
+    public boolean hasAdminPermission(Username username) {
+        return getCurrentConfig().isAdministrator(CaseInsensitiveString.str(username.getUsername()));
     }
 
     public CruiseConfig clonedConfigForEdit() {
@@ -653,10 +569,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
 
     public SCMs getSCMs() {
         return cruiseConfig().getSCMs();
-    }
-
-    public boolean isAdministrator(CaseInsensitiveString username) {
-        return isAdministrator(username.toString());
     }
 
     public PackageRepository getPackageRepository(String repoId) {

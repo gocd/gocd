@@ -18,6 +18,12 @@ package com.thoughtworks.go.server;
 import com.thoughtworks.go.util.SystemEnvironment;
 
 public abstract class AppServer {
+    /**
+     * Request attribute set when the request's remote address was taken from proxy forwarding headers, rather than
+     * the connection.
+     */
+    public static final String REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED = "com.thoughtworks.go.server.remoteAddressForwarded";
+
     protected SystemEnvironment systemEnvironment;
 
     public AppServer(SystemEnvironment systemEnvironment) {

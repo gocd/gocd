@@ -120,8 +120,8 @@ public class UpdateSCMConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         SCM updatedScm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
         UpdateSCMConfigCommand command = new UpdateSCMConfigCommand(updatedScm, pluggableScmService, goConfigService, currentUser, result, "digest", entityHashingService);
@@ -132,7 +132,7 @@ public class UpdateSCMConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         when(entityHashingService.hashForEntity(any(SCM.class))).thenReturn("digest");
 
         SCM updatedScm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
@@ -143,8 +143,8 @@ public class UpdateSCMConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
         when(entityHashingService.hashForEntity(any(SCM.class))).thenReturn("digest");
 
         SCM updatedScm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
@@ -155,7 +155,7 @@ public class UpdateSCMConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfRequestIsNotFresh() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         SCM updatedScm = new SCM("id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
         updatedScm.setName("material");
@@ -169,8 +169,8 @@ public class UpdateSCMConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfObjectNotFound() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         SCM updatedScm = new SCM("non-existent-id", new PluginConfiguration("plugin-id", "1"), new Configuration(new ConfigurationProperty(new ConfigurationKey("key1"), new ConfigurationValue("value1"))));
         UpdateSCMConfigCommand command = new UpdateSCMConfigCommand(updatedScm, pluggableScmService, goConfigService, currentUser, result, "digest", entityHashingService);

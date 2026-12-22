@@ -59,7 +59,6 @@ interface State {
   stages(): Option[];
 }
 
-// tslint:disable-next-line
 export interface SuggestionCache extends PipelineNameCache<Awesomplete.Suggestion, Option> {
 }
 

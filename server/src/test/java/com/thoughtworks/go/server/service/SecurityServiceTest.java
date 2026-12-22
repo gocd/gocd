@@ -43,10 +43,10 @@ public class SecurityServiceTest {
     @Test
     public void shouldReturnTrueIfUserIsOnlyATemplateAdmin() {
         final Username user = new Username(cis("user"));
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(false);
-        when(goConfigService.isUserAdmin(user)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(user)).thenReturn(false);
         SecurityService spy = spy(securityService);
-        doReturn(true).when(spy).isAuthorizedToEditTemplates(user);
+        doReturn(true).when(spy).hasAdminPermissionForSomeTemplate(user);
         assertThat(spy.canViewSomeAdminPage(new Username(cis("user")))).isTrue();
     }
 
@@ -58,8 +58,8 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("s", new Authorization(new ViewConfig(new AdminUser(username)))));
         when(goConfigService.cruiseConfig()).thenReturn(config);
 
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(false);
-        when(goConfigService.isUserAdmin(user)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(user)).thenReturn(false);
 
         assertThat(securityService.canViewSomeAdminPage(user)).isTrue();
     }
@@ -69,13 +69,13 @@ public class SecurityServiceTest {
         final Username user = new Username(cis("user"));
         CruiseConfig config = new BasicCruiseConfig();
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(user)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(user)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(false);
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
 
         SecurityService spy = spy(securityService);
-        doReturn(false).when(spy).isAuthorizedToEditTemplates(user);
-        doReturn(false).when(spy).isAuthorizedToViewTemplates(user);
+        doReturn(false).when(spy).hasAdminPermissionForSomeTemplate(user);
+        doReturn(false).when(spy).hasViewPermissionForSomeTemplate(user);
 
         assertThat(spy.canViewSomeAdminPage(user)).isFalse();
     }
@@ -83,36 +83,36 @@ public class SecurityServiceTest {
     @Test
     public void shouldBeAbleToTellIfAUserIsAnAdmin() {
         Username username = new Username(cis("user"));
-        when(goConfigService.isUserAdmin(username)).thenReturn(Boolean.TRUE);
+        when(goConfigService.hasAdminPermission(username)).thenReturn(Boolean.TRUE);
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         assertThat(securityService.canViewSomeAdminPage(username)).isTrue();
-        verify(goConfigService).isUserAdmin(username);
+        verify(goConfigService).hasAdminPermission(username);
     }
 
     @Test
     public void shouldBeAbleToTellIfAnUserCanViewTheAdminPage() {
         final Username user = new Username(cis("user"));
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(Boolean.TRUE);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(Boolean.TRUE);
         assertThat(securityService.canViewSomeAdminPage(new Username(cis("user")))).isTrue();
     }
 
     @Test
     public void shouldBeAbleToTellIfAnUserISNotAllowedToViewTheAdminPage() {
         final Username user = new Username(cis("user"));
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(Boolean.FALSE);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(Boolean.FALSE);
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         SecurityService spy = spy(securityService);
-        doReturn(false).when(spy).isAuthorizedToEditTemplates(user);
-        doReturn(false).when(spy).isAuthorizedToViewTemplates(user);
+        doReturn(false).when(spy).hasAdminPermissionForSomeTemplate(user);
+        doReturn(false).when(spy).hasViewPermissionForSomeTemplate(user);
         assertThat(spy.canViewSomeAdminPage(new Username(cis("user")))).isFalse();
     }
 
     @Test
     public void shouldBeAbleToCreatePipelineIfUserIsSuperOrPipelineGroupAdmin() {
         final Username groupAdmin = new Username(cis("groupAdmin"));
-        when(goConfigService.isGroupAdministrator(groupAdmin.getUsername())).thenReturn(Boolean.TRUE);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(groupAdmin)).thenReturn(Boolean.TRUE);
         final Username admin = new Username(cis("admin"));
-        when(goConfigService.isGroupAdministrator(admin.getUsername())).thenReturn(Boolean.TRUE);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(admin)).thenReturn(Boolean.TRUE);
         assertThat(securityService.canCreatePipelines(new Username(cis("groupAdmin")))).isTrue();
         assertThat(securityService.canCreatePipelines(new Username(cis("admin")))).isTrue();
     }
@@ -120,11 +120,11 @@ public class SecurityServiceTest {
     @Test
     public void shouldNotBeAbleToCreatePipelineIfUserIsTemplateAdmin() {
         final Username user = new Username(cis("user"));
-        when(goConfigService.isGroupAdministrator(user.getUsername())).thenReturn(false);
-        when(goConfigService.isUserAdmin(user)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(user)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(user)).thenReturn(false);
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         SecurityService spy = spy(securityService);
-        doReturn(true).when(spy).isAuthorizedToEditTemplates(user);
+        doReturn(true).when(spy).hasAdminPermissionForSomeTemplate(user);
         assertThat(spy.canCreatePipelines(new Username(cis("user")))).isFalse();
     }
 
@@ -139,10 +139,10 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("template", new Authorization(new AdminsConfig(new AdminUser(templateAdminName)))));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(templateAdminName))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateAdminName))).thenReturn(false);
 
-        assertThat(securityService.isAuthorizedToEditTemplate(templateName, new Username(templateAdminName))).isTrue();
-        assertThat(securityService.isAuthorizedToEditTemplate(templateName, new Username(cis("someOtherUserWhoIsNotAnAdmin")))).isFalse();
+        assertThat(securityService.hasAdminPermissionForTemplate(new Username(templateAdminName), templateName)).isTrue();
+        assertThat(securityService.hasAdminPermissionForTemplate(new Username(cis("someOtherUserWhoIsNotAnAdmin")), templateName)).isFalse();
     }
 
     @Test
@@ -155,9 +155,30 @@ public class SecurityServiceTest {
         GoConfigMother.addUserAsSuperAdmin(cruiseConfig, adminName).addTemplate(createTemplate("template"));
 
         when(goConfigService.cruiseConfig()).thenReturn(cruiseConfig);
-        when(goConfigService.isUserAdmin(new Username(cis(adminName)))).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(cis(adminName)))).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToEditTemplate(templateName, new Username(cis(adminName)))).isTrue();
+        assertThat(securityService.hasAdminPermissionForTemplate(new Username(cis(adminName)), templateName)).isTrue();
+    }
+
+    @Test
+    public void shouldOnlyGrantPermissionsOnTemplatesMissingFromConfigViaBreakGlass() {
+        CruiseConfig config = new BasicCruiseConfig();
+        GoConfigMother.enableSecurityWithPasswordFilePlugin(config);
+        GoConfigMother.addUserAsSuperAdmin(config, "superAdmin");
+        config.addTemplate(createTemplate("template", new Authorization(new AdminsConfig(new AdminUser(cis("templateAdmin"))))));
+        Username superAdmin = new Username("superAdmin");
+        Username templateAdmin = new Username("templateAdmin");
+        CaseInsensitiveString missing = cis("missing");
+
+        when(goConfigService.cruiseConfig()).thenReturn(config);
+        assertThat(securityService.hasAdminPermissionForTemplate(superAdmin, missing)).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(superAdmin, missing)).isTrue();
+        assertThat(securityService.hasAdminPermissionForTemplate(templateAdmin, missing)).isFalse();
+        assertThat(securityService.hasViewPermissionForTemplate(templateAdmin, missing)).isFalse();
+
+        when(goConfigService.cruiseConfig()).thenReturn(new BasicCruiseConfig()); // security disabled
+        assertThat(securityService.hasAdminPermissionForTemplate(templateAdmin, missing)).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(templateAdmin, missing)).isTrue();
     }
 
     @Test
@@ -175,15 +196,15 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate(secondTemplateName, new Authorization(new AdminsConfig(new AdminUser(secondTemplateAdminName)))));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(templateAdminName))).thenReturn(false);
-        when(goConfigService.isUserAdmin(new Username(secondTemplateName))).thenReturn(false);
-        when(goConfigService.isUserAdmin(new Username(cis(theSuperAdmin)))).thenReturn(true);
-        when(goConfigService.isUserAdmin(new Username(cis("someOtherUserWhoIsNotAdminOfAnyTemplates")))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateAdminName))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(secondTemplateName))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(cis(theSuperAdmin)))).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(cis("someOtherUserWhoIsNotAdminOfAnyTemplates")))).thenReturn(false);
 
-        assertThat(securityService.isAuthorizedToEditTemplates(new Username(templateAdminName))).isTrue();
-        assertThat(securityService.isAuthorizedToEditTemplates(new Username(secondTemplateAdminName))).isTrue();
-        assertThat(securityService.isAuthorizedToEditTemplates(new Username(cis(theSuperAdmin)))).isTrue();
-        assertThat(securityService.isAuthorizedToEditTemplates(new Username(cis("someOtherUserWhoIsNotAdminOfAnyTemplates")))).isFalse();
+        assertThat(securityService.hasAdminPermissionForSomeTemplate(new Username(templateAdminName))).isTrue();
+        assertThat(securityService.hasAdminPermissionForSomeTemplate(new Username(secondTemplateAdminName))).isTrue();
+        assertThat(securityService.hasAdminPermissionForSomeTemplate(new Username(cis(theSuperAdmin)))).isTrue();
+        assertThat(securityService.hasAdminPermissionForSomeTemplate(new Username(cis("someOtherUserWhoIsNotAdminOfAnyTemplates")))).isFalse();
     }
 
     @Test
@@ -195,9 +216,9 @@ public class SecurityServiceTest {
         GoConfigMother.addUserAsSuperAdmin(cruiseConfig, "admin").addTemplate(createTemplate("template"));
 
         when(goConfigService.cruiseConfig()).thenReturn(cruiseConfig);
-        when(goConfigService.isUserAdmin(admin)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(admin)).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, admin)).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(admin, templateName)).isTrue();
     }
 
     @Test
@@ -209,9 +230,9 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("template", new Authorization(new AdminsConfig(new AdminUser(templateAdmin)))));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(templateAdmin))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateAdmin))).thenReturn(false);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(templateAdmin))).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(templateAdmin), templateName)).isTrue();
     }
 
     @Test
@@ -223,9 +244,9 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("template", new Authorization(new ViewConfig(new AdminUser(templateViewUser)))));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(templateViewUser))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateViewUser))).thenReturn(false);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(templateViewUser))).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(templateViewUser), templateName)).isTrue();
     }
 
     @Test
@@ -238,10 +259,10 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("template"));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(groupAdmin))).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(groupAdmin)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(groupAdmin))).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(new Username(groupAdmin))).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(groupAdmin))).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(groupAdmin), templateName)).isTrue();
     }
 
     @Test
@@ -258,10 +279,10 @@ public class SecurityServiceTest {
         config.addTemplate(template);
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(groupAdmin))).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(groupAdmin)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(groupAdmin))).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(new Username(groupAdmin))).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(groupAdmin))).isFalse();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(groupAdmin), templateName)).isFalse();
     }
 
     @Test
@@ -281,10 +302,10 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate("template"));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(groupAdmin))).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(groupAdmin)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(groupAdmin))).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(new Username(groupAdmin))).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(groupAdmin))).isTrue();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(groupAdmin), templateName)).isTrue();
     }
 
     @Test
@@ -306,10 +327,10 @@ public class SecurityServiceTest {
         config.addTemplate(template);
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(groupAdmin))).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(groupAdmin)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(groupAdmin))).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(new Username(groupAdmin))).thenReturn(true);
 
-        assertThat(securityService.isAuthorizedToViewTemplate(templateName, new Username(groupAdmin))).isFalse();
+        assertThat(securityService.hasViewPermissionForTemplate(new Username(groupAdmin), templateName)).isFalse();
     }
 
     @Test
@@ -327,15 +348,15 @@ public class SecurityServiceTest {
         config.addTemplate(createTemplate(secondTemplateName, new Authorization(new ViewConfig(new AdminUser(templateViewUser)))));
 
         when(goConfigService.cruiseConfig()).thenReturn(config);
-        when(goConfigService.isUserAdmin(new Username(templateAdminName))).thenReturn(false);
-        when(goConfigService.isUserAdmin(new Username(templateViewUser))).thenReturn(false);
-        when(goConfigService.isUserAdmin(new Username(cis(theSuperAdmin)))).thenReturn(true);
-        when(goConfigService.isUserAdmin(new Username(cis("regularUser")))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateAdminName))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(templateViewUser))).thenReturn(false);
+        when(goConfigService.hasAdminPermission(new Username(cis(theSuperAdmin)))).thenReturn(true);
+        when(goConfigService.hasAdminPermission(new Username(cis("regularUser")))).thenReturn(false);
 
-        assertThat(securityService.isAuthorizedToViewTemplates(new Username(templateAdminName))).isTrue();
-        assertThat(securityService.isAuthorizedToViewTemplates(new Username(templateViewUser))).isTrue();
-        assertThat(securityService.isAuthorizedToViewTemplates(new Username(cis(theSuperAdmin)))).isTrue();
-        assertThat(securityService.isAuthorizedToViewTemplates(new Username(cis("regularUser")))).isFalse();
+        assertThat(securityService.hasViewPermissionForSomeTemplate(new Username(templateAdminName))).isTrue();
+        assertThat(securityService.hasViewPermissionForSomeTemplate(new Username(templateViewUser))).isTrue();
+        assertThat(securityService.hasViewPermissionForSomeTemplate(new Username(cis(theSuperAdmin)))).isTrue();
+        assertThat(securityService.hasViewPermissionForSomeTemplate(new Username(cis("regularUser")))).isFalse();
     }
 
     @Test
@@ -350,7 +371,7 @@ public class SecurityServiceTest {
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         when(goConfigService.rolesForUser(bob.getUsername())).thenReturn(new RolesConfig(roleConfig));
 
-        assertThat(securityService.doesUserHasPermissions(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isTrue();
+        assertThat(securityService.hasPolicyPermission(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isTrue();
     }
 
     @Test
@@ -365,7 +386,7 @@ public class SecurityServiceTest {
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         when(goConfigService.rolesForUser(bob.getUsername())).thenReturn(new RolesConfig(roleConfig));
 
-        assertThat(securityService.doesUserHasPermissions(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isFalse();
+        assertThat(securityService.hasPolicyPermission(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isFalse();
     }
 
     @Test
@@ -376,7 +397,7 @@ public class SecurityServiceTest {
         when(goConfigService.isSecurityEnabled()).thenReturn(true);
         when(goConfigService.rolesForUser(bob.getUsername())).thenReturn(new RolesConfig());
 
-        assertThat(securityService.doesUserHasPermissions(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isFalse();
+        assertThat(securityService.hasPolicyPermission(bob, SupportedAction.VIEW, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticAgentProfileId, clusterProfileId)).isFalse();
     }
 
     private BasicCruiseConfig getCruiseConfigWithSecurityEnabled() {

@@ -88,10 +88,10 @@ public class GoCDFreeMarkerView extends FreeMarkerView {
         SecurityService securityService = getSecurityService();
         Username username = SessionUtils.getCurrentUser().asUsernameObject();
 
-        model.put(ADMINISTRATOR, securityService.isUserAdmin(username));
-        model.put(GROUP_ADMINISTRATOR, securityService.isUserGroupAdmin(username));
+        model.put(ADMINISTRATOR, securityService.hasAdminPermission(username));
+        model.put(GROUP_ADMINISTRATOR, securityService.isConfiguredAsAdminOfSomeGroup(username));
         model.put(CAN_VIEW_SOME_ADMIN_PAGES, securityService.canViewSomeAdminPage(username));
-        model.put(CAN_VIEW_SOME_TEMPLATES, securityService.isAuthorizedToViewTemplates(username));
+        model.put(CAN_VIEW_SOME_TEMPLATES, securityService.hasViewPermissionForSomeTemplate(username));
 
         model.put(CURRENT_GOCD_VERSION, CurrentGoCDVersion.getInstance());
         model.put(CONCATENATED_STAGE_BAR_CANCELLED_ICON_FILE_PATH, railsAssetsService.getAssetPath("g9/stage_bar_cancelled_icon.png"));
@@ -99,7 +99,7 @@ public class GoCDFreeMarkerView extends FreeMarkerView {
 
         model.put(PATH_RESOLVER, railsAssetsService);
 
-        model.put(SHOW_ANALYTICS_DASHBOARD, securityService.isUserAdmin(username) && supportsAnalyticsDashboard());
+        model.put(SHOW_ANALYTICS_DASHBOARD, securityService.hasAdminPermission(username) && supportsAnalyticsDashboard());
         model.put(WEBPACK_ASSETS_SERVICE, webpackAssetsService());
         model.put(MAINTENANCE_MODE_SERVICE, getMaintenanceModeService());
 

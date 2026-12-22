@@ -16,8 +16,8 @@
 
 import {docsUrl} from "gen/gocd_version";
 import {MithrilViewComponent} from "jsx/mithril-component";
+import _ from "lodash";
 import m from "mithril";
-import s from "underscore.string";
 import {ButtonIcon, Primary} from "views/components/buttons";
 import {Delete, Edit, IconGroup} from "views/components/icons";
 import {Link} from "views/components/link";
@@ -83,7 +83,7 @@ export class NotificationsWidget extends MithrilViewComponent<Attrs> {
 
   private getTitle(isSMTPConfigured: boolean, action: 'add' | 'edit') {
     if (isSMTPConfigured) {
-      return `${s.capitalize(action)} Notification Filter`;
+      return `${_.upperFirst(action)} Notification Filter`;
     }
     return `Cannot ${action} filter as SMTP settings has not been configured`;
   }

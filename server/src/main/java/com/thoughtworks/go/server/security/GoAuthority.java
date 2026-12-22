@@ -21,19 +21,20 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.Arrays;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public enum GoAuthority {
-    ROLE_SUPERVISOR,
-    ROLE_GROUP_SUPERVISOR,
+    ROLE_SUPER_ADMIN,
+    ROLE_GROUP_ADMIN,
     ROLE_ANONYMOUS,
-    ROLE_OAUTH_USER,
     ROLE_USER,
-    ROLE_TEMPLATE_SUPERVISOR,
-    ROLE_TEMPLATE_VIEW_USER,
+    ROLE_TEMPLATE_ADMIN,
+    ROLE_TEMPLATE_VIEW,
     ROLE_AGENT;
 
-    public static final Set<GrantedAuthority> ALL_AUTHORITIES = Arrays.stream(values()).map(GoAuthority::asAuthority).collect(Collectors.toSet());
+    public static final Set<GrantedAuthority> ALL_USER_GRANTED_AUTHORITIES = Set.of(Arrays.stream(values())
+        .filter(authority -> !authority.equals(ROLE_AGENT))
+        .map(GoAuthority::asAuthority)
+        .toArray(GrantedAuthority[]::new));
 
     private final GrantedAuthority authority;
 
@@ -44,5 +45,4 @@ public enum GoAuthority {
     public GrantedAuthority asAuthority() {
         return authority;
     }
-
 }

@@ -48,6 +48,7 @@ class VersionControllerV1Test implements SecurityServiceTrait, ControllerTrait<V
 
       assertThatResponse()
         .isOk()
+        .hasContentType(controller.mimeType)
         .hasBodyWithJsonObject(VersionRepresenter, currentGoCDVersion)
 
     }

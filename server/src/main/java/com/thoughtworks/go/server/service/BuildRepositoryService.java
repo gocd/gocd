@@ -20,7 +20,6 @@ import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.JobResult;
 import com.thoughtworks.go.domain.JobState;
 import com.thoughtworks.go.remote.work.InvalidAgentException;
-import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,11 +52,9 @@ public class BuildRepositoryService {
     }
 
     private void checkAgentUUID(JobIdentifier jobIdentifier, String agentUuid, String state) {
-        JobInstance job = jobInstanceService.buildByIdWithTransitions(jobIdentifier.getBuildId());
-        if (!Strings.CS.equals(job.getAgentUuid(), agentUuid)) {
-            LOGGER.error("Build Instance [{}] is using agent [{}] but is being updated to [{}] from agent [{}]", jobIdentifier, job.getAgentUuid(), state, agentUuid);
-            throw new InvalidAgentException("AgentUUID has changed in the middle of a job. AgentUUID:"
-                    + agentUuid + ", Build: " + job);
+        if (!jobInstanceService.isJobAllocatedToAgent(jobIdentifier, agentUuid)) {
+            LOGGER.error("Job [{}] is not allocated to agent [{}], rejecting update to [{}]", jobIdentifier, agentUuid, state);
+            throw new InvalidAgentException("Job is not allocated to this agent. AgentUUID: " + agentUuid + ", Job: " + jobIdentifier);
         }
     }
 

@@ -46,17 +46,21 @@
           </div>
         </div>
         <script>
-            window.addEventListener("message", function(event) {
-              var chartIframe = document.getElementById("chart_details_iframe");
-              if (event.source === chartIframe.contentWindow) {
-                    var data = JSON.parse(event.data);
-                    if (data.inFrame) {
-                        chartIframe.src = data.openLink;
-                    } else {
-                        window.location.href = data.openLink;
-                    }
-                }
-            }, false);
+          window.addEventListener("message", function (event) {
+            const chartIframe = document.getElementById("chart_details_iframe");
+            if (event.source !== chartIframe.contentWindow) {
+              return;
+            }
+            const data = JSON.parse(event.data);
+            if (new URL(data.openLink, window.location.href).origin !== window.location.origin) {
+              return;
+            }
+            if (data.inFrame) {
+              chartIframe.src = data.openLink;
+            } else {
+              window.location.href = data.openLink;
+            }
+          }, false);
         </script>
     <% end %>
 </div>

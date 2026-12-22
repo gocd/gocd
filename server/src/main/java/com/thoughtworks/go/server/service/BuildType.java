@@ -19,7 +19,6 @@ import com.thoughtworks.go.config.PipelineConfig;
 import com.thoughtworks.go.domain.MaterialRevisions;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.server.service.result.OperationResult;
-import com.thoughtworks.go.serverhealth.ServerHealthService;
 
 /**
  * Understands builds that are triggered in different ways
@@ -29,9 +28,7 @@ public interface BuildType {
 
     BuildCause onEmptyModifications(PipelineConfig pipelineConfig, MaterialRevisions materialRevisions);
 
-    void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker,
-                                 ServerHealthService serverHealthService,
-                                 OperationResult operationResult);
+    void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker, OperationResult operationResult);
 
     boolean isValidBuildCause(PipelineConfig pipelineConfig, BuildCause buildCause);
 

@@ -16,6 +16,7 @@
 <title>
     <%= @view_title %> - Go
 </title>
+<%= csrf_meta_tags %>
 <%= yield :before_stylesheets %>
 <%= stylesheet_link_tag "application", {media: "all", debug: Rails.env.development? && params[:debug_assets]} %>
 <%= stylesheet_link_tag "patterns/application", {media: "all", debug: Rails.env.development? && params[:debug_assets]} %>

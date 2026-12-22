@@ -19,8 +19,10 @@ import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.config.exceptions.GoConfigInvalidException;
 import com.thoughtworks.go.domain.*;
 import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
+import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.util.SystemEnvironment;
+import com.thoughtworks.go.util.SystemUtil;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.codec.digest.HmacAlgorithms;
 import org.apache.commons.codec.digest.HmacUtils;
@@ -240,10 +242,12 @@ public class AgentRegistrationController {
                 return new ResponseEntity<>(message, UNPROCESSABLE_ENTITY);
             }
 
-            if (shouldAutoRegister && !agentService.isRegistered(uuid)) {
+            if (!agentService.isRegistered(uuid) && (shouldAutoRegister || shouldAutoRegisterLocalAgent(request))) {
                 LOG.info("[Agent Auto Registration] Auto registering agent with uuid {} ", uuid);
-                agent.setEnvironments(agentAutoRegisterEnvs);
-                agent.setResources(agentAutoRegisterResources);
+                if (shouldAutoRegister) {
+                    agent.setEnvironments(agentAutoRegisterEnvs);
+                    agent.setResources(agentAutoRegisterResources);
+                }
                 agentService.register(agent);
                 if (agent.hasErrors()) {
                     throw new GoConfigInvalidException(null, new AllConfigErrors(agent.errorsAsList()).asString());
@@ -278,6 +282,16 @@ public class AgentRegistrationController {
         }
 
         return goConfigService.serverConfig().shouldAutoRegisterAgentWith(agentAutoRegisterKey);
+    }
+
+    /**
+     * Agents connecting directly from the server's host may be registered without approval. Forwarded requests are
+     * excluded, as their remote address is taken from headers which clients may set.
+     */
+    private boolean shouldAutoRegisterLocalAgent(HttpServletRequest request) {
+        return systemEnvironment.isAutoRegisterLocalAgentEnabled()
+            && request.getAttribute(AppServer.REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED) == null
+            && SystemUtil.isLocalhost(request.getRemoteAddr());
     }
 
     private boolean elasticAgentIdAlreadyRegistered(String elasticAgentId, String elasticPluginId) {

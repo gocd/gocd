@@ -18,14 +18,14 @@
     {for revision in revisions}
     <div class="material_revision">
         <div class="material">
-            <span class="revision_scmtype">${% revision.scmType %}</span>
-            <span class="revision_location">{if revision.materialName}${% revision.materialName.concat(' - ') %} {/if}${% revision.location %}</span>
+            <span class="revision_scmtype">${% _.escape(revision.scmType) %}</span>
+            <span class="revision_location">{if revision.materialName}${% _.escape(revision.materialName.concat(' - ')) %}{/if}${% _.escape(revision.location) %}</span>
             <br/>
             {if revision.scmType=='Dependency'}
             {var modification = revision.modifications[0]}
             <div class="dependency_revision_highlight-${% revision.changed %}">
                 <span class="revision_revision">
-                    <a href="</#noparse>${req.getContextPath()}<#noparse>/${% revision.revision_href %}">${% revision.revision %}</a>
+                    <a href="</#noparse>${req.getContextPath()}<#noparse>/${% _.escape(revision.revision_href) %}">${% _.escape(revision.revision) %}</a>
                 </span>
                 <span>${% revision.action %}</span>
                 on

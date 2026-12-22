@@ -15,7 +15,7 @@
  */
 import Stream from "mithril/stream";
 import _ from "lodash";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {Mixins} from "models/mixins/model_mixins";
 
 export const EncryptedValue = function (data) {

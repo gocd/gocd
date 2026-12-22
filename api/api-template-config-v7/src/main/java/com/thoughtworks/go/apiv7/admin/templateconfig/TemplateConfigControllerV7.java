@@ -102,10 +102,6 @@ public class TemplateConfigControllerV7 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", mimeType, onlyOn(apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403, HttpMethod.post));
             before("", mimeType, onlyOn(apiAuthorizationHelper::checkAnyTemplateViewUserAnd403, HttpMethod.get, HttpMethod.head));
             before(Routes.PipelineTemplateConfig.NAME, mimeType, onlyOn(apiAuthorizationHelper::checkViewAccessToTemplateAnd403, HttpMethod.get, HttpMethod.head));

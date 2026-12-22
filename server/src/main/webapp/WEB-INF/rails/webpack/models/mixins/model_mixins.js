@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import _ from "lodash";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {v4 as uuid4} from 'uuid';
 import Stream from "mithril/stream";
 

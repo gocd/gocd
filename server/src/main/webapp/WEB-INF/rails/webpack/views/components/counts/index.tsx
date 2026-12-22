@@ -15,10 +15,10 @@
  */
 
 import classNames from "classnames/bind";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
-import s from "underscore.string";
 import styles from "./index.scss";
 
 const classnames = classNames.bind(styles);

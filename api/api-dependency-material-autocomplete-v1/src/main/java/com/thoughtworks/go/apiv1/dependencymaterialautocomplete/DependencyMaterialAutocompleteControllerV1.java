@@ -53,8 +53,6 @@ public class DependencyMaterialAutocompleteControllerV1 extends ApiController im
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             // change the line below to enable appropriate security
             before("", this.mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);

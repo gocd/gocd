@@ -80,10 +80,6 @@ public class SCMControllerV4 extends ApiController implements SparkSpringControl
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before("", this.mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
             before("/*", this.mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);

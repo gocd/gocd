@@ -48,7 +48,7 @@ public class PipelineUnlockApiServiceTest {
 
     @Test
     public void unlockShouldSetResultToOkWhenSuccessful() {
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), "pipeline-name")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), "pipeline-name")).thenReturn(true);
         when(goConfigService.hasPipelineNamed(cis("pipeline-name"))).thenReturn(true);
         when(goConfigService.isLockable("pipeline-name")).thenReturn(true);
         when(pipelineLockService.lockedPipeline("pipeline-name")).thenReturn(new StageIdentifier("pipeline-name", 10, "10", "stage", "2"));
@@ -65,7 +65,7 @@ public class PipelineUnlockApiServiceTest {
 
     @Test
     public void unlockShouldSetResultToNotFoundWhenPipelineDoesNotExist() {
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), "pipeline-name")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), "pipeline-name")).thenReturn(true);
         when(goConfigService.hasPipelineNamed(cis("does-not-exist"))).thenReturn(false);
         HttpOperationResult result = new HttpOperationResult();
 
@@ -79,7 +79,7 @@ public class PipelineUnlockApiServiceTest {
 
     @Test
     public void unlockShouldSetResultToNotAcceptableWhenPipelineIsNotLockable() {
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), "pipeline-name")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), "pipeline-name")).thenReturn(true);
         when(goConfigService.hasPipelineNamed(cis("pipeline-name"))).thenReturn(true);
         when(goConfigService.isLockable("pipeline-name")).thenReturn(false);
 
@@ -93,7 +93,7 @@ public class PipelineUnlockApiServiceTest {
 
     @Test
     public void unlockShouldSetResultToNotAcceptableWhenNoPipelineInstanceIsCurrentlyLocked() {
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), "pipeline-name")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), "pipeline-name")).thenReturn(true);
         when(goConfigService.hasPipelineNamed(cis("pipeline-name"))).thenReturn(true);
         when(goConfigService.isLockable("pipeline-name")).thenReturn(true);
         when(pipelineLockService.lockedPipeline("pipeline-name")).thenReturn(null);
@@ -107,7 +107,7 @@ public class PipelineUnlockApiServiceTest {
 
     @Test
     public void unlockShouldSetResultToNotAcceptableWhenAPipelineInstanceIsCurrentlyRunning() {
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), "pipeline-name")).thenReturn(true);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), "pipeline-name")).thenReturn(true);
         when(goConfigService.hasPipelineNamed(cis("pipeline-name"))).thenReturn(true);
         when(goConfigService.isLockable("pipeline-name")).thenReturn(true);
         StageIdentifier identifier = new StageIdentifier("pipeline-name", 10, "10", "stage", "1");
@@ -124,7 +124,7 @@ public class PipelineUnlockApiServiceTest {
     @Test
     public void unlockShouldSetResultToNotAuthorizedWhenUserDoesNotHaveOperatePermissions() {
         String pipelineName = "pipeline-name";
-        when(securityService.hasOperatePermissionForPipeline(cis("username"), pipelineName)).thenReturn(false);
+        when(securityService.hasOperatePermissionForPipeline(new Username("username"), pipelineName)).thenReturn(false);
         when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true);
         when(goConfigService.isLockable(pipelineName)).thenReturn(true);
         StageIdentifier identifier = new StageIdentifier(pipelineName, 10, "10", "stage", "1");

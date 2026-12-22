@@ -23,5 +23,4 @@ export class PipelineAsCodeSPA extends SinglePageAppBase {
   }
 }
 
-// tslint:disable-next-line
 new PipelineAsCodeSPA();

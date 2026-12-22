@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.helper.StageConfigMother;
 import com.thoughtworks.go.util.GoConfigFileHelper;
@@ -66,7 +67,7 @@ public class StageApprovalAuthorizationTest {
         StageConfig stage = StageConfigMother.custom("ft", authConfigWithUserJez);
         PipelineConfig pipeline = configHelper.addStageToPipeline(PIPELINE_NAME, stage);
 
-        assertThat(securityService.hasOperatePermissionForStage(CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()), "jez")).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("jez"), CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()))).isTrue();
     }
 
     @Test
@@ -77,7 +78,7 @@ public class StageApprovalAuthorizationTest {
         StageConfig stage = StageConfigMother.custom("test", authConfigWithAdminRole);
         PipelineConfig pipeline = configHelper.addStageToPipeline(PIPELINE_NAME, stage);
 
-        assertThat(securityService.hasOperatePermissionForStage(CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()), "tester")).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("tester"), CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()))).isTrue();
 
     }
 
@@ -86,8 +87,8 @@ public class StageApprovalAuthorizationTest {
         configHelper.addSecurityWithAdminConfig();
         configHelper.setOperatePermissionForGroup(DEFAULT_GROUP, "user1");
 
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "user1")).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "anyone")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("user1"), PIPELINE_NAME, STAGE_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("anyone"), PIPELINE_NAME, STAGE_NAME)).isFalse();
     }
 
     @Test
@@ -96,17 +97,8 @@ public class StageApprovalAuthorizationTest {
         configHelper.setOperatePermissionForGroup(DEFAULT_GROUP, "user1", "jez");
         configHelper.setOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "jez");
 
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "jez")).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "user1")).isFalse();
-    }
-
-    @Test
-    public void shouldUseStageAuthorizationForFirstStage() {
-        configHelper.addSecurityWithAdminConfig();
-        configHelper.setOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "jez");
-
-        assertThat(securityService.hasOperatePermissionForFirstStage(PIPELINE_NAME, "jez")).isTrue();
-        assertThat(securityService.hasOperatePermissionForFirstStage(PIPELINE_NAME, "anyone")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("jez"), PIPELINE_NAME, STAGE_NAME)).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("user1"), PIPELINE_NAME, STAGE_NAME)).isFalse();
     }
 
     @Test
@@ -115,7 +107,7 @@ public class StageApprovalAuthorizationTest {
         StageConfig stage = StageConfigMother.custom("ft", authConfigWithUserJez);
         PipelineConfig pipeline = configHelper.addStageToPipeline(PIPELINE_NAME, stage);
 
-        assertThat(securityService.hasOperatePermissionForStage(CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()), "hacker")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("hacker"), CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()))).isFalse();
     }
 
     @Test
@@ -123,7 +115,7 @@ public class StageApprovalAuthorizationTest {
         StageConfig stage = StageConfigMother.custom("ft", authConfigWithUserJez);
         PipelineConfig pipeline = configHelper.addStageToPipeline(PIPELINE_NAME, stage);
 
-        assertThat(securityService.hasOperatePermissionForStage(CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()), "hacker")).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("hacker"), CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()))).isTrue();
     }
 
     @Test
@@ -132,7 +124,7 @@ public class StageApprovalAuthorizationTest {
         configHelper.setOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "cruise");
         StageConfig stage = StageConfigMother.custom("ft", new Approval(new AuthConfig(new AdminUser(cis("cruise")))));
         PipelineConfig pipeline = configHelper.addStageToPipeline(PIPELINE_NAME, stage);
-        assertThat(securityService.hasOperatePermissionForStage(CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()), "cruise")).isTrue();
-        assertThat(securityService.hasOperatePermissionForStage(PIPELINE_NAME, STAGE_NAME, "anyone")).isFalse();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("cruise"), CaseInsensitiveString.str(pipeline.name()), CaseInsensitiveString.str(stage.name()))).isTrue();
+        assertThat(securityService.hasOperatePermissionForStage(new Username("anyone"), PIPELINE_NAME, STAGE_NAME)).isFalse();
     }
 }

@@ -41,7 +41,7 @@ class StagesController < ApplicationController
   end
 
   def jobs
-    @has_operate_permissions = security_service.hasOperatePermissionForStage(params[:pipeline_name], params[:stage_name], current_user.getUsername().to_s)
+    @has_operate_permissions = security_service.hasOperatePermissionForStage(current_user, params[:pipeline_name], params[:stage_name])
     @jobs = job_presentation_service.jobInstanceModelFor(@stage.getJobs())
     render_stage
   end
@@ -165,9 +165,10 @@ class StagesController < ApplicationController
     pipeline_name = params[:pipeline_name]
     stage_identifier = StageIdentifier.new(pipeline_name, params[:pipeline_counter].to_i, params[:stage_name], params[:stage_counter])
 
-    @can_user_view_settings = can_view_settings?
     pipeline_history_service.validate(pipeline_name, current_user, result = HttpOperationResult.new)
     return unless can_continue result
+
+    @can_user_view_settings = can_view_settings?
 
     @stage = stage_service.findStageSummaryByIdentifier(stage_identifier, current_user, stage_result = HttpLocalizedOperationResult.new)
     unless stage_result.isSuccessful()
@@ -184,7 +185,8 @@ class StagesController < ApplicationController
   end
 
   def can_view_settings?
-    group_name = go_config_service.findGroupNameByPipeline(CaseInsensitiveString.new(params[:pipeline_name]))
-    !group_name.blank? && security_service.isUserAdminOfGroup(current_user.getUsername, group_name)
+    go_config_service.findGroupNameByPipelineOptional(CaseInsensitiveString.new(params[:pipeline_name]))
+      .map { |group_name| security_service.hasAdminPermissionForGroup(current_user, group_name) }
+      .orElse(false)
   end
 end

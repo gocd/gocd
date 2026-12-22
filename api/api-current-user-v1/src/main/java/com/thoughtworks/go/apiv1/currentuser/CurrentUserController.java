@@ -59,10 +59,6 @@ public class CurrentUserController extends ApiController implements SparkSpringC
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         Spark.path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before("", mimeType, apiAuthorizationHelper::checkNonAnonymousUser);
             before("/*", mimeType, apiAuthorizationHelper::checkNonAnonymousUser);

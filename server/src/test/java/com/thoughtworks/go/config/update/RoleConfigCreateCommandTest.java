@@ -37,7 +37,7 @@ public class RoleConfigCreateCommandTest {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         Username viewUser = new Username("view");
 
-        when(goConfigService.isUserAdmin(viewUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(viewUser)).thenReturn(false);
 
         RoleConfigCreateCommand command = new RoleConfigCreateCommand(goConfigService, new RoleConfig("some-role"), viewUser, result);
 

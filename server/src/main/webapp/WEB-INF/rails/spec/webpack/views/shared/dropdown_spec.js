@@ -45,9 +45,9 @@ describe('Dropdown widget', () => {
       return <div>
         <span class="other-node">Some text</span>
         <Dropdown model={model}
-                  label="Select an item:"
-                  attrName="selectedAnimal"
-                  items={model.animals}/>;
+          label="Select an item:"
+          attrName="selectedAnimal"
+          items={model.animals}/>
       </div>;
     });
   });

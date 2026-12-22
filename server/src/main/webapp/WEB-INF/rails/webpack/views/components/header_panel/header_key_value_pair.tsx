@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
-import s from "underscore.string";
 import Style from "./index.scss";
 
 interface Attrs {

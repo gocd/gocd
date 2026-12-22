@@ -22,5 +22,4 @@ export class MaintenanceModeSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new MaintenanceModeSPA();

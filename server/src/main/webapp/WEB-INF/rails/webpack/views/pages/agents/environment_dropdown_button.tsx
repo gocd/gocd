@@ -54,18 +54,16 @@ export class EnvironmentsDropdownButton extends AbstractDropdownButton<EnvAttrs>
     }
 
     return [
-      Array.from(this.triStateCheckboxMap)
-        .sort(([first], [second]) => caseInsensitiveCompare(first, second))
-        .map(([environment, triStateCheckbox]) => {
-          const tooltipMsg = (triStateCheckbox as EnvironmentInfo).getToolTipMsg();
-          const tooltip = (tooltipMsg.length > 0) ? <Info content={tooltipMsg}/> : null;
-          return <div class={Style.environmentInfo}>
-            <TriStateCheckboxField label={environment}
-                                   property={Stream(triStateCheckbox)}
-                                   readonly={triStateCheckbox.isDisabled()}/>
-            {tooltip}
-          </div>;
-        }),
+      Array.from(this.triStateCheckboxMap).map(([environment, triStateCheckbox]) => {
+        const tooltipMsg = (triStateCheckbox as EnvironmentInfo).getToolTipMsg();
+        const tooltip = (tooltipMsg.length > 0) ? <Info content={tooltipMsg}/> : null;
+        return <div class={Style.environmentInfo}>
+          <TriStateCheckboxField label={environment}
+                                 property={Stream(triStateCheckbox)}
+                                 readonly={triStateCheckbox.isDisabled()}/>
+          {tooltip}
+        </div>;
+      }),
       <div class={Style.dropdownContentFooter}>
         <Primary data-test-id="environment-to-apply"
                  onclick={this.apply.bind(this, vnode)} disabled={this.areAllEnvsDisabled()}>Apply</Primary>
@@ -87,7 +85,7 @@ export class EnvironmentsDropdownButton extends AbstractDropdownButton<EnvAttrs>
     const allSelectedAgentsEnvs = allSelectedAgents.map((agent) => agent.environments);
     const allAgentsEnvs = _.flatMap(allSelectedAgentsEnvs).map((env) => env.name);
 
-    const allUniqueEnvs = _.uniq(allAgentsEnvs.concat(this.data())).sort();
+    const allUniqueEnvs = _.uniq(allAgentsEnvs.concat(this.data())).sort(caseInsensitiveCompare);
 
     allUniqueEnvs.map((item) => {
       let isAssociatedViaConfigRepo = false;

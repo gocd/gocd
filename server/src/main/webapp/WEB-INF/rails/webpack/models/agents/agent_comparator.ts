@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import _ from "lodash";
 import {Agent} from "models/agents/agents";
 
@@ -100,6 +101,6 @@ export class AgentComparator {
   }
 
   private compareString(first: string, other: string) {
-    return first.localeCompare(other);
+    return caseInsensitiveCompare(first, other);
   }
 }

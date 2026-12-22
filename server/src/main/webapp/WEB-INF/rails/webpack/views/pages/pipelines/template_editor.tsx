@@ -15,6 +15,7 @@
  */
 
 import classnames from "classnames";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
@@ -54,7 +55,7 @@ export class TemplateEditor extends MithrilComponent<Attrs, State> {
     }
 
     this.cache.prime(() => {
-      this.templates(_.sortBy(this.cache.contents(), (template: Template) => template.name.toLocaleLowerCase()));
+      this.templates([...this.cache.contents()].sort((a, b) => caseInsensitiveCompare(a.name, b.name)));
     }, () => {
       this.templates([]);
     });

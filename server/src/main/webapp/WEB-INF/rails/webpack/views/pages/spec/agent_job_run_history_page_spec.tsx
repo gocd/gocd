@@ -57,7 +57,7 @@ describe("AgentJobRunHistoryPage", () => {
     helper.mountPage(() => new AgentJobRunHistoryPage());
     await helper.delayRedraw();
 
-    expect(helper.byTestId("key-value-value-agent-name")).toHaveText("Unavailable");
+    expect(helper.byTestId("key-value-value-agent-name")).toHaveText("Unknown");
     expect(helper.byTestId("key-value-value-uuid")).toHaveText(agent.uuid);
     expect(helper.byTestId("table")).toBeInDOM();
   });

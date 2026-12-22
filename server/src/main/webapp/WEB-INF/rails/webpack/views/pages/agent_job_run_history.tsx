@@ -65,7 +65,7 @@ export class AgentJobRunHistoryPage extends Page<null, State> {
 
   protected headerPanel(vnode: m.Vnode<null, State>) {
     return <HeaderPanel title={this.pageName()}
-                        keyValuePair={{"Agent Name": vnode.state.agent()?.hostname || "Unavailable",
+                        keyValuePair={{"Agent Name": vnode.state.agent()?.hostname || "Unknown",
                                        "UUID": this.getMeta().uuid}}/>;
   }
 

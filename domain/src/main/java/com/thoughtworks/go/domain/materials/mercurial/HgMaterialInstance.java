@@ -24,7 +24,7 @@ public class HgMaterialInstance extends MaterialInstance {
     }
 
     public HgMaterialInstance(String url, String username, String branch, String flyweightName) {
-        super(url, username, null, null, null, null, branch, null, flyweightName, null, null, null, null);
+        super(url, username, null, null, null, null, branch, flyweightName, null, null, null, null);
     }
 
     @Override

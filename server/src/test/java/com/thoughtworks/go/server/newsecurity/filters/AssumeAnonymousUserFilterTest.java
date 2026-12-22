@@ -27,7 +27,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.security.core.GrantedAuthority;
 
 import javax.servlet.FilterChain;
 
@@ -92,8 +91,7 @@ class AssumeAnonymousUserFilterTest {
             assertThat(SessionUtils.getAuthenticationToken(request).getCredentials()).isSameAs(AnonymousCredential.INSTANCE);
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getUsername()).isEqualTo("anonymous");
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getAuthorities())
-                    .hasSize(GoAuthority.values().length)
-                    .containsExactly(GoAuthority.ALL_AUTHORITIES.toArray(new GrantedAuthority[0]));
+                    .isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
         }
     }
 }

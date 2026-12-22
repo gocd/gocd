@@ -25,8 +25,8 @@ import * as styles from "./index.scss";
 import {JobAgentWidget} from "./job_agent_widget";
 import {JobProgressBarWidget} from "./job_progress_bar_widget";
 import {JobStateWidget} from "./job_state_widget";
-import {JobsViewModel, SortableColumn} from "./models/jobs_view_model";
 import {JobDuration, JobDurationStrategyHelper} from "./models/job_duration_strategy_helper";
+import {JobsViewModel, SortableColumn} from "./models/jobs_view_model";
 import {StageInstance} from "./models/stage_instance";
 import {JobJSON} from "./models/types";
 

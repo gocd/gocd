@@ -37,7 +37,7 @@ class ExtractTemplateFromPipelineEntityConfigUpdateCommandTest {
     void shouldUpdateConfigWhenCurrentUserIsGroupAdmin() {
         SecurityService securityService = mock(SecurityService.class);
         Username currentUser = new Username("bob");
-        when(securityService.isUserGroupAdmin(currentUser)).thenReturn(true);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         ExtractTemplateFromPipelineEntityConfigUpdateCommand command = new ExtractTemplateFromPipelineEntityConfigUpdateCommand(securityService, "some-pipeline", "new-template", currentUser);
         BasicCruiseConfig cruiseConfig = new BasicCruiseConfig();
@@ -60,7 +60,7 @@ class ExtractTemplateFromPipelineEntityConfigUpdateCommandTest {
     void shouldUpdateConfigWhenCurrentUserIsNotGroupAdmin() {
         SecurityService securityService = mock(SecurityService.class);
         Username currentUser = new Username("bob");
-        when(securityService.isUserGroupAdmin(currentUser)).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
 
         ExtractTemplateFromPipelineEntityConfigUpdateCommand command = new ExtractTemplateFromPipelineEntityConfigUpdateCommand(securityService, "some-pipeline", "new-template", currentUser);
         BasicCruiseConfig cruiseConfig = new BasicCruiseConfig();

@@ -53,8 +53,8 @@ class ApiAuthorizationHelperTest {
 
     @BeforeEach
     void setUp() {
-        when(securityService.isUserAdmin(ADMIN)).thenReturn(true);
-        when(securityService.isUserAdmin(BOB)).thenReturn(false);
+        when(securityService.hasAdminPermission(ADMIN)).thenReturn(true);
+        when(securityService.hasAdminPermission(BOB)).thenReturn(false);
     }
 
     @Nested

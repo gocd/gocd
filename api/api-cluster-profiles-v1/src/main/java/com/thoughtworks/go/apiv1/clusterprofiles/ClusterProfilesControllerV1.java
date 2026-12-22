@@ -71,8 +71,6 @@ public class ClusterProfilesControllerV1 extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, (request, response) -> {
                 String resourceToOperateOn = "*";
@@ -103,7 +101,7 @@ public class ClusterProfilesControllerV1 extends ApiController implements SparkS
     public String index(Request request, Response response) throws IOException {
         final PluginProfiles<ClusterProfile> userSpecificClusterProfiles = new ClusterProfiles();
         for (ClusterProfile clusterProfile : clusterProfilesService.getPluginProfiles()) {
-            if (apiAuthorizationHelper.doesUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.CLUSTER_PROFILE, clusterProfile.getId())) {
+            if (apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.CLUSTER_PROFILE, clusterProfile.getId())) {
                 userSpecificClusterProfiles.add(clusterProfile);
             }
         }

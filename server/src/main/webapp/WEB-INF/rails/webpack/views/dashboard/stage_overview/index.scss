@@ -48,6 +48,7 @@ $dark-gray: #2f4f4f;
   background: $body-background;
   box-shadow: 3px 3px $header-background;
 
+  // the arrow; it moves back by any shift of the overview to fit on screen, so it keeps pointing at the stage
   &::before {
     content: "";
     display: block;
@@ -56,21 +57,15 @@ $dark-gray: #2f4f4f;
     position: absolute;
     border-top: 10px solid transparent;
     border-bottom: 10px solid transparent;
-    left: 12px;
+    left: calc(12px + var(--gocd-stage-overview-shift, 0px));
     top: -13px;
     transform: rotate(90deg);
   }
 }
 
-.pipeline-activity-align-left {
-  &::before {
-    left: 685px;
-  }
-}
-
 .pipeline-activity-align-right {
   &::before {
-    left: 34.5px;
+    left: calc(34.5px + var(--gocd-stage-overview-shift, 0px));
   }
 }
 
@@ -233,12 +228,6 @@ $dark-gray: #2f4f4f;
 
   &::before {
     display: none;
-  }
-}
-
-.stage-overview-container.align-left {
-  &::before {
-    left: 575px;
   }
 }
 
@@ -493,8 +482,10 @@ $dark-gray: #2f4f4f;
 }
 
 .table-body {
+  // only show a scrollbar when there are enough jobs to scroll, but always reserve room for it so widths don't change
   max-height: 243px;
-  overflow: hidden scroll;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
 
 .cancelled-by-wrapper {
@@ -703,12 +694,12 @@ $dark-gray: #2f4f4f;
 
 .job-count-and-rerun-container {
   display: flex;
+  justify-content: space-between;
   margin: 15px 0 15px 0;
 }
 
 .job-rerun-container {
   margin-left: 15px;
-  margin-right: 275px;
 }
 
 .job-count-container {

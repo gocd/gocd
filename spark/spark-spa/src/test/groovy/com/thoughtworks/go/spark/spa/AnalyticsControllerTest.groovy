@@ -36,7 +36,6 @@ import spark.ModelAndView
 import spark.Request
 import spark.Response
 
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static java.lang.String.format
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.Mockito.*
@@ -130,7 +129,6 @@ class AnalyticsControllerTest implements ControllerTrait<AnalyticsController>, S
 
       @BeforeEach
       void setUp() {
-        when(goConfigService.hasPipelineNamed(cis(getPipelineName()))).thenReturn(true)
         when(pipelineConfigService.pipelineConfigNamed(getPipelineName())).thenReturn(mock(PipelineConfig.class))
         loginAsAdmin()
       }
@@ -267,7 +265,6 @@ class AnalyticsControllerTest implements ControllerTrait<AnalyticsController>, S
       @BeforeEach
       void setUp() {
         stubControllerAction()
-        when(goConfigService.hasPipelineNamed(cis(getPipelineName()))).thenReturn(true)
         when(AnalyticsControllerTest.this.pipelineConfigService.pipelineConfigNamed(getPipelineName())).thenReturn(mock(PipelineConfig.class))
       }
     }

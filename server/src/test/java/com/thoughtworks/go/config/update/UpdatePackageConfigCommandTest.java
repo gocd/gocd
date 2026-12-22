@@ -139,7 +139,7 @@ public class UpdatePackageConfigCommandTest {
     @Test
     public void shouldNotContinueIfTheUserDontHavePermissionsToOperateOnPackages() {
         UpdatePackageConfigCommand command = new UpdatePackageConfigCommand(goConfigService, packageUuid, newPackageDefinition, currentUser, "digest", this.entityHashingService, result, packageDefinitionService);
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
         HttpLocalizedOperationResult expectedResult = new HttpLocalizedOperationResult();
         expectedResult.forbidden(EntityType.PackageDefinition.forbiddenToEdit(newPackageDefinition.getId(), currentUser.getUsername()), forbidden());
 
@@ -151,7 +151,7 @@ public class UpdatePackageConfigCommandTest {
     public void shouldNotContinueIfTheUserSubmitsStaleEtag() {
         newPackageDefinition.setRepository(new PackageRepository(oldPackageDefinition.getRepository().getId(), "name", null, null));
         UpdatePackageConfigCommand command = new UpdatePackageConfigCommand(goConfigService, packageUuid, newPackageDefinition, currentUser, "stale-etag", this.entityHashingService, result, packageDefinitionService);
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         when(goConfigService.getConfigForEditing()).thenReturn(cruiseConfig);
         when(entityHashingService.hashForEntity(oldPackageDefinition)).thenReturn("digest");
         HttpLocalizedOperationResult expectedResult = new HttpLocalizedOperationResult();
@@ -236,8 +236,8 @@ public class UpdatePackageConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
-        lenient().when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
+        lenient().when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(false);
         when(goConfigService.getConfigForEditing()).thenReturn(cruiseConfig);
         when(this.entityHashingService.hashForEntity(any(PackageDefinition.class))).thenReturn("digest");
 
@@ -249,8 +249,8 @@ public class UpdatePackageConfigCommandTest {
 
     @Test
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
         when(goConfigService.getConfigForEditing()).thenReturn(cruiseConfig);
         when(this.entityHashingService.hashForEntity(any(PackageDefinition.class))).thenReturn("digest");
 
@@ -262,7 +262,7 @@ public class UpdatePackageConfigCommandTest {
 
     @Test
     public void shouldNotContinueIfPackageIdIsChanged() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         HttpLocalizedOperationResult expectResult = new HttpLocalizedOperationResult();
         expectResult.unprocessableEntity("Changing the package id is not supported by this API.");
 
@@ -275,7 +275,7 @@ public class UpdatePackageConfigCommandTest {
 
     @Test
     public void shouldNotContinueIfTheRepositoryToWhichThePackageBelongsDoesNotExist() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         cruiseConfig.setPackageRepositories(new PackageRepositories());
         newPackageDefinition.setRepository(new PackageRepository("id", "name", null, null));
         UpdatePackageConfigCommand command = new UpdatePackageConfigCommand(goConfigService, "old-package-id", newPackageDefinition, currentUser, "digest", this.entityHashingService, result, packageDefinitionService);

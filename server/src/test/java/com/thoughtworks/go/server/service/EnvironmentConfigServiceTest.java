@@ -277,7 +277,7 @@ class EnvironmentConfigServiceTest {
             HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
             List<String> selectedAgents = new ArrayList<>();
             Username user = new Username(cis("user"));
-            when(securityService.isUserAdmin(user)).thenReturn(true);
+            when(securityService.hasAdminPermission(user)).thenReturn(true);
             String environmentName = "foo-environment";
             when(mockGoConfigService.hasEnvironmentNamed(cis(environmentName))).thenReturn(false);
             environmentConfigService.createEnvironment(env(environmentName, new ArrayList<>(), new ArrayList<>(), selectedAgents), user, result);
@@ -289,7 +289,7 @@ class EnvironmentConfigServiceTest {
         void shouldCreateANewEnvironmentWithAgentsAndNoPipelines() {
             HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
             Username user = new Username(cis("user"));
-            when(securityService.isUserAdmin(user)).thenReturn(true);
+            when(securityService.hasAdminPermission(user)).thenReturn(true);
             String environmentName = "foo-environment";
             when(mockGoConfigService.hasEnvironmentNamed(cis(environmentName))).thenReturn(false);
 
@@ -305,7 +305,7 @@ class EnvironmentConfigServiceTest {
             HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
             List<String> selectedAgents = new ArrayList<>();
             Username user = new Username(cis("user"));
-            when(securityService.isUserAdmin(user)).thenReturn(true);
+            when(securityService.hasAdminPermission(user)).thenReturn(true);
             String environmentName = "foo-environment";
             when(mockGoConfigService.hasEnvironmentNamed(cis(environmentName))).thenReturn(false);
             List<Map<String, String>> envVariables = new ArrayList<>(List.of(envVar("SHELL", "/bin/zsh"), envVar("HOME", "/home/cruise")));
@@ -321,7 +321,7 @@ class EnvironmentConfigServiceTest {
         void shouldCreateANewEnvironmentWithPipelineSelections() {
             HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
             Username user = new Username(cis("user"));
-            when(securityService.isUserAdmin(user)).thenReturn(true);
+            when(securityService.hasAdminPermission(user)).thenReturn(true);
             String environmentName = "foo-environment";
             when(mockGoConfigService.hasEnvironmentNamed(cis(environmentName))).thenReturn(false);
             List<String> selectedPipelines = List.of("first", "second");
@@ -427,7 +427,7 @@ class EnvironmentConfigServiceTest {
         Username user = new Username(cis("user"));
         environmentConfigService.syncEnvironments(environments("uat", "prod", "env_name"));
 
-        when(securityService.isUserAdmin(user)).thenReturn(true);
+        when(securityService.hasAdminPermission(user)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         String md5 = "md5";
@@ -443,7 +443,7 @@ class EnvironmentConfigServiceTest {
         EnvironmentConfig environmentConfig = new BasicEnvironmentConfig(cis(environmentName));
         Username user = new Username(cis("user"));
 
-        when(securityService.isUserAdmin(user)).thenReturn(true);
+        when(securityService.hasAdminPermission(user)).thenReturn(true);
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         String md5 = "md5";
         environmentConfigService.updateEnvironment(environmentConfig.name().toString(), environmentConfig, user, md5, result);

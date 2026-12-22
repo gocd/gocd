@@ -20,8 +20,10 @@ import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.newsecurity.SessionUtilsHelper;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
+import com.thoughtworks.go.server.security.GoAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.UserService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,11 @@ class AbstractUserEnabledCheckFilterTest {
         request = new MockHttpServletRequest();
         response = new MockHttpServletResponse();
         filterChain = mock(FilterChain.class);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SessionUtils.unsetCurrentUser();
     }
 
     @Nested
@@ -154,14 +161,27 @@ class AbstractUserEnabledCheckFilterTest {
         }
 
         @Test
-        void shouldNotLoadUserUsingUserServiceWhenUserIsGoAgentUser() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "anonymous");
+        void shouldNotLoadUserUsingUserServiceWhenUserIsAgent() throws IOException, ServletException {
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", GoAuthority.ROLE_AGENT.asAuthority());
 
             filter.doFilter(request, response, filterChain);
 
             verifyNoInteractions(userService);
             verify(filterChain).doFilter(request, response);
             verify(filter, never()).handleFailure(any(), any(), anyString());
+        }
+
+        @Test
+        void shouldLoadUserNamedLikeAnAgentWithoutAgentRole() throws IOException, ServletException {
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", GoAuthority.ROLE_USER.asAuthority());
+            User disabledUser = createUser("_go_agent_uuid", 1L);
+            disabledUser.disable();
+            when(userService.findUserByName("_go_agent_uuid")).thenReturn(disabledUser);
+
+            filter.doFilter(request, response, filterChain);
+
+            verify(filterChain, never()).doFilter(request, response);
+            verify(filter).handleFailure(request, response, "Your account has been disabled by the administrator");
         }
     }
 

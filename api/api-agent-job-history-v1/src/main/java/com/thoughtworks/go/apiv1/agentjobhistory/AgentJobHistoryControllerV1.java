@@ -72,8 +72,6 @@ public class AgentJobHistoryControllerV1 extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
             before("", mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
 
@@ -98,7 +96,7 @@ public class AgentJobHistoryControllerV1 extends ApiController implements SparkS
             throw new RecordNotFoundException(EntityType.Agent, uuid);
         }
         JobInstancesModel jobInstances = jobInstanceService.completedJobsOnAgent(uuid, column, sortOrder, pagination);
-        return writerForTopLevelObject(request, response, outputWriter -> AgentJobHistoryRepresenter.toJSON(outputWriter, uuid, jobInstances));
+        return writerForTopLevelObject(request, response, outputWriter -> AgentJobHistoryRepresenter.toJSON(outputWriter, agent, jobInstances));
     }
 
     private SortOrder getSortOrder(Request request) {

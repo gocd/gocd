@@ -24,6 +24,7 @@ import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.remote.request.*;
 import com.thoughtworks.go.remote.work.Work;
 import com.thoughtworks.go.server.messaging.BuildRepositoryMessageProducer;
+import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.spark.GlobalExceptionMapper;
 import com.thoughtworks.go.spark.Routes;
 import com.thoughtworks.go.spark.spring.SparkSpringController;
@@ -55,11 +56,7 @@ public class InternalAgentControllerV1 extends ApiController implements SparkSpr
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             post(Routes.InternalAgent.PING, mimeType, this::ping);
             post(Routes.InternalAgent.REPORT_CURRENT_STATUS, mimeType, this::reportCurrentStatus);
@@ -139,7 +136,7 @@ public class InternalAgentControllerV1 extends ApiController implements SparkSpr
         String uuidInRuntimeInfo = agentRequest.getAgentRuntimeInfo().getUUId();
         String uuidInRequest = request.headers(StandardHeaders.REQUEST_UUID);
 
-        if (!Strings.CS.equals(uuidInRequest, uuidInRuntimeInfo)) {
+        if (!SessionUtils.getCurrentUser().isAgent() || !Strings.CS.equals(uuidInRequest, uuidInRuntimeInfo)) {
             String message = String.format("Agent with uuid: '%s' is attempting a request for agent: '%s'.", uuidInRequest,
                     uuidInRuntimeInfo);
             haltBecauseForbidden(message);

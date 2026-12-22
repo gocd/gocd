@@ -25,12 +25,14 @@ import com.thoughtworks.go.plugin.api.config.Property;
 import com.thoughtworks.go.plugin.domain.common.PluginConstants;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
+import com.thoughtworks.go.util.LogFixture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.event.Level;
 
 import java.util.List;
 import java.util.UUID;
@@ -196,6 +198,32 @@ public class PluginSettingsMetadataLoaderTest {
         metadataLoader.fetchPluginSettingsMetaData(pluginDescriptor);
 
         assertThat(PluginSettingsMetadataStore.getInstance().hasPlugin(pluginId)).isFalse();
+    }
+
+    @Test
+    public void shouldLogOnceWhenAPluginDoesNotProvidePluginSettings() {
+        String pluginId = "plugin-id";
+        when(scmExtension.canHandlePlugin(pluginId)).thenReturn(true);
+        when(scmExtension.getPluginSettingsConfiguration(pluginId)).thenThrow(new RuntimeException("Request not supported"));
+
+        try (LogFixture logging = LogFixture.logFixtureFor(PluginSettingsMetadataLoader.class, Level.DEBUG)) {
+            metadataLoader.fetchPluginSettingsMetaData(GoPluginDescriptor.builder().id(pluginId).build());
+
+            assertThat(logging.getFormattedMessages()).hasSize(1);
+            assertThat(logging.contains(Level.INFO, "Plugin plugin-id does not provide plugin settings")).isTrue();
+            assertThat(logging.getLog()).contains("Request not supported");
+        }
+        assertThat(PluginSettingsMetadataStore.getInstance().hasPlugin(pluginId)).isFalse();
+    }
+
+    @Test
+    public void shouldNotLogWhenNoneOfAPluginsExtensionsCanProvidePluginSettings() {
+        try (LogFixture logging = LogFixture.logFixtureFor(PluginSettingsMetadataLoader.class, Level.DEBUG)) {
+            metadataLoader.fetchPluginSettingsMetaData(GoPluginDescriptor.builder().id("plugin-id").build());
+
+            assertThat(logging.getFormattedMessages()).isEmpty();
+        }
+        assertThat(PluginSettingsMetadataStore.getInstance().hasPlugin("plugin-id")).isFalse();
     }
 
     @Test

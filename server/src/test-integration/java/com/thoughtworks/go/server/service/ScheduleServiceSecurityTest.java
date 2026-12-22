@@ -23,7 +23,9 @@ import com.thoughtworks.go.server.dao.DatabaseAccessHelper;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
+import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
+import com.thoughtworks.go.server.service.result.HttpOperationResult;
 import com.thoughtworks.go.server.transaction.TransactionTemplate;
 import com.thoughtworks.go.util.GoConfigFileHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -67,6 +69,7 @@ public class ScheduleServiceSecurityTest {
 
     @AfterEach
     public void teardown() throws Exception {
+        SessionUtils.unsetCurrentUser();
         pipelineFixture.onTearDown();
     }
 
@@ -115,4 +118,75 @@ public class ScheduleServiceSecurityTest {
         assertThat(operationResult.httpCode()).isEqualTo(HTTP_OK);
     }
 
+    @Test
+    public void shouldAllowSuperAdminToCancelRunningStageOfPipelineDeletedFromConfig() throws Exception {
+        configHelper.enableSecurity();
+        configHelper.addAdmins("admin");
+        Pipeline pipeline = pipelineFixture.createPipelineWithFirstStagePassedAndSecondStageRunning();
+        configHelper.removePipeline(pipelineFixture.pipelineName);
+
+        HttpLocalizedOperationResult operationResult = new HttpLocalizedOperationResult();
+        Stage resultStage = scheduleService.cancelAndTriggerRelevantStages(pipeline.getStages().byName(pipelineFixture.ftStage).getId(), new Username(cis("admin")), operationResult);
+
+        assertThat(resultStage).isNotNull();
+        assertThat(operationResult.httpCode()).isEqualTo(HTTP_OK);
+    }
+
+    @Test
+    public void shouldNotAllowNonAdminToCancelRunningStageOfPipelineDeletedFromConfig() throws Exception {
+        configHelper.enableSecurity();
+        configHelper.addAdmins("admin");
+        configHelper.setOperatePermissionForGroup("defaultGroup", "jez");
+        Pipeline pipeline = pipelineFixture.createPipelineWithFirstStagePassedAndSecondStageRunning();
+        configHelper.removePipeline(pipelineFixture.pipelineName);
+
+        HttpLocalizedOperationResult operationResult = new HttpLocalizedOperationResult();
+        Stage resultStage = scheduleService.cancelAndTriggerRelevantStages(pipeline.getStages().byName(pipelineFixture.ftStage).getId(), new Username(cis("jez")), operationResult);
+
+        assertThat(resultStage).isNull();
+        assertThat(operationResult.httpCode()).isEqualTo(HTTP_FORBIDDEN);
+    }
+
+    @Test
+    public void shouldReturnNotFoundWhenSuperAdminRerunsStageOfPipelineDeletedFromConfig() throws Exception {
+        configHelper.enableSecurity();
+        configHelper.addAdmins("admin");
+        Pipeline pipeline = pipelineFixture.createdPipelineWithAllStagesPassed();
+        configHelper.removePipeline(pipelineFixture.pipelineName);
+        SessionUtils.setCurrentUser(new GoUserPrincipal("admin", "admin"));
+
+        HttpOperationResult operationResult = new HttpOperationResult();
+        Stage resultStage = scheduleService.rerunStage(pipeline.getName(), pipeline.getCounter(), pipelineFixture.devStage, operationResult);
+
+        assertThat(resultStage).isNull();
+        assertThat(operationResult.httpCode()).isEqualTo(HTTP_NOT_FOUND);
+    }
+
+    @Test
+    public void shouldNotAllowNonAdminToRerunStageOfPipelineDeletedFromConfig() throws Exception {
+        configHelper.enableSecurity();
+        configHelper.addAdmins("admin");
+        configHelper.setOperatePermissionForGroup("defaultGroup", "jez");
+        Pipeline pipeline = pipelineFixture.createdPipelineWithAllStagesPassed();
+        configHelper.removePipeline(pipelineFixture.pipelineName);
+        SessionUtils.setCurrentUser(new GoUserPrincipal("jez", "jez"));
+
+        HttpOperationResult operationResult = new HttpOperationResult();
+        Stage resultStage = scheduleService.rerunStage(pipeline.getName(), pipeline.getCounter(), pipelineFixture.devStage, operationResult);
+
+        assertThat(resultStage).isNull();
+        assertThat(operationResult.httpCode()).isEqualTo(HTTP_FORBIDDEN);
+    }
+
+    @Test
+    public void shouldReturnNotFoundWhenRerunningStageOfPipelineDeletedFromConfigWithSecurityDisabled() throws Exception {
+        Pipeline pipeline = pipelineFixture.createdPipelineWithAllStagesPassed();
+        configHelper.removePipeline(pipelineFixture.pipelineName);
+
+        HttpOperationResult operationResult = new HttpOperationResult();
+        Stage resultStage = scheduleService.rerunStage(pipeline.getName(), pipeline.getCounter(), pipelineFixture.devStage, operationResult);
+
+        assertThat(resultStage).isNull();
+        assertThat(operationResult.httpCode()).isEqualTo(HTTP_NOT_FOUND);
+    }
 }

@@ -169,8 +169,8 @@ export class TaskWidget extends MithrilViewComponent<TaskWidgetAttrs> {
   }
 
   private workingDir(attributes: WorkingDirAttributesJSON) {
-    const WHITESPACE = " "; // because intellij auto-indent has a tendency to clear whitespaces
-    return <span class={styles.lightColor} title="Working directory">{attributes.working_directory}${WHITESPACE}</span>;
+    const PROMPT = "$ "; // shell-style prompt; a string literal since intellij auto-indent has a tendency to clear whitespaces
+    return <span class={styles.lightColor} title="Working directory">{attributes.working_directory}{PROMPT}</span>;
   }
 
   private maybeAppendTarget(attributes: RakeTaskAttributesJSON, commands: string[]) {

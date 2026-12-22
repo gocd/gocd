@@ -49,6 +49,8 @@ import org.jetbrains.annotations.VisibleForTesting;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.server.service.HistoryUtil.validateCursor;
 import static java.lang.String.format;
@@ -152,22 +154,26 @@ public class PipelineHistoryService {
     }
 
     private void checkForExistenceAndAccess(Username username, String pipelineName) {
-        if (!goConfigService.currentCruiseConfig().hasPipelineNamed(cis(pipelineName))) {
-            throw new RecordNotFoundException(EntityType.Pipeline, pipelineName);
-        }
-        if (!securityService.hasViewPermissionForPipeline(username, pipelineName)) {
-            throw new NotAuthorizedException(NOT_AUTHORIZED_TO_VIEW_PIPELINE);
-        }
+        securityService.deniedViewForPipeline(username, pipelineName).ifPresent(denial -> {
+            switch (denial) {
+                case NOT_FOUND -> throw new RecordNotFoundException(EntityType.Pipeline, pipelineName);
+                case FORBIDDEN -> throw new NotAuthorizedException(NOT_AUTHORIZED_TO_VIEW_PIPELINE);
+            }
+        });
     }
 
     public PipelineStatusModel getPipelineStatus(String pipelineName, String username, OperationResult result) {
-        PipelineConfig pipelineConfig = goConfigService.currentCruiseConfig().getPipelineConfigByName(cis(pipelineName));
-        if (pipelineConfig == null) {
-            result.notFound("Not Found", "Pipeline not found", HealthStateType.general(HealthStateScope.GLOBAL));
+        Optional<SecurityService.Denial> denial = securityService.deniedViewForPipeline(Username.valueOf(username), pipelineName);
+        if (denial.isPresent()) {
+            switch (denial.get()) {
+                case NOT_FOUND -> result.notFound("Not Found", "Pipeline not found", HealthStateType.general(HealthStateScope.GLOBAL));
+                case FORBIDDEN -> result.forbidden("Forbidden", NOT_AUTHORIZED_TO_VIEW_PIPELINE, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
+            }
             return null;
         }
-        if (!securityService.hasViewPermissionForPipeline(Username.valueOf(username), pipelineName)) {
-            result.forbidden("Forbidden", NOT_AUTHORIZED_TO_VIEW_PIPELINE, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
+        PipelineConfig pipelineConfig = goConfigService.currentCruiseConfig().getPipelineConfigByName(cis(pipelineName));
+        if (pipelineConfig == null) { // removed since the check above
+            result.notFound("Not Found", "Pipeline not found", HealthStateType.general(HealthStateScope.GLOBAL));
             return null;
         }
 
@@ -287,16 +293,17 @@ public class PipelineHistoryService {
 
     @SuppressWarnings("unused") // May be used in Rails code
     public boolean validate(String pipelineName, Username username, OperationResult result) {
-        if (!goConfigService.hasPipelineNamed(cis(pipelineName))) {
-            String pipelineNotKnown = format("Pipeline named [%s] is not known.", pipelineName);
-            result.notFound(pipelineNotKnown, pipelineNotKnown, HealthStateType.general(HealthStateScope.GLOBAL));
-            return false;
-        }
-        if (!securityService.hasViewPermissionForPipeline(username, pipelineName)) {
-            result.forbidden(NOT_AUTHORIZED_TO_VIEW_PIPELINE, NOT_AUTHORIZED_TO_VIEW_PIPELINE, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
-            return false;
-        }
-        return true;
+        Optional<SecurityService.Denial> denial = securityService.deniedViewForPipeline(username, pipelineName);
+        denial.ifPresent(d -> {
+            switch (d) {
+                case NOT_FOUND -> {
+                    String pipelineNotKnown = format("Pipeline named [%s] is not known.", pipelineName);
+                    result.notFound(pipelineNotKnown, pipelineNotKnown, HealthStateType.general(HealthStateScope.GLOBAL));
+                }
+                case FORBIDDEN -> result.forbidden(NOT_AUTHORIZED_TO_VIEW_PIPELINE, NOT_AUTHORIZED_TO_VIEW_PIPELINE, HealthStateType.general(HealthStateScope.forPipeline(pipelineName)));
+            }
+        });
+        return denial.isEmpty();
     }
 
     public PipelineInstanceModel findPipelineInstance(String pipelineName, int pipelineCounter, Username username, OperationResult result) {
@@ -335,7 +342,7 @@ public class PipelineHistoryService {
 
     private void populateStageOperatePermission(PipelineInstanceModel pipelineInstanceModel, Username username) {
         for (StageInstanceModel stage : pipelineInstanceModel.getStageHistory()) {
-            stage.setOperatePermission(securityService.hasOperatePermissionForStage(pipelineInstanceModel.getName(), stage.getName(), CaseInsensitiveString.str(username.getUsername())));
+            stage.setOperatePermission(securityService.hasOperatePermissionForStage(username, pipelineInstanceModel.getName(), stage.getName()));
         }
     }
 
@@ -367,7 +374,7 @@ public class PipelineHistoryService {
     }
 
     public void updateComment(String pipelineName, int pipelineCounter, String comment, Username username) {
-        if (!securityService.hasOperatePermissionForPipeline(username.getUsername(), pipelineName)) {
+        if (!securityService.hasOperatePermissionForPipeline(username, pipelineName)) {
             throw new NotAuthorizedException(format("You do not have operate permissions for pipeline '%s'.", pipelineName));
         }
 

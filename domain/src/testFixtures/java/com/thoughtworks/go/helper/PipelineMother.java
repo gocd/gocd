@@ -57,7 +57,7 @@ public class PipelineMother {
     }
 
     public static Pipeline pipelineWithAllTypesOfMaterials(String pipelineName, String stageName, String jobName, String fixedMaterialRevisionForAllMaterials) {
-        GitMaterial gitMaterial = MaterialsMother.gitMaterial("http://user:password@gitrepo.com", null, "branch");
+        GitMaterial gitMaterial = MaterialsMother.gitMaterial("http://user:password@gitrepo.com", "branch");
         HgMaterial hgMaterial = MaterialsMother.hgMaterial("http://user:password@hgrepo.com");
         SvnMaterial svnMaterial = MaterialsMother.svnMaterial("http://user:password@svnrepo.com", null, "username", "password", false, null);
         TfsMaterial tfsMaterial = MaterialsMother.tfsMaterial("http://user:password@tfsrepo.com");

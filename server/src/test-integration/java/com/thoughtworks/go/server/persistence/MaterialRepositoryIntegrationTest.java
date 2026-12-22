@@ -642,7 +642,7 @@ public class MaterialRepositoryIntegrationTest {
 
     @Test
     public void shouldSaveGitPipelineMaterialRevisions() {
-        GitMaterialConfig gitMaterialConfig = MaterialConfigsMother.gitMaterialConfig("gitUrl", "submoduleFolder", "branch", false);
+        GitMaterialConfig gitMaterialConfig = MaterialConfigsMother.git("gitUrl", "branch", false);
         assertCanLoadAndSaveMaterialRevisionsFor(gitMaterialConfig);
     }
 

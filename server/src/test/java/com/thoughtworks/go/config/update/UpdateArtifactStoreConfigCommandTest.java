@@ -74,7 +74,7 @@ public class UpdateArtifactStoreConfigCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfRequestIsNotFresh() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         final ArtifactStore oldArtifactStore = new ArtifactStore("docker", "cd.go.artifact.docker");
         final ArtifactStore newArtifactStore = new ArtifactStore("docker", "cd.go.artifact.s3");

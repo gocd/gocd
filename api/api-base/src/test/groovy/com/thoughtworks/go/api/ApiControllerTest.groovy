@@ -149,6 +149,27 @@ class ApiControllerTest {
     }
 
     @Test
+    void 'should not blow up put,post,patch requests with a non-json request body and a confirm header'() {
+      ['put', 'post', 'patch'].each { method ->
+        assertThatCode({
+          MockHttpServletRequest request = HttpRequestBuilder.
+          "${method.toUpperCase()}"()
+            .withBody('foo')
+            .withHeader('Content-Type', 'multipart/form-data; boundary=x')
+            .withHeader('X-GoCD-Confirm', 'true')
+            .build()
+
+          baseController.verifyContentType(
+            RequestResponseFactory.create(request),
+            null
+          )
+        })
+          .as("${method} should not blow up")
+          .doesNotThrowAnyException()
+      }
+    }
+
+    @Test
     void 'should blow up if chunked put,post,patch requests has a body with no content type'() {
       ['put', 'post', 'patch'].each { method ->
         def response = new MockHttpServletResponse()

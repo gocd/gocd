@@ -49,6 +49,7 @@ import java.util.function.Consumer;
 
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEntityAlreadyExists;
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEtagDoesNotMatch;
+import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseRenameOfEntityIsNotSupported;
 import static com.thoughtworks.go.config.policy.SupportedEntity.CONFIG_REPO;
 import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.net.HttpURLConnection.HTTP_CONFLICT;
@@ -82,8 +83,6 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
 
             before("", mimeType, (request, response) -> {
                 String resourceToOperateOn = "*";
@@ -99,8 +98,6 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
                 authHelper.checkUserHasPermissions(currentUsername(), getAction(request), CONFIG_REPO, resourceToOperateOn);
             });
 
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.ConfigRepos.REPO_PATH, mimeType, this::authorize);
             before(Routes.ConfigRepos.STATUS_PATH, mimeType, this::authorize);
@@ -122,7 +119,7 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         ConfigReposConfig repos = allRepos();
 
         ConfigReposConfig userSpecificRepos = repos.stream()
-                .filter(configRepoConfig -> authHelper.doesUserHasPermissions(currentUsername(), getAction(req), CONFIG_REPO, configRepoConfig.getId()))
+                .filter(configRepoConfig -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, configRepoConfig.getId()))
                 .collect(toCollection(ConfigReposConfig::new));
 
         String etag = entityHashingService.hashForEntity(userSpecificRepos);
@@ -163,6 +160,10 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         String id = req.params(":id");
         ConfigRepoConfig repoFromConfig = fetchEntityFromConfig(id);
         ConfigRepoConfig repoFromRequest = buildEntityFromRequestBody(req);
+
+        if (!id.equals(repoFromRequest.getId())) {
+            throw haltBecauseRenameOfEntityIsNotSupported("config repo");
+        }
 
         if (isPutRequestStale(req, repoFromConfig)) {
             throw haltBecauseEtagDoesNotMatch();

@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.result.ServerHealthStateOperationResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,7 @@ public class StageAuthorizationCheckerTest {
 
     @Test
     public void shouldFailIfUserHasNoPermission() {
-        when(securityService.hasOperatePermissionForStage(pipelineName, stageName, username)).thenReturn(false);
+        when(securityService.hasOperatePermissionForStage(new Username(username), pipelineName, stageName)).thenReturn(false);
 
         ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
         checker.check(result);
@@ -52,7 +53,7 @@ public class StageAuthorizationCheckerTest {
 
     @Test
     public void shouldPassIfUserHasPermission() {
-        when(securityService.hasOperatePermissionForStage(pipelineName, stageName, username)).thenReturn(true);
+        when(securityService.hasOperatePermissionForStage(new Username(username), pipelineName, stageName)).thenReturn(true);
 
         ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
         checker.check(result);

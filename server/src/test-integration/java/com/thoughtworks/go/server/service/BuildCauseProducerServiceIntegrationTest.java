@@ -310,10 +310,13 @@ public class BuildCauseProducerServiceIntegrationTest {
 
         final Map<String, String> revisions = new HashMap<>();
         final Map<String, String> environmentVariables = new HashMap<>();
+        ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
         buildCauseProducer.manualProduceBuildCauseAndSave(MINGLE_PIPELINE_NAME, Username.ANONYMOUS, new ScheduleOptions(revisions, environmentVariables, new HashMap<>()),
-                new ServerHealthStateOperationResult());
+                result);
 
-        softly.assertThat(serverHealthService).satisfies(ServerHealthMatcher.containsState(HealthStateType.artifactsDiskFull(), HealthStateLevel.ERROR, "GoCD Server has run out of artifacts disk space. Scheduling has been stopped"));
+        softly.assertThat(result.canContinue()).isFalse();
+        softly.assertThat(result.getServerHealthState().getType()).isEqualTo(HealthStateType.artifactsDiskFull());
+        softly.assertThat(result.getServerHealthState().getMessage()).isEqualTo("GoCD Server has run out of artifacts disk space. Scheduling has been stopped");
         softly.assertThat(pipelineScheduleQueue.toBeScheduled().keySet()).doesNotContain(cis(MINGLE_PIPELINE_NAME));
     }
 

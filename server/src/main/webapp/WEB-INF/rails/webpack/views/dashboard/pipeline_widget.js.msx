@@ -29,16 +29,16 @@ export const PipelineWidget = {
       pipelineInstances = _.map(pipeline.instances, (instance) => {
         return (
           <PipelineInstanceWidget instance={instance}
-                                  canAdminister={pipeline.canAdminister}
-                                  stageOverview={vnode.attrs.stageOverview}
-                                  dropdown={vnode.attrs.dropdown}
-                                  buildCause={vnode.attrs.buildCause}
-                                  key={instance.counter}
-                                  pipeline={pipeline}
-                                  pipelineName={pipeline.name}
-                                  operationMessages={vnode.attrs.operationMessages}
-                                  invalidateEtag={vnode.attrs.invalidateEtag}
-                                  trackingTool={pipeline.trackingTool}/>
+            canAdminister={pipeline.canAdminister}
+            stageOverview={vnode.attrs.stageOverview}
+            dropdown={vnode.attrs.dropdown}
+            buildCause={vnode.attrs.buildCause}
+            key={instance.counter}
+            pipeline={pipeline}
+            pipelineName={pipeline.name}
+            operationMessages={vnode.attrs.operationMessages}
+            invalidateEtag={vnode.attrs.invalidateEtag}
+            trackingTool={pipeline.trackingTool}/>
         );
       });
     } else {
@@ -51,12 +51,12 @@ export const PipelineWidget = {
       <li class="dashboard-group_pipeline">
         <div class="pipeline">
           <PipelineHeaderWidget pipeline={vnode.attrs.pipeline}
-                                invalidateEtag={vnode.attrs.invalidateEtag}
-                                doCancelPolling={vnode.attrs.doCancelPolling}
-                                doRefreshImmediately={vnode.attrs.doRefreshImmediately}
-                                pluginsSupportingAnalytics={vnode.attrs.pluginsSupportingAnalytics}
-                                shouldShowAnalyticsIcon={vnode.attrs.shouldShowAnalyticsIcon}
-                                operationMessages={vnode.attrs.operationMessages}/>
+            invalidateEtag={vnode.attrs.invalidateEtag}
+            doCancelPolling={vnode.attrs.doCancelPolling}
+            doRefreshImmediately={vnode.attrs.doRefreshImmediately}
+            pluginsSupportingAnalytics={vnode.attrs.pluginsSupportingAnalytics}
+            shouldShowAnalyticsIcon={vnode.attrs.shouldShowAnalyticsIcon}
+            operationMessages={vnode.attrs.operationMessages}/>
           <div class="pipeline_instances">
             {pipelineInstances}
           </div>

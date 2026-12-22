@@ -233,7 +233,7 @@ public class UserServiceTest {
         when(userDao.findUser("john")).thenReturn(john);
         when(userDao.findUser("joan")).thenReturn(joan);
         when(userDao.enabledUsers()).thenReturn(List.of(joan, joan, admin));
-        when(securityService.isUserAdmin(new Username("admin"))).thenReturn(true);
+        when(securityService.hasAdminPermission(new Username("admin"))).thenReturn(true);
 
         userService.bulkEnableDisableUsers(usernames, false, result);
 
@@ -626,6 +626,6 @@ public class UserServiceTest {
     }
 
     private void configureAdmin(String username, boolean isAdmin) {
-        when(securityService.isUserAdmin(new Username(cis(username)))).thenReturn(isAdmin);
+        when(securityService.hasAdminPermission(new Username(cis(username)))).thenReturn(isAdmin);
     }
 }

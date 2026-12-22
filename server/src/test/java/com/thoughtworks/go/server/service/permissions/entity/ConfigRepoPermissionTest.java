@@ -92,11 +92,11 @@ public class ConfigRepoPermissionTest {
         repo2.setId("repo2");
         cruiseConfig.getConfigRepos().addAll(List.of(repo1, repo2));
 
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, CONFIG_REPO, "repo1", null)).thenReturn(true);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, CONFIG_REPO, "repo2", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, CONFIG_REPO, "repo1", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, CONFIG_REPO, "repo2", null)).thenReturn(true);
 
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, CONFIG_REPO, "repo1", null)).thenReturn(true);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, CONFIG_REPO, "repo2", null)).thenReturn(false);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, CONFIG_REPO, "repo1", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, CONFIG_REPO, "repo2", null)).thenReturn(false);
 
         Map<String, Object> permissions = permission.permissions(username);
 

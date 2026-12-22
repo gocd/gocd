@@ -95,7 +95,7 @@ public class DeletePackageRepositoryCommand implements EntityConfigUpdateCommand
     }
 
     private boolean isAuthorized() {
-        if (!(goConfigService.isUserAdmin(username) || goConfigService.isGroupAdministrator(username.getUsername()))) {
+        if (!(goConfigService.hasAdminPermission(username) || goConfigService.isConfiguredAsAdminOfSomeGroup(username))) {
             result.forbidden(EntityType.PackageRepository.forbiddenToDelete(repository.getId(), username.getUsername()), forbidden());
             return false;
         }

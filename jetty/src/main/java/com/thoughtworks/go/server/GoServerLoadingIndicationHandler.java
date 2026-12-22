@@ -15,14 +15,15 @@
  */
 package com.thoughtworks.go.server;
 
+import com.thoughtworks.go.util.DefaultSecurityHeaders;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.http.MimeTypes;
-import org.eclipse.jetty.server.Request;
-import org.eclipse.jetty.server.handler.AbstractHandler;
-import org.eclipse.jetty.server.handler.ContextHandler;
-import org.eclipse.jetty.webapp.WebAppContext;
+import org.eclipse.jetty.ee8.nested.Request;
+import org.eclipse.jetty.ee8.nested.AbstractHandler;
+import org.eclipse.jetty.ee8.nested.ContextHandler;
+import org.eclipse.jetty.ee8.webapp.WebAppContext;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -96,10 +97,7 @@ class GoServerLoadingIndicationHandler extends ContextHandler {
 
         private void addHeaders(HttpServletResponse response) {
             response.setHeader("Cache-Control", "no-cache, must-revalidate, no-store");
-            response.setHeader("X-XSS-Protection", "1; mode=block");
-            response.setHeader("X-Content-Type-Options", "nosniff");
-            response.setHeader("X-Frame-Options", "SAMEORIGIN");
-            response.setHeader("X-UA-Compatible", "chrome=1");
+            DefaultSecurityHeaders.HEADERS.forEach(response::setHeader);
         }
 
     }

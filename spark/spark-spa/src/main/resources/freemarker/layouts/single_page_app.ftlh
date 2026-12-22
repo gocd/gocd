@@ -43,10 +43,10 @@
 
 <body id="${controllerName}-page"
       data-controller-name="${controllerName}"
-      data-is-user-admin="${securityService.isUserAdmin(currentUser)?c}"
+      data-is-user-admin="${securityService.hasAdminPermission(currentUser)?c}"
       data-can-user-view-admin="${securityService.canViewSomeAdminPage(currentUser)?c}"
-      data-is-user-group-admin="${securityService.isUserGroupAdmin(currentUser)?c}"
-      data-can-user-view-templates="${securityService.isAuthorizedToViewTemplates(currentUser)?c}"
+      data-is-user-group-admin="${securityService.isConfiguredAsAdminOfSomeGroup(currentUser)?c}"
+      data-can-user-view-templates="${securityService.hasViewPermissionForSomeTemplate(currentUser)?c}"
       data-show-analytics-dashboard="${showAnalyticsDashboard?c}"
       data-user-display-name="${currentUser.displayName}"
       data-user-anonymous="${currentUser.anonymous?c}"

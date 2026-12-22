@@ -25,7 +25,6 @@ public class GitMaterialRepresenter extends ScmMaterialRepresenter<GitMaterialCo
     public void toJSON(OutputWriter jsonWriter, GitMaterialConfig gitMaterialConfig) {
         super.toJSON(jsonWriter, gitMaterialConfig);
         jsonWriter.addWithDefaultIfBlank("branch", gitMaterialConfig.getBranch(), "master");
-        jsonWriter.add("submodule_folder", gitMaterialConfig.getSubmoduleFolder());
         jsonWriter.add("shallow_clone", gitMaterialConfig.isShallowClone());
     }
 
@@ -41,7 +40,6 @@ public class GitMaterialRepresenter extends ScmMaterialRepresenter<GitMaterialCo
                 gitMaterialConfig.setBranch("master");
             }
         });
-        jsonReader.readStringIfPresent("submodule_folder", gitMaterialConfig::setSubmoduleFolder);
         jsonReader.optBoolean("shallow_clone").ifPresent(gitMaterialConfig::setShallowClone);
 
         return gitMaterialConfig;

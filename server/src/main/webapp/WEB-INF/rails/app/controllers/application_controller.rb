@@ -112,6 +112,6 @@ class ApplicationController < ActionController::Base
   end
 
   def is_user_an_admin?
-    security_service.isUserAdmin(current_user)
+    security_service.hasAdminPermission(current_user)
   end
 end

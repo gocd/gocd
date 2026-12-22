@@ -203,6 +203,49 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
     }
 
     @Test
+    void 'should render 304 when nothing has changed since the client last fetched'() {
+      when(service.getConfigRepos()).thenReturn(new ConfigReposConfig(repo(ID_1)))
+
+      getWithApiHeader(controller.controllerBasePath())
+      def etag = response.getHeader('ETag')
+
+      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
+
+      assertThatResponse()
+        .hasStatus(304)
+        .hasEtag(etag)
+        .hasNoBody()
+    }
+
+    @Test
+    void 'should render the list again when only the material update in-progress state has changed'() {
+      when(service.getConfigRepos()).thenReturn(new ConfigReposConfig(repo(ID_1)))
+      when(materialUpdateService.isInProgress(any())).thenReturn(true)
+
+      getWithApiHeader(controller.controllerBasePath())
+      def etag = response.getHeader('ETag')
+
+      when(materialUpdateService.isInProgress(any())).thenReturn(false)
+      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
+
+      assertThatResponse()
+        .isOk()
+        .hasJsonBody([
+          _links         : [
+            self: [href: "http://test.host/go$Routes.ConfigRepos.BASE".toString()]
+          ],
+          _embedded      : [
+            config_repos: [expectedRepoJson(ID_1, null, null, false)]
+          ],
+          auto_completion: [
+            [key: "pipeline", value: []],
+            [key: "environment", value: []],
+            [key: "pipeline_group", value: []]
+          ]
+        ])
+    }
+
+    @Test
     void 'should set autocompletion values'() {
       ConfigReposConfig repos = new ConfigReposConfig(repo("test-id"), repo("another-id"))
 
@@ -332,7 +375,6 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
             "name"            : null,
             "auto_update"     : true,
             "branch"          : "master",
-            "submodule_folder": null,
             "shallow_clone"   : false
           ]
         ]

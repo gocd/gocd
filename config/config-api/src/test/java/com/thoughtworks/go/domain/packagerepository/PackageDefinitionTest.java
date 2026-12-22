@@ -307,6 +307,7 @@ class PackageDefinitionTest extends PackageMaterialTestBase {
 
         assertThat(packageDefinition.errors().getAllOn(PackageDefinition.NAME).contains(
                 "You have defined multiple packages called 'PKG'. Package names are case-insensitive and must be unique within a repository.")).isTrue();
+        assertThat(original.errors().isEmpty()).isFalse();
     }
 
     @Test

@@ -17,6 +17,7 @@
 // noinspection ES6UnusedImports
 import m from "mithril";
 import _ from "lodash";
+import {placeWithinViewport} from "helpers/popup_position";
 import {timeFormatter} from "helpers/time_formatter";
 import {StagesInstanceWidget} from "views/dashboard/stages_instance_widget";
 import {MaterialRevisionWidget} from "views/dashboard/trigger_with_options/material_revision_widget";
@@ -36,11 +37,9 @@ export const PipelineInstanceWidget = {
     };
   },
   onupdate(vnode) {
-    const widthOfWindow           = window.innerWidth;
-    const popup                   = vnode.dom.querySelector('.material_changes');
-    const rightCoordinateOfWidget = popup ? popup.getBoundingClientRect().right : 0;
-    if (rightCoordinateOfWidget > widthOfWindow) {
-      popup.style.right = '0px';
+    const popup = vnode.dom.querySelector('.material_changes');
+    if (popup) {
+      placeWithinViewport(popup, 0, {shrinkToFit: true}); // the changes listed can wrap
     }
   },
 
@@ -89,12 +88,12 @@ export const PipelineInstanceWidget = {
           <div title={scheduledAtServerTime}>{scheduledAtLocalTime}</div>
         </div>
         <StagesInstanceWidget stages={instance.stages}
-                              pipeline={vnode.attrs.pipeline}
-                              canAdminister={vnode.attrs.canAdminister}
-                              stageOverview={vnode.attrs.stageOverview}
-                              pipelineName={instance.pipelineName}
-                              operationMessages={vnode.attrs.operationMessages}
-                              invalidateEtag={vnode.attrs.invalidateEtag}/>
+          pipeline={vnode.attrs.pipeline}
+          canAdminister={vnode.attrs.canAdminister}
+          stageOverview={vnode.attrs.stageOverview}
+          pipelineName={instance.pipelineName}
+          operationMessages={vnode.attrs.operationMessages}
+          invalidateEtag={vnode.attrs.invalidateEtag}/>
       </div>
     );
   }

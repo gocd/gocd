@@ -38,5 +38,4 @@ export class PipelineConfigSPA extends RoutedSinglePageApp {
 
 }
 
-//tslint:disable-next-line
 new PipelineConfigSPA();

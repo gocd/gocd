@@ -124,7 +124,6 @@ export class MaterialMessage {
 export class MaterialMessages extends Array<MaterialMessage> {
   constructor(...vals: MaterialMessage[]) {
     super(...vals);
-    Object.setPrototypeOf(this, Object.create(MaterialMessages.prototype));
   }
 
   static fromJSON(data: MaterialMessageJSON[]): MaterialMessages {
@@ -460,15 +459,33 @@ export class MaterialWithModification {
 export class Materials extends Array<MaterialWithModification> {
   constructor(...vals: MaterialWithModification[]) {
     super(...vals);
-    Object.setPrototypeOf(this, Object.create(Materials.prototype));
   }
 
   static fromJSON(data: MaterialWithModificationJSON[]): Materials {
     return new Materials(...data.map((a) => MaterialWithModification.fromJSON(a)));
   }
 
-  sortOnType() {
-    this.sort((m1, m2) => m1.type()!.localeCompare(m2.type()!));
+  /**
+   * Groups materials by type, then orders them by their url-like attributes (e.g. url and branch), so all branches of a
+   * repository sit together. Ties are broken by name, with unnamed materials last.
+   */
+  sortForDisplay() {
+    const sortKey = (m: MaterialWithModification) => [
+      m.type() || "",
+      m.config.attributesAsString() || "",
+      m.config.name() ? "0" : "1",
+      m.config.name()
+    ];
+    this.sort((m1, m2) => {
+      const [key1, key2] = [sortKey(m1), sortKey(m2)];
+      for (let i = 0; i < key1.length; i++) {
+        const result = key1[i].localeCompare(key2[i], undefined, {sensitivity: "base", numeric: true});
+        if (result !== 0) {
+          return result;
+        }
+      }
+      return 0;
+    });
   }
 }
 
@@ -490,7 +507,6 @@ export class MaterialModifications extends Array<MaterialModification> {
 
   constructor(...vals: MaterialModification[]) {
     super(...vals);
-    Object.setPrototypeOf(this, Object.create(MaterialModifications.prototype));
   }
 
   static fromJSON(data: ModificationsJSON): MaterialModifications {
@@ -546,7 +562,6 @@ interface MaterialUsagesJSON {
 export class MaterialUsages extends Array<string> {
   constructor(...vals: string[]) {
     super(...vals);
-    Object.setPrototypeOf(this, Object.create(MaterialUsages.prototype));
   }
 
   static fromJSON(data: MaterialUsagesJSON): MaterialUsages {

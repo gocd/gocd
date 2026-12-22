@@ -15,7 +15,6 @@
  */
 import _ from "lodash";
 import Stream from "mithril/stream";
-import _s from "underscore.string";
 
 export function PipelineListVM(pipelinesByGroup, currentSelection) {
 
@@ -60,7 +59,7 @@ export function PipelineListVM(pipelinesByGroup, currentSelection) {
     if (!search) { return fullPipelineList; }
 
     return _.reduce(fullPipelineList, (memo, groupModel, groupName) => {
-      const pipelines = _.filter(groupModel.pipelines, (p) => _s.include(p.name.toLowerCase(), search));
+      const pipelines = _.filter(groupModel.pipelines, (p) => p.name.toLowerCase().includes(search));
 
       if (pipelines.length) {
         memo[groupName] = _.assign({}, groupModel, { pipelines });
@@ -78,7 +77,7 @@ export function PipelineListVM(pipelinesByGroup, currentSelection) {
 
   function setAllSelectionsTo(bool) {
     const search = searchTerm().trim().toLowerCase();
-    _.each(currentSelection, (s, n) => { _s.include(n.toLowerCase(), search) && s(bool); });
+    _.each(currentSelection, (s, n) => { n.toLowerCase().includes(search) && s(bool); });
   }
 
   this.selectAll = () => setAllSelectionsTo(true);

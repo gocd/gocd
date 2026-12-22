@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 import {MithrilViewComponent} from "jsx/mithril-component";
+import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {PackageRepository} from "models/package_repositories/package_repositories";
-import s from "underscore.string";
 import {Anchor, ScrollManager} from "views/components/anchor/anchor";
 import {ButtonIcon, Secondary} from "views/components/buttons";
 import {CollapsiblePanel} from "views/components/collapsible_panel";
@@ -27,8 +27,8 @@ import {PackageOperations} from "views/pages/package_repositories";
 import {CloneOperation, DeleteOperation, EditOperation} from "views/pages/page_operations";
 import {ConfigurationDetailsWidget} from "./configuration_details_widget";
 import styles from "./index.scss";
-import {PackagesWidget} from "./packages_widget";
 import {PackageRepoScrollOptions} from "./package_repositories_widget";
+import {PackagesWidget} from "./packages_widget";
 
 interface Attrs extends EditOperation<PackageRepository>, CloneOperation<PackageRepository>, DeleteOperation<PackageRepository> {
   packageRepository: PackageRepository;
@@ -137,6 +137,6 @@ export class PackageRepositoryWidget extends MithrilViewComponent<Attrs> {
     if (disabled && operation !== "delete") {
       return "Plugin not found!";
     }
-    return `${s.capitalize(operation)} package repository '${pkgRepoName}'`;
+    return `${_.upperFirst(operation)} package repository '${pkgRepoName}'`;
   }
 }

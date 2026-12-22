@@ -16,8 +16,8 @@
 
 import Stream from "mithril/stream";
 import {BaseErrorsConsumer, ErrorsConsumer} from "models/mixins/errors_consumer";
-import {Configuration, Configurations} from "models/shared/configuration";
 import {PlainTextValue} from "models/shared/config_value";
+import {Configuration, Configurations} from "models/shared/configuration";
 
 describe("ErrorsConsumer", () => {
   describe("consumeErrorsResponse()", () => {

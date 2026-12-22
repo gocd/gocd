@@ -22,9 +22,9 @@ import m from "mithril";
 import Stream from "mithril/stream";
 import {Scms} from "models/materials/pluggable_scm";
 import {PluggableScmCRUD} from "models/materials/pluggable_scm_crud";
-import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {PackageRepositories, Packages} from "models/package_repositories/package_repositories";
 import {PackageRepositoriesCRUD} from "models/package_repositories/package_repositories_crud";
+import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {ExtensionTypeString} from "models/shared/plugin_infos_new/extension_type";
 import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {PluginInfoCRUD} from "models/shared/plugin_infos_new/plugin_info_crud";
@@ -46,10 +46,10 @@ import {TaskTerminalField} from "views/pages/pipelines/task_editor";
 import {UserInputPane} from "views/pages/pipelines/user_input_pane";
 import {PackageRepositoriesPage} from "./package_repositories";
 
+const jobImg      = require("../../../app/assets/images/concept_diagrams/concept_job.svg");
 const materialImg = require("../../../app/assets/images/concept_diagrams/concept_material.svg");
 const pipelineImg = require("../../../app/assets/images/concept_diagrams/concept_pipeline.svg");
 const stageImg    = require("../../../app/assets/images/concept_diagrams/concept_stage.svg");
-const jobImg      = require("../../../app/assets/images/concept_diagrams/concept_job.svg");
 
 interface State {
   pluginInfos: Stream<PluginInfos>;

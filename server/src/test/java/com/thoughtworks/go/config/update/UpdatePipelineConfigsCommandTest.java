@@ -202,6 +202,35 @@ public class UpdatePipelineConfigsCommandTest {
     }
 
     @Test
+    public void commandShouldContinue_whenPipelineGroupNameIsModifiedOnlyInCase() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+
+        PipelineConfigs newPipelineConfig = new BasicPipelineConfigs("GROUP", new Authorization());
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, newPipelineConfig, result, user, "digest", entityHashingService, securityService);
+
+        assertTrue(command.canContinue(cruiseConfig));
+    }
+
+    @Test
+    public void commandShouldNotContinue_whenPipelineGroupIsRenamedToNameOfAnotherGroupInAnyCase() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getGroups().add(new BasicPipelineConfigs("other-group", new Authorization()));
+
+        for (String newName : List.of("other-group", "Other-Group")) {
+            HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+            UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs(newName, new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+            assertFalse(command.canContinue(cruiseConfig));
+            assertThat(result.httpCode()).isEqualTo(HttpStatus.SC_UNPROCESSABLE_ENTITY);
+            assertThat(result.message()).isEqualTo(String.format("Pipeline group with name '%s' already exists!", newName));
+        }
+    }
+
+    @Test
     public void commandShouldNotContinue_whenPipelineGroupNameIsModifiedWhileItContainsRemotePipelines() {
         when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
         when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");

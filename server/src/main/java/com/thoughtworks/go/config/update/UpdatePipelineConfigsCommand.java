@@ -66,15 +66,27 @@ public class UpdatePipelineConfigsCommand extends PipelineConfigsCommand {
 
     @Override
     public boolean canContinue(CruiseConfig cruiseConfig) {
-        return isRequestFresh(cruiseConfig) && PipelineConfigCommand.authorizeGroupAdmin(securityService, currentUser, result, oldPipelineGroup.getGroup()) && isValidRenameRequest();
+        return isRequestFresh(cruiseConfig)
+            && PipelineConfigCommand.authorizeGroupAdmin(securityService, currentUser, result, oldPipelineGroup.getGroup())
+            && isValidRenameRequest(cruiseConfig);
     }
 
-    private boolean isValidRenameRequest() {
-        if (isRenameAttempt(oldPipelineGroup, newPipelineGroup) && doesPipelineGroupContainsRemotePipelines(oldPipelineGroup)) {
+    private boolean isValidRenameRequest(CruiseConfig cruiseConfig) {
+        if (!isRenameAttempt(oldPipelineGroup, newPipelineGroup)) {
+            return result.isSuccessful();
+        }
+
+        if (doesPipelineGroupContainsRemotePipelines(oldPipelineGroup)) {
             result.unprocessableEntity(String.format("Can not rename pipeline group '%s' as it contains remote pipelines.", oldPipelineGroup.getGroup()));
+        } else if (!isCaseOnlyRenameAttempt() && cruiseConfig.hasPipelineGroup(newPipelineGroup.getGroup())) {
+            result.unprocessableEntity(EntityType.PipelineGroup.alreadyExists(newPipelineGroup.getGroup()));
         }
 
         return result.isSuccessful();
+    }
+
+    private boolean isCaseOnlyRenameAttempt() {
+        return oldPipelineGroup.isNamed(newPipelineGroup.getGroup());
     }
 
     private boolean isRequestFresh(CruiseConfig cruiseConfig) {

@@ -25,12 +25,15 @@ import com.thoughtworks.go.spark.spa.RolesController
 import freemarker.template.utility.StringUtil
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
 import org.springframework.core.io.DefaultResourceLoader
 import spark.ModelAndView
 
 import static org.assertj.core.api.Assertions.assertThat
+import static org.mockito.Mockito.RETURNS_MOCKS
 import static org.mockito.Mockito.mock
 
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -42,7 +45,7 @@ class FreemarkerTemplateEngineFactoryTest {
   @BeforeEach
   void setUp() {
     Toggles.initializeWith(mock(FeatureToggleService.class))
-    initialContextProvider = new InitialContextProvider(mock(RailsAssetsService.class), mock(WebpackAssetsService), mock(SecurityService), mock(DefaultPluginInfoFinder), mock(MaintenanceModeService), mock(ServerConfigService))
+    initialContextProvider = new InitialContextProvider(mock(RailsAssetsService, RETURNS_MOCKS), mock(WebpackAssetsService, RETURNS_MOCKS), mock(SecurityService), mock(DefaultPluginInfoFinder), mock(MaintenanceModeService), mock(ServerConfigService))
     engine = new FreemarkerTemplateEngineFactory(initialContextProvider, new DefaultResourceLoader(getClass().getClassLoader()), "classpath:freemarker")
     engine.afterPropertiesSet()
     SessionUtils.setCurrentUser(new GoUserPrincipal("bob", "Bob"))
@@ -68,5 +71,14 @@ class FreemarkerTemplateEngineFactoryTest {
       .contains("begin parent layout")
       .contains(StringUtil.XHTMLEnc(userInput))
       .contains("end parent layout")
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = ["component_layout", "rails_compatible_page", "single_page_app"])
+  void 'it should render the production layouts'(String layout) {
+    def output = engine.create(RolesController.class, { return "layouts/${layout}.ftlh".toString() })
+      .render(new ModelAndView(Map.of("viewTitle", "Title", "meta", "{}"), "templates/test-template.ftlh"))
+
+    assertThat(output).contains('data-is-user-group-admin="false"')
   }
 }

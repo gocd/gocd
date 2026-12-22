@@ -26,7 +26,7 @@ import com.thoughtworks.go.domain.packagerepository.PackageRepositoryMother
 import com.thoughtworks.go.server.service.EntityHashingService
 import com.thoughtworks.go.server.service.materials.PackageRepositoryService
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult
-import com.thoughtworks.go.spark.AnyGroupAdminUserSecurity
+import com.thoughtworks.go.spark.SomeGroupAdminUserSecurity
 import com.thoughtworks.go.spark.ControllerTrait
 import com.thoughtworks.go.spark.SecurityServiceTrait
 import org.junit.jupiter.api.BeforeEach
@@ -83,7 +83,7 @@ class PackageRepositoryControllerV1Test implements SecurityServiceTrait, Control
     }
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PackageRepositoryControllerV1Test.this
       @Delegate ControllerTrait<PackageRepositoryControllerV1> c = PackageRepositoryControllerV1Test.this
 
@@ -168,7 +168,7 @@ class PackageRepositoryControllerV1Test implements SecurityServiceTrait, Control
     }
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PackageRepositoryControllerV1Test.this
       @Delegate ControllerTrait<PackageRepositoryControllerV1> c = PackageRepositoryControllerV1Test.this
 
@@ -269,7 +269,7 @@ class PackageRepositoryControllerV1Test implements SecurityServiceTrait, Control
     }
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PackageRepositoryControllerV1Test.this
       @Delegate ControllerTrait<PackageRepositoryControllerV1> c = PackageRepositoryControllerV1Test.this
 
@@ -392,7 +392,7 @@ class PackageRepositoryControllerV1Test implements SecurityServiceTrait, Control
     }
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PackageRepositoryControllerV1Test.this
       @Delegate ControllerTrait<PackageRepositoryControllerV1> c = PackageRepositoryControllerV1Test.this
 
@@ -412,7 +412,7 @@ class PackageRepositoryControllerV1Test implements SecurityServiceTrait, Control
   class Remove {
 
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate SecurityServiceTrait s = PackageRepositoryControllerV1Test.this
       @Delegate ControllerTrait<PackageRepositoryControllerV1> c = PackageRepositoryControllerV1Test.this
 

@@ -175,7 +175,6 @@ describe('MaterialsAPISpec', () => {
             name:             'some-name',
             auto_update:      true,
             branch:           "master",
-            submodule_folder: null,
             shallow_clone:    false
           }
         },

@@ -59,10 +59,6 @@ public class MaterialNotifyControllerV2 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             post(Routes.MaterialNotify.SVN, mimeType, this::svnNotify);

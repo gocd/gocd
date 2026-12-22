@@ -34,6 +34,7 @@ import com.thoughtworks.go.server.domain.AgentInstances;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.perf.SchedulingPerformanceLogger;
+import com.thoughtworks.go.server.service.SecurityService.Denial;
 import com.thoughtworks.go.server.service.result.*;
 import com.thoughtworks.go.server.transaction.TransactionSynchronizationManager;
 import com.thoughtworks.go.server.transaction.TransactionTemplate;
@@ -56,6 +57,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -306,10 +308,14 @@ public class ScheduleService {
                 errorHandler.cantSchedule(result.getServerHealthState().getDescription(), pipelineName, stageName);
             }
 
-            String username = CaseInsensitiveString.str(SessionUtils.currentUsername().getUsername());
-            if (!securityService.hasOperatePermissionForStage(pipelineName, stageName, username)) {
-                errorHandler.noOperatePermission(pipelineName, stageName);
-            }
+            Username currentUser = SessionUtils.currentUsername();
+            String username = CaseInsensitiveString.str(currentUser.getUsername());
+            securityService.deniedOperateForStage(currentUser, pipelineName, stageName).ifPresent(denial -> {
+                switch (denial) {
+                    case NOT_FOUND -> errorHandler.stageNotFound(pipelineName, stageName);
+                    case FORBIDDEN -> errorHandler.noOperatePermission(pipelineName, stageName);
+                }
+            });
 
             Pipeline pipeline = pipelineService.fullPipelineByCounter(pipelineName, counter);
             ScheduleStageResult canScheduleStage = schedulingChecker.shouldAllowSchedulingStage(pipeline, stageName);
@@ -503,7 +509,11 @@ public class ScheduleService {
             String stageName = stage.getIdentifier().getStageName();
             String user = username == null ? null : username.getUsername().toString();
 
-            if (!securityService.hasOperatePermissionForStage(pipelineName, stageName, user)) {
+            Username operator = username == null ? Username.BLANK : username;
+            // NOT_FOUND (a stage deleted from config, for super-admins) is break-glass to still clean up its instances
+            Optional<Denial> denial = securityService.deniedOperateForStage(operator, pipelineName, stageName);
+            boolean stageConfigured = denial.isEmpty();
+            if (denial.filter(Denial.FORBIDDEN::equals).isPresent()) {
                 opResult.forbidden("Unauthorized to operate stage named " + stageName, HealthStateType.forbidden());
                 return null;
             }
@@ -516,12 +526,14 @@ public class ScheduleService {
                 }
             });
 
-            transactionTemplate.executeWithExceptionHandling(new com.thoughtworks.go.server.transaction.TransactionCallbackWithoutResult() {
-                @Override
-                public void doInTransactionWithoutResult(TransactionStatus status) {
-                    automaticallyTriggerRelevantStagesFollowingCompletionOf(stage);
-                }
-            });
+            if (stageConfigured) {
+                transactionTemplate.executeWithExceptionHandling(new com.thoughtworks.go.server.transaction.TransactionCallbackWithoutResult() {
+                    @Override
+                    public void doInTransactionWithoutResult(TransactionStatus status) {
+                        automaticallyTriggerRelevantStagesFollowingCompletionOf(stage);
+                    }
+                });
+            }
 
             opResult.setMessage("Stage cancelled successfully.");
 
@@ -771,6 +783,8 @@ public class ScheduleService {
         void previousStageNotRun(String pipelineName, String stageName);
 
         void cantSchedule(CannotScheduleException e, String pipelineName);
+
+        void stageNotFound(String pipelineName, String stageName);
     }
 
     public static class ExceptioningErrorHandler implements ErrorConditionHandler {
@@ -812,6 +826,10 @@ public class ScheduleService {
             return String.format("User does not have operate permissions for stage [%s] of pipeline [%s]", stageName, pipelineName);
         }
 
+        @Override
+        public void stageNotFound(String pipelineName, String stageName) {
+            throw new StageNotFoundException(pipelineName, stageName);
+        }
     }
 
     private static class ResultUpdatingErrorHandler extends ExceptioningErrorHandler {
@@ -849,6 +867,13 @@ public class ScheduleService {
         public void cantSchedule(CannotScheduleException e, String pipelineName) {
             result.conflict(e.getMessage(), e.getMessage(), stageScopedHealthState(pipelineName, e.getStageName()));
             super.cantSchedule(e, pipelineName);
+        }
+
+        @Override
+        public void stageNotFound(String pipelineName, String stageName) {
+            String message = String.format("Stage [%s] of pipeline [%s] not found in config", stageName, pipelineName);
+            result.notFound(message, message, stageScopedHealthState(pipelineName, stageName));
+            super.stageNotFound(pipelineName, stageName);
         }
     }
 

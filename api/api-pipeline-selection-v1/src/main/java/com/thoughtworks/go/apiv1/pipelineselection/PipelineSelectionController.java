@@ -85,10 +85,6 @@ public class PipelineSelectionController extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             get(Routes.PipelineSelection.PIPELINES_DATA, mimeType, this::pipelinesData);
             get("", mimeType, this::show);

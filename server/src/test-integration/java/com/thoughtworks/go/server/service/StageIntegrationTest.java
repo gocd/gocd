@@ -108,15 +108,11 @@ public class StageIntegrationTest {
         } else {
             dbHelper.passStage(mostRecent);
         }
-        buildRepositoryService.updateStatusFromAgent(getBuildIdentifier(job.getId()), JobState.Completed,
+        buildRepositoryService.updateStatusFromAgent(job.getIdentifier(), JobState.Completed,
                 AGENT_UUID);
         Stage nextStage = stageDao.mostRecentWithBuilds(PIPELINE_NAME, mingle.findBy(cis(FT_STAGE)));
         dbHelper.buildingBuildInstance(nextStage);
         return nextStage;
-    }
-
-    public JobIdentifier getBuildIdentifier(long id) {
-        return new JobIdentifier("", -2, "", "", "1", "", id);
     }
 
     private Pipeline createPipelineWithFirstStageBuilding() {

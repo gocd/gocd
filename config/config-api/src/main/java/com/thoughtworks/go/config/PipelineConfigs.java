@@ -88,7 +88,7 @@ public interface PipelineConfigs extends Iterable<PipelineConfig>, Cloneable, Va
 
     PipelineConfigs getCopyForEditing();
 
-    boolean isUserAnAdmin(CaseInsensitiveString userName, List<Role> memberRoles);
+    boolean hasAdminPermission(CaseInsensitiveString userName, List<Role> memberRoles);
 
     @Override
     void validate(ValidationContext validationContext);

@@ -51,10 +51,20 @@ public class PackagesTest {
         Packages packages = new Packages(p1, p2, p3);
 
         packages.validate(null);
-        assertThat(p1.errors().isEmpty()).isTrue();
         String nameError = String.format("You have defined multiple packages called '%s'. Package names are case-insensitive and must be unique within a repository.", p2.getName());
-        assertThat(p2.errors().isEmpty()).isFalse();
-        assertThat(p2.errors().getAllOn(PackageRepository.NAME).contains(nameError)).isTrue();
+        assertThat(p1.errors().getAllOn(PackageRepository.NAME)).containsExactly(nameError);
+        assertThat(p2.errors().getAllOn(PackageRepository.NAME)).containsExactly(nameError);
         assertThat(p3.errors().isEmpty()).isTrue();
+    }
+
+    @Test
+    public void shouldValidateNameUniquenessRegardlessOfWhichDuplicateIsEarlier() {
+        PackageDefinition renamed = PackageDefinitionMother.create("id1", "PKG2", null, null);
+        PackageDefinition existing = PackageDefinitionMother.create("id2", "pkg2", null, null);
+        Packages packages = new Packages(renamed, existing);
+
+        packages.validate(null);
+        assertThat(renamed.errors().isEmpty()).isFalse();
+        assertThat(existing.errors().isEmpty()).isFalse();
     }
 }

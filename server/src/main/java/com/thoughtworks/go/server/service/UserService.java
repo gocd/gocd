@@ -108,7 +108,7 @@ public class UserService {
     }
 
     private boolean userNameListContainsAdmin(List<String> enabledUserNames) {
-        return enabledUserNames.stream().anyMatch(name -> securityService.isUserAdmin(new Username(cis(name))));
+        return enabledUserNames.stream().anyMatch(name -> securityService.hasAdminPermission(new Username(cis(name))));
     }
 
     public User save(final User user,

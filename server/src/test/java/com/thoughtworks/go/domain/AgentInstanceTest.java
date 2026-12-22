@@ -40,8 +40,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.thoughtworks.go.domain.AgentInstance.AgentType.LOCAL;
-import static com.thoughtworks.go.domain.AgentInstance.AgentType.REMOTE;
 import static com.thoughtworks.go.domain.AgentInstance.FilterBy.*;
 import static com.thoughtworks.go.domain.AgentInstance.createFromLiveAgent;
 import static com.thoughtworks.go.domain.AgentRuntimeStatus.Building;
@@ -163,7 +161,7 @@ public class AgentInstanceTest {
     void shouldNotifyAgentChangeListenerOnEnablingAgent() {
         AgentInstance instance = AgentInstanceMother.disabled();
 
-        AgentInstance disabledAgent = new AgentInstance(instance.getAgent(), instance.getType(), systemEnvironment, agentStatusChangeListener);
+        AgentInstance disabledAgent = new AgentInstance(instance.getAgent(), systemEnvironment, agentStatusChangeListener);
 
         disabledAgent.enable();
 
@@ -183,7 +181,7 @@ public class AgentInstanceTest {
     void shouldNotifyAgentChangeListenerOnConfigSync() {
         AgentInstance instance = AgentInstanceMother.disabled();
 
-        AgentInstance agentInstance = new AgentInstance(instance.getAgent(), instance.getType(), systemEnvironment, agentStatusChangeListener);
+        AgentInstance agentInstance = new AgentInstance(instance.getAgent(), systemEnvironment, agentStatusChangeListener);
 
         agentInstance.syncAgentFrom(agent);
 
@@ -545,8 +543,8 @@ public class AgentInstanceTest {
 
     @Test
     void shouldOrderByHostname() {
-        AgentInstance agentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"), LOCAL, systemEnvironment, null);
-        AgentInstance agentB = new AgentInstance(new Agent("UUID", "B", "127.0.0.2"), LOCAL, systemEnvironment, null);
+        AgentInstance agentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"), systemEnvironment, null);
+        AgentInstance agentB = new AgentInstance(new Agent("UUID", "B", "127.0.0.2"), systemEnvironment, null);
 
         //noinspection EqualsWithItself
         assertThat(agentA.compareTo(agentA)).isEqualTo(0);
@@ -556,10 +554,9 @@ public class AgentInstanceTest {
 
     @Test
     void shouldNotBeEqualIfUuidIsNotEqual() {
-        AgentInstance agentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"), LOCAL, systemEnvironment, null);
-        AgentInstance copyOfAgentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"),
-            LOCAL, systemEnvironment, null);
-        AgentInstance agentB = new AgentInstance(new Agent("UUID", "B", "127.0.0.2"), LOCAL, systemEnvironment, null);
+        AgentInstance agentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"), systemEnvironment, null);
+        AgentInstance copyOfAgentA = new AgentInstance(new Agent("UUID", "A", "127.0.0.1"), systemEnvironment, null);
+        AgentInstance agentB = new AgentInstance(new Agent("UUID", "B", "127.0.0.2"), systemEnvironment, null);
 
         assertThat(agentA).isNotEqualTo(agentB);
         assertThat(agentB).isNotEqualTo(agentA);
@@ -569,7 +566,7 @@ public class AgentInstanceTest {
     @Test
     void shouldBeAbleToDenyAgentThatIsRunningCancelledJob() {
         Agent agent = new Agent("UUID", "A", "127.0.0.1");
-        AgentInstance agentInstance = new AgentInstance(agent, LOCAL, systemEnvironment, mock(AgentStatusChangeListener.class));
+        AgentInstance agentInstance = new AgentInstance(agent, systemEnvironment, mock(AgentStatusChangeListener.class));
         agentInstance.cancel();
         AgentBuildingInfo cancelled = agentInstance.getBuildingInfo();
         assertThat(agentInstance.canDisable()).isTrue();
@@ -581,7 +578,7 @@ public class AgentInstanceTest {
 
     @Test
     void shouldReturnNullWhenNoMatchingJobs() {
-        AgentInstance agentInstance = new AgentInstance(agent("linux, mercurial"), LOCAL, systemEnvironment, null);
+        AgentInstance agentInstance = new AgentInstance(agent("linux, mercurial"), systemEnvironment, null);
 
         JobPlan matchingJob = agentInstance.firstMatching(new ArrayList<>());
         assertThat(matchingJob).isNull();
@@ -589,7 +586,7 @@ public class AgentInstanceTest {
 
     @Test
     void shouldReturnFirstMatchingJobPlan() {
-        AgentInstance agentInstance = new AgentInstance(agent("linux, mercurial"), LOCAL, systemEnvironment, null);
+        AgentInstance agentInstance = new AgentInstance(agent("linux, mercurial"), systemEnvironment, null);
 
         List<JobPlan> plans = jobPlans("linux, svn", "linux, mercurial");
         JobPlan matchingJob = agentInstance.firstMatching(plans);
@@ -599,7 +596,7 @@ public class AgentInstanceTest {
     @Test
     void shouldReturnAJobPlanWithMatchingUuidSet() {
         Agent agent = agent("linux, mercurial");
-        AgentInstance agentInstance = new AgentInstance(agent, LOCAL, systemEnvironment, null);
+        AgentInstance agentInstance = new AgentInstance(agent, systemEnvironment, null);
 
         final JobPlan job = jobPlan("pipeline-name", "job-name", "resource", agent.getUuid());
         JobPlan matchingJob = agentInstance.firstMatching(List.of(job));
@@ -609,7 +606,7 @@ public class AgentInstanceTest {
     @Test
     void shouldNotReturnAJobWithMismatchedUuid() {
         Agent agent = agent("linux, mercurial");
-        AgentInstance agentInstance = new AgentInstance(agent, LOCAL, systemEnvironment, null);
+        AgentInstance agentInstance = new AgentInstance(agent, systemEnvironment, null);
 
         final JobPlan job = jobPlan("pipeline-name", "job-name", "linux", agent.getUuid() + "-ensure-doesn't-match");
         JobPlan matchingJob = agentInstance.firstMatching(List.of(job));
@@ -663,7 +660,7 @@ public class AgentInstanceTest {
         agent.setElasticAgentId("elastic-agent-id-1");
         String elasticPluginId = "elastic-plugin-id-1";
         agent.setElasticPluginId(elasticPluginId);
-        AgentInstance agentInstance = new AgentInstance(agent, REMOTE, mock(SystemEnvironment.class), null);
+        AgentInstance agentInstance = new AgentInstance(agent, mock(SystemEnvironment.class), null);
         DefaultJobPlan jobPlan1 = new DefaultJobPlan();
         jobPlan1.setElasticProfile(new ElasticProfile("foo", "prod-cluster"));
         List<JobPlan> jobPlans = List.of(jobPlan1, new DefaultJobPlan());
@@ -677,7 +674,7 @@ public class AgentInstanceTest {
         agent.setElasticAgentId("elastic-agent-id-1");
         String elasticPluginId = "elastic-plugin-id-1";
         agent.setElasticPluginId(elasticPluginId);
-        AgentInstance agentInstance = new AgentInstance(agent, REMOTE, mock(SystemEnvironment.class), null);
+        AgentInstance agentInstance = new AgentInstance(agent, mock(SystemEnvironment.class), null);
         DefaultJobPlan jobPlan1 = new DefaultJobPlan();
         jobPlan1.setElasticProfile(new ElasticProfile("foo", "prod-cluster"));
         List<JobPlan> jobPlans = List.of(jobPlan1, new DefaultJobPlan());
@@ -691,7 +688,7 @@ public class AgentInstanceTest {
         agent.setElasticAgentId("elastic-agent-id-1");
         String elasticPluginId = "elastic-plugin-id-1";
         agent.setElasticPluginId(elasticPluginId);
-        AgentInstance agentInstance = new AgentInstance(agent, REMOTE, mock(SystemEnvironment.class), null);
+        AgentInstance agentInstance = new AgentInstance(agent, mock(SystemEnvironment.class), null);
         DefaultJobPlan jobPlan1 = new DefaultJobPlan();
         jobPlan1.setResources(List.of(new Resource("r1")));
         List<JobPlan> jobPlans = List.of(jobPlan1, new DefaultJobPlan());
@@ -748,25 +745,15 @@ public class AgentInstanceTest {
 
     @Test
     void buildingMethodShouldUpdateAgentRuntimeStatusToBuildingAndSetSpecifiedBuildInfoInItsRuntimeInfo() {
-        Agent mockAgent = mock(Agent.class);
-        AgentRuntimeInfo mockAgentRuntimeInfo = mock(AgentRuntimeInfo.class);
-        AgentBuildingInfo mockAgentBuildingInfo = mock(AgentBuildingInfo.class);
-        SystemEnvironment mockSysEnv = mock(SystemEnvironment.class);
-        AgentStatusChangeListener mockAgentStatusChangeListener = mock(AgentStatusChangeListener.class);
+        AgentStatusChangeListener agentStatusChangeListener = mock(AgentStatusChangeListener.class);
+        AgentInstance agentInstance = AgentInstance.createFromAgent(agent, systemEnvironment, agentStatusChangeListener);
+        AgentBuildingInfo buildingInfo = new AgentBuildingInfo("running pipeline/stage/build", "buildLocator");
 
-        when(mockAgent.isFromLocalHost()).thenReturn(true);
-        when(mockAgentRuntimeInfo.agent()).thenReturn(mockAgent);
-        when(mockSysEnv.isAutoRegisterLocalAgentEnabled()).thenReturn(true);
-        when(mockAgentRuntimeInfo.isCancelled()).thenReturn(false);
-        doNothing().when(mockAgentRuntimeInfo).busy(mockAgentBuildingInfo);
+        agentInstance.building(buildingInfo);
 
-        AgentInstance agentInstance = createFromLiveAgent(mockAgentRuntimeInfo, mockSysEnv, mockAgentStatusChangeListener);
-        agentInstance.building(mockAgentBuildingInfo);
-
-        verify(mockAgentRuntimeInfo, atLeastOnce()).getRuntimeStatus();
-        verify(mockAgentRuntimeInfo).setRuntimeStatus(Building);
-        verify(mockAgentRuntimeInfo).busy(mockAgentBuildingInfo);
-        verify(mockAgentStatusChangeListener).onAgentStatusChange(agentInstance);
+        assertThat(agentInstance.getRuntimeStatus()).isEqualTo(Building);
+        assertThat(agentInstance.getBuildingInfo()).isEqualTo(buildingInfo);
+        verify(agentStatusChangeListener).onAgentStatusChange(agentInstance);
     }
 
     @Test
@@ -970,7 +957,7 @@ public class AgentInstanceTest {
         agentRuntimeInfo.setLocation("/var/lib/foo");
         agentRuntimeInfo.idle();
         agentRuntimeInfo.setUsableSpace(10 * 1024L);
-        AgentInstance agentInstance = new AgentInstance(idleAgentConfig, LOCAL, new SystemEnvironment(), mock(AgentStatusChangeListener.class), timeProvider);
+        AgentInstance agentInstance = new AgentInstance(idleAgentConfig, new SystemEnvironment(), mock(AgentStatusChangeListener.class), timeProvider);
         agentInstance.enable();
         return agentInstance;
     }

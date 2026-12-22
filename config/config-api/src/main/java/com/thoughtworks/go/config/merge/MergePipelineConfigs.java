@@ -449,8 +449,8 @@ public class MergePipelineConfigs implements PipelineConfigs {
     }
 
     @Override
-    public boolean isUserAnAdmin(CaseInsensitiveString userName, List<Role> memberRoles) {
-        return this.getAuthorizationPart().isUserAnAdmin(userName, memberRoles);
+    public boolean hasAdminPermission(CaseInsensitiveString userName, List<Role> memberRoles) {
+        return this.getAuthorizationPart().hasAdminPermission(userName, memberRoles);
     }
 
     @Override

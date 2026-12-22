@@ -56,7 +56,7 @@ public class RoleConfigDeleteCommandTest {
 
 
         cruiseConfig.server().security().addRole(role);
-        when(goConfigService.isUserAdmin(viewUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(viewUser)).thenReturn(false);
 
         RoleConfigDeleteCommand command = new RoleConfigDeleteCommand(goConfigService, role, null, viewUser, result);
 
@@ -72,7 +72,7 @@ public class RoleConfigDeleteCommandTest {
         BasicCruiseConfig cruiseConfig = GoConfigMother.defaultCruiseConfig();
         PluginRoleConfig role = new PluginRoleConfig("foo", "ldap");
 
-        when(goConfigService.isUserAdmin(viewUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(viewUser)).thenReturn(true);
 
         RoleConfigDeleteCommand command = new RoleConfigDeleteCommand(goConfigService, role, null, viewUser, result);
 

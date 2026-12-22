@@ -116,25 +116,19 @@ public class MaterialsMother {
     }
 
     public static Materials gitMaterials(String url) {
-        return gitMaterials(url, null, null);
+        return gitMaterials(url, null);
     }
 
     public static Materials gitMaterials(String url, String branch) {
-        return gitMaterials(url, null, branch);
-    }
-
-    public static Materials gitMaterials(String url, String submoduleFolder, String branch) {
-        return new Materials(gitMaterial(url, submoduleFolder, branch));
+        return new Materials(gitMaterial(url, branch));
     }
 
     public static GitMaterial gitMaterial(String url) {
-        return gitMaterial(url, null, null);
+        return gitMaterial(url, null);
     }
 
-    public static GitMaterial gitMaterial(String url, String submoduleFolder, String branch) {
-        GitMaterial gitMaterial = new GitMaterial(url, branch);
-        gitMaterial.setSubmoduleFolder(submoduleFolder);
-        return gitMaterial;
+    public static GitMaterial gitMaterial(String url, String branch) {
+        return new GitMaterial(url, branch);
     }
 
     public static Materials p4Materials(String view) {

@@ -18,7 +18,6 @@ package com.thoughtworks.go.apiv2.compare
 import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv2.compare.representers.PipelineInstanceModelsRepresenter
-import com.thoughtworks.go.config.CaseInsensitiveString
 import com.thoughtworks.go.domain.buildcause.BuildCause
 import com.thoughtworks.go.helper.ModificationsMother
 import com.thoughtworks.go.helper.StageInstanceModelMother
@@ -61,11 +60,6 @@ class InternalCompareControllerV2Test implements SecurityServiceTrait, Controlle
 
   @Nested
   class List {
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(any(CaseInsensitiveString.class))).thenReturn(true)
-    }
-
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
       @Delegate SecurityServiceTrait s = InternalCompareControllerV2Test.this

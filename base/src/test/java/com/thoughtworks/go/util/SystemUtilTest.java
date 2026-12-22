@@ -16,18 +16,56 @@
 package com.thoughtworks.go.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SystemUtilTest {
+    @ParameterizedTest
+    @ValueSource(strings = {"127.0.0.1", "127.0.1.1", "::1", "0:0:0:0:0:0:0:1", "[0:0:0:0:0:0:0:1]"})
+    public void shouldDetermineLoopbackAddressesAreLocal(String address) {
+        assertThat(SystemUtil.isLocalhost(address)).isTrue();
+    }
+
     @Test
-    public void shouldReturnFalseIfAddressIsNotLocalFilteredByHostname() {
-        assertThat(SystemUtil.isLocalhost("google.com", "127.0.0.1"))
-            .describedAs("Localhost (google.com with ip 127.0.0.1) should not be a local address.")
-            .isFalse();
+    public void shouldPreferLowestNonLoopbackIpv4Address() throws UnknownHostException {
+        assertThat(SystemUtil.firstNonLoopbackIpAddress(addresses("::1", "127.0.0.1", "2001:db8::1", "192.168.1.20", "10.1.2.3")))
+            .isEqualTo("10.1.2.3");
+    }
+
+    @Test
+    public void shouldFallBackToNonLinkLocalIpv6AddressWithoutScope() throws UnknownHostException {
+        List<InetAddress> addresses = List.of(
+            InetAddress.getByName("::1"),
+            Inet6Address.getByAddress(null, InetAddress.getByName("fe80::1").getAddress(), 1),
+            Inet6Address.getByAddress(null, InetAddress.getByName("2001:db8::1").getAddress(), 1));
+
+        assertThat(SystemUtil.firstNonLoopbackIpAddress(addresses)).isEqualTo("2001:db8:0:0:0:0:0:1");
+    }
+
+    @Test
+    public void shouldBeUnknownWhenNoNonLoopbackIpAddress() throws UnknownHostException {
+        assertThat(SystemUtil.firstNonLoopbackIpAddress(addresses("127.0.0.1", "::1", "fe80::1"))).isEqualTo("unknown");
+    }
+
+    private static List<InetAddress> addresses(String... addresses) throws UnknownHostException {
+        List<InetAddress> result = new ArrayList<>();
+        for (String address : addresses) {
+            result.add(InetAddress.getByName(address));
+        }
+        return result;
+    }
+
+    @Test
+    public void shouldDetermineNonLoopbackInterfaceAddressesAreLocal() {
+        assertThat(SystemUtil.isLocalhost(SystemUtil.getFirstLocalNonLoopbackIpAddress())).isTrue();
     }
 
     @Test
@@ -36,8 +74,7 @@ public class SystemUtilTest {
 
         try {
             local = InetAddress.getLocalHost();
-        }
-        catch (UnknownHostException e) {
+        } catch (UnknownHostException e) {
             local = InetAddress.getByName("localhost");
         }
 

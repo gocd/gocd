@@ -52,6 +52,12 @@ public interface SparkController {
 
     String controllerBasePath();
 
+    /**
+     * Sets up filters common to all of this controller's routes, before any it sets up in {@link #setupRoutes}.
+     */
+    default void setupCommonFilters() {
+    }
+
     void setupRoutes(GlobalExceptionMapper exceptionMapper);
 
     default Username currentUsername() {

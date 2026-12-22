@@ -74,8 +74,6 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, (request, response) -> {
                 String resourceToOperateOn = "*";
@@ -109,7 +107,7 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
 
     public String index(Request request, Response response) throws IOException {
         final ElasticProfiles userSpecificElasticProfiles = elasticProfileService.getPluginProfiles().stream()
-                .filter(elasticProfile -> apiAuthorizationHelper.doesUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId()))
+                .filter(elasticProfile -> apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId()))
                 .collect(Collectors.toCollection(ElasticProfiles::new));
 
         return writerForTopLevelObject(request, response, outputWriter -> ElasticProfilesRepresenter.toJSON(outputWriter, userSpecificElasticProfiles));
@@ -146,6 +144,8 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
         if (isRenameAttempt(profileId, newElasticProfile.getId())) {
             throw haltBecauseRenameOfEntityIsNotSupported("elasticProfile");
         }
+
+        apiAuthorizationHelper.checkUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, newElasticProfile.getId(), newElasticProfile.getClusterProfileId());
 
         if (isPutRequestStale(request, existingElasticProfile)) {
             throw haltBecauseEtagDoesNotMatch("elasticProfile", existingElasticProfile.getId());

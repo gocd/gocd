@@ -32,9 +32,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static com.thoughtworks.go.domain.materials.git.GitTestRepo.GIT_FOO_BRANCH_BUNDLE;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
@@ -47,23 +44,51 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
+    @Override
+    protected boolean requiresLocalClone() {
+        return false;
+    }
+
     @Test
-    void shouldOutputSubmoduleRevisionsAfterUpdate() throws Exception {
+    void shouldUpdateSubmodulesAndOutputTheirRevisions() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        File submodule = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
+        File workingDir = createTempWorkingDirectory();
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
+
         gitWithSubmodule.resetWorkingDir(outConsumer, new StringRevision("HEAD"), false);
-        Matcher matcher = compile(".*^\\s[a-f0-9A-F]{40} sub1 \\(heads/master\\)$.*", Pattern.MULTILINE | Pattern.DOTALL).matcher(outConsumer.getAllOutput());
-        assertTrue(matcher.matches());
+
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
+        String expectedRevision = git_C(new File(workingDir, "sub1"), "rev-parse", "HEAD").outputAsString();
+        assertTrue(outConsumer.getStdLines().contains(" " + expectedRevision + " sub1"), outConsumer.getAllOutput());
+        assertEquals(TestRepo.toFileURI(submodule), git_C(workingDir, "config", "submodule.sub1.url").outputAsString());
+    }
+
+    @Test
+    void shouldOutputRevisionsOfSubmodulesWithUnusualNamesAndPaths() throws Exception {
+        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
+        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub.path name", "dir with space");
+        submoduleRepos.addSubmodule("submodule-2", "sub2", "nested/dir");
+        File workingDir = createTempWorkingDirectory();
+        GitCommand gitWithSubmodule = new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
+        gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        InMemoryStreamConsumer outConsumer = new InMemoryStreamConsumer();
+
+        gitWithSubmodule.resetWorkingDir(outConsumer, new StringRevision("HEAD"), false);
+
+        for (String path : List.of("dir with space", "nested/dir")) {
+            String expectedRevision = git_C(new File(workingDir, path), "rev-parse", "HEAD").outputAsString();
+            assertTrue(outConsumer.getStdLines().contains(" " + expectedRevision + " " + path), outConsumer.getAllOutput());
+        }
     }
 
     @Test
     void shouldBombForResetWorkingDirWhenSubmoduleUpdateFails() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         File submoduleFolder = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, null);
         gitWithSubmodule.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
         FileUtils.deleteDirectory(submoduleFolder);
 
@@ -80,72 +105,131 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
     }
 
     @Test
-    void shouldRetrieveListOfSubmoduleFolders() throws Exception {
+    void shouldRecoverWhenSubmoduleWasClonedButNotCheckedOut() throws Exception {
+        // As left behind when a "git submodule update" is interrupted between the submodule clone and its checkout
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    @Test
+    void shouldRecoverWhenSubmoduleRepositoryWasOnlyPartiallyCloned() throws Exception {
+        // As left behind when a "git submodule update" is forcibly killed while cloning the submodule
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+        File submoduleGitDir = new File(workingDir, ".git/modules/sub1");
+        FileUtils.deleteDirectory(new File(submoduleGitDir, "refs"));
+        Files.createDirectories(new File(submoduleGitDir, "refs").toPath());
+        Files.deleteIfExists(new File(submoduleGitDir, "packed-refs").toPath());
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    @Test
+    void shouldRecoverWhenShallowSubmoduleWasClonedButNotCheckedOut() throws Exception {
+        File workingDir = cloneAndResetRepoWithSubmodule("sub1");
+        File submoduleDir = new File(workingDir, "sub1");
+        deleteSubmoduleWorkingFilesAndIndex(workingDir, "sub1");
+
+        gitFor(workingDir).resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), true);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, submoduleDir);
+    }
+
+    @Test
+    void shouldNotRunSubmoduleCommandsWhenRepositoryHasNeverHadSubmodules() throws Exception {
+        cloneLocalRepo();
+        GitCommand gitWithoutSubmodules = gitFor(gitLocalRepoDir);
+        File untracked = new File(gitLocalRepoDir, "untracked.txt");
+        Files.writeString(untracked.toPath(), "junk");
+        InMemoryStreamConsumer output = inMemoryConsumer();
+
+        gitWithoutSubmodules.resetWorkingDir(output, new StringRevision("origin/master"), false);
+
+        assertFalse(output.getAllOutput().contains("sub-module"), output.getAllOutput());
+        assertFalse(untracked.exists());
+    }
+
+    @Test
+    void shouldCleanUpSubmodulesAfterSwitchingToRevisionWithoutThemAndRestoreThemWhenSwitchingBack() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        List<String> folders = gitWithSubmodule.submoduleFolders();
-        assertEquals(1, folders.size());
-        assertEquals("sub1", folders.getFirst());
+        File workingDir = createTempWorkingDirectory();
+        GitCommand git = gitFor(workingDir);
+        git.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+        String revisionWithSubmodule = git_C(workingDir, "rev-parse", "HEAD").outputAsString();
+
+        submoduleRepos.removeSubmodule("sub1");
+        File upstreamDir = new File(submoduleRepos.mainRepo().urlForCommandLine());
+        git_C(upstreamDir, "rm", "--quiet", ".gitmodules");
+        git_C(upstreamDir, "commit", "--quiet", "-m", "Removed .gitmodules");
+        git.fetch(inMemoryConsumer());
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision("origin/master"), false);
+
+        assertFalse(new File(workingDir, ".gitmodules").exists());
+        assertFalse(new File(workingDir, "sub1").exists());
+        assertEquals("", git_C(workingDir, "status", "--porcelain", "--ignored").outputAsString());
+
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision(revisionWithSubmodule), false);
+
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
     }
 
     @Test
-    void shouldNotThrowErrorWhenConfigRemoveSectionFails() throws Exception {
+    void shouldUpdateSubmodulesAccordingToUpdateModeInGitmodulesRatherThanAnyPreviouslyCopiedToGitConfig() throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
         submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null) {
-            //hack to reproduce synchronization issue
-            @Override
-            public Map<String, String> submoduleUrls() {
-                return Map.of("submodule", "submodule");
-            }
-        };
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
+        File workingDir = createTempWorkingDirectory();
+        GitCommand git = gitFor(workingDir);
+        git.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        // As initialising the sub-module would have done, if .gitmodules at an earlier revision declared "update = none"
+        git_C(workingDir, "config", "submodule.sub1.update", "none");
 
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
 
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, "sub1"));
     }
 
-    @Test
-    void shouldNotFailIfUnableToRemoveSubmoduleEntryFromConfig() throws Exception {
+    private File cloneAndResetRepoWithSubmodule(String submoduleFolder) throws Exception {
         GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        List<String> folders = gitWithSubmodule.submoduleFolders();
-        assertEquals(1, folders.size());
-        assertEquals("sub1", folders.getFirst());
+        submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleFolder);
+        File workingDir = createTempWorkingDirectory();
+        GitCommand git = gitFor(workingDir);
+        git.clone(inMemoryConsumer(), submoduleRepos.mainRepo().urlForCommandLine());
+        git.resetWorkingDir(inMemoryConsumer(), new StringRevision("HEAD"), false);
+        assertSubmoduleCheckedOutCleanly(workingDir, new File(workingDir, submoduleFolder));
+        return workingDir;
     }
 
-    @Test
-    void shouldRetrieveSubmoduleUrls() throws Exception {
-        GitRepoContainingSubmodule submoduleRepos = new GitRepoContainingSubmodule(tempDir);
-        File submodule = submoduleRepos.addSubmodule(TEST_SUBMODULE, "sub1");
-        GitCommand gitWithSubmodule = new GitCommand(null, createTempWorkingDirectory(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
-        InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
-        gitWithSubmodule.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
-        gitWithSubmodule.fetchAndResetToHead(outputStreamConsumer, false);
-
-        gitWithSubmodule.updateSubmoduleWithInit(outputStreamConsumer, false);
-        Map<String, String> urls = gitWithSubmodule.submoduleUrls();
-        assertEquals(1, urls.size());
-        assertTrue(urls.containsKey("sub1"));
-        assertEquals(TestRepo.toFileURI(submodule), urls.get("sub1"));
+    private static GitCommand gitFor(File workingDir) {
+        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 
-    @Test
-    void shouldRetrieveZeroSubmoduleUrlsIfTheyAreNotConfigured() {
-        Map<String, String> submoduleUrls = git.submoduleUrls();
-        assertTrue(submoduleUrls.isEmpty());
+    private static void deleteSubmoduleWorkingFilesAndIndex(File workingDir, String submoduleFolder) throws IOException {
+        File[] workingFiles = new File(workingDir, submoduleFolder).listFiles((dir, name) -> !".git".equals(name));
+        for (File file : workingFiles) {
+            FileUtils.forceDelete(file);
+        }
+        Files.delete(new File(workingDir, ".git/modules/" + submoduleFolder + "/index").toPath());
     }
+
+    private void assertSubmoduleCheckedOutCleanly(File workingDir, File submoduleDir) {
+        String submodulePath = workingDir.toPath().relativize(submoduleDir.toPath()).toString().replace('\\', '/');
+        String recordedRevision = git_C(workingDir, "rev-parse", "HEAD:" + submodulePath).outputAsString();
+        assertEquals(recordedRevision, git_C(submoduleDir, "rev-parse", "HEAD").outputAsString(), "Submodule should be checked out at the recorded revision");
+        assertEquals("", git_C(submoduleDir, "status", "--porcelain").outputAsString());
+        assertNotEquals(0, submoduleDir.listFiles((dir, name) -> !".git".equals(name)).length);
+    }
+
+
 
     @Test
     void shouldCleanUnversionedFilesInsideSubmodulesBeforeUpdating() throws Exception {
@@ -153,7 +237,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         String submoduleDirectoryName = "local-submodule";
         submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine()); // Clone repository without submodules
         clonedCopy.resetWorkingDir(outputStreamConsumer, new StringRevision("HEAD"), false);  // Pull submodules to working copy - Pipeline counter 1
@@ -175,7 +259,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         File remoteSubmoduleLocation = submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
         /* Simulate an agent checkout of code. */
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
         clonedCopy.resetWorkingDir(outputStreamConsumer, new StringRevision("HEAD"), false);
 
@@ -203,7 +287,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
         submoduleRepos.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, submoduleRepos.mainRepo().urlForCommandLine());
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, false);
 
@@ -220,7 +304,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         repoContainingSubmodule.addSubmodule(TEST_SUBMODULE, submoduleDirectoryName);
 
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, TestRepo.toFileURI(repoContainingSubmodule.mainRepo().urlForCommandLine()), 1);
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, true);
         ConsoleResult consoleResult = git_C(new File(cloneDirectory, submoduleDirectoryName),
@@ -238,7 +322,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
         repoContainingSubmodule.goBackOneCommitInSubmoduleAndUpdateMainRepo(submoduleDirectoryName);
 
         File cloneDirectory = createTempWorkingDirectory();
-        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand clonedCopy = new GitCommand(null, cloneDirectory, GitMaterialConfig.DEFAULT_BRANCH, null);
         clonedCopy.clone(outputStreamConsumer, TestRepo.toFileURI(repoContainingSubmodule.mainRepo().urlForCommandLine()), 1);
         clonedCopy.fetchAndResetToHead(outputStreamConsumer, true);
         ConsoleResult consoleResult = git_C(new File(cloneDirectory, submoduleDirectoryName),
@@ -248,6 +332,7 @@ public class GitCommandSubmodulesTest extends GitCommandIntegrationTestBase {
 
     @Test
     void shouldNotThrowExceptionWhenSubmoduleIsAddedWithACustomName() throws IOException {
+        cloneLocalRepo();
         GitTestRepo gitFooBranchBundle = GitTestRepo.testRepoAtBranch(GIT_FOO_BRANCH_BUNDLE, TEST_BRANCH, tempDir);
         git_C(gitLocalRepoDir, "-c", "protocol.file.allow=always", "submodule", "add", "--name", "Custom", gitFooBranchBundle.projectRepositoryUrl());
         git.fetchAndResetToHead(inMemoryConsumer(), false);

@@ -70,7 +70,7 @@ public class RoleConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
         PluginRoleConfig role = new PluginRoleConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         RoleConfigCommand command = new StubCommand(goConfigService, role, extension, currentUser, result);
@@ -83,7 +83,7 @@ public class RoleConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAuthorized() {
         PluginRoleConfig role = new PluginRoleConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         RoleConfigCommand command = new StubCommand(goConfigService, role, extension, currentUser, result);
@@ -96,8 +96,8 @@ public class RoleConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsGroupAdmin() {
         PluginRoleConfig role = new PluginRoleConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         RoleConfigCommand command = new StubCommand(goConfigService, role, extension, currentUser, result);
@@ -152,7 +152,7 @@ public class RoleConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
         PluginRoleConfig role = new PluginRoleConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         RoleConfigCommand command = new StubCommand(goConfigService, role, extension, currentUser, result);
@@ -165,8 +165,8 @@ public class RoleConfigCommandTest {
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
         PluginRoleConfig role = new PluginRoleConfig("blackbird", "ldap");
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         RoleConfigCommand command = new StubCommand(goConfigService, role, extension, currentUser, result);

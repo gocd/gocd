@@ -25,7 +25,7 @@ class GitMaterialInstanceTest {
     @Test
     void shouldCreateMaterialFromMaterialInstance() {
         final GitMaterialInstance materialInstance = new GitMaterialInstance("https://example.com", "bob",
-                "feature", "submodule_folder", "some-flyweight");
+                "feature", "some-flyweight");
         materialInstance.setId(100L);
 
         final GitMaterial material = (GitMaterial) materialInstance.toOldMaterial("example", "destination", "pass");
@@ -35,7 +35,6 @@ class GitMaterialInstanceTest {
         assertThat(material.getUserName()).isEqualTo("bob");
         assertThat(material.getPassword()).isEqualTo("pass");
         assertThat(material.getBranch()).isEqualTo("feature");
-        assertThat(material.getSubmoduleFolder()).isEqualTo("submodule_folder");
         assertThat(material.getFolder()).isEqualTo("destination");
         assertThat(material.getId()).isEqualTo(materialInstance.getId());
     }

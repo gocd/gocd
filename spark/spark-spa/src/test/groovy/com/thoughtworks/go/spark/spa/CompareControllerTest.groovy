@@ -28,7 +28,6 @@ import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
 
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.util.SystemEnvironment.WEBAPP_CONTEXT_PATH
 import static org.mockito.ArgumentMatchers.*
 import static org.mockito.Mockito.mock
@@ -52,11 +51,6 @@ class CompareControllerTest implements ControllerTrait<CompareController>, Secur
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
       @Delegate ControllerTrait<CompareController> c = CompareControllerTest.this
       @Delegate SecurityServiceTrait s = CompareControllerTest.this
-
-      @BeforeEach
-      void setUp() {
-        when(goConfigService.hasPipelineNamed(cis(getPipelineName()))).thenReturn(true)
-      }
 
       @Override
       String getControllerMethodUnderTest() {

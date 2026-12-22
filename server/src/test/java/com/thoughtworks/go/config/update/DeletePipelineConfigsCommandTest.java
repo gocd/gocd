@@ -20,6 +20,8 @@ import com.thoughtworks.go.domain.PipelineGroups;
 import com.thoughtworks.go.helper.GoConfigMother;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.SecurityService;
+
+import java.util.Optional;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,7 +83,7 @@ public class DeletePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldContinue_whenUserIsAuthorized() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(true);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         DeletePipelineConfigsCommand command = new DeletePipelineConfigsCommand(pipelineConfigs, result, user, securityService);
@@ -91,7 +93,7 @@ public class DeletePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldNotContinue_whenUserUnauthorized() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(false);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         DeletePipelineConfigsCommand command = new DeletePipelineConfigsCommand(pipelineConfigs, result, user, securityService);

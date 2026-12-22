@@ -19,7 +19,7 @@ import groovy.transform.SelfType
 import org.junit.jupiter.api.Test
 
 @SelfType([SecurityServiceTrait, ControllerTrait, SecurityTestTraitBasics])
-trait AnyGroupAdminUserSecurity {
+trait SomeGroupAdminUserSecurity {
 
   @Test
   void 'should allow all with security disabled'() {

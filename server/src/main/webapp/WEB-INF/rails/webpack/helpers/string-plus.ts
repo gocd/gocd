@@ -69,8 +69,5 @@ export function camelCaser(_key: string, value: any): any {
 }
 
 export function caseInsensitiveCompare(a: string, b: string) {
-  a = a.toLocaleLowerCase();
-  b = b.toLocaleLowerCase();
-
-  return (a < b) ? -1 : (a > b) ? 1 : 0;
+  return a.localeCompare(b, undefined, {sensitivity: "base", numeric: true});
 }

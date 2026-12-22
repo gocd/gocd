@@ -66,11 +66,7 @@ public class ExportControllerV1 extends ApiController implements SparkSpringCont
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Export.PIPELINES_PATH, mimeType, apiAuthorizationHelper::checkPipelineGroupAdminViaNameParamsAnd403);
 

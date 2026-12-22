@@ -86,10 +86,6 @@ public class PipelineConfigControllerV11 extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerPath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
             before("", mimeType, apiAuthorizationHelper::checkPipelineCreationAuthorizationAnd403);
             before(Routes.PipelineConfig.NAME, mimeType, apiAuthorizationHelper::checkPipelineGroupAdminViaNameParamsAnd403);
             before(Routes.PipelineConfig.EXTRACT_TO_TEMPLATE, mimeType, apiAuthorizationHelper::checkPipelineGroupAdminViaNameParamsAnd403);

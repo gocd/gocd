@@ -72,10 +72,6 @@ public class Username implements Serializable {
         return this.equals(ANONYMOUS);
     }
 
-    public boolean isGoAgentUser() {
-        return this.username.startsWith("_go_agent_");
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {

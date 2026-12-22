@@ -19,6 +19,7 @@ import com.thoughtworks.go.api.representers.PaginationRepresenter
 import com.thoughtworks.go.domain.JobInstances
 import com.thoughtworks.go.domain.JobResult
 import com.thoughtworks.go.domain.JobState
+import com.thoughtworks.go.helper.AgentInstanceMother
 import com.thoughtworks.go.helper.JobInstanceMother
 import com.thoughtworks.go.server.ui.JobInstancesModel
 import com.thoughtworks.go.server.util.Pagination
@@ -38,7 +39,7 @@ class AgentJobHistoryRepresenterTest {
     def jobInstancesModel = new JobInstancesModel(new JobInstances(jobInstance), pagination)
 
     def actualJson = toObjectString({
-      AgentJobHistoryRepresenter.toJSON(it, "some-uuid", jobInstancesModel)
+      AgentJobHistoryRepresenter.toJSON(it, AgentInstanceMother.idleWith("some-uuid"), jobInstancesModel)
     })
 
     def expectedJSON = [
@@ -48,6 +49,7 @@ class AgentJobHistoryRepresenterTest {
         "find": ["href": "http://test.host/go/api/agents/:uuid"],
       ],
       uuid      : 'some-uuid',
+      hostname  : 'CCeDev01',
       jobs      : [
         [
           job_name             : "blah",

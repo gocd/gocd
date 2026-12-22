@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
@@ -121,7 +122,7 @@ class JobRunHistoryTableSortHandler implements TableSortHandler {
   private compare(element1: JobRunHistoryJSON, element2: JobRunHistoryJSON, index: number) {
     const key = JobRunHistoryTableSortHandler.getColumns()[index];
 
-    const comparison = element1[key].toLocaleLowerCase().localeCompare(element2[key].toLocaleLowerCase());
+    const comparison = caseInsensitiveCompare(element1[key], element2[key]);
 
     if (this.sortOrder === SortOrder.ASC) {
       return comparison;

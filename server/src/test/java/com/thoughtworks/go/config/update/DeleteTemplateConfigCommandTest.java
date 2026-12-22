@@ -78,7 +78,7 @@ public class DeleteTemplateConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
         cruiseConfig.addTemplate(pipelineTemplateConfig);
-        when(securityService.isAuthorizedToEditTemplate(cis("template"), currentUser)).thenReturn(false);
+        when(securityService.hasAdminPermissionForTemplate(currentUser, cis("template"))).thenReturn(false);
 
         DeleteTemplateConfigCommand command = new DeleteTemplateConfigCommand(pipelineTemplateConfig, result, securityService, currentUser, externalArtifactsService);
 
@@ -89,7 +89,7 @@ public class DeleteTemplateConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAuthorized() {
         cruiseConfig.addTemplate(pipelineTemplateConfig);
-        when(securityService.isAuthorizedToEditTemplate(cis("template"), currentUser)).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(currentUser, cis("template"))).thenReturn(true);
 
         DeleteTemplateConfigCommand command = new DeleteTemplateConfigCommand(pipelineTemplateConfig, result, securityService, currentUser, externalArtifactsService);
 

@@ -44,8 +44,6 @@ public class GitMaterialConfig extends ScmMaterialConfig implements PasswordAwar
     @ConfigAttribute(value = "shallowClone")
     private boolean shallowClone;
 
-    private String submoduleFolder;
-
     public GitMaterialConfig() {
         super(TYPE);
     }
@@ -80,13 +78,12 @@ public class GitMaterialConfig extends ScmMaterialConfig implements PasswordAwar
         }
         GitMaterialConfig that = (GitMaterialConfig) o;
         return Objects.equals(url, that.url) &&
-                Objects.equals(branch, that.branch) &&
-                Objects.equals(submoduleFolder, that.submoduleFolder);
+                Objects.equals(branch, that.branch);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), url, branch, submoduleFolder);
+        return Objects.hash(super.hashCode(), url, branch);
     }
 
     @Override
@@ -115,14 +112,6 @@ public class GitMaterialConfig extends ScmMaterialConfig implements PasswordAwar
         this.branch = branch;
     }
 
-    public String getSubmoduleFolder() {
-        return submoduleFolder;
-    }
-
-    public void setSubmoduleFolder(String submoduleFolder) {
-        this.submoduleFolder = submoduleFolder;
-    }
-
     @Override
     public boolean isCheckExternals() {
         return false;
@@ -133,7 +122,6 @@ public class GitMaterialConfig extends ScmMaterialConfig implements PasswordAwar
         return "GitMaterialConfig{" +
                 "url=" + url +
                 ", branch='" + branch + '\'' +
-                ", submoduleFolder='" + submoduleFolder + '\'' +
                 ", shallowClone=" + shallowClone +
                 '}';
     }

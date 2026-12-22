@@ -58,11 +58,11 @@ public class TemplateConfigServiceTest {
         when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
         when(goConfigService.isPipelineEditable(cis("p1"))).thenReturn(true);
         when(goConfigService.isPipelineEditable(cis("p2"))).thenReturn(true);
-        when(securityService.isAuthorizedToViewTemplate(cis("t1"), admin)).thenReturn(true);
-        when(securityService.isAuthorizedToViewTemplate(cis("t2"), admin)).thenReturn(true);
-        when(securityService.isAuthorizedToEditTemplate(cis("t1"), admin)).thenReturn(true);
-        when(securityService.isAuthorizedToEditTemplate(cis("t2"), admin)).thenReturn(true);
-        when(securityService.isUserAdmin(admin)).thenReturn(true);
+        when(securityService.hasViewPermissionForTemplate(admin, cis("t1"))).thenReturn(true);
+        when(securityService.hasViewPermissionForTemplate(admin, cis("t2"))).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(admin, cis("t1"))).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(admin, cis("t2"))).thenReturn(true);
+        when(securityService.hasAdminPermission(admin)).thenReturn(true);
 
         List<TemplateToPipelines> templateToPipelines = new ArrayList<>();
         TemplateToPipelines template1 = new TemplateToPipelines(cis("t1"), true, true);
@@ -85,9 +85,9 @@ public class TemplateConfigServiceTest {
 
         Username admin = new Username(templateAdmin);
         when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-        when(securityService.isAuthorizedToViewTemplate(cis("t2"), admin)).thenReturn(true);
-        when(securityService.isAuthorizedToEditTemplate(cis("t2"), admin)).thenReturn(true);
-        when(securityService.isUserAdmin(admin)).thenReturn(false);
+        when(securityService.hasViewPermissionForTemplate(admin, cis("t2"))).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(admin, cis("t2"))).thenReturn(true);
+        when(securityService.hasAdminPermission(admin)).thenReturn(false);
 
         List<TemplateToPipelines> templateToPipelines = new ArrayList<>();
         TemplateToPipelines t2 = new TemplateToPipelines(cis("t2"), true, false);
@@ -106,9 +106,9 @@ public class TemplateConfigServiceTest {
 
         Username templateView = new Username(templateViewUser);
         when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-        when(securityService.isAuthorizedToViewTemplate(cis("t2"), templateView)).thenReturn(true);
-        when(securityService.isAuthorizedToEditTemplate(cis("t2"), templateView)).thenReturn(false);
-        when(securityService.isUserAdmin(templateView)).thenReturn(false);
+        when(securityService.hasViewPermissionForTemplate(templateView, cis("t2"))).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(templateView, cis("t2"))).thenReturn(false);
+        when(securityService.hasAdminPermission(templateView)).thenReturn(false);
 
         List<TemplateToPipelines> templateToPipelines = new ArrayList<>();
         TemplateToPipelines t2 = new TemplateToPipelines(cis("t2"), false, false);
@@ -128,7 +128,7 @@ public class TemplateConfigServiceTest {
         Username groupAdminUser = new Username(groupAdmin);
         when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
         when(goConfigService.isPipelineEditable(cis("p1"))).thenReturn(true);
-        when(securityService.isAuthorizedToViewTemplate(cis("t1"), groupAdminUser)).thenReturn(true);
+        when(securityService.hasViewPermissionForTemplate(groupAdminUser, cis("t1"))).thenReturn(true);
 
         List<TemplateToPipelines> templateToPipelines = new ArrayList<>();
         TemplateToPipelines t1 = new TemplateToPipelines(cis("t1"), false, false);
@@ -146,7 +146,7 @@ public class TemplateConfigServiceTest {
 
         Username viewUser = new Username(regularUser);
         when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-        when(securityService.isAuthorizedToViewTemplate(cis("t1"), viewUser)).thenReturn(false);
+        when(securityService.hasViewPermissionForTemplate(viewUser, cis("t1"))).thenReturn(false);
 
         assertThat(service.getTemplatesList(viewUser)).isEqualTo(new ArrayList<>());
     }
@@ -194,7 +194,7 @@ public class TemplateConfigServiceTest {
         cruiseConfig.setTemplates(templates);
 
         when(goConfigService.cruiseConfig()).thenReturn(cruiseConfig);
-        when(securityService.isAuthorizedToEditTemplate(cis("editable-template"), new Username(username))).thenReturn(true);
+        when(securityService.hasAdminPermissionForTemplate(new Username(username), cis("editable-template"))).thenReturn(true);
 
         TemplatesConfig actual = service.templateConfigsThatCanBeEditedBy(new Username(username));
         TemplatesConfig expected = new TemplatesConfig(editableTemplate);
@@ -216,7 +216,7 @@ public class TemplateConfigServiceTest {
         cruiseConfig.setTemplates(templates);
 
         when(goConfigService.cruiseConfig()).thenReturn(cruiseConfig);
-        when(securityService.isAuthorizedToViewTemplate(cis("template"), new Username(username))).thenReturn(true);
+        when(securityService.hasViewPermissionForTemplate(new Username(username), cis("template"))).thenReturn(true);
 
         TemplatesConfig actual = service.templateConfigsThatCanBeViewedBy(new Username(username));
         TemplatesConfig expected = new TemplatesConfig(viewableTemplate);

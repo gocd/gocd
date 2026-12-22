@@ -89,6 +89,7 @@ class AdminUserAccessTokenControllerV1Test implements ControllerTrait<AdminUserA
         .withMethod(method)
         .withPath(getController()
         .controllerPath(path))
+        .withHeader('X-GoCD-Confirm', 'true')
         .build()
       SessionUtils.setAuthenticationTokenAfterRecreatingSession(authenticationToken, request)
       def response = new MockHttpServletResponse()

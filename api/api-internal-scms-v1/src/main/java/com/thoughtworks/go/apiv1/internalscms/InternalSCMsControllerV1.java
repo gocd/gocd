@@ -60,7 +60,6 @@ public class InternalSCMsControllerV1 extends ApiController implements SparkSpri
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before(Routes.SCM.VERIFY_CONNECTION, mimeType, this::setContentType);
             before(Routes.SCM.VERIFY_CONNECTION, mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
 
             post(Routes.SCM.VERIFY_CONNECTION, mimeType, this::verifyConnection);

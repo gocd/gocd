@@ -78,8 +78,6 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, (request, response) -> {
                 String resourceToOperateOn = "*";
@@ -109,7 +107,7 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
     public String index(Request request, Response response) throws IOException {
         Set<EnvironmentConfig> userSpecificEnvironments = new HashSet<>();
         for (EnvironmentConfig environmentConfig : environmentConfigService.getEnvironments()) {
-            if (apiAuthorizationHelper.doesUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ENVIRONMENT, environmentConfig.name().toString())) {
+            if (apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ENVIRONMENT, environmentConfig.name().toString())) {
                 userSpecificEnvironments.add(environmentConfig);
             }
         }

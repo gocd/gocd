@@ -17,8 +17,18 @@ package com.thoughtworks.go.config.update;
 
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.commands.EntityConfigUpdateCommand;
+import com.thoughtworks.go.config.exceptions.EntityType;
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.ExternalArtifactsService;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.SecurityService;
+import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
+
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import static com.thoughtworks.go.serverhealth.HealthStateType.forbidden;
+import static com.thoughtworks.go.serverhealth.HealthStateType.notFound;
 
 public abstract class PipelineConfigCommand implements EntityConfigUpdateCommand<PipelineConfig> {
     final PipelineConfig pipelineConfig;
@@ -58,4 +68,31 @@ public abstract class PipelineConfigCommand implements EntityConfigUpdateCommand
             externalArtifactsService.validateFetchExternalArtifactTask(fetchPluggableArtifactTask, pipelineConfig, preprocessedConfig);
         }
     }
+
+
+    /**
+     * @return {@code true} if allowed (no denial); otherwise records the denial on {@code result} (FORBIDDEN → 403,
+     * NOT_FOUND → 404) and returns {@code false}.
+     */
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+    static boolean authorize(Optional<SecurityService.Denial> denial, LocalizedOperationResult result, Supplier<String> forbiddenMessage, Supplier<String> notFoundMessage) {
+        denial.ifPresent(d -> {
+            switch (d) {
+                case FORBIDDEN -> result.forbidden(forbiddenMessage.get(), forbidden());
+                case NOT_FOUND -> result.notFound(notFoundMessage.get(), notFound());
+            }
+        });
+        return denial.isEmpty();
+    }
+
+    /**
+     * Group-admin authorization, shared by the pipeline-group commands and the pipeline commands (creating in /
+     * moving to a group). {@code false} + a 403/404 on {@code result} when the user may not administer the group.
+     */
+    static boolean authorizeGroupAdmin(SecurityService securityService, Username currentUser, LocalizedOperationResult result, String groupName) {
+        return authorize(securityService.deniedAdminForGroup(currentUser, groupName), result,
+            () -> EntityType.PipelineGroup.forbiddenToEdit(groupName, currentUser.getUsername()),
+            () -> EntityType.PipelineGroup.notFoundMessage(groupName));
+    }
+
 }

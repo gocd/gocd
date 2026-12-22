@@ -67,8 +67,6 @@ public class PackageRepositoryControllerV1 extends ApiController implements Spar
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
             before("", mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
             before("/*", mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
 

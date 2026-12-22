@@ -269,7 +269,7 @@ public class BasicPipelineConfigs extends BaseCollection<PipelineConfig> impleme
     }
 
     @Override
-    public boolean isUserAnAdmin(final CaseInsensitiveString userName, List<Role> memberRoles) {
+    public boolean hasAdminPermission(final CaseInsensitiveString userName, List<Role> memberRoles) {
         return authorization.hasAdminsDefined() && authorization.isUserAnAdmin(userName, memberRoles);
     }
 

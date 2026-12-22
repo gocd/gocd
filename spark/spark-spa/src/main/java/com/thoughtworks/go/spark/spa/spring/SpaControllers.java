@@ -104,6 +104,7 @@ public class SpaControllers implements SparkSpringController {
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         for (SparkController sparkController : sparkControllers) {
+            sparkController.setupCommonFilters();
             sparkController.setupRoutes(exceptionMapper);
         }
     }

@@ -92,7 +92,7 @@ class GoCDFreeMarkerViewTest {
         List<SupportedAnalytics> supportedAnalytics = List.of(new SupportedAnalytics("dashboard", "id", "foo"));
         AnalyticsPluginInfo info = new AnalyticsPluginInfo(null, null, new Capabilities(supportedAnalytics), null);
 
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
         when(pluginInfoFinder.allPluginInfos(ANALYTICS_EXTENSION)).thenReturn(List.of(new CombinedPluginInfo(info)));
 
         view.exposeHelpers(context, request);
@@ -105,7 +105,7 @@ class GoCDFreeMarkerViewTest {
         List<SupportedAnalytics> supportedAnalytics = List.of(new SupportedAnalytics("dashboard", "id", "foo"));
         AnalyticsPluginInfo info = new AnalyticsPluginInfo(null, null, new Capabilities(supportedAnalytics), null);
 
-        when(securityService.isUserAdmin(any())).thenReturn(false);
+        when(securityService.hasAdminPermission(any())).thenReturn(false);
         lenient().when(pluginInfoFinder.allPluginInfos(ANALYTICS_EXTENSION)).thenReturn(List.of(new CombinedPluginInfo(info)));
 
         view.exposeHelpers(context, request);
@@ -115,7 +115,7 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetAdministratorIfUserIsAdministrator() throws Exception {
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 
@@ -124,7 +124,7 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetTemplateViewUserRightsForTemplateViewUser() throws Exception {
-        when(securityService.isAuthorizedToViewTemplates(any())).thenReturn(true);
+        when(securityService.hasViewPermissionForSomeTemplate(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 
@@ -142,8 +142,8 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetGroupAdministratorIfUserIsAPipelineGroupAdministrator() throws Exception {
-        when(securityService.isUserAdmin(any())).thenReturn(false);
-        when(securityService.isUserGroupAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 

@@ -65,6 +65,8 @@
     <cve>CVE-2022-22968</cve>
     <cve>CVE-2025-22233</cve>
     <cve>CVE-2026-59374</cve>
+    <cve>CVE-2026-59496</cve>
+    <cve>CVE-2026-123897</cve>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -95,10 +97,11 @@
   </suppress>
   <suppress>
     <notes><![CDATA[
-    GoCD does not use scripting enabled template views as required to be affected by https://spring.io/security/cve-2026-22737
+    GoCD does not use scripting enabled template views or pdfStamperViews as required to be affected.
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework/spring-.*$</packageUrl>
     <cve>CVE-2026-22737</cve>
+    <cve>CVE-2026-123889</cve>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -124,6 +127,7 @@
     <cve>CVE-2026-41841</cve>
     <cve>CVE-2026-41842</cve>
     <cve>CVE-2026-41843</cve>
+    <cve>CVE-2026-59451</cve>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -177,6 +181,7 @@
     ]]></notes>
     <packageUrl regex="true">^pkg:maven/org\.springframework/spring-.*$</packageUrl>
     <cve>CVE-2026-59280</cve>
+    <cve>CVE-2026-123896</cve>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -349,7 +354,6 @@
     <cve>CVE-2021-42392</cve>
     <cve>CVE-2022-23221</cve>
     <cve>CVE-2022-45868</cve>
-    <cve>CVE-2018-14335</cve>
   </suppress>
 
   <suppress>

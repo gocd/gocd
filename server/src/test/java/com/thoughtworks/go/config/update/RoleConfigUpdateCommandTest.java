@@ -63,7 +63,7 @@ public class RoleConfigUpdateCommandTest {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         Username viewUser = new Username("view");
 
-        when(goConfigService.isUserAdmin(viewUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(viewUser)).thenReturn(false);
 
         RoleConfigUpdateCommand command = new RoleConfigUpdateCommand(goConfigService, new RoleConfig("some-role"), viewUser, result, mock(EntityHashingService.class), "digest");
 
@@ -77,7 +77,7 @@ public class RoleConfigUpdateCommandTest {
         PluginRoleConfig oldRole = new PluginRoleConfig("foo", "ldap");
         PluginRoleConfig updatedRole = new PluginRoleConfig("foo", "github");
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
         cruiseConfig.server().security().getRoles().add(oldRole);
         when(entityHashingService.hashForEntity(oldRole)).thenReturn("digest");
 
@@ -93,7 +93,7 @@ public class RoleConfigUpdateCommandTest {
         PluginRoleConfig updatedRole = new PluginRoleConfig("foo", "github");
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         RoleConfigCommand command = new RoleConfigUpdateCommand(goConfigService, updatedRole, currentUser, result, entityHashingService, "bad-digest");
 

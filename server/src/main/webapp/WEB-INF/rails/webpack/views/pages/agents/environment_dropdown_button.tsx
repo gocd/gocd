@@ -15,7 +15,7 @@
  */
 
 import {ApiResult} from "helpers/api_request_builder";
-import {mixins} from "helpers/string-plus";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
@@ -55,7 +55,7 @@ export class EnvironmentsDropdownButton extends AbstractDropdownButton<EnvAttrs>
 
     return [
       Array.from(this.triStateCheckboxMap)
-        .sort(([first], [second]) => mixins.caseInsensitiveCompare(first, second))
+        .sort(([first], [second]) => caseInsensitiveCompare(first, second))
         .map(([environment, triStateCheckbox]) => {
           const tooltipMsg = (triStateCheckbox as EnvironmentInfo).getToolTipMsg();
           const tooltip = (tooltipMsg.length > 0) ? <Info content={tooltipMsg}/> : null;

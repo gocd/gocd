@@ -15,6 +15,7 @@
  */
 
 import {ApiResult} from "helpers/api_request_builder";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Agent} from "models/agents/agents";
@@ -147,7 +148,7 @@ export class ResourcesDropdownButton extends AbstractDropdownButton<ResourcesAtt
   protected body(vnode: m.Vnode<DropdownAttrs & ResourcesAttrs>) {
     return [
       Array.from(this.triStateCheckboxMap)
-           .sort(([first], [second]) => first.toLowerCase().localeCompare(second.toLowerCase()))
+           .sort(([first], [second]) => caseInsensitiveCompare(first, second))
            .map(([resource, triStateCheckbox]) => {
              return <TriStateCheckboxField label={resource} property={Stream(triStateCheckbox)}/>;
            }),

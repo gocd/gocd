@@ -19,6 +19,10 @@ describe("caseInsensitiveCompare()", () => {
   it("allows case insensitive sorting", () => {
     expect(["B", "c", "a"].sort(s.caseInsensitiveCompare)).toEqual(["a", "B", "c"]);
   });
+
+  it("sorts accented characters alongside their base letters", () => {
+    expect(["zeta", "Éclair", "eclipse"].sort(s.caseInsensitiveCompare)).toEqual(["Éclair", "eclipse", "zeta"]);
+  });
 });
 
 describe("Should sanitize JSON", () => {

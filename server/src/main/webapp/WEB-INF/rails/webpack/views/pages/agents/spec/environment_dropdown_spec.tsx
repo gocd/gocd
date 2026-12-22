@@ -118,8 +118,11 @@ describe("EnvironmentsDropdownButton", () => {
   });
 
   it("should list environments in case-insensitive alphabetical order", () => {
+    const agentJSON        = AgentsTestData.idleAgent();
+    agentJSON.environments = [{name: "uat", origin: {type: "gocd"}}];
+    agent                  = Agent.fromJSON(agentJSON);
+    staticAgentsVM         = new StaticAgentsVM(new Agents(agent));
     staticAgentsVM.selectAgent(agent.uuid);
-    agent.environments.push(new AgentsEnvironment("uat", "gocd"));
     mount(staticAgentsVM, new DummyService(["QA", "dev", "Production"]));
 
     helper.clickByTestId("modify-environments-association");

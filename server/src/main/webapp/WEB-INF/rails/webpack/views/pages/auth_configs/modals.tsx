@@ -130,7 +130,7 @@ export class CreateAuthConfigModal extends AuthConfigModal {
   }
 
   title(): string {
-    return "Create a new authorization configuration";
+    return "Create authorization configuration";
   }
 
   operationPromise(): Promise<any> {

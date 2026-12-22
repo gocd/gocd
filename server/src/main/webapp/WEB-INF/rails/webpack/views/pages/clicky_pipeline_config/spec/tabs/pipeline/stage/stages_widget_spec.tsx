@@ -155,10 +155,10 @@ describe("Stages Widget", () => {
     mount(pipelineConfig.stages, pipelineConfig.isUsingTemplate());
 
     expect(helper.byTestId("add-stage-button")).toBeInDOM();
-    expect(helper.byTestId("add-stage-button")).toHaveText("Add new stage");
+    expect(helper.byTestId("add-stage-button")).toHaveText("Add stage");
   });
 
-  it("should render render add stage  modal on click of add new stage button", () => {
+  it("should render render add stage  modal on click of add stage button", () => {
     const pipelineConfig = PipelineConfig.fromJSON(PipelineConfigTestData.withTwoStages());
 
     mount(pipelineConfig.stages, pipelineConfig.isUsingTemplate());

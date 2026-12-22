@@ -54,7 +54,7 @@ describe("RolesWidgetSpec", () => {
 
     expect(helper.byTestId("role-widget")).toBeFalsy();
     expect(helper.byTestId("role-config-info")).toBeInDOM();
-    expect(infoElements[0].textContent).toEqual("Click on \"Add\" to add new role configuration.");
+    expect(infoElements[0].textContent).toEqual('Click on "Create Role" to add new role configuration.');
     expect(infoElements[1].textContent).toEqual("A role configuration is used to define a group of users, along with the access permissions, who perform similar tasks. You can read more about roles based access control in GoCD from here.");
   });
 

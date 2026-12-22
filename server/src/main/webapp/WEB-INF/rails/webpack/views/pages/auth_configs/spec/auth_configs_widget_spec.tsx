@@ -46,7 +46,7 @@ describe("AuthorizationConfigurationWidget", () => {
     expect(helper.byTestId("auth-config-widget")).toBeFalsy();
     const helpElement = helper.byTestId("auth-config-info");
     expect(helpElement).toBeInDOM();
-    expect(helpElement.textContent).toBe('Click on "Add" to add new authorization configuration."Authorization configuration" is the term used in GoCD for the configuration which allows a GoCD administrator to configure the kind of authentication and authorization used by it.GoCD can be setup to use multiple authorization configurations at the same time.An auth configuration can be used to setup user authorization. You can read more about authorization in GoCD from here.');
+    expect(helpElement.textContent).toBe('Click on "Create Authorization Configuration" to add new authorization configuration."Authorization configuration" is the term used in GoCD for the configuration which allows a GoCD administrator to configure the kind of authentication and authorization used by it.GoCD can be setup to use multiple authorization configurations at the same time.An auth configuration can be used to setup user authorization. You can read more about authorization in GoCD from here.');
     expect(helper.q('a', helpElement)).toHaveAttr('href', docsUrl("configuration/dev_authentication.html"));
   });
 

@@ -41,7 +41,7 @@ export class ClusterProfilesWidget extends MithrilComponent<ClusterProfilesWidge
     }
 
     if ((!noPluginInstalledMessage) && ClusterProfilesWidget.noClusterProfileConfigured(vnode)) {
-      return <FlashMessage type={MessageType.info} message="Click on 'Add' button to create new cluster profile."/>;
+      return <FlashMessage type={MessageType.info} message='Click on "Create Cluster Profile" to create new cluster profile.'/>;
     }
 
     return (

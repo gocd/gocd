@@ -85,7 +85,7 @@ describe("AccessTokensWidgetForCurrentUserSpec", () => {
     expect(activeTokensTab).toHaveText("Active Tokens");
     expect(helper.byTestId("table-header-row", helper.byTestId("tab-content-0"))).toBeFalsy();
     expect(helper.byTestId("tab-content-0"))
-      .toHaveText("You don't have any active tokens. Click on 'Generate Token' button to create a new token.");
+      .toHaveText('You don\'t have any active tokens. Click on "Generate Token" to create a new token.');
 
     const revokedTokensTab = helper.byTestId("tab-header-1");
     helper.click(revokedTokensTab);

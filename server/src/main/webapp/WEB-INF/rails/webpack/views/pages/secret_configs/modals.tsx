@@ -166,7 +166,7 @@ export class CreateSecretConfigModal extends SecretConfigModal {
   }
 
   title(): string {
-    return "Add secret configuration";
+    return "Create secret configuration";
   }
 
   protected operationPromise(): Promise<any> {

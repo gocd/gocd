@@ -319,9 +319,9 @@ export class AdminPipelinesPage extends Page<null, State> {
       <Buttons.Secondary css={buttonStyle}
                          icon={ButtonIcon.ADD}
                          disabled={!headerMeta().isUserAdmin}
-                         title={headerMeta().isUserAdmin ? "Create a new pipeline group" : "Only GoCD system administrators are allowed to create a pipeline group."}
+                         title={headerMeta().isUserAdmin ? "Create pipeline group" : "Only GoCD system administrators are allowed to create a pipeline group."}
                          onclick={vnode.state.createPipelineGroup.bind(vnode.state)}
-                         data-test-id="create-new-pipeline-group">Create new pipeline group</Buttons.Secondary>
+                         data-test-id="create-new-pipeline-group">Create Pipeline Group</Buttons.Secondary>
     ];
     if (!_.isEmpty(vnode.state.pipelineGroups())) {
       const searchBox = <div className={configRepoStyles.wrapperForSearchBox}>

@@ -184,7 +184,7 @@ export class CreatePipelineGroupModal extends Modal {
   }
 
   title() {
-    return "Create new pipeline group";
+    return "Create pipeline group";
   }
 
   buttons() {

@@ -106,7 +106,7 @@ export class AccessTokensWidgetForCurrentUser extends MithrilViewComponent<Attrs
     if (activeTokensData.length === 0) {
       return <p>
         You don't have any active tokens.
-        Click on 'Generate Token' button to create a new token.
+        Click on "Generate Token" to create a new token.
       </p>;
     }
 

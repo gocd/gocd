@@ -72,7 +72,7 @@ export class ArtifactsTabContent extends TabContent<Job> {
 
     if (entity.artifacts().length === 0) {
       artifacts = [<FlashMessage type={MessageType.info}
-                                 message={"No artifacts configured. Click 'Add Artifact' to configure artifacts."}/>];
+                                 message={'No artifacts configured. Click "Add Artifact" to configure artifacts.'}/>];
     }
 
     return <div data-test-id="artifacts">

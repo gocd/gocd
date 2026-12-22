@@ -148,7 +148,7 @@ export class JobsWidget extends MithrilViewComponent<Attrs> {
                                                             vnode.attrs.ajaxOperationMonitor,
                                                             vnode.attrs.flashMessage,
                                                             vnode.attrs.pipelineConfigSave,
-                                                            vnode.attrs.pipelineConfigReset).render()}>Add new
+                                                            vnode.attrs.pipelineConfigReset).render()}>Add
         job</Secondary>;
     }
 

@@ -48,7 +48,7 @@ describe("Create Env Modal", () => {
   });
 
   it("should get modal title", () => {
-    expect(modal.title()).toEqual("Add New Environment");
+    expect(modal.title()).toEqual("Create environment");
   });
 
   it("should render create env modal", () => {

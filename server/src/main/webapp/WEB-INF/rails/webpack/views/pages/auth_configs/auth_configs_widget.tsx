@@ -37,7 +37,7 @@ export class AuthConfigsWidget extends MithrilViewComponent<Attrs> {
 
   public static helpText() {
     return <ul data-test-id="auth-config-info">
-      <li>Click on "Add" to add new authorization configuration.</li>
+      <li>Click on "Create Authorization Configuration" to add new authorization configuration.</li>
       <li>"Authorization configuration" is the term used in GoCD for the configuration which allows a GoCD administrator to configure the kind of
         authentication and authorization used by it.
       </li>

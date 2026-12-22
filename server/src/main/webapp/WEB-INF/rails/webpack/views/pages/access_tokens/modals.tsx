@@ -37,7 +37,7 @@ export class GenerateTokenModal extends BaseModal {
   }
 
   title(): string {
-    return "Create Access Token";
+    return "Create access token";
   }
 
   body(): m.Children {

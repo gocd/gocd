@@ -68,7 +68,7 @@ export class StagesWidget extends MithrilComponent<Attrs, State> {
     if (vnode.attrs.isEditable) {
       addStageBtn = <Secondary dataTestId={"add-stage-button"}
                                disabled={readonly} title={disabledTitle}
-                               onclick={() => vnode.state.getModal().render()}>Add new stage</Secondary>;
+                               onclick={() => vnode.state.getModal().render()}>Add stage</Secondary>;
     }
 
     return <div data-test-id={"stages-container"}>

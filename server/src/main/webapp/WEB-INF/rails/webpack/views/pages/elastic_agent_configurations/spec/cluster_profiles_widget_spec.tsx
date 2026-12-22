@@ -61,7 +61,7 @@ describe("ClusterProfilesWidget", () => {
   it("should display message to add cluster profiles if no cluster profiles defined", () => {
     mount(pluginInfos, new ClusterProfiles([]), new ElasticAgentProfiles([]));
 
-    expect(helper.textByTestId("flash-message-info")).toBe("Click on 'Add' button to create new cluster profile.");
+    expect(helper.textByTestId("flash-message-info")).toBe('Click on "Create Cluster Profile" to create new cluster profile.');
 
     helper.unmount();
   });
@@ -71,7 +71,7 @@ describe("ClusterProfilesWidget", () => {
     mount(pluginInfos, clusterProfiles, new ElasticAgentProfiles([]));
 
     expect(helper.byTestId("new-elastic-agent-profile-button")).toBeInDOM();
-    expect(helper.byTestId("new-elastic-agent-profile-button")).toHaveText("Elastic Agent Profile");
+    expect(helper.byTestId("new-elastic-agent-profile-button")).toHaveText("Create Elastic Agent Profile");
 
     helper.unmount();
   });

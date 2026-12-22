@@ -105,7 +105,7 @@ export class CreatePackageRepositoryModal extends PackageRepositoryModal {
   }
 
   title(): string {
-    return "Create a package repository";
+    return "Create package repository";
   }
 
   protected operationPromise(): Promise<any> {

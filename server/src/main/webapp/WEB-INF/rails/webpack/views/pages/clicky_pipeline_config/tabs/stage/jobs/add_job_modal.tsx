@@ -109,7 +109,7 @@ export class AddJobModal extends Modal {
   }
 
   title(): string {
-    return "Add new Job";
+    return "Add job";
   }
 
   onbeforeupdate(vnode: m.VnodeDOM<any, this>): any {

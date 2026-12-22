@@ -23,5 +23,4 @@ export class BackupSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new BackupSPA();

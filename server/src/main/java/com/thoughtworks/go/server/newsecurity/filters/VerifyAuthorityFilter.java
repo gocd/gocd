@@ -61,7 +61,7 @@ public class VerifyAuthorityFilter extends OncePerRequestFilter {
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("User {} not authorized to access {}: has authorities {}", authentication.getUser().getUsername(), request.getRequestURI(), authentication.getUser().getAuthorities());
             }
-            if (SessionUtils.getCurrentUser().asUsernameObject().isAnonymous()) {
+            if (authentication.getUser().isAnonymous()) {
                 requestHandler.handle(request, response, HTTP_UNAUTHORIZED, "You are not authenticated!");
             } else {
                 requestHandler.handle(request, response, HTTP_FORBIDDEN, "You are not authorized to access this resource!");

@@ -127,10 +127,6 @@ describe("TableComponent", () => {
       const spy = jasmine.createSpy();
       helper.mount(() => <Table headers={headers} data={testdata()} draggable={true} dragHandler={spy}/>);
 
-      if (/(MSIE|Trident|Edge|Safari)/i.test(navigator.userAgent)) {
-        return;
-      }
-
       const rowFirst  = helper.q("tr[data-id=\"0\"]");
       const rowSecond = helper.q("tr[data-id=\"1\"]");
 

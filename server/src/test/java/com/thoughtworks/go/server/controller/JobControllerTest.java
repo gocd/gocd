@@ -18,6 +18,8 @@ package com.thoughtworks.go.server.controller;
 import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.config.elastic.ClusterProfile;
 import com.thoughtworks.go.config.elastic.ElasticProfile;
+import com.thoughtworks.go.config.exceptions.BadRequestException;
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.policy.SupportedEntity;
 import com.thoughtworks.go.domain.*;
@@ -175,7 +177,7 @@ public class JobControllerTest {
         void shouldThrowErrorIfUserPassesANonNumericValueForPipelineCounter() {
             when(pipelineService.resolvePipelineCounter("p1", "some-string")).thenReturn(OptionalInt.empty());
             assertThatThrownBy(() -> jobController.jobDetail("p1", "some-string", "s1", "1", "job"))
-                .isExactlyInstanceOf(RuntimeException.class)
+                .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("Expected numeric pipelineCounter or latest keyword, but received 'some-string' for [p1/some-string/s1/1/job]");
         }
 
@@ -183,8 +185,24 @@ public class JobControllerTest {
         void shouldThrowErrorIfUserPassesANonNumericValueForStageCounter() {
             when(pipelineService.resolvePipelineCounter("p1", "1")).thenReturn(OptionalInt.of(1));
             assertThatThrownBy(() -> jobController.jobDetail("p1", "1", "s1", "some-string", "job"))
-                .isExactlyInstanceOf(RuntimeException.class)
+                .isExactlyInstanceOf(BadRequestException.class)
                 .hasMessage("Expected numeric stageCounter or latest keyword, but received 'some-string' for [p1/1/s1/some-string/job]");
+        }
+
+        @Test
+        void shouldThrowNotFoundIfPipelineInstanceCannotBeFound() {
+            when(pipelineService.findPipelineByNameAndCounter("p1", 1)).thenReturn(null);
+            assertThatThrownBy(() -> jobController.jobDetail("p1", "1", "s1", "1", "job1"))
+                .isExactlyInstanceOf(RecordNotFoundException.class)
+                .hasMessage("Job p1/1/s1/1/job1 not found");
+        }
+
+        @Test
+        void shouldThrowNotFoundIfJobCannotBeFound() {
+            when(jobInstanceDao.mostRecentJobWithTransitions(any())).thenReturn(NullJobInstance.NAMELESS);
+            assertThatThrownBy(() -> jobController.jobDetail("p1", "1", "s1", "1", "wrong-job"))
+                .isExactlyInstanceOf(RecordNotFoundException.class)
+                .hasMessage("Job p1/1/s1/1/wrong-job not found");
         }
 
         @Test
@@ -207,7 +225,7 @@ public class JobControllerTest {
             ElasticProfile elasticProfile = new ElasticProfile("elastic_id", "cluster_id");
             ClusterProfile clusterProfile = new ClusterProfile("cluster_id", "cd.go.example.plugin");
 
-            when(securityService.doesUserHasPermissions(any(), eq(SupportedAction.VIEW), eq(SupportedEntity.ELASTIC_AGENT_PROFILE), eq("elastic_id"), eq("cluster_id"))).thenReturn(true);
+            when(securityService.hasPolicyPermission(any(), eq(SupportedAction.VIEW), eq(SupportedEntity.ELASTIC_AGENT_PROFILE), eq("elastic_id"), eq("cluster_id"))).thenReturn(true);
             when(jobAgentMetadataDao.load(12L)).thenReturn(new JobAgentMetadata(12L, elasticProfile, clusterProfile));
 
             ModelAndView modelAndView = jobController.jobDetail("p1", "1", "s1", "2", "job1");
@@ -231,6 +249,27 @@ public class JobControllerTest {
             ModelAndView modelAndView = jobController.jobDetail("p1", "1", "s1", "2", "job1");
 
             assertThat(modelAndView.getModel().get("elasticAgentPluginId")).isNull();
+        }
+    }
+
+    @Nested
+    class ErrorHandling {
+        @Test
+        void shouldRenderErrorPageWithStatusOfHttpExceptions() {
+            ModelAndView modelAndView = jobController.handleError(null, response, new RecordNotFoundException("Job p1/1/s1/1/wrong-job not found"));
+
+            assertThat(response.getStatus()).isEqualTo(HttpURLConnection.HTTP_NOT_FOUND);
+            assertThat(modelAndView.getViewName()).isEqualTo(ExceptionsPage.VIEW_NAME);
+            assertThat(modelAndView.getModel()).containsEntry(ExceptionsPage.ERROR_MESSAGE_KEY, "Job p1/1/s1/1/wrong-job not found");
+        }
+
+        @Test
+        void shouldRenderErrorPageWithInternalServerErrorForUnexpectedExceptions() {
+            ModelAndView modelAndView = jobController.handleError(null, response, new IllegalStateException("boom"));
+
+            assertThat(response.getStatus()).isEqualTo(HttpURLConnection.HTTP_INTERNAL_ERROR);
+            assertThat(modelAndView.getViewName()).isEqualTo(ExceptionsPage.VIEW_NAME);
+            assertThat(modelAndView.getModel()).containsEntry(ExceptionsPage.ERROR_MESSAGE_KEY, "boom");
         }
     }
 }

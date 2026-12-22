@@ -238,6 +238,28 @@ class ElasticAgentPluginServiceTest {
     }
 
     @Test
+    void shouldCreateAgentsInTheOrderJobsWereScheduled() {
+        JobPlan plan1 = plan(1, "docker");
+        JobPlan plan2 = plan(2, "docker");
+        JobPlan plan3 = plan(3, "docker");
+        JobPlan plan4 = plan(4, "docker");
+        JobPlan plan5 = plan(5, "docker");
+        when(goConfigService.elasticJobStarvationThreshold()).thenReturn(0L);
+
+        service.createAgentsFor(new ArrayList<>(), List.of(plan2, plan4));
+        // plans 2 and 4 are now waiting for agents (and immediately due a retry), and the others newly scheduled
+        service.createAgentsFor(List.of(plan2, plan4), List.of(plan1, plan2, plan3, plan4, plan5));
+
+        ArgumentCaptor<CreateAgentMessage> captor = ArgumentCaptor.forClass(CreateAgentMessage.class);
+        verify(createAgentQueue, times(7)).post(captor.capture(), anyLong());
+        assertThat(captor.getAllValues()).extracting(CreateAgentMessage::jobIdentifier)
+            .containsExactly(
+                plan2.getIdentifier(), plan4.getIdentifier(),
+                plan1.getIdentifier(), plan2.getIdentifier(), plan3.getIdentifier(), plan4.getIdentifier(), plan5.getIdentifier()
+            );
+    }
+
+    @Test
     void shouldReportMissingElasticPlugin() {
         JobPlan plan1 = plan(1, "missing");
         ArgumentCaptor<ServerHealthState> captorForHealthState = ArgumentCaptor.forClass(ServerHealthState.class);

@@ -17,7 +17,12 @@ package com.thoughtworks.go.server.util;
 
 import com.thoughtworks.go.server.JettyServer;
 import com.thoughtworks.go.util.SystemEnvironment;
+import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.server.*;
+
+import java.util.Objects;
+
+import static com.thoughtworks.go.server.AppServer.REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED;
 
 public class GoPlainSocketConnector implements GoSocketConnector {
     private final Connector httpConnector;
@@ -32,7 +37,8 @@ public class GoPlainSocketConnector implements GoSocketConnector {
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setOutputBufferSize(systemEnvironment.get(SystemEnvironment.RESPONSE_BUFFER_SIZE));
         httpConfig.setSendServerVersion(false);
-        httpConfig.addCustomizer(new ForwardedRequestCustomizer());
+        httpConfig.addCustomizer(new DenylistedHeadersCustomizer());
+        httpConfig.addCustomizer(new MarkingForwardedRequestCustomizer());
 
         ServerConnector httpConnector = new ServerConnector(server.getServer(), new HttpConnectionFactory(httpConfig));
         httpConnector.setHost(systemEnvironment.getListenHost());
@@ -44,5 +50,20 @@ public class GoPlainSocketConnector implements GoSocketConnector {
     @Override
     public Connector getConnector() {
         return httpConnector;
+    }
+
+    /**
+     * Marks requests whose remote address was taken from forwarding headers, so they can be distinguished from requests
+     * where it is the address of the connection.
+     */
+    static class MarkingForwardedRequestCustomizer extends ForwardedRequestCustomizer {
+        @Override
+        public Request customize(Request request, HttpFields.Mutable responseHeaders) {
+            Request customized = super.customize(request, responseHeaders);
+            if (!Objects.equals(request.getConnectionMetaData().getRemoteSocketAddress(), customized.getConnectionMetaData().getRemoteSocketAddress())) {
+                customized.setAttribute(REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED, Boolean.TRUE);
+            }
+            return customized;
+        }
     }
 }

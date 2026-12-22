@@ -16,6 +16,7 @@
 
 import {ApiRequestBuilder, ApiVersion} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import Stream from "mithril/stream";
 import {Agents} from "models/agents/agents";
 import {JobDurationStrategyHelper} from "./job_duration_strategy_helper";
@@ -142,17 +143,7 @@ export class JobsViewModel {
   }
 
   private sortByName() {
-    return this.jobs.sort((first: JobJSON, next: JobJSON) => {
-      if (first.name < next.name) {
-        return -1;
-      }
-
-      if (first.name > next.name) {
-        return 1;
-      }
-
-      return 0;
-    });
+    return this.jobs.sort((first: JobJSON, next: JobJSON) => caseInsensitiveCompare(first.name, next.name));
   }
 
   private sortByState() {

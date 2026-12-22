@@ -16,8 +16,7 @@
 
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
-import {Link} from "views/components/link";
-import styles from "./pipeline_header_title.scss";
+import {EntityHeaderTitle} from "views/pages/partials/entity_header_title";
 
 interface Attrs {
   pipelineName: string;
@@ -29,14 +28,6 @@ interface Attrs {
 export class PipelineHeaderTitle extends MithrilViewComponent<Attrs> {
   view(vnode: m.Vnode<Attrs>): m.Children {
     const {pipelineName, link, linkTitle} = vnode.attrs;
-
-    const name = link === undefined
-      ? pipelineName
-      : <Link href={link} title={linkTitle}>{pipelineName}</Link>;
-
-    return <div class={styles.pipelineInfo}>
-      <span class={styles.label} data-test-id="page-header-pipeline-label">Pipeline</span>
-      <span class={styles.value} title={pipelineName} data-test-id="page-header-pipeline-name">{name}</span>
-    </div>;
+    return <EntityHeaderTitle label="Pipeline" name={pipelineName} link={link} linkTitle={linkTitle}/>;
   }
 }

@@ -92,7 +92,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
 
         getWithApiHeader(controller.controllerPath())
 
-        def expectedUser = UserToRepresent.from(bobUser, securityService.isUserAdmin(bobUser.getUsername()), new RolesConfig())
+        def expectedUser = UserToRepresent.from(bobUser, securityService.hasAdminPermission(bobUser.getUsername()), new RolesConfig())
         assertThatResponse()
           .isOk()
           .hasBodyWithJsonObject(UsersRepresenter, [expectedUser])

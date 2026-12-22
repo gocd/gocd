@@ -50,7 +50,23 @@ describe("Stage Overview Widget", () => {
     expect(helper.byTestId('stage-overview-container-spinner')).not.toBeInDOM();
   });
 
-  function mount(pipelineName: string, pipelineCounter: string | number, stageName: string, stageCounter: number | string, stageOverviewViewModel: StageOverviewViewModel | undefined) {
+  describe("horizontal positioning", () => {
+    [false, true].forEach((onPipelineActivityPage) => {
+      it(`should line up with the stage that opened it, recording any shift to fit on screen for its arrow${onPipelineActivityPage ? " on the pipeline activity page" : ""}`, () => {
+        const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
+        mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel, onPipelineActivityPage);
+
+        const overview = helper.byTestId('stage-overview-container');
+        const stage    = helper.byTestId('stage-that-opened-overview');
+        const shift    = parseFloat(overview.style.getPropertyValue("--gocd-stage-overview-shift"));
+
+        expect(shift).not.toBeLessThan(0);
+        expect(overview.getBoundingClientRect().left + overview.clientLeft + shift).toBeCloseTo(stage.getBoundingClientRect().left, 0);
+      });
+    });
+  });
+
+  function mount(pipelineName: string, pipelineCounter: string | number, stageName: string, stageCounter: number | string, stageOverviewViewModel: StageOverviewViewModel | undefined, onPipelineActivityPage = false) {
 
     helper.mount(() => {
       const stageInstanceFromDashboard = {
@@ -58,16 +74,21 @@ describe("Stage Overview Widget", () => {
         status:     'passed'
       };
 
-      return <StageOverview pipelineName={pipelineName}
-                            pipelineCounter={pipelineCounter}
-                            canAdminister={false}
-                            stages={[]}
-                            templateName={undefined}
-                            stageName={stageName}
-                            stageCounter={stageCounter}
-                            stageInstanceFromDashboard={stageInstanceFromDashboard}
-                            stageOverviewVM={Stream(stageOverviewViewModel)}
-                            stageStatus={StageState[StageState.Passed]}/>;
+      // rendered just after the stage that opened it, as on the dashboard and pipeline activity pages
+      return [
+        <a data-test-id="stage-that-opened-overview"/>,
+        <StageOverview pipelineName={pipelineName}
+                       pipelineCounter={pipelineCounter}
+                       canAdminister={false}
+                       stages={[]}
+                       templateName={undefined}
+                       isDisplayedOnPipelineActivityPage={onPipelineActivityPage}
+                       stageName={stageName}
+                       stageCounter={stageCounter}
+                       stageInstanceFromDashboard={stageInstanceFromDashboard}
+                       stageOverviewVM={Stream(stageOverviewViewModel)}
+                       stageStatus={StageState[StageState.Passed]}/>
+      ];
     });
   }
 

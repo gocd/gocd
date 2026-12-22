@@ -29,7 +29,6 @@ import com.thoughtworks.go.server.service.plugins.builder.DefaultPluginInfoFinde
 import com.thoughtworks.go.server.service.support.toggle.FeatureToggleService;
 import com.thoughtworks.go.server.service.support.toggle.Toggles;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.eclipse.jetty.server.Request;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -93,7 +92,7 @@ class GoCDFreeMarkerViewTest {
         List<SupportedAnalytics> supportedAnalytics = List.of(new SupportedAnalytics("dashboard", "id", "foo"));
         AnalyticsPluginInfo info = new AnalyticsPluginInfo(null, null, new Capabilities(supportedAnalytics), null);
 
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
         when(pluginInfoFinder.allPluginInfos(ANALYTICS_EXTENSION)).thenReturn(List.of(new CombinedPluginInfo(info)));
 
         view.exposeHelpers(context, request);
@@ -106,7 +105,7 @@ class GoCDFreeMarkerViewTest {
         List<SupportedAnalytics> supportedAnalytics = List.of(new SupportedAnalytics("dashboard", "id", "foo"));
         AnalyticsPluginInfo info = new AnalyticsPluginInfo(null, null, new Capabilities(supportedAnalytics), null);
 
-        when(securityService.isUserAdmin(any())).thenReturn(false);
+        when(securityService.hasAdminPermission(any())).thenReturn(false);
         lenient().when(pluginInfoFinder.allPluginInfos(ANALYTICS_EXTENSION)).thenReturn(List.of(new CombinedPluginInfo(info)));
 
         view.exposeHelpers(context, request);
@@ -116,7 +115,7 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetAdministratorIfUserIsAdministrator() throws Exception {
-        when(securityService.isUserAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 
@@ -125,7 +124,7 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetTemplateViewUserRightsForTemplateViewUser() throws Exception {
-        when(securityService.isAuthorizedToViewTemplates(any())).thenReturn(true);
+        when(securityService.hasViewPermissionForSomeTemplate(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 
@@ -143,8 +142,8 @@ class GoCDFreeMarkerViewTest {
 
     @Test
     public void shouldSetGroupAdministratorIfUserIsAPipelineGroupAdministrator() throws Exception {
-        when(securityService.isUserAdmin(any())).thenReturn(false);
-        when(securityService.isUserGroupAdmin(any())).thenReturn(true);
+        when(securityService.hasAdminPermission(any())).thenReturn(false);
+        when(securityService.isConfiguredAsAdminOfSomeGroup(any())).thenReturn(true);
 
         view.exposeHelpers(context, request);
 
@@ -181,7 +180,7 @@ class GoCDFreeMarkerViewTest {
         doReturn(webpackAssetsService).when(view).webpackAssetsService();
         doReturn(maintenanceModeService).when(view).getMaintenanceModeService();
         doReturn(securityService).when(view).getSecurityService();
-        Request servletRequest = mock(Request.class);
+        HttpServletRequest servletRequest = mock(HttpServletRequest.class);
         when(servletRequest.getSession()).thenReturn(mock(HttpSession.class));
 
         view.exposeHelpers(context, servletRequest);

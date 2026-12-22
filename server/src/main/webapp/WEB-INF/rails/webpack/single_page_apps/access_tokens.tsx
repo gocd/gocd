@@ -23,5 +23,4 @@ export class AccessTokensSPA extends SinglePageAppBase {
   }
 }
 
-//tslint:disable-next-line
 new AccessTokensSPA();

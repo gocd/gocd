@@ -31,6 +31,7 @@ import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.perf.SchedulingPerformanceLogger;
 import com.thoughtworks.go.server.security.GoAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
+import com.thoughtworks.go.server.service.SecurityService.Denial;
 import com.thoughtworks.go.server.service.result.HttpOperationResult;
 import com.thoughtworks.go.server.service.result.OperationResult;
 import com.thoughtworks.go.server.transaction.TestTransactionSynchronizationManager;
@@ -46,6 +47,7 @@ import org.springframework.transaction.support.TransactionCallback;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Semaphore;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -186,7 +188,7 @@ public class JobRerunScheduleServiceTest {
 
         stub(mingleConfig, pipeline, firstStage);
 
-        when(securityService.hasOperatePermissionForStage(eq("mingle"), eq(firstStage.getName()), any())).thenReturn(false);
+        when(securityService.deniedOperateForStage(any(), eq("mingle"), eq(firstStage.getName()))).thenReturn(Optional.of(Denial.FORBIDDEN));
 
         assertScheduleFailure("unit", firstStage, "User does not have operate permissions for stage [build] of pipeline [mingle]", 403);
     }
@@ -356,7 +358,7 @@ public class JobRerunScheduleServiceTest {
         when(schedulingChecker.canRerunStage(eq(pipeline.getIdentifier()), eq(lastStage.getName()), eq("anonymous"), any())).thenReturn(true);
         when(schedulingChecker.shouldAllowSchedulingStage(pipeline, lastStage.getName())).thenReturn(ScheduleStageResult.CanSchedule);
 
-        when(securityService.hasOperatePermissionForStage(eq("mingle"), eq(lastStage.getName()), any())).thenReturn(true);
+        when(securityService.deniedOperateForStage(any(), eq("mingle"), eq(lastStage.getName()))).thenReturn(Optional.empty());
 
         when(pipelineService.fullPipelineByCounter("mingle", identifier.getPipelineCounter())).thenReturn(pipeline);
     }

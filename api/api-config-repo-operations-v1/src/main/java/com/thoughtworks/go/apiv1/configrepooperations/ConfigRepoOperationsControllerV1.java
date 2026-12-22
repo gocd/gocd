@@ -80,11 +80,8 @@ public class ConfigRepoOperationsControllerV1 extends ApiController implements S
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
             before("", mimeType, authorizationHelper::checkAdminUserAnd403);
-            before("", mimeType, this::verifyContentType);
 
-            before("/*", mimeType, this::setContentType);
             before("/*", mimeType, authorizationHelper::checkAdminUserAnd403);
             before(PREFLIGHT_PATH, mimeType, this::setMultipartUpload);
 
@@ -115,7 +112,7 @@ public class ConfigRepoOperationsControllerV1 extends ApiController implements S
             } else {
                 PartialConfig partialConfig = plugin.parseContent(contents, context);
                 partialConfig.setOrigins(adHocConfigOrigin(repo));
-                CruiseConfig config = partialConfigService.merge(partialConfig, context.configMaterial().getFingerprint(), gcs.clonedConfigForEdit());
+                CruiseConfig config = partialConfigService.merge(context.configMaterial().getFingerprint(), partialConfig, gcs.clonedConfigForEdit());
 
                 gcs.validateCruiseConfig(config);
                 result.update(Collections.emptyList(), true);

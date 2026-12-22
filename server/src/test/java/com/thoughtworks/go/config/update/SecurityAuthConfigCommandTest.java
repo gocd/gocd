@@ -55,7 +55,7 @@ public class SecurityAuthConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         SecurityAuthConfigCommand command = new StubCommand(goConfigService, securityAuthConfig, extension, currentUser, result);
@@ -68,7 +68,7 @@ public class SecurityAuthConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAuthorized() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         SecurityAuthConfigCommand command = new StubCommand(goConfigService, securityAuthConfig, extension, currentUser, result);
@@ -81,8 +81,8 @@ public class SecurityAuthConfigCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsGroupAdmin() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         SecurityAuthConfigCommand command = new StubCommand(goConfigService, securityAuthConfig, extension, currentUser, result);
@@ -118,7 +118,7 @@ public class SecurityAuthConfigCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("blackbird", "ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         SecurityAuthConfigCommand command = new StubCommand(goConfigService, securityAuthConfig, extension, currentUser, result);
@@ -131,8 +131,8 @@ public class SecurityAuthConfigCommandTest {
     public void shouldContinueWithConfigSaveIfUserIsGroupAdmin() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("blackbird", "ldap");
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
-        when(goConfigService.isGroupAdministrator(currentUser.getUsername())).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
+        when(goConfigService.isConfiguredAsAdminOfSomeGroup(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         SecurityAuthConfigCommand command = new StubCommand(goConfigService, securityAuthConfig, extension, currentUser, result);

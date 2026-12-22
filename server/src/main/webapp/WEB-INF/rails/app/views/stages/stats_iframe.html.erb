@@ -30,7 +30,7 @@
 <% else %>
   <script type="text/javascript">
       document.addEventListener('DOMContentLoaded', function () {
-          var graph_data = <%= raw JSON.pretty_generate(@graph_data) %>;
+          var graph_data = <%= raw json_escape(JSON.pretty_generate(@graph_data)) %>;
           showStageDurationGraph(
               "<%= "Stage Duration - #{@start_end_dates.first} to #{@start_end_dates.second}" -%>",
               document.getElementById('stage-duration-graph'),

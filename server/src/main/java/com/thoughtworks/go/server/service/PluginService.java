@@ -211,7 +211,7 @@ public class PluginService {
     }
 
     private boolean hasPermission(Username currentUser, String pluginId, LocalizedOperationResult result) {
-        if (securityService.isUserAdmin(currentUser)) {
+        if (securityService.hasAdminPermission(currentUser)) {
             return true;
         }
 

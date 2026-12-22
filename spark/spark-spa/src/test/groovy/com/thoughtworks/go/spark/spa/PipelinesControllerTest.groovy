@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.spark.spa
 
-import com.thoughtworks.go.spark.AnyGroupAdminUserSecurity
+import com.thoughtworks.go.spark.SomeGroupAdminUserSecurity
 import com.thoughtworks.go.spark.ControllerTrait
 import com.thoughtworks.go.spark.SecurityServiceTrait
 import com.thoughtworks.go.spark.spring.SpaAuthorizationHelper
@@ -31,7 +31,7 @@ class PipelinesControllerTest implements ControllerTrait<PipelinesController>, S
   @Nested
   class Create {
     @Nested
-    class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+    class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
       @Delegate ControllerTrait<PipelinesController> c = PipelinesControllerTest.this
       @Delegate SecurityServiceTrait s = PipelinesControllerTest.this
 

@@ -13,6 +13,7 @@ export const names: string;
 export const navbtn: string;
 export const needHelp: string;
 export const need_help: string;
+export const open: string;
 export const siteHeader: string;
 export const siteHeaderLeft: string;
 export const siteHeaderRight: string;

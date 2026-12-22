@@ -57,8 +57,6 @@ public class MaterialSearchController extends ApiController implements SparkSpri
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
             before("", mimeType, apiAuthorizationHelper::checkPipelineGroupOperateViaNameParamsAnd403);
             before("/*", mimeType, apiAuthorizationHelper::checkPipelineGroupOperateViaNameParamsAnd403);

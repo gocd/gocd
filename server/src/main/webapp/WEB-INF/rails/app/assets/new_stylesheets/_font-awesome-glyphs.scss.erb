@@ -21,6 +21,7 @@ If you add imports here they will end up creation a lot of duplicated CSS, espec
 fontawesome due to size and the number of places this is imported.
 %>
 @use "sass:map";
+@use "sass:string";
 
 <%
   variables = {}
@@ -38,7 +39,7 @@ $fa-font-icons: (
 );
 
 @function unicode($str) {
-  @return unquote("\"")+unquote(str-insert($str, "\\", 1))+unquote("\"")
+  @return string.unquote("\"")+string.unquote(string.insert($str, "\\", 1))+string.unquote("\"")
 }
 
 @mixin icon-glyph($icon) {

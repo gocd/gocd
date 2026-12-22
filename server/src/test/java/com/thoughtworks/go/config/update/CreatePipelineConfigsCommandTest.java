@@ -137,7 +137,7 @@ public class CreatePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldContinue_whenUserIsAuthorized() {
-        when(securityService.isUserAdmin(user)).thenReturn(true);
+        when(securityService.hasAdminPermission(user)).thenReturn(true);
 
         Authorization authorization = new Authorization(new AdminsConfig(new AdminRole(cis("validRole"))));
         PipelineConfigs newPipelineConfigs = new BasicPipelineConfigs("group", authorization);
@@ -150,7 +150,7 @@ public class CreatePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldNotContinue_whenUserUnauthorized() {
-        when(securityService.isUserAdmin(user)).thenReturn(false);
+        when(securityService.hasAdminPermission(user)).thenReturn(false);
 
         Authorization authorization = new Authorization(new AdminsConfig(new AdminRole(cis("validRole"))));
         PipelineConfigs newPipelineConfigs = new BasicPipelineConfigs("group", authorization);

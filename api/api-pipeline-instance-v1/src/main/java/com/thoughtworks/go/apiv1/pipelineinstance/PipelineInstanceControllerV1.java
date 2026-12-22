@@ -60,8 +60,6 @@ public class PipelineInstanceControllerV1 extends ApiController implements Spark
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.PipelineInstance.INSTANCE_PATH, mimeType, apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
             before(Routes.PipelineInstance.HISTORY_PATH, mimeType, apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);

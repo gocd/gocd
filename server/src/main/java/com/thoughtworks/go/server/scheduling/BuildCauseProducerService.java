@@ -36,18 +36,14 @@ import com.thoughtworks.go.server.service.dd.NoCompatibleUpstreamRevisionsExcept
 import com.thoughtworks.go.server.service.dd.NoModificationsPresentForDependentMaterialException;
 import com.thoughtworks.go.server.service.result.OperationResult;
 import com.thoughtworks.go.server.service.result.ServerHealthStateOperationResult;
-import com.thoughtworks.go.serverhealth.HealthStateScope;
-import com.thoughtworks.go.serverhealth.HealthStateType;
-import com.thoughtworks.go.serverhealth.ServerHealthService;
-import com.thoughtworks.go.serverhealth.ServerHealthState;
+import com.thoughtworks.go.serverhealth.*;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -57,6 +53,7 @@ import static java.lang.String.format;
 @Service
 public class BuildCauseProducerService {
     private static final Logger LOGGER = LoggerFactory.getLogger(BuildCauseProducerService.class);
+    static final Duration ASYNC_TRIGGER_FAILURE_EXPIRY = Duration.ofMinutes(5);
 
     private final SchedulingCheckerService schedulingChecker;
     private final ServerHealthService serverHealthService;
@@ -111,7 +108,7 @@ public class BuildCauseProducerService {
 
         try {
             PipelineConfig pipelineConfig = goConfigService.pipelineConfigNamed(cis(pipelineName));
-            newProduceBuildCause(pipelineConfig, new AutoBuild(goConfigService, pipelineService, pipelineName, systemEnvironment, materialChecker), result, trackingId);
+            produceBuildCauseIfAllowed(pipelineConfig, new AutoBuild(goConfigService, pipelineService, pipelineName, systemEnvironment, materialChecker), result, trackingId);
         } finally {
             schedulingPerformanceLogger.autoSchedulePipelineFinish(trackingId, pipelineName);
         }
@@ -122,7 +119,7 @@ public class BuildCauseProducerService {
 
         try {
             WaitForPipelineMaterialUpdate update = new WaitForPipelineMaterialUpdate(pipelineName, new ManualBuild(username), scheduleOptions);
-            update.start(result);
+            update.start(result, trackingId);
         } finally {
             schedulingPerformanceLogger.manualSchedulePipelineFinish(trackingId, pipelineName.toString());
         }
@@ -132,7 +129,7 @@ public class BuildCauseProducerService {
         long trackingId = schedulingPerformanceLogger.timerSchedulePipelineStart(CaseInsensitiveString.str(pipelineConfig.name()));
 
         try {
-            newProduceBuildCause(pipelineConfig, new TimedBuild(), result, trackingId);
+            produceBuildCauseIfAllowed(pipelineConfig, new TimedBuild(), result, trackingId);
         } finally {
             schedulingPerformanceLogger.timerSchedulePipelineFinish(trackingId, CaseInsensitiveString.str(pipelineConfig.name()));
         }
@@ -146,19 +143,21 @@ public class BuildCauseProducerService {
         triggerMonitor.markPipelineAsCanBeTriggered(pipelineConfig);
     }
 
-    ServerHealthState newProduceBuildCause(PipelineConfig pipelineConfig, BuildType buildType, OperationResult result, long trackingId) {
-        final Map<String, String> stringStringHashMap = new HashMap<>();
-        final Map<String, String> stringStringHashMap1 = new HashMap<>();
-        return newProduceBuildCause(pipelineConfig, buildType, new ScheduleOptions(stringStringHashMap, stringStringHashMap1, new HashMap<>()), result, trackingId);
+    ServerHealthState produceBuildCauseIfAllowed(PipelineConfig pipelineConfig, BuildType buildType, OperationResult result, long trackingId) {
+        return produceBuildCauseIfAllowed(pipelineConfig, buildType, new ScheduleOptions(), result, trackingId);
     }
 
-    ServerHealthState newProduceBuildCause(PipelineConfig pipelineConfig, BuildType buildType, ScheduleOptions scheduleOptions, OperationResult result, long trackingId) {
-        buildType.canProduce(pipelineConfig, schedulingChecker, serverHealthService, result);
+    ServerHealthState produceBuildCauseIfAllowed(PipelineConfig pipelineConfig, BuildType buildType, ScheduleOptions scheduleOptions, OperationResult result, long trackingId) {
+        buildType.canProduce(pipelineConfig, schedulingChecker, result);
         if (!result.canContinue()) {
             return result.getServerHealthState();
         }
+        return produceBuildCause(pipelineConfig, buildType, scheduleOptions, result, trackingId);
+    }
+
+    ServerHealthState produceBuildCause(PipelineConfig pipelineConfig, BuildType buildType, ScheduleOptions scheduleOptions, OperationResult result, long trackingId) {
         String pipelineName = CaseInsensitiveString.str(pipelineConfig.name());
-        LOGGER.debug("start producing build cause:{}", pipelineName);
+        LOGGER.debug("start producing build cause: {}", pipelineName);
 
         try {
             MaterialRevisions peggedRevisions = specificMaterialRevisionFactory.create(pipelineName, scheduleOptions.getSpecifiedRevisions());
@@ -317,9 +316,9 @@ public class BuildCauseProducerService {
             }
         }
 
-        public void start(OperationResult result) {
+        public void start(OperationResult result, long trackingId) {
             try {
-                buildType.canProduce(pipelineConfig, schedulingChecker, serverHealthService, result);
+                buildType.canProduce(pipelineConfig, schedulingChecker, result);
                 if (!result.canContinue()) {
                     return;
                 }
@@ -329,13 +328,14 @@ public class BuildCauseProducerService {
                             HealthStateType.general(HealthStateScope.forPipeline(CaseInsensitiveString.str(pipelineConfig.name()))));
                     return;
                 }
-                materialUpdateStatusNotifier.registerListenerFor(pipelineConfig, this);
                 if (pendingMaterials.isEmpty()) {
-                    produceBuildCauseForPipeline(result, 0);
+                    markPipelineAsCanBeTriggered(pipelineConfig);
+                    produceBuildCause(pipelineConfig, buildType, scheduleOptions, result, trackingId);
                     if (!result.canContinue()) {
                         return;
                     }
                 } else {
+                    materialUpdateStatusNotifier.registerListenerFor(pipelineConfig, this);
                     for (Material material : pendingMaterials.values()) {
                         materialUpdateService.updateMaterial(material);
                     }
@@ -402,16 +402,33 @@ public class BuildCauseProducerService {
             pendingMaterials.remove(material.getFingerprint());
 
             if (pendingMaterials.isEmpty()) {
-                produceBuildCauseForPipeline(new ServerHealthStateOperationResult(), message.trackingId());
+                produceBuildCauseAfterMaterialUpdate(message.trackingId());
             }
         }
 
-        private void produceBuildCauseForPipeline(OperationResult result, long trackingId) {
+        private void produceBuildCauseAfterMaterialUpdate(long trackingId) {
             materialUpdateStatusNotifier.removeListenerFor(pipelineConfig);
             markPipelineAsCanBeTriggered(pipelineConfig);
-            if (!failed) {
-                newProduceBuildCause(pipelineConfig, buildType, scheduleOptions, result, trackingId);
+            if (failed) {
+                return;
             }
+
+            ServerHealthStateOperationResult result = new ServerHealthStateOperationResult();
+            buildType.canProduce(pipelineConfig, schedulingChecker, result);
+            if (!result.canContinue()) {
+                // The trigger request was already accepted before waiting for material updates, so the triggering user
+                // has no other way to find out that the pipeline could no longer be triggered. Nothing reliably clears
+                // pipeline-scoped errors (e.g. pipelines that are never auto-scheduled), so ensure this one expires.
+                serverHealthService.update(expiring(result.getServerHealthState()));
+                return;
+            }
+            produceBuildCause(pipelineConfig, buildType, scheduleOptions, result, trackingId);
+        }
+
+        private static ServerHealthState expiring(ServerHealthState state) {
+            return state.getLogLevel() == HealthStateLevel.WARNING
+                ? ServerHealthState.warning(state.getMessage(), state.getDescription(), state.getType(), ASYNC_TRIGGER_FAILURE_EXPIRY)
+                : ServerHealthState.error(state.getMessage(), state.getDescription(), state.getType(), ASYNC_TRIGGER_FAILURE_EXPIRY);
         }
 
         @Override

@@ -85,10 +85,10 @@ module Go
 
     # Also see css-loader.ts for similar config for Webpack
     if config.respond_to?(:sass)
-      config.sass.quiet_deps = true # Mainly noise from FontAwesome, Foundation Sites and/or Bourbon left
-      config.sass.silence_deprecations = [
-        'import', # Can't do much about this until FontAwesome updates
-      ]
+      config.sass.quiet_deps = false # Want to know if dependencies will break with Dart Sass 2.0
+      # Only warn for deprecations to be removed in Dart Sass 2.0 (i.e. 'dart-sass-2'); silence those due in 3.0. Webpack is
+      # already on Sass 2.x, but the sass-embedded gem is stuck at 1.102.0 (later versions need Ruby >= 3.2) until JRuby 10.
+      config.sass.silence_deprecations = %w[import global-builtin if-function color-module-compat]
     end
   end
 end

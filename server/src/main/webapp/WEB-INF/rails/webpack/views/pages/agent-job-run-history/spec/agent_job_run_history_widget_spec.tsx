@@ -25,6 +25,7 @@ describe("Agent Job Run History", () => {
 
   const json: AgentJobRunHistoryAPIJSON = {
     uuid: "ebe15c24-181f-4e54-85a8-fb4c5b3ca3cb",
+    hostname: "build-agent",
     jobs: [
       {
         job_state_transitions: [{

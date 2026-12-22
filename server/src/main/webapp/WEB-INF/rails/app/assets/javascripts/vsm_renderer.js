@@ -240,7 +240,7 @@ Graph_Renderer = function (container) {
             var material_conflicts = node.view_type == 'WARNING' ? 'conflicts' : '';
             pipeline_gui += `<div id="${sanitizeVsmNodeId(node.id)}" class="vsm-entity material other-node ${node.node_type.toLowerCase()} ${current_material_class} ${material_conflicts}" style="`;
             pipeline_gui += `top:${((height * depth) + (50 * depth)) + 50}px; left:${((width * i) + (90 * i)) + 100}px"`;
-            pipeline_gui += `data-material-name="${node.name}" data-fingerprint="${node.originalId}" data-level=${i}`;
+            pipeline_gui += `data-material-name="${_.escape(node.name)}" data-fingerprint="${node.originalId}" data-level=${i}`;
             pipeline_gui += '>';
             pipeline_gui += renderScmEntity(node);
 
@@ -289,7 +289,7 @@ Graph_Renderer = function (container) {
       } else {
         node_name = node.name;
       }
-      gui += `<h3 class="material_type" title="${nodeClassName}: ${node_name}">${node_name}</h3>`;
+      gui += `<h3 class="material_type" title="${nodeClassName}: ${_.escape(node_name)}">${_.escape(node_name)}</h3>`;
 
       if (modification.revision) {
         gui += `<div title="${renderCommentAttribute(modification.comment, node.node_type)}" class= "material_revisions_label">`;
@@ -325,13 +325,13 @@ Graph_Renderer = function (container) {
       if (node.material_names != undefined) {
         for (var i = 0; i < node.material_names.length; i++) {
           material_name = node.material_names[i];
-          list_of_material_name += `${material_name}, `;
+          list_of_material_name += `${_.escape(material_name)}, `;
         }
       }
       gui += `<ul class="instances" data-materialname=${node.id} style="display: none;">`;
       gui += '<li></li>';
       for (let j = 0; j < instancesCount; j++) {
-        gui += `<li class="material_revision_header"><div title="${node.name}">${node.name}</div></li>`;
+        gui += `<li class="material_revision_header"><div title="${_.escape(node.name)}">${_.escape(node.name)}</div></li>`;
         for (let k = 0; k < node.material_revisions[j].modifications.length; k++) {
           gui += renderScmInstance(node.material_revisions[j].modifications[k], node.node_type);
         }
@@ -387,7 +387,7 @@ Graph_Renderer = function (container) {
   function renderScmInstance(instance, node_type) {
 
     return `<li class="instance">`
-      + `<div title="${instance.revision}" class="revision"><span>Revision: </span><a href="${instance.locator}">${instance.revision}</a>` + ` </div>`
+      + `<div title="${_.escape(instance.revision)}" class="revision"><span>Revision: </span><a href="${_.escape(instance.locator)}">${_.escape(instance.revision)}</a>` + ` </div>`
       + `<div class="usercomment wraptext">${renderCommentMarkup(instance.comment, node_type)}</div>`
       + `<div class="author">`
       + `<p>${_.escape(instance.user)} </p>`

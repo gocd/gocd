@@ -24,17 +24,22 @@ import com.thoughtworks.go.helper.PipelineConfigMother;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.ExternalArtifactsService;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.SecurityService;
+
+import java.util.Optional;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 public class CreatePipelineConfigCommandTest {
 
     private GoConfigService goConfigService;
+    private SecurityService securityService;
     private Username username;
     private LocalizedOperationResult localizedOperationResult;
     private PipelineConfig pipelineConfig;
@@ -44,6 +49,7 @@ public class CreatePipelineConfigCommandTest {
     public void setUp() {
         externalArtifactsService = mock(ExternalArtifactsService.class);
         goConfigService = mock(GoConfigService.class);
+        securityService = mock(SecurityService.class);
         username = new Username("view");
         localizedOperationResult = mock(LocalizedOperationResult.class);
         pipelineConfig = PipelineConfigMother.pipelineConfig("p1");
@@ -51,7 +57,7 @@ public class CreatePipelineConfigCommandTest {
 
     @Test
     public void shouldInvokeAddPipelineMethodOfCruiseConfig() {
-        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService,
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService,
                 pipelineConfig, username, localizedOperationResult, "group1", externalArtifactsService);
 
         CruiseConfig cruiseConfig = mock(CruiseConfig.class);
@@ -62,21 +68,34 @@ public class CreatePipelineConfigCommandTest {
 
     @Test
     public void shouldDisallowAddIfUserIsNotAGroupAdmin() {
-        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService,
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService,
                 pipelineConfig, username, localizedOperationResult, "group1", externalArtifactsService);
 
         PipelineGroups mock = mock(PipelineGroups.class);
         when(goConfigService.groups()).thenReturn(mock);
         when(mock.hasGroup("group1")).thenReturn(true);
-        when(goConfigService.isUserAdminOfGroup(username.getUsername(), "group1")).thenReturn(false);
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
 
         assertFalse(command.canContinue(mock(CruiseConfig.class)));
     }
 
     @Test
+    public void shouldAllowAddingToANewGroupWithoutRequiringGroupAdmin() {
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService,
+                pipelineConfig, username, localizedOperationResult, "brandNewGroup", externalArtifactsService);
+
+        PipelineGroups mock = mock(PipelineGroups.class);
+        when(goConfigService.groups()).thenReturn(mock);
+        when(mock.hasGroup("brandNewGroup")).thenReturn(false); // a new group — creation is governed by the upstream create permission
+
+        assertTrue(command.canContinue(mock(CruiseConfig.class)));
+        verifyNoInteractions(securityService); // must not deny a new group via deniedAdminForGroup (which would 404 for super-admins)
+    }
+
+    @Test
     public void shouldEncryptSecurePropertiesOfPipelineConfig() {
         PipelineConfig pipelineConfig = mock(PipelineConfig.class);
-        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService,
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService,
                 pipelineConfig, username, localizedOperationResult, "group1", externalArtifactsService);
 
         when(pipelineConfig.name()).thenReturn(cis("p1"));
@@ -105,7 +124,7 @@ public class CreatePipelineConfigCommandTest {
         PipelineConfig pipeline = PipelineConfigMother.pipelineConfig("P1", new StageConfig(cis("S1"), new JobConfigs(job1)),
                 new StageConfig(cis("S2"), new JobConfigs(job2)));
 
-        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, pipeline, username, localizedOperationResult, "group", externalArtifactsService);
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService, pipeline, username, localizedOperationResult, "group", externalArtifactsService);
 
         BasicCruiseConfig preprocessedConfig = GoConfigMother.defaultCruiseConfig();
         preprocessedConfig.addPipelineWithoutValidation("group", pipeline);
@@ -129,7 +148,7 @@ public class CreatePipelineConfigCommandTest {
         PipelineConfig pipeline = PipelineConfigMother.pipelineConfig("P1", new StageConfig(cis("S1"), new JobConfigs(job1)),
                 new StageConfig(cis("S2"), new JobConfigs(job2)));
 
-        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, pipeline, username, localizedOperationResult, "group", externalArtifactsService);
+        CreatePipelineConfigCommand command = new CreatePipelineConfigCommand(goConfigService, securityService, pipeline, username, localizedOperationResult, "group", externalArtifactsService);
 
 
         BasicCruiseConfig preprocessedConfig = GoConfigMother.defaultCruiseConfig();

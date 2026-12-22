@@ -32,5 +32,7 @@
 #wrapper.java.additional.101=-Dcom.example.name=bob
 
 ###### System properties for GoCD agent ######
-# Set a memory limit of 1GB for the agent process. We recommend that you do not use more than half your system memory.
-#set.AGENT_STARTUP_ARGS=-Xms128m -Xmx1024m -Dsome.java.property=somevalue
+# Increase the default memory limit of 1GB for the agent process. Agents don't usually need a lot of memory, since
+# most work is done in forked processes. We recommend that you do not use more than half your system memory.
+#set.default.AGENT_STARTUP_ARGS_INTERNAL=%AGENT_STARTUP_ARGS% -Xmx1g -Dsome.java.property=somevalue
+#set.AGENT_STARTUP_ARGS=%AGENT_STARTUP_ARGS_INTERNAL%

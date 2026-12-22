@@ -15,7 +15,7 @@
  */
 
 import {removeEl} from "helpers/dom";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";

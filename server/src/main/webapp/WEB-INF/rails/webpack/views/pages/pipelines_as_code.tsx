@@ -19,13 +19,11 @@ import {ErrorResponse} from "helpers/api_request_builder";
 import {queryParamAsString} from "helpers/url";
 import m from "mithril";
 import Stream from "mithril/stream";
-import {MaterialConfigFilesJSON} from "models/materials/material_config_files";
-import {IDENTIFIER_FORMAT_HELP_MESSAGE} from "views/pages/pipelines/messages";
 
 // models
 import {ConfigRepo} from "models/config_repos/types";
+import {MaterialConfigFilesJSON} from "models/materials/material_config_files";
 import {Material, MaterialAttributes} from "models/materials/types";
-import {PipelineConfigVM} from "views/pages/pipelines/pipeline_config_view_model";
 
 // components
 import {ConceptDiagram} from "views/components/concept_diagram";
@@ -39,14 +37,16 @@ import {BuilderForm} from "views/pages/pac/builder_form";
 import {CodeScroller} from "views/pages/pac/code_scroller";
 import {DownloadAction} from "views/pages/pac/download_action";
 import {PreviewPane} from "views/pages/pac/preview_pane";
-import {Page, PageState} from "views/pages/page";
-import {FillableSection} from "views/pages/pipelines/fillable_section";
-import {MaterialEditor} from "views/pages/pipelines/material_editor";
-import {SectionHeading, UserInputPane} from "views/pages/pipelines/user_input_pane";
 
 // CSS
 import css from "views/pages/pac/styles.scss";
+import {Page, PageState} from "views/pages/page";
+import {FillableSection} from "views/pages/pipelines/fillable_section";
 import fillableCss from "views/pages/pipelines/fillable_section.scss";
+import {MaterialEditor} from "views/pages/pipelines/material_editor";
+import {IDENTIFIER_FORMAT_HELP_MESSAGE} from "views/pages/pipelines/messages";
+import {PipelineConfigVM} from "views/pages/pipelines/pipeline_config_view_model";
+import {SectionHeading, UserInputPane} from "views/pages/pipelines/user_input_pane";
 
 const pacImg = require("../../../app/assets/images/concept_diagrams/concept_pac.svg");
 
@@ -91,7 +91,7 @@ export class PipelinesAsCodeCreatePage extends Page {
         result.do((res) => {
           this.mimeType(result.header("content-type")!.split(";").shift()!);
           this.content(res.body);
-        }, (err) => console.error(err)); // tslint:disable-line no-console
+        }, (err) => console.error(err)); // eslint-disable-line no-console
       });
     }
   }

@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import * as s from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import m from "mithril";
 import {EnvironmentVariable, EnvironmentVariables} from "models/environment_variables/types";
-import s from "underscore.string";
 import {ButtonIcon, Secondary} from "views/components/buttons";
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import {EnvironmentVariableWidget} from "./environment_variable_widget";

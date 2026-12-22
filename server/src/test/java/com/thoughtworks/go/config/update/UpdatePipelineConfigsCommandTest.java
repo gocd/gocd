@@ -24,6 +24,8 @@ import com.thoughtworks.go.helper.PipelineConfigMother;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.EntityHashingService;
 import com.thoughtworks.go.server.service.SecurityService;
+
+import java.util.Optional;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -146,7 +148,7 @@ public class UpdatePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldContinue_whenRequestIsFreshAndUserIsAuthorized() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(true);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
         when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
 
         Authorization newAuthorization = new Authorization(new AdminsConfig(new AdminRole(cis("validRole"))));
@@ -173,7 +175,7 @@ public class UpdatePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldNotContinue_whenUserUnauthorized() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(false);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
         when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
 
         Authorization newAuthorization = new Authorization(new AdminsConfig(new AdminRole(cis("validRole"))));
@@ -187,7 +189,7 @@ public class UpdatePipelineConfigsCommandTest {
 
     @Test
     public void commandShouldContinue_whenPipelineGroupNameIsModified() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(true);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
         when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
 
         Authorization newAuthorization = new Authorization(new AdminsConfig(new AdminRole(cis("validRole"))));
@@ -200,8 +202,37 @@ public class UpdatePipelineConfigsCommandTest {
     }
 
     @Test
+    public void commandShouldContinue_whenPipelineGroupNameIsModifiedOnlyInCase() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+
+        PipelineConfigs newPipelineConfig = new BasicPipelineConfigs("GROUP", new Authorization());
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, newPipelineConfig, result, user, "digest", entityHashingService, securityService);
+
+        assertTrue(command.canContinue(cruiseConfig));
+    }
+
+    @Test
+    public void commandShouldNotContinue_whenPipelineGroupIsRenamedToNameOfAnotherGroupInAnyCase() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getGroups().add(new BasicPipelineConfigs("other-group", new Authorization()));
+
+        for (String newName : List.of("other-group", "Other-Group")) {
+            HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+            UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs(newName, new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+            assertFalse(command.canContinue(cruiseConfig));
+            assertThat(result.httpCode()).isEqualTo(HttpStatus.SC_UNPROCESSABLE_ENTITY);
+            assertThat(result.message()).isEqualTo(String.format("Pipeline group with name '%s' already exists!", newName));
+        }
+    }
+
+    @Test
     public void commandShouldNotContinue_whenPipelineGroupNameIsModifiedWhileItContainsRemotePipelines() {
-        when(securityService.isUserAdminOfGroup(user, "group")).thenReturn(true);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
         when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
         PipelineConfig remotePipeline = PipelineConfigMother.pipelineConfig("remote-pipeline");
         remotePipeline.setOrigin(new RepoConfigOrigin());

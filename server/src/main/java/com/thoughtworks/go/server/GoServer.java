@@ -18,6 +18,8 @@ package com.thoughtworks.go.server;
 import com.thoughtworks.go.util.SubprocessLogger;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.validators.*;
+import org.jetbrains.annotations.TestOnly;
+import org.jetbrains.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,7 +33,7 @@ public class GoServer {
     private static final Logger LOG = LoggerFactory.getLogger(GoServer.class);
 
     private final SystemEnvironment systemEnvironment;
-    private AppServer server;
+    private volatile AppServer server;
     protected SubprocessLogger subprocessLogger;
 
     public GoServer() {
@@ -43,14 +45,23 @@ public class GoServer {
         subprocessLogger = new SubprocessLogger();
     }
 
+    @TestOnly
     public void go() throws Exception {
+        go(() -> {});
+    }
+
+    public void go(Runnable onShutdown) throws Exception {
         Validation validation = validate();
         if (validation.isSuccessful()) {
-            subprocessLogger.registerAsExitHook("Following processes were alive at shutdown: ");
-            startServer();
+            startServer(onShutdown);
         } else {
             validation.logErrors();
         }
+    }
+
+    public void startServer(Runnable onShutdown) throws Exception {
+        registerShutdownHook(new Thread(() -> stopOnJvmShutdown(onShutdown), "gocd-server-shutdown"));
+        startServer();
     }
 
     protected void startServer() throws Exception {
@@ -85,10 +96,6 @@ public class GoServer {
         }
     }
 
-    public void stop() throws Exception {
-        server.stop();
-    }
-
     Validation validate() {
         Validation validation = new Validation();
         for (Validator validator : validators()) {
@@ -106,5 +113,41 @@ public class GoServer {
         validators.add(FileValidator.configFile("jetty.xml", systemEnvironment));
         validators.add(new JettyWorkDirValidator());
         return validators;
+    }
+
+    @VisibleForTesting
+    void stop() throws Exception {
+        server.stop();
+    }
+
+    /**
+     * JVM shutdown hooks run concurrently, so logging is stopped from the same hook as the server, only once the server
+     * (and everything within it) has finished stopping and logging about it.
+     */
+    @VisibleForTesting
+    void stopOnJvmShutdown(Runnable afterShutdown) {
+        try {
+            stopServerQuietly();
+            subprocessLogger.logSubprocesses("Following processes were alive at shutdown: ");
+        } finally {
+            afterShutdown.run();
+        }
+    }
+
+    private void stopServerQuietly() {
+        try {
+            if (server != null) {
+                LOG.info("GoCD server stopping...");
+                server.stop();
+                LOG.info("GoCD server stopped.");
+            }
+        } catch (Exception e) {
+            LOG.error("Error while stopping GoCD server.", e);
+        }
+    }
+
+    @VisibleForTesting
+    protected void registerShutdownHook(Thread hook) {
+        Runtime.getRuntime().addShutdownHook(hook);
     }
 }

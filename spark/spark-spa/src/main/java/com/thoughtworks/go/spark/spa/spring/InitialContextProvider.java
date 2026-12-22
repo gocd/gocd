@@ -104,7 +104,7 @@ public class InitialContextProvider {
     }
 
     private boolean showAnalyticsDashboard() {
-        return securityService.isUserAdmin(SessionUtils.currentUsername()) && supportsAnalyticsDashboard();
+        return securityService.hasAdminPermission(SessionUtils.currentUsername()) && supportsAnalyticsDashboard();
     }
 
     private boolean supportsAnalyticsDashboard() {

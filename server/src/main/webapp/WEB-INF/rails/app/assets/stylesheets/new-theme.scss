@@ -615,22 +615,6 @@ button.submit {
   }
 }
 
-.page_header a.new_agents_page {
-  font-size: 13px;
-  color: #fff;
-  text-decoration: none;
-  margin: 6px 0 0 10px;
-  display: inline-block;
-  font-weight: normal;
-  background: #333;
-  border-radius: 3px;
-  padding: 3px 5px;
-
-  &:hover {
-    text-decoration: none;
-  }
-}
-
 .pipeline_operations {
   button.submit {
     line-height: normal;
@@ -685,10 +669,6 @@ button.submit {
 .environment .pipeline .deploy button.submit {
   height: auto;
   padding: 0 !important;
-}
-
-.page_header a.new_agents_page::before {
-  display: none;
 }
 
 .form_heading {

@@ -100,7 +100,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", null);
 
         Modification modification = remoteRepo.addFileAndAmend("foo", "amendedCommit").getFirst();
 
@@ -113,7 +113,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", null);
 
         Modification modification = remoteRepo.addFileAndAmend("foo", "amendedCommit").getFirst();
 
@@ -125,7 +125,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", null);
 
         Modification modification = remoteRepo.addFileAndAmend("foo", "amendedCommit").getFirst();
         setColoring();
@@ -138,7 +138,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", null);
 
         Modification modification = remoteRepo.addFileAndAmend("foo", "amendedCommit").getFirst();
         setLogDecoration();
@@ -151,7 +151,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "master", null);
 
         Modification modification = remoteRepo.checkInOneFile("foo", "Adding a commit").getFirst();
         remoteRepo.addFileAndAmend("bar", "amendedCommit");
@@ -164,7 +164,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "non-existent-branch", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "non-existent-branch", null);
 
         Modification modification = remoteRepo.checkInOneFile("foo", "Adding a commit").getFirst();
 
@@ -176,7 +176,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
         GitTestRepo remoteRepo = new GitTestRepo(tempDir);
         gitInRepo("remote", "rm", "origin");
         gitInRepo("remote", "add", "origin", remoteRepo.projectRepositoryUrl());
-        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "non-existent-branch", false, null);
+        GitCommand command = new GitCommand(remoteRepo.createMaterial().getFingerprint(), gitLocalRepoDir, "non-existent-branch", null);
 
         final String message = assertThrows(CommandLineException.class, command::latestModification).getMessage();
         assertTrue(message.contains("ambiguous argument 'origin/non-existent-branch': unknown revision or path not in the working tree."));
@@ -185,7 +185,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
     @Test
     void shouldRetrieveFilenameForInitialRevision() throws IOException {
         GitTestRepo testRepo = new GitTestRepo(GitTestRepo.GIT_SUBMODULE_REF_BUNDLE, tempDir);
-        GitCommand gitCommand = new GitCommand(null, testRepo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand gitCommand = new GitCommand(null, testRepo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, null);
         Modification modification = gitCommand.latestModification().getFirst();
         assertEquals(1, modification.getModifiedFiles().size());
         assertEquals("remote.txt", modification.getModifiedFiles().getFirst().getFileName());
@@ -194,7 +194,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
     @Test
     void shouldRetrieveLatestModificationFromBranch() throws Exception {
         GitTestRepo branchedRepo = GitTestRepo.testRepoAtBranch(GIT_FOO_BRANCH_BUNDLE, TEST_BRANCH, tempDir);
-        GitCommand branchedGit = new GitCommand(null, createTempWorkingDirectory(), TEST_BRANCH, false, null);
+        GitCommand branchedGit = new GitCommand(null, createTempWorkingDirectory(), TEST_BRANCH, null);
         branchedGit.clone(inMemoryConsumer(), branchedRepo.projectRepositoryUrl());
 
         Modification mod = branchedGit.latestModification().getFirst();
@@ -274,7 +274,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
     }
 
     private File checkInNewRemoteFile() throws IOException {
-        GitCommand remoteGit = new GitCommand(null, repoLocation, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand remoteGit = new GitCommand(null, repoLocation, GitMaterialConfig.DEFAULT_BRANCH, null);
         File testingFile = new File(repoLocation, "testing-file" + System.currentTimeMillis() + ".txt");
         //noinspection ResultOfMethodCallIgnored
         testingFile.createNewFile();
@@ -284,7 +284,7 @@ public class GitCommandModificationsTest extends GitCommandIntegrationTestBase {
     }
 
     private File checkInNewRemoteFileInFuture(Instant checkinDate) throws IOException {
-        GitCommand remoteGit = new GitCommand(null, repoLocation, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        GitCommand remoteGit = new GitCommand(null, repoLocation, GitMaterialConfig.DEFAULT_BRANCH, null);
         File testingFile = new File(repoLocation, "testing-file" + System.currentTimeMillis() + ".txt");
         testingFile.createNewFile();
         remoteGit.add(testingFile);

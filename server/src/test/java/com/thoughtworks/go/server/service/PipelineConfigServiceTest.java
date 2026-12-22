@@ -151,9 +151,9 @@ public class PipelineConfigServiceTest {
 
         Username username = new Username("user1");
 
-        when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), "group1")).thenReturn(true);
-        when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), "group2")).thenReturn(true);
-        when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), "group3")).thenReturn(false);
+        when(securityService.hasViewPermissionForGroup(username, "group1")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(username, "group2")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(username, "group3")).thenReturn(false);
 
         List<PipelineConfigs> pipelineConfigs = pipelineConfigService.viewableGroupsForUserIncludingConfigRepos(username);
 
@@ -175,8 +175,8 @@ public class PipelineConfigServiceTest {
 
         Username username = new Username("user1");
 
-        when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), "group1")).thenReturn(true);
-        when(securityService.hasViewPermissionForGroup(CaseInsensitiveString.str(username.getUsername()), "group2")).thenReturn(false);
+        when(securityService.hasViewPermissionForGroup(username, "group1")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(username, "group2")).thenReturn(false);
 
         List<PipelineConfigs> pipelineConfigs = pipelineConfigService.viewableGroupsFor(username);
 

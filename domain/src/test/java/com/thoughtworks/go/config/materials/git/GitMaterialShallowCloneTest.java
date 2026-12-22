@@ -22,8 +22,10 @@ import com.thoughtworks.go.domain.materials.TestSubprocessExecutionContext;
 import com.thoughtworks.go.domain.materials.git.GitCommand;
 import com.thoughtworks.go.domain.materials.git.GitTestRepo;
 import com.thoughtworks.go.domain.materials.mercurial.StringRevision;
+import com.thoughtworks.go.util.NamedProcessTag;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TempDirUtils;
+import com.thoughtworks.go.util.command.CommandLine;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +39,7 @@ import java.util.Map;
 import static com.thoughtworks.go.domain.materials.git.GitTestRepo.*;
 import static com.thoughtworks.go.helper.MaterialConfigsMother.git;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -153,6 +156,26 @@ class GitMaterialShallowCloneTest {
     }
 
     @Test
+    void shouldStayShallowWhenTheRemoteAdvancesPastALargeChangeSet() {
+        GitCommand remote = new GitCommand(null, repo.gitRepository(), GitMaterialConfig.DEFAULT_BRANCH, null);
+        addEmptyCommits(120);
+        StringRevision oldest = new StringRevision(remote.currentRevision());
+        addEmptyCommits(100);
+        StringRevision latest = new StringRevision(remote.currentRevision());
+        addEmptyCommits(2);
+
+        GitMaterial material = new GitMaterial(repo.projectRepositoryUrl(), true);
+        var output = inMemoryConsumer();
+        material.updateTo(output, workingDir, new RevisionContext(latest, oldest, 101), context());
+
+        GitCommand local = localRepoFor(material);
+        assertThat(local.currentRevision()).isEqualTo(latest.getRevision());
+        assertThat(local.containsRevisionInBranch(oldest)).isTrue();
+        assertThat(local.isShallow()).as("Git output: %s", output.getAllOutput()).isTrue();
+        assertThat(local.containsRevisionInBranch(REVISION_0)).isFalse();
+    }
+
+    @Test
     void shouldUnshallowServerSideRepoCompletelyOnRetrievingModificationsSincePreviousRevision() {
         SystemEnvironment mockSystemEnvironment = mock(SystemEnvironment.class);
         GitMaterial material = new GitMaterial(repo.projectRepositoryUrl(), true);
@@ -174,11 +197,20 @@ class GitMaterialShallowCloneTest {
         assertThat(localRepoFor(material).isShallow()).isTrue();
     }
 
+    private void addEmptyCommits(int count) {
+        for (int i = 0; i < count; i++) {
+            CommandLine.createCommandLine("git").withEncoding(UTF_8)
+                .withWorkingDir(repo.gitRepository())
+                .withArgs("commit", "--allow-empty", "-m", "advance test history")
+                .runOrBomb(new NamedProcessTag("advance test history"));
+        }
+    }
+
     private TestSubprocessExecutionContext context() {
         return new TestSubprocessExecutionContext();
     }
 
     private GitCommand localRepoFor(GitMaterial material) {
-        return new GitCommand(material.getFingerprint(), workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+        return new GitCommand(material.getFingerprint(), workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 }

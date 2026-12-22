@@ -352,11 +352,16 @@ public class PipelineHistoryServiceIntegrationTest {
     }
 
     @Test
-    public void findPipelineInstanceShouldPopulateResultAsNotFoundWhenPipelineNotFound() {
+    public void findPipelineInstanceShouldOnlyRevealToSuperAdminsThatPipelineIsNotFound() {
         HttpOperationResult result = new HttpOperationResult();
-        PipelineInstanceModel pipelineInstance = pipelineHistoryService.findPipelineInstance("blahName", 1, new Username(cis("foo")), result);
+        PipelineInstanceModel pipelineInstance = pipelineHistoryService.findPipelineInstance("blahName", 1, new Username(cis("admin1")), result);
         assertThat(pipelineInstance).isNull();
         assertThat(result.httpCode()).isEqualTo(404);
+
+        result = new HttpOperationResult();
+        pipelineInstance = pipelineHistoryService.findPipelineInstance("blahName", 1, new Username(cis("foo")), result);
+        assertThat(pipelineInstance).isNull();
+        assertThat(result.httpCode()).isEqualTo(403);
     }
 
     @Test

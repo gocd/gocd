@@ -65,7 +65,6 @@ public class PackageRepositoryInternalControllerV1 extends ApiController impleme
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before(Routes.PackageRepository.VERIFY_CONNECTION, mimeType, this::setContentType);
             before(Routes.PackageRepository.VERIFY_CONNECTION, mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
 
             post(Routes.PackageRepository.VERIFY_CONNECTION, mimeType, this::verifyConnection);

@@ -17,6 +17,7 @@ package com.thoughtworks.go.server.service;
 
 import com.thoughtworks.go.config.PipelineConfigs;
 import com.thoughtworks.go.domain.PipelineGroupVisitor;
+import com.thoughtworks.go.server.domain.Username;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 
@@ -45,6 +46,6 @@ public class SecurityFilter implements PipelineGroupVisitor {
     }
 
     private boolean hasViewPermission(String groupName) {
-        return securityService.hasViewPermissionForGroup(userName, groupName);
+        return securityService.hasViewPermissionForGroup(new Username(userName), groupName);
     }
 }

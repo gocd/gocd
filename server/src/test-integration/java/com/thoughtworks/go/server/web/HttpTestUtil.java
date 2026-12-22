@@ -16,12 +16,12 @@
 package com.thoughtworks.go.server.web;
 
 import com.thoughtworks.go.util.TestUtils;
-import org.eclipse.jetty.server.Request;
+import org.eclipse.jetty.ee8.nested.SessionHandler;
+import org.eclipse.jetty.ee8.webapp.WebAppContext;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.server.session.SessionHandler;
+import org.eclipse.jetty.util.MultiMap;
 import org.eclipse.jetty.util.UrlEncoded;
-import org.eclipse.jetty.webapp.WebAppContext;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -62,14 +62,13 @@ public class HttpTestUtil {
 
         private void handleRequest(HttpServletRequest request, HttpServletResponse resp) throws IOException {
             try (PrintWriter writer = resp.getWriter()) {
-                Request req = (Request) request;
+                writer.write(request.getRequestURL().toString());
 
-                writer.write(req.getRequestURL().toString());
-
-                if (req.getQueryParameters() != null) {
-                    String query = UrlEncoded.encode(req.getQueryParameters(), StandardCharsets.UTF_8, true);
-                    writer.write(query.isBlank() ? "" : "?" + query);
-                }
+                // Parameters include those from both the original request, and any added by forwarding
+                MultiMap<String> parameters = new MultiMap<>();
+                request.getParameterMap().forEach((name, values) -> parameters.addValues(name, values));
+                String query = UrlEncoded.encode(parameters, StandardCharsets.UTF_8, true);
+                writer.write(query.isBlank() ? "" : "?" + query);
             }
         }
     }

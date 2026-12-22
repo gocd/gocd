@@ -59,11 +59,7 @@ public class InternalDependencyPipelinesControllerV1 extends ApiController imple
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
 
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before("", mimeType, this::checkPipelineOrTemplateViewPermissionsAnd403);
 

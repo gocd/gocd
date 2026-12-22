@@ -18,17 +18,17 @@ import m from "mithril";
 import Stream from "mithril/stream";
 import {Scms} from "models/materials/pluggable_scm";
 import {PluggableScmCRUD} from "models/materials/pluggable_scm_crud";
-import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {PackageRepositories, Packages} from "models/package_repositories/package_repositories";
 import {PackageRepositoriesCRUD} from "models/package_repositories/package_repositories_crud";
+import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
 import {TemplateConfig} from "models/pipeline_configs/template_config";
 import {ExtensionTypeString} from "models/shared/plugin_infos_new/extension_type";
 import {PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
 import {PluginInfoCRUD} from "models/shared/plugin_infos_new/plugin_info_crud";
 import {FlashMessageModelWithTimeout} from "views/components/flash_message";
-import {TabContent} from "views/pages/clicky_pipeline_config/tabs/tab_content";
 import {PipelineConfigRouteParams} from "views/pages/clicky_pipeline_config/tab_handler";
+import {TabContent} from "views/pages/clicky_pipeline_config/tabs/tab_content";
 import {PackageRepositoriesPage} from "views/pages/package_repositories";
 import {MaterialsWidget} from "./materials_widget";
 
@@ -80,10 +80,10 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
            .then((result) => {
              result[0].do((successResponse) => {
                this.packageRepositories(successResponse.body);
-             }, super.pageLoadFailure);
+             }, this.pageLoadFailure);
              result[1].do((successResponse) => {
                this.packages(successResponse.body);
-             }, super.pageLoadFailure);
+             }, this.pageLoadFailure);
            })
            .finally(() => super.pageLoaded());
   }
@@ -94,7 +94,7 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
                       result.do((successResponse) => {
                         this.scmMaterials(successResponse.body);
                         super.pageLoaded();
-                      }, super.pageLoadFailure);
+                      }, this.pageLoadFailure);
                     });
   }
 
@@ -104,7 +104,7 @@ export class MaterialsTabContent extends TabContent<PipelineConfig> {
              result.forEach((apiResult) => apiResult.do((successResponse) => {
                this.pluginInfos().push(...successResponse.body);
                this.pageLoaded();
-             }, super.pageLoadFailure));
+             }, this.pageLoadFailure));
            });
   }
 }

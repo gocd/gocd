@@ -51,7 +51,7 @@ export class PluginsPage extends Page {
   private onSuccess(pluginInfos: ApiResult<PluginInfos>) {
     pluginInfos.do(
       (successResponse) => this.pluginInfos = successResponse.body,
-      () => this.setErrorState()
+      this.setErrorState
     );
   }
 }

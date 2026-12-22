@@ -15,7 +15,7 @@
  */
 import _ from "lodash";
 import {SparkRoutes} from "helpers/spark_routes";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {AjaxHelper} from "helpers/ajax_helper";
 import {Material} from "models/dashboard/material";
 import {EnvironmentVariables} from "models/dashboard/environment_variables";

@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Configuration} from "models/shared/configuration";
 import {EncryptedValue, PlainTextValue} from "models/shared/config_value";
+import {Configuration} from "models/shared/configuration";
 import {PluginSettings} from "../plugin_settings";
 
 describe("Plugin Settings", () => {

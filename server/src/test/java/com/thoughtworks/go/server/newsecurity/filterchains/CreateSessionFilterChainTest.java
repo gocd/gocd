@@ -49,6 +49,7 @@ class CreateSessionFilterChainTest {
                 Arguments.of("/cctray.xml", new SystemEnvironment().get(SystemEnvironment.API_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
                 Arguments.of("/api/foo", new SystemEnvironment().get(SystemEnvironment.API_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
                 Arguments.of("/admin/agent", new SystemEnvironment().get(SystemEnvironment.AGENT_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
+                Arguments.of("/admin/agent-launcher.jar", new SystemEnvironment().get(SystemEnvironment.AGENT_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
                 Arguments.of("/admin/agent-plugins.zip", new SystemEnvironment().get(SystemEnvironment.AGENT_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
                 Arguments.of("/admin/tfs-impl.jar", new SystemEnvironment().get(SystemEnvironment.AGENT_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),
                 Arguments.of("/admin/agent/token", new SystemEnvironment().get(SystemEnvironment.AGENT_REQUEST_IDLE_TIMEOUT_IN_SECONDS)),

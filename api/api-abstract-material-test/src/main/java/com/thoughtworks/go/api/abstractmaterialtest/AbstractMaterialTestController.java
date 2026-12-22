@@ -35,7 +35,6 @@ import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.MaterialConfigConverter;
 import com.thoughtworks.go.server.service.SecretParamResolver;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.jetbrains.annotations.NotNull;
 import spark.Request;
 import spark.Response;
 
@@ -75,9 +74,12 @@ public abstract class AbstractMaterialTestController extends ApiController {
         haltIfMaterialTypeIsInvalid(type);
         haltIfMaterialTypeDoesNotSupportsCheckConnection(type);
 
-        ScmMaterialConfig scmMaterialConfig = parseValidatedScmMaterialFromRequest(requestReader);
+        ScmMaterialConfig scmMaterialConfig = buildScmMaterialFromRequestBody(requestReader);
 
         Material material = resolveTestMaterial(request, scmMaterialConfig);
+
+        // Validate after resolution, as this may expand params into the material config
+        haltIfMaterialIsInvalid(scmMaterialConfig);
 
         ValidationBean checkConnectionResult = material.checkConnection(new CheckConnectionSubprocessExecutionContext(systemEnvironment));
         if (!checkConnectionResult.isValid()) {
@@ -99,8 +101,7 @@ public abstract class AbstractMaterialTestController extends ApiController {
         return material;
     }
 
-    private @NotNull ScmMaterialConfig parseValidatedScmMaterialFromRequest(JsonReader requestBody) {
-        ScmMaterialConfig scmMaterialConfig = buildScmMaterialFromRequestBody(requestBody);
+    private void haltIfMaterialIsInvalid(ScmMaterialConfig scmMaterialConfig) {
         scmMaterialConfig.validateConcreteScmMaterial();
 
         if (!scmMaterialConfig.errors().isEmpty()) {
@@ -109,7 +110,6 @@ public abstract class AbstractMaterialTestController extends ApiController {
                 .collect(Collectors.joining("\n", "There was an error with the material configuration.\n", ""));
             throw haltBecauseEntityFailedValidation(errorMessage, jsonWriter(scmMaterialConfig));
         }
-        return scmMaterialConfig;
     }
 
     private ScmMaterialConfig buildScmMaterialFromRequestBody(JsonReader requestBody) {

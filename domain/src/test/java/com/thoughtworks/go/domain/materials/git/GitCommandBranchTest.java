@@ -39,8 +39,8 @@ public class GitCommandBranchTest extends GitCommandIntegrationTestBase {
     void shouldCloneFromBranchWhenMaterialPointsToABranch() throws IOException {
         GitTestRepo gitFooBranchBundle = GitTestRepo.testRepoAtBranch(GIT_FOO_BRANCH_BUNDLE, TEST_BRANCH, tempDir);
         gitLocalRepoDir = createTempWorkingDirectory();
-        git = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, false, null);
-        GitCommand branchedGit = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, false, null);
+        git = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, null);
+        GitCommand branchedGit = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, null);
         branchedGit.clone(inMemoryConsumer(), gitFooBranchBundle.projectRepositoryUrl());
         InMemoryStreamConsumer output = inMemoryConsumer();
         CommandLine.createCommandLine("git").withEncoding(UTF_8).withArg("branch").withWorkingDir(gitLocalRepoDir).run(output, null);
@@ -54,7 +54,7 @@ public class GitCommandBranchTest extends GitCommandIntegrationTestBase {
         CommandLine gitCloneCommand = CommandLine.createCommandLine("git").withEncoding(UTF_8).withArg("clone");
         gitCloneCommand.withArg("--branch=" + TEST_BRANCH).withArg(new UrlArgument(gitFooBranchBundle.projectRepositoryUrl())).withArg(gitLocalRepoDir.getAbsolutePath());
         gitCloneCommand.run(inMemoryConsumer(), null);
-        git = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, false, null);
+        git = new GitCommand(null, gitLocalRepoDir, TEST_BRANCH, null);
         assertEquals(TEST_BRANCH, git.getCurrentBranch());
     }
 

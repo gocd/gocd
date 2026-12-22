@@ -20,7 +20,7 @@ import com.thoughtworks.go.server.service.support.toggle.Toggles;
 import org.apache.http.client.methods.*;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
-import org.eclipse.jetty.util.resource.Resource;
+import org.eclipse.jetty.util.resource.ResourceFactory;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,7 +31,6 @@ import org.tuckey.web.filters.urlrewrite.UrlRewriteFilter;
 
 import javax.servlet.DispatcherType;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
 import java.util.stream.Stream;
@@ -122,14 +121,23 @@ public class UrlRewriterIntegrationTest {
         "/go/files/pipeline/1/stage/2/job/tmp/file",
         "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=tmp%2Ffile", METHOD.POST);
     private static final ResponseAssertion ARTIFACT_API_PUSH_FILE_AGENT_REMOTING = of(
-        "/go/remoting/files/pipeline/1/stage/2/job/file%25?attempt=100&buildId=1000",
-        "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=file%25&attempt=100&buildId=1000", METHOD.POST);
+        "/go/remoting/files/pipeline/1/stage/2/job/some%20dir?attempt=100&buildId=1000",
+        "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=some+dir&attempt=100&buildId=1000", METHOD.POST);
     private static final ResponseAssertion ARTIFACT_API_PUSH_FILE_AGENT_REMOTING_NO_PATH = of(
         "/go/remoting/files/pipeline/1/stage/2/job/?attempt=100&buildId=1000",
         "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=&attempt=100&buildId=1000", METHOD.POST);
     private static final ResponseAssertion ARTIFACT_API_CHANGE_FILE = of(
         "/go/files/pipeline/1/stage/2/job/file",
         "/go/spring-internal/artifact/PUT/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=file", METHOD.PUT);
+    private static final ResponseAssertion ARTIFACT_API_GET_FILE_WITH_ENCODED_PLUS = of(
+        "/go/files/pipeline/1/stage/2/job/abc%2B.txt",
+        "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=abc%2B.txt");
+    private static final ResponseAssertion ARTIFACT_API_GET_FILE_WITH_LITERAL_PLUS = of(
+        "/go/files/pipeline/1/stage/2/job/abc+def.txt",
+        "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=abc%2Bdef.txt");
+    private static final ResponseAssertion ARTIFACT_API_GET_FILE_WITH_BRACES = of(
+        "/go/files/pipeline/1/stage/2/job/Build/%7BRuntime%7D/Release",
+        "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=Build%2F%7BRuntime%7D%2FRelease");
     private static final ResponseAssertion ARTIFACT_API_CONSOLE_LOG = of(
         "/go/files/pipeline/1/stage/2/job/cruise-output/console.log?startLineNumber=1000",
         "/go/spring-internal/consoleout.json?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=cruise-output%2Fconsole.log&startLineNumber=1000");
@@ -137,6 +145,9 @@ public class UrlRewriterIntegrationTest {
     private static final ResponseAssertion PIPELINES_STAGE_DETAILS = of(
         "/go/pipelines/pipeline/1/stage/2",
         "/go/rails/pipelines/pipeline/1/stage/2");
+    private static final ResponseAssertion PIPELINES_STAGE_DETAILS_ENCODED = of(
+        "/go/pipelines/pipe%20line/1/stage/2",
+        "/go/rails/pipelines/pipe%20line/1/stage/2");
     private static final ResponseAssertion PIPELINES_STAGE_HISTORY_PAGINATION = of(
         "/go/history/stage/pipeline/1/stage/2?page=3&tab=jobs",
         "/go/rails/history/stage/pipeline/1/stage/2?page=3&tab=jobs");
@@ -146,6 +157,34 @@ public class UrlRewriterIntegrationTest {
     private static final ResponseAssertion MATERIALS_VALUE_STREAM_MAP = of(
         "/go/materials/value_stream_map/fingerprint/revision",
         "/go/rails/materials/value_stream_map/fingerprint/revision");
+
+    // Sub-paths must be forwarded with real slashes; encoded slashes in forwards are rejected as ambiguous by Jetty
+    private static final ResponseAssertion SPARK_USERS_STATE_API = of(
+        "/go/api/users/operations/state",
+        "/go/spark/api/users/operations/state", METHOD.PUT);
+    private static final ResponseAssertion SPARK_ACCESS_TOKEN_REVOKE_API = of(
+        "/go/api/admin/access_tokens/3/revoke",
+        "/go/spark/api/admin/access_tokens/3/revoke", METHOD.POST);
+    private static final ResponseAssertion SPARK_PACKAGE_USAGES_API = of(
+        "/go/api/admin/packages/my-package/usages",
+        "/go/spark/api/admin/packages/my-package/usages");
+    private static final ResponseAssertion SPARK_AGENT_REMOTING_API = of(
+        "/go/remoting/api/agent/get_work",
+        "/go/spark/remoting/api/agent/get_work", METHOD.POST);
+
+    private static final ResponseAssertion NO_REWRITE_WITH_DIFFERENT_CASE = of(
+        "/go/Home",
+        "/go/Home");
+    private static final ResponseAssertion NO_REWRITE_WITH_DIFFERENT_CASE_SPARK_API = of(
+        "/go/API/admin/pipeline_groups",
+        "/go/API/admin/pipeline_groups", METHOD.POST);
+    // Identifiers are forwarded with their original encoding
+    private static final ResponseAssertion SPARK_USER_WITH_SPECIAL_CHARACTERS = of(
+        "/go/api/users/a%2Bb%40example.com",
+        "/go/spark/api/users/a%2Bb%40example.com");
+    private static final ResponseAssertion SPARK_USER_WITH_ENCODED_SPACE_AND_QUERY_CHARACTERS = of(
+        "/go/api/users/some%20one%3F%23",
+        "/go/spark/api/users/some%20one%3F%23");
 
     private static final ResponseAssertion LANDING_PAGE_SLASH = of(
         "/go/",
@@ -185,11 +224,23 @@ public class UrlRewriterIntegrationTest {
             ARTIFACT_API_PUSH_FILE_AGENT_REMOTING,
             ARTIFACT_API_PUSH_FILE_AGENT_REMOTING_NO_PATH,
             ARTIFACT_API_CHANGE_FILE,
+            ARTIFACT_API_GET_FILE_WITH_ENCODED_PLUS,
+            ARTIFACT_API_GET_FILE_WITH_LITERAL_PLUS,
+            ARTIFACT_API_GET_FILE_WITH_BRACES,
             ARTIFACT_API_CONSOLE_LOG,
             PIPELINES_STAGE_DETAILS,
+            PIPELINES_STAGE_DETAILS_ENCODED,
             PIPELINES_STAGE_HISTORY_PAGINATION,
             BUILD_JOB_DETAILS,
             MATERIALS_VALUE_STREAM_MAP,
+            SPARK_USERS_STATE_API,
+            SPARK_ACCESS_TOKEN_REVOKE_API,
+            SPARK_PACKAGE_USAGES_API,
+            SPARK_AGENT_REMOTING_API,
+            NO_REWRITE_WITH_DIFFERENT_CASE,
+            NO_REWRITE_WITH_DIFFERENT_CASE_SPARK_API,
+            SPARK_USER_WITH_SPECIAL_CHARACTERS,
+            SPARK_USER_WITH_ENCODED_SPACE_AND_QUERY_CHARACTERS,
             LANDING_PAGE_SLASH,
             LANDING_PAGE_HOME,
             LANDING_PAGE_PIPELINES
@@ -201,7 +252,7 @@ public class UrlRewriterIntegrationTest {
         httpUtil = new HttpTestUtil(ctx -> {
             wac = mock(WebApplicationContext.class);
             ctx.setAttribute(WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, wac);
-            ctx.setBaseResource(Resource.newResource(new File("src/main/webapp/WEB-INF/urlrewrite.xml").getParentFile()));
+            ctx.setBaseResource(ResourceFactory.root().newResource("src/main/webapp/WEB-INF"));
             ctx.addFilter(UrlRewriteFilter.class, "/*", EnumSet.of(DispatcherType.REQUEST)).setInitParameter("confPath", "/urlrewrite.xml");
             ctx.addServlet(HttpTestUtil.EchoServlet.class, "/*");
         });

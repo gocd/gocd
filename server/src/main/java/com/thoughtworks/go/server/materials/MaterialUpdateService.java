@@ -146,7 +146,7 @@ public class MaterialUpdateService implements GoMessageListener<MaterialUpdateCo
     }
 
     public void notifyMaterialsForUpdate(Username username, Map<String, String> attributes, HttpLocalizedOperationResult result) {
-        if (!goConfigService.isUserAdmin(username)) {
+        if (!goConfigService.hasAdminPermission(username)) {
             result.forbidden("Unauthorized to access this API.", HealthStateType.forbidden());
             return;
         }

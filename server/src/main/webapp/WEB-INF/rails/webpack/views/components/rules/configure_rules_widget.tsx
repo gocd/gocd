@@ -33,7 +33,7 @@ interface RuleInfo {
   text: string;
 }
 
-export let RulesType = {
+export const RulesType = {
   ENVIRONMENT:        {text: 'Environment', id: 'environment'} as RuleInfo,
   PIPELINE:           {text: 'Pipeline', id: 'pipeline'} as RuleInfo,
   PIPELINE_GROUP:     {text: 'Pipeline Group', id: 'pipeline_group'} as RuleInfo,
@@ -42,7 +42,7 @@ export let RulesType = {
   CLUSTER_PROFILE:    {text: 'Cluster Profile', id: 'cluster_profile'} as RuleInfo,
 };
 
-export let RuleActions = {
+export const RuleActions = {
   REFER: {text: 'Refer', id: 'refer'} as RuleInfo
 };
 

@@ -153,6 +153,7 @@ describe("Dashboard Pipeline Instance Widget", () => {
     await helper.delayRedraw();
 
     expect(helper.q('.material_changes')).toBeInDOM();
+    expect(helper.q('.material_changes').style.left).toMatch(/^-?[\d.]+px$/); // placed within the viewport
     expect(helper.q('.comment')).toHaveHtml('<p>Initial commit <a href="http://example.com/1234" target="story_tracker">#1234</a></p>');
   });
 

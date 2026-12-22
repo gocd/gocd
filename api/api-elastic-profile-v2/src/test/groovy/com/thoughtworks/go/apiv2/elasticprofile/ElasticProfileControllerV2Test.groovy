@@ -19,9 +19,14 @@ import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv2.elasticprofile.representers.ElasticProfileRepresenter
 import com.thoughtworks.go.apiv2.elasticprofile.representers.ElasticProfilesRepresenter
+import com.thoughtworks.go.config.CaseInsensitiveString
+import com.thoughtworks.go.config.RoleConfig
+import com.thoughtworks.go.config.Users
 import com.thoughtworks.go.config.elastic.ClusterProfile
 import com.thoughtworks.go.config.elastic.ElasticProfile
 import com.thoughtworks.go.config.elastic.ElasticProfiles
+import com.thoughtworks.go.config.policy.Allow
+import com.thoughtworks.go.config.policy.Policy
 import com.thoughtworks.go.i18n.LocalizedMessage
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.service.ClusterProfilesService
@@ -47,6 +52,8 @@ import static com.thoughtworks.go.domain.packagerepository.ConfigurationProperty
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.doAnswer
+import static org.mockito.Mockito.never
+import static org.mockito.Mockito.verify
 import static org.mockito.Mockito.when
 
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -530,6 +537,39 @@ class ElasticProfileControllerV2Test implements SecurityServiceTrait, Controller
           .isUnprocessableEntity()
           .hasContentType(controller.mimeType)
           .hasJsonBody(new JsonBuilder(expectedResponseBody).toString())
+      }
+    }
+
+    @Nested
+    class AsClusterAdmin {
+      @BeforeEach
+      void setUp() {
+        loginAsUser()
+        Policy policy = new Policy()
+        policy.add(new Allow("administer", "cluster_profile", "prod-cluster"))
+        when(goConfigService.rolesForUser(any(CaseInsensitiveString.class))).thenReturn([new RoleConfig(new CaseInsensitiveString("prod-admins"), new Users(), policy)])
+
+        def existingProfile = new ElasticProfile("docker", "prod-cluster")
+        when(elasticProfileService.findProfile("docker")).thenReturn(existingProfile)
+        when(entityHashingService.hashForEntity(existingProfile)).thenReturn('some-digest')
+        when(clusterProfileService.findProfile("prod-cluster")).thenReturn(new ClusterProfile("prod-cluster", "cd.go.docker"))
+        when(clusterProfileService.findProfile("other-cluster")).thenReturn(new ClusterProfile("other-cluster", "cd.go.docker"))
+      }
+
+      @Test
+      void 'should update elastic profile within an administered cluster'() {
+        putWithApiHeader(controller.controllerPath("/docker"), ['if-match': 'some-digest'], [id: 'docker', cluster_profile_id: 'prod-cluster'])
+
+        assertThatResponse().isOk()
+        verify(elasticProfileService).update(any(), eq('some-digest'), any(), any())
+      }
+
+      @Test
+      void 'should not move elastic profile to a cluster which is not administered'() {
+        putWithApiHeader(controller.controllerPath("/docker"), ['if-match': 'some-digest'], [id: 'docker', cluster_profile_id: 'other-cluster'])
+
+        assertThatResponse().isForbidden()
+        verify(elasticProfileService, never()).update(any(), any(), any(), any())
       }
     }
   }

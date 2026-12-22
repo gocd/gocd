@@ -44,7 +44,7 @@ describe("Scheduler", () => {
 
     const scheduler = new NonThrashingScheduler();
 
-    scheduler.schedule(a), scheduler.schedule(a); // ought to be deduplicated when scheduling before the next animation frame
+    scheduler.schedule(a); scheduler.schedule(a); // ought to be deduplicated when scheduling before the next animation frame
 
     scheduler.schedule(() => {
       // `a` should have been dequeued by now

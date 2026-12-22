@@ -32,7 +32,6 @@ import {Rules} from "models/rules/rules";
 import {Configuration} from "models/shared/configuration";
 import {AutoSuggestions} from "../roles/auto_suggestion";
 
-//tslint:disable-next-line
 export interface ConfigRepo extends ConfigurationProperties {
 }
 
@@ -73,7 +72,7 @@ export class ConfigRepo extends ValidatableMixin implements ConfigurationPropert
     this.materialUpdateInProgress = Stream(materialUpdateInProgress || false);
     this.rules                    = Stream(rules || []);
 
-    ConfigurationProperties.call(this, true);
+    ConfigurationProperties.mixInto(this, true);
 
     if (configuration) {
       this.configuration(configuration);

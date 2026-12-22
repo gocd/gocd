@@ -15,10 +15,10 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
+import * as s from "helpers/string-plus";
 import {MithrilComponent, MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import {AuthPluginInfo} from "models/authentication/auth_plugin_info";
-import s from "underscore.string";
 import {v4 as uuid} from 'uuid';
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import styles from "./login_page_widget.scss";

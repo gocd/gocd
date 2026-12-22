@@ -102,7 +102,7 @@ public class AdminsConfigUpdateCommand implements EntityConfigUpdateCommand<Admi
     }
 
     private boolean isAuthorized() {
-        if (goConfigService.isUserAdmin(currentUser)) {
+        if (goConfigService.hasAdminPermission(currentUser)) {
             return true;
         }
 

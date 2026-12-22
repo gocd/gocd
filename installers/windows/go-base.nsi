@@ -1,6 +1,9 @@
-#SetCompress off
+!ifndef TARGET_ARCH
+  !error "TARGET_ARCH not defined!"
+!endif
 
-Unicode false
+Target ${TARGET_ARCH}
+Unicode true
 SetCompressor /SOLID /FINAL lzma
 SetCompress auto
 
@@ -44,6 +47,14 @@ SetCompress auto
   !error "INSTALLER_CONTENTS not defined!"
 !endif
 
+!ifndef JRE_X64_DIR
+  !error "JRE_X64_DIR not defined!"
+!endif
+
+!ifndef JRE_AARCH64_DIR
+  !error "JRE_AARCH64_DIR not defined!"
+!endif
+
 !ifndef ADDITIONAL_PLUGINS_DIR
   !error "ADDITIONAL_PLUGINS_DIR not defined!"
 !endif
@@ -56,6 +67,7 @@ SetCompress auto
 
 !include "MUI.nsh"
 !include "LogicLib.nsh"
+!include "x64.nsh"
 !include "debug.nsi"
 !include "message-helpers.nsi"
 !include "service-helpers.nsi"
@@ -77,8 +89,9 @@ RequestExecutionLevel admin
 ; Use these labels for all buttons
 MiscButtonText "< &Back" "&Next >" "&Cancel" "&Finish"
 
-; The default installation directory
-InstallDir "$PROGRAMFILES\Go ${COMPONENT_NAME}"
+; The default installation directory for fresh installs. Upgrades use the existing location via InstallDirRegKey.
+; Note: the registry view is deliberately left as the 32-bit default so upgrades of existing installs are detected.
+InstallDir "$PROGRAMFILES64\Go ${COMPONENT_NAME}"
 
 ; Registry key to check for directory (so if you install again, it will overwrite the old one automatically)
 InstallDirRegKey HKLM "Software\ThoughtWorks Studios\Go ${COMPONENT_NAME}" "Install_Dir"
@@ -182,15 +195,13 @@ Section "Install"
     Call BeforeUpgrade
     File /r ${GOCD_ICON}
     File /r /x "wrapper-properties.conf" ${INSTALLER_CONTENTS}\*.*
-
-    ; Copy over existing wrapper-properties.conf (from a previous install of GoCD < 19.6)
-    Call CopyOldWrapperPropertiesBeforeGoCD19_5
-
+    Call InstallJre
     Call AfterUpgrade
   ${Else}
     ${LogText} "Performing a fresh install"
     File /r ${GOCD_ICON}
     File /r /x "wrapper-properties.conf" ${INSTALLER_CONTENTS}\*.*
+    Call InstallJre
     Call PostInstall
   ${EndIf}
 
@@ -198,10 +209,37 @@ Section "Install"
   Call SetupUninstaller
 SectionEnd
 
-Function "CopyOldWrapperPropertiesBeforeGoCD19_5"
-  ${If} ${FileExists} "$INSTDIR\config\wrapper-properties.conf"
-    CopyFiles "$INSTDIR\config\wrapper-properties.conf" "$INSTDIR\wrapper-config\wrapper-properties.conf"
-    Delete "$INSTDIR\config\wrapper-properties.conf"
+; Files and directories entirely owned by the installer. Removed before extracting a newer version, so that files which
+; were removed or renamed (e.g. by a JRE version change) do not linger and get mixed with the new ones, and on uninstall.
+;
+; User data and configuration are deliberately left alone, such as `config`, `db`, `artifacts`, `data`, `logs`,
+; `plugins/external`, `libs` (user-provided additional jars), agent `pipelines` and `wrapper-config/wrapper-properties.conf`.
+;
+; Shared between installer and uninstaller. See https://nsis.sourceforge.io/Sharing_functions_between_Installer_and_Uninstaller
+!macro RemoveInstallerManagedFiles maybePrefix
+  Function "${maybePrefix}RemoveInstallerManagedFiles"
+    ${LogText} "Removing installer-managed files..."
+    Delete "$INSTDIR\gocd.ico"
+    RMDir /r "$INSTDIR\bin"
+    RMDir /r "$INSTDIR\jre"
+    RMDir /r "$INSTDIR\lib"
+    RMDir /r "$INSTDIR\wrapper"
+    ; explicitly clear errors, if any
+    ClearErrors
+  FunctionEnd
+!macroend
+
+!insertmacro RemoveInstallerManagedFiles ""
+
+; Extract the JRE matching the native architecture of the machine, rather than that of this (x86) installer process
+Function "InstallJre"
+  SetOutPath $INSTDIR
+  ${If} ${IsNativeARM64}
+    ${LogText} "Installing aarch64 JRE"
+    File /r "${JRE_AARCH64_DIR}\*.*"
+  ${Else}
+    ${LogText} "Installing x64 JRE"
+    File /r "${JRE_X64_DIR}\*.*"
   ${EndIf}
 FunctionEnd
 

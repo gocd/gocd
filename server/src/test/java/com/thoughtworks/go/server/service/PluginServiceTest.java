@@ -313,7 +313,7 @@ public class PluginServiceTest {
 
     @Test
     public void createPluginSettings_shouldReturnUnprocessableEntityStatusCodeWhenUserIsNotAnAdmin() {
-        when(securityService.isUserAdmin(currentUser)).thenReturn(false);
+        when(securityService.hasAdminPermission(currentUser)).thenReturn(false);
         when(pluginSettings.getPluginId()).thenReturn(authorizationPluginId);
 
         pluginService.createPluginSettings(pluginSettings, currentUser, result);
@@ -372,7 +372,7 @@ public class PluginServiceTest {
 
     @Test
     public void updatePluginSettings_shouldReturnUnprocessableEntityStatusCodeWhenUserIsNotAnAdmin() {
-        when(securityService.isUserAdmin(currentUser)).thenReturn(false);
+        when(securityService.hasAdminPermission(currentUser)).thenReturn(false);
         when(pluginSettings.getPluginId()).thenReturn(authorizationPluginId);
 
         pluginService.updatePluginSettings(pluginSettings, currentUser, result, null);
@@ -460,7 +460,7 @@ public class PluginServiceTest {
         lenient().when(combinedPluginInfo.extensionFor(ELASTIC_AGENT_EXTENSION)).thenReturn(elasticAgentPluginInfo);
 
         addPluginSettingsMetadataToStore(elasticAgentPluginId, ELASTIC_AGENT_EXTENSION, getPluginSettingsConfiguration());
-        lenient().when(securityService.isUserAdmin(currentUser)).thenReturn(isCurrentUserAdmin);
+        lenient().when(securityService.hasAdminPermission(currentUser)).thenReturn(isCurrentUserAdmin);
         lenient().when(pluginSettings.getPluginId()).thenReturn(elasticAgentPluginId);
         lenient().when(elasticAgentExtension.canHandlePlugin(elasticAgentPluginId)).thenReturn(true);
     }

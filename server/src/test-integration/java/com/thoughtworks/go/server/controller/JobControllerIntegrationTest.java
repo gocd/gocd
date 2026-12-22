@@ -20,6 +20,7 @@ import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.config.GoConfigDao;
 import com.thoughtworks.go.config.elastic.ClusterProfile;
 import com.thoughtworks.go.config.elastic.ElasticProfile;
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.domain.JobAgentMetadata;
 import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.Pipeline;
@@ -38,6 +39,7 @@ import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.server.transaction.TransactionTemplate;
 import com.thoughtworks.go.server.util.UuidGenerator;
 import com.thoughtworks.go.util.GoConfigFileHelper;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,10 +52,12 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.net.HttpURLConnection;
 import java.nio.file.Path;
 import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 
@@ -129,13 +133,30 @@ public class JobControllerIntegrationTest {
     }
 
     @Test
-    public void shouldReturnErrorMessageWhenFailedToFindJob() {
-        try {
-            controller.jobDetail(pipelineFixture.pipelineName, "1", pipelineFixture.devStage, "1", "invalid-job");
-        } catch (Exception e) {
-            ModelAndView modelAndView = controller.handle(request, response, e);
-            assertThat((String) modelAndView.getModel().get(ExceptionsPage.ERROR_MESSAGE_KEY)).contains("invalid-job not found");
-        }
+    public void shouldReturnNotFoundWhenFailedToFindPipelineInstance() {
+        assertNotFound(() -> controller.jobDetail(pipelineFixture.pipelineName, "1", pipelineFixture.devStage, "1", "invalid-job"),
+            "Job %s/1/%s/1/invalid-job not found".formatted(pipelineFixture.pipelineName, pipelineFixture.devStage));
+    }
+
+    @Test
+    public void shouldReturnNotFoundWhenFailedToFindJobWithinExistingPipelineInstance() {
+        Pipeline pipeline = pipelineFixture.createdPipelineWithAllStagesPassed();
+        String counter = String.valueOf(pipeline.getCounter());
+
+        assertNotFound(() -> controller.jobDetail(pipeline.getName(), counter, pipelineFixture.devStage, "1", "invalid-job"),
+            "Job %s/%s/%s/1/invalid-job not found".formatted(pipeline.getName(), counter, pipelineFixture.devStage));
+        assertNotFound(() -> controller.jobDetail(pipeline.getName(), counter, "invalid-stage", "1", PipelineWithTwoStages.JOB_FOR_DEV_STAGE),
+            "Job %s/%s/invalid-stage/1/%s not found".formatted(pipeline.getName(), counter, PipelineWithTwoStages.JOB_FOR_DEV_STAGE));
+    }
+
+    private void assertNotFound(ThrowingCallable jobDetail, String expectedMessage) {
+        Throwable e = catchThrowable(jobDetail);
+        assertThat(e).isInstanceOf(RecordNotFoundException.class).hasMessage(expectedMessage);
+
+        response = new MockHttpServletResponse();
+        ModelAndView modelAndView = controller.handleError(request, response, (Exception) e);
+        assertThat(response.getStatus()).isEqualTo(HttpURLConnection.HTTP_NOT_FOUND);
+        assertThat((String) modelAndView.getModel().get(ExceptionsPage.ERROR_MESSAGE_KEY)).isEqualTo(expectedMessage);
     }
 
     @Test

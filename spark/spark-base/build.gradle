@@ -19,7 +19,6 @@ plugins {
 }
 
 dependencies {
-  implementation project(':app-server')
   implementation project(':server')
   implementation project(':config:config-api')
 

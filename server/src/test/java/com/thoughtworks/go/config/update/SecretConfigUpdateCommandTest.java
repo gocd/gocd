@@ -66,7 +66,7 @@ public class SecretConfigUpdateCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfRequestIsNotFresh() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         SecretConfig oldConfig = new SecretConfig("foo", "docker");
         SecretConfig newConfig = new SecretConfig("foo", "aws");

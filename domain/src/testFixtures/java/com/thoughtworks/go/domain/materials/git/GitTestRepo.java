@@ -26,14 +26,17 @@ import com.thoughtworks.go.util.NamedProcessTag;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.CommandLine;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
+import org.apache.commons.io.FileUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.thoughtworks.go.util.command.CommandLine.createCommandLine;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
@@ -52,6 +55,7 @@ public class GitTestRepo extends TestRepo {
     public static final StringRevision REVISION_4 = new StringRevision("5def073a425dfe239aabd4bf8039ffe3b0e8856b");
     public static final StringRevision NON_EXISTENT_REVISION = new StringRevision("4ffef3cb33d98b28858743a53b6ee77bfe9d21bb");
 
+    private static final Map<File, File> TEMPLATE_REPOS = new ConcurrentHashMap<>();
     private final File gitRepo;
 
     public GitTestRepo(String path, Path tempDir) throws IOException {
@@ -77,7 +81,28 @@ public class GitTestRepo extends TestRepo {
     public GitTestRepo(File gitBundleFile, Path tempDir) throws IOException {
         super(tempDir);
         gitRepo = TempDirUtils.createTempDirectoryIn(tempDir, String.format("GitTestRepo/%s/repo", UUID.randomUUID())).toFile();
-        cloneBundleToFolder(gitBundleFile, gitRepo);
+        FileUtils.copyDirectory(templateRepoFor(gitBundleFile), gitRepo);
+    }
+
+    /**
+     * Cloning and preparing a repository from a bundle requires many git processes, which is relatively slow (especially
+     * on Windows), whereas the result is always the same. Prepare each once per JVM, and copy it for each test.
+     */
+    private static File templateRepoFor(File gitBundleFile) throws IOException {
+        try {
+            return TEMPLATE_REPOS.computeIfAbsent(gitBundleFile.getCanonicalFile(), bundle -> {
+                try {
+                    Path templateRepo = Files.createTempDirectory("gocd-git-test-repo-template");
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> FileUtils.deleteQuietly(templateRepo.toFile())));
+                    cloneBundleToFolder(bundle, templateRepo.toFile());
+                    return templateRepo.toFile();
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        }
     }
 
     @Override
@@ -104,7 +129,7 @@ public class GitTestRepo extends TestRepo {
         return gitRepo;
     }
 
-    private void cloneBundleToFolder(File from, File workingDir) {
+    private static void cloneBundleToFolder(File from, File workingDir) {
         GitCommand git = git(workingDir);
         InMemoryStreamConsumer outputStreamConsumer = inMemoryConsumer();
         int returnValue = git.clone(outputStreamConsumer, from.getAbsolutePath());
@@ -119,8 +144,8 @@ public class GitTestRepo extends TestRepo {
         git.fetchAndResetToHead(outputStreamConsumer, false);
     }
 
-    private GitCommand git(File workingDir) {
-        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, false, null);
+    private static GitCommand git(File workingDir) {
+        return new GitCommand(null, workingDir, GitMaterialConfig.DEFAULT_BRANCH, null);
     }
 
     public GitMaterial createMaterial() {
@@ -132,7 +157,7 @@ public class GitTestRepo extends TestRepo {
     }
 
     private void checkoutRemoteBranchToLocal(String branch) {
-        new GitCommand(null, gitRepo, branch, false, null).checkoutRemoteBranchToLocal();
+        new GitCommand(null, gitRepo, branch, null).checkoutRemoteBranchToLocal();
     }
 
     public List<Modification> addFileAndPush(String fileName, String message) throws IOException {
@@ -142,23 +167,23 @@ public class GitTestRepo extends TestRepo {
     }
 
     public List<Modification> addFileAndPush(File newFile, String message) throws IOException {
-        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, false, null).add(newFile);
-        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, false, null).commit(message);
+        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, null).add(newFile);
+        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, null).commit(message);
         return createMaterial().latestModification(createRandomTempDirectory().toFile(), new TestSubprocessExecutionContext());
     }
 
     public List<Modification> addFileAndAmend(String fileName, String message) throws IOException {
         File newFile = new File(gitRepo, fileName);
         newFile.createNewFile();
-        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, false, null).add(newFile);
-        new GitCommandWithAmend(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, false, new HashMap<>()).commitWithAmend(message, gitRepo);
+        new GitCommand(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH, null).add(newFile);
+        new GitCommandWithAmend(null, gitRepo, GitMaterialConfig.DEFAULT_BRANCH).commitWithAmend(message, gitRepo);
         return createMaterial().latestModification(createRandomTempDirectory().toFile(), new TestSubprocessExecutionContext());
     }
 
     private static class GitCommandWithAmend extends GitCommand {
 
-        public GitCommandWithAmend(String materialFingerprint, File workingDir, String branch, boolean isSubmodule, Map<String, String> environment) {
-            super(materialFingerprint, workingDir, branch, isSubmodule, null);
+        public GitCommandWithAmend(String materialFingerprint, File workingDir, String branch) {
+            super(materialFingerprint, workingDir, branch, null);
         }
 
         public void commitWithAmend(String message, File gitRepo) {

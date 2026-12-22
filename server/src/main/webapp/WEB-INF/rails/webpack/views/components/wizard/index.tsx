@@ -18,11 +18,10 @@ import classNames from "classnames/bind";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
+import {v4 as uuid4} from 'uuid';
 import * as Buttons from "views/components/buttons/index";
 import {ModalManager} from "views/components/modal/modal_manager";
 import styles from "./index.scss";
-
-import {v4 as uuid4} from 'uuid';
 
 const classnames = classNames.bind(styles);
 

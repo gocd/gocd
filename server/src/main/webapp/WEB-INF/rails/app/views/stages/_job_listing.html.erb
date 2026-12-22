@@ -41,7 +41,7 @@
         </td>
         <td class="agent">
             <%- if job.hasAgentInfo() -%>
-                <% agent_that_job_ran_on = "#{job.getHostname()} (#{job.getIpAddress()})".html_safe %>
+                <% agent_that_job_ran_on = "#{job.getHostname()} (#{job.getIpAddress()})" %>
                 <%- if job.hasLiveAgent() -%>
                     <%=link_to(agent_that_job_ran_on, agent_detail_path(:uuid => job.getUuid()), :class => 'wrapped_word') %>
                   <%- else -%>

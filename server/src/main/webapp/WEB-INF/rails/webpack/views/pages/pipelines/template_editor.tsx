@@ -15,14 +15,15 @@
  */
 
 import classnames from "classnames";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {PipelineParameter} from "models/pipeline_configs/parameter";
 import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
-import {Template, TemplateCache} from "models/pipeline_configs/templates_cache";
 import {TemplateConfig} from "models/pipeline_configs/template_config";
+import {Template, TemplateCache} from "models/pipeline_configs/templates_cache";
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import {Option, SelectField, SelectFieldOptions} from "views/components/forms/input_fields";
 import {SwitchBtn} from "views/components/switch";
@@ -54,7 +55,7 @@ export class TemplateEditor extends MithrilComponent<Attrs, State> {
     }
 
     this.cache.prime(() => {
-      this.templates(_.sortBy(this.cache.contents(), (template: Template) => template.name.toLocaleLowerCase()));
+      this.templates([...this.cache.contents()].sort((a, b) => caseInsensitiveCompare(a.name, b.name)));
     }, () => {
       this.templates([]);
     });

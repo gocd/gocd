@@ -18,12 +18,14 @@ package com.thoughtworks.go.server.controller;
 import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.domain.AgentConfigStatus;
 import com.thoughtworks.go.domain.AgentInstance;
+import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.AgentRuntimeInfo;
 import com.thoughtworks.go.server.service.AgentService;
 import com.thoughtworks.go.server.service.EphemeralAutoRegisterKeyService;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.util.UuidGenerator;
 import com.thoughtworks.go.util.ClonerFactory;
+import com.thoughtworks.go.util.SystemUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,6 +89,31 @@ public class AgentRegistrationControllerIntegrationTest {
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(responseEntity.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_JSON);
         assertThat(responseEntity.getBody()).isEmpty();
+    }
+
+    @Test
+    public void shouldRegisterLocalAgentWithNonLoopbackIpAddress() {
+        System.setProperty(AUTO_REGISTER_LOCAL_AGENT_ENABLED.propertyName(), "true");
+        String nonLoopbackIp = SystemUtil.getFirstLocalNonLoopbackIpAddress();
+        String uuid = UUID.randomUUID().toString();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr(nonLoopbackIp);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(agentService.getAgentByUUID(uuid).getIpaddress()).isEqualTo(nonLoopbackIp);
+    }
+
+    @Test
+    public void shouldNotRegisterLocalAgentWithForwardedAddress() {
+        System.setProperty(AUTO_REGISTER_LOCAL_AGENT_ENABLED.propertyName(), "true");
+        String uuid = UUID.randomUUID().toString();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setAttribute(AppServer.REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED, true);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(agentService.findAgent(uuid).isPending()).isTrue();
     }
 
     @Test

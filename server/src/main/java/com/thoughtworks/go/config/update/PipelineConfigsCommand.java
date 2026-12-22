@@ -25,8 +25,6 @@ import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 
-import static com.thoughtworks.go.i18n.LocalizedMessage.forbiddenToEdit;
-import static com.thoughtworks.go.serverhealth.HealthStateType.forbidden;
 import static com.thoughtworks.go.serverhealth.HealthStateType.notFound;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -51,22 +49,6 @@ public abstract class PipelineConfigsCommand implements EntityConfigUpdateComman
     @Override
     public PipelineConfigs getPreprocessedEntityConfig() {
         return preprocessedPipelineConfigs;
-    }
-
-    boolean isUserAdminOfGroup(String groupName) {
-        if (!securityService.isUserAdminOfGroup(currentUser, groupName)) {
-            result.forbidden(EntityType.PipelineGroup.forbiddenToEdit(groupName, currentUser.getUsername()), forbidden());
-            return false;
-        }
-        return true;
-    }
-
-    boolean isUserAdmin() {
-        if (!securityService.isUserAdmin(currentUser)) {
-            result.forbidden(forbiddenToEdit(), forbidden());
-            return false;
-        }
-        return true;
     }
 
     PipelineConfigs findPipelineConfigs(CruiseConfig cruiseConfig, String group) {

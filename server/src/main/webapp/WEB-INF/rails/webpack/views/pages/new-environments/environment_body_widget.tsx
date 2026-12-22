@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
+import * as s from "helpers/string-plus";
 import {MithrilComponent, MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Agents} from "models/agents/agents";
 import {EnvironmentVariableWithOrigin} from "models/environment_variables/types";
 import {Environments, EnvironmentWithOrigin} from "models/new-environments/environments";
-import s from "underscore.string";
 import {HelpText} from "views/components/forms/input_fields";
 import * as Icons from "views/components/icons/index";
 import {EditAgentsModal} from "views/pages/new-environments/edit_agents_modal";

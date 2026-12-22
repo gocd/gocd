@@ -16,6 +16,7 @@
 
 import {ApiRequestBuilder, ApiVersion, ErrorResponse, SuccessResponse} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import {caseInsensitiveCompare} from "helpers/string-plus";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
@@ -123,7 +124,7 @@ export class MoveConfirmModal extends BasePipelineModal {
   protected modalBody(): m.Children {
     const items = _(this.pipelineGroups)
       .filter((eachGroup) => eachGroup.name() !== this.sourceGroup.name())
-      .sortBy((eachGroup) => eachGroup.name().toLowerCase())
+      .sort((a, b) => caseInsensitiveCompare(a.name(), b.name()))
       .map((eachGroup) => ({id: eachGroup.name(), text: eachGroup.name()}))
       .value();
 

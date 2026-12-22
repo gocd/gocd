@@ -35,7 +35,7 @@ public class CreateTemplateConfigCommand extends TemplateConfigCommand {
 
     @Override
     public void update(CruiseConfig modifiedConfig) {
-        if (securityService.isUserGroupAdmin(currentUser)) {
+        if (securityService.isConfiguredAsAdminOfSomeGroup(currentUser)) {
             templateConfig.setAuthorization(new Authorization(new AdminsConfig(new AdminUser(currentUser.getUsername()))));
         }
         modifiedConfig.addTemplate(templateConfig);
@@ -48,7 +48,7 @@ public class CreateTemplateConfigCommand extends TemplateConfigCommand {
 
     @Override
     public boolean canContinue(CruiseConfig cruiseConfig) {
-        if (!(securityService.isUserAdmin(currentUser) || securityService.isUserGroupAdmin(currentUser))) {
+        if (!(securityService.hasAdminPermission(currentUser) || securityService.isConfiguredAsAdminOfSomeGroup(currentUser))) {
             result.forbidden(EntityType.Template.forbiddenToEdit(templateConfig.name(), currentUser.getUsername()), forbidden());
             return false;
         }

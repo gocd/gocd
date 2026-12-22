@@ -45,7 +45,6 @@ public class ConsoleLogSenderTest {
     private SocketEndpoint socket;
     private JobIdentifier jobIdentifier;
     private JobInstanceDao jobInstanceDao;
-    private SystemEnvironment systemEnvironment;
 
 
     @BeforeEach
@@ -54,7 +53,7 @@ public class ConsoleLogSenderTest {
         jobInstanceDao = mock(JobInstanceDao.class);
         socket = mock(SocketEndpoint.class);
         when(socket.isOpen()).thenReturn(true);
-        systemEnvironment = mock(SystemEnvironment.class);
+        SystemEnvironment systemEnvironment = mock(SystemEnvironment.class);
         when(systemEnvironment.consoleLogCharset()).thenReturn(UTF_8);
         consoleLogSender = new ConsoleLogSender(consoleService, jobInstanceDao, systemEnvironment);
         jobIdentifier = mock(JobIdentifier.class);

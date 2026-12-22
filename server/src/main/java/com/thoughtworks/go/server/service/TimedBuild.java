@@ -21,7 +21,6 @@ import com.thoughtworks.go.domain.MaterialRevisions;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.result.OperationResult;
-import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.serverhealth.ServerHealthState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,9 +53,7 @@ public class TimedBuild implements BuildType {
     }
 
     @Override
-    public void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker,
-                           ServerHealthService serverHealthService,
-                           OperationResult operationResult) {
+    public void canProduce(PipelineConfig pipelineConfig, SchedulingCheckerService schedulingChecker, OperationResult operationResult) {
         schedulingChecker.canTriggerPipelineWithTimer(pipelineConfig, operationResult);
         if (!operationResult.canContinue()) {
             ServerHealthState serverHealthState = operationResult.getServerHealthState();

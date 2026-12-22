@@ -73,8 +73,6 @@ public class StageInstanceControllerV3 extends ApiController implements SparkSpr
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.Stage.TRIGGER_FAILED_JOBS_PATH, mimeType, apiAuthorizationHelper::checkPipelineGroupOperateViaNameParamsAnd403);
             before(Routes.Stage.TRIGGER_SELECTED_JOBS_PATH, mimeType, apiAuthorizationHelper::checkPipelineGroupOperateViaNameParamsAnd403);

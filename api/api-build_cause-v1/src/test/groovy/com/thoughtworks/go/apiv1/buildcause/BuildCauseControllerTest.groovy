@@ -35,7 +35,6 @@ import org.mockito.invocation.InvocationOnMock
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
 
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.doAnswer
@@ -59,11 +58,6 @@ class BuildCauseControllerTest implements ControllerTrait<BuildCauseController>,
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
       @Delegate ControllerTrait<BuildCauseController> c = BuildCauseControllerTest.this
       @Delegate SecurityServiceTrait s = BuildCauseControllerTest.this
-
-      @BeforeEach
-      void setUp() {
-        when(goConfigService.hasPipelineNamed(cis(getPipelineName()))).thenReturn(true)
-      }
 
       @Override
       String getControllerMethodUnderTest() {

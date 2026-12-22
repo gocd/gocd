@@ -39,6 +39,21 @@ public class GitVersionTest {
     }
 
     @Test
+    void shouldParseVendorAndPreReleaseGitVersions() {
+        assertThat(GitVersion.parse("git version 2.39.5 (Apple Git-154)\n").getVersion()).isEqualTo(Version.create(2, 39, 5));
+        assertThat(GitVersion.parse("git version 2.47.1.windows.2\r\n").getVersion()).isEqualTo(Version.create(2, 47, 1));
+        assertThat(GitVersion.parse("git version 2.45.0.rc1").getVersion()).isEqualTo(Version.create(2, 45, 0));
+        assertThat(GitVersion.parse("git version 2.45.0.123.gabcdef").getVersion()).isEqualTo(Version.create(2, 45, 0));
+        assertThat(GitVersion.parse("git version 2.45").getVersion()).isEqualTo(Version.create(2, 45, 0));
+    }
+
+    @Test
+    void shouldNotParseVersionsOtherThanFromTheStartOfOutput() {
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> GitVersion.parse("warning: something\ngit version 2.45.0"));
+        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> GitVersion.parse("not git version 2.45.0"));
+    }
+
+    @Test
     public void shouldThowExceptionWhenGitVersionCannotBeParsed() {
         String invalidGitVersion = "git version ga5ed0asdasd.ga5ed0";
         assertThatExceptionOfType(RuntimeException.class)
@@ -47,23 +62,15 @@ public class GitVersionTest {
     }
 
     @Test
-    void shouldReturnTrueIfVersionIsGreaterThanOrEqualToOneDotNine() {
-        GitVersion version = GitVersion.parse("git version 1.9.0");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isTrue();
-
-        version = GitVersion.parse("git version 1.10.0");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isTrue();
+    void shouldReturnTrueIfVersionIsGreaterThanOrEqualToMinimum() {
+        assertThat(GitVersion.parse("git version 2.11.0").isMinimumSupportedVersionOrHigher()).isTrue();
+        assertThat(GitVersion.parse("git version 2.53.0").isMinimumSupportedVersionOrHigher()).isTrue();
     }
 
     @Test
-    void shouldReturnFalseIfVersionLowerThan1Dot9() {
-        GitVersion version = GitVersion.parse("git version 1.5.0.1");
-        assertThat(version.isMinimumSupportedVersionOrHigher()).isFalse();
+    void shouldReturnFalseIfVersionLowerThanMinimum() {
+        assertThat(GitVersion.parse("git version 2.10.5").isMinimumSupportedVersionOrHigher()).isFalse();
+        assertThat(GitVersion.parse("git version 1.9.0").isMinimumSupportedVersionOrHigher()).isFalse();
     }
 
-    @Test
-    void shouldReturnTrueIfVersionRequiresSubmoduleCommandFix() {
-        GitVersion version = GitVersion.parse("git version 2.22.0");
-        assertThat(version.requiresSubmoduleCommandFix()).isTrue();
-    }
 }

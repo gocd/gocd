@@ -54,8 +54,6 @@ public class InternalCompareControllerV2 extends ApiController implements SparkS
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("/*", mimeType, this::setContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before(Routes.CompareAPI.INTERNAL_LIST, mimeType, this.apiAuthorizationHelper::checkPipelineViewPermissionsAnd403);
 

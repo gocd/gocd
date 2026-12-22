@@ -37,16 +37,18 @@ import java.time.Duration
 
 plugins {
   id 'base'
-  id 'org.owasp.dependencycheck' version '13.0.0'
-  id 'com.autonomousapps.dependency-analysis' version '3.19.2'
+  id 'org.owasp.dependencycheck' version '13.1.0'
+  id 'com.autonomousapps.dependency-analysis' version '3.21.0'
 }
 
 // Updated via automated scripting
-def GO_VERSION_PREVIOUS = '26.1.0'
-def GO_VERSION_SEGMENTS = [year: 26, releaseInYear: 2, patch: 0]
-def GO_VERSION_NEXT = '26.3.0'
+def GO_VERSION_PREVIOUS = '26.2.0'
+def GO_VERSION_SEGMENTS = [year: 26, releaseInYear: 3, patch: 0]
+def GO_VERSION_NEXT = '27.1.0'
 
 def goVersions = new GoVersions(
+  providers: providers,
+
   previousVersion: GO_VERSION_PREVIOUS,
   goVersion: [GO_VERSION_SEGMENTS.year, GO_VERSION_SEGMENTS.releaseInYear, GO_VERSION_SEGMENTS.patch].join('.'),
   nextVersion: GO_VERSION_NEXT,
@@ -61,13 +63,18 @@ def goVersions = new GoVersions(
   packagedJavaVersion: new AdoptiumVersion(
     feature: 25,
     interim: 0,    // set to `null` for the first release of a new featureVersion
-    update:  4,    // set to `null` for the first release of a new featureVersion
+    update:  5,    // set to `null` for the first release of a new featureVersion
     patch:   1,    // set to `null` for most releases. Patch releases are "exceptional".
-    build:   1
+    build:   2
   ),
+
+  // Temporary overrides for platforms where Temurin has not yet published the default version above
+  packagedJavaVersionOverrides: [
+    // Temurin 25 is not yet published for Windows on ARM. Remove once it is available for the version above.
+    'windows-aarch64': new AdoptiumVersion(feature: 21, interim: 0, update: 12, patch: 1, build: 1),
+  ],
 )
-ext.goVersions = goVersions
-GoVersions.printGradleDebuggingOutputFor(gradle, goVersions)
+ext.goVersions = goVersions.withGradleDebuggingOutput()
 
 def libraries = [
   // Dependabot will parse these dependencies.
@@ -76,16 +83,13 @@ def libraries = [
   //
   // DO NOT interpolate version variables here because Dependabot is not smart enough to understand those. Dependabot's
   // version parsing is simply regex matching and never actually evaluates a gradle script.
-  activeMQ            : 'org.apache.activemq:activemq-broker:6.3.2',
+  activeMQ            : 'org.apache.activemq:activemq-broker:6.4.0',
   angusMailSmtp       : 'org.eclipse.angus:smtp:2.0.5',
   apacheHttpComponents: 'org.apache.httpcomponents:httpclient:4.5.14',
-  aspectj             : 'org.aspectj:aspectjweaver:1.9.25.1',
+  aspectj             : 'org.aspectj:aspectjweaver:1.9.27',
   asmBom              : 'org.ow2.asm:asm-bom:9.11.1',
-  assertJ             : 'org.assertj:assertj-core:3.27.7',
-  assertJ_DB          : 'org.assertj:assertj-db:3.0.2',
-  awaitility          : 'org.awaitility:awaitility:4.3.0',
-  bouncyCastleBom     : 'org.bouncycastle:bc-jdk18on-bom:1.86.2',
-  bucket4j            : 'com.bucket4j:bucket4j_jdk17-core:8.21.0',
+  bouncyCastleBom     : 'org.bouncycastle:bc-jdk18on-bom:1.87',
+  bucket4j            : 'com.bucket4j:bucket4j_jdk17-core:8.23.0',
   caffeine            : 'com.github.ben-manes.caffeine:caffeine:3.3.1',
   cloning             : 'io.github.kostaskougios:cloning:1.13.0',
   commonsCodec        : 'commons-codec:commons-codec:1.23.0',
@@ -95,70 +99,75 @@ def libraries = [
   commonsDbcp         : 'org.apache.commons:commons-dbcp2:2.14.0',
   commonsFileUpload   : 'commons-fileupload:commons-fileupload:1.6.0',
   commonsIO           : 'commons-io:commons-io:2.22.0',
-  commonsLang3        : 'org.apache.commons:commons-lang3:3.21.0',
+  commonsLang3        : 'org.apache.commons:commons-lang3:3.22.0',
   commonsPool         : 'org.apache.commons:commons-pool2:2.13.1',
   commonsText         : 'org.apache.commons:commons-text:1.15.0',
-  dbunit              : 'org.dbunit:dbunit:3.5.2',
   dom4j               : 'org.dom4j:dom4j:2.2.0',
   ehcache             : 'net.sf.ehcache.internal:ehcache-core:2.11.1.3.11', // See https://repo.terracotta.org/maven2/net/sf/ehcache/internal/ehcache-core/maven-metadata.xml
-  felix               : 'org.apache.felix:org.apache.felix.framework:7.0.5',
+  felix               : 'org.apache.felix:org.apache.felix.framework:8.1.0',
   freemarker          : 'org.freemarker:freemarker:2.3.35',
-  gson                : 'com.google.code.gson:gson:2.14.0',
+  gson                : 'com.google.code.gson:gson:2.15.0',
   h2                  : 'com.h2database:h2:1.4.200',
-  hamcrest            : 'org.hamcrest:hamcrest:3.0',
   hibernate           : 'org.hibernate:hibernate-ehcache:3.6.10.Final',
-  jacksonBom          : 'com.fasterxml.jackson:jackson-bom:2.22.4',
+  jacksonBom          : 'com.fasterxml.jackson:jackson-bom:2.23.1',
   jakartaAnnotation   : 'jakarta.annotation:jakarta.annotation-api:1.3.5',
   jakartaInject       : 'jakarta.inject:jakarta.inject-api:1.0.5',
   jakartaMail         : 'jakarta.mail:jakarta.mail-api:2.1.5',
   jakartaTransaction  : 'jakarta.transaction:jakarta.transaction-api:1.3.3',
   javassist           : 'org.javassist:javassist:3.33.0-GA',
-  jaxbBom             : 'org.glassfish.jaxb:jaxb-bom:4.0.9',
-  jaxen               : 'jaxen:jaxen:2.0.6',
+  jaxbBom             : 'org.glassfish.jaxb:jaxb-bom:4.0.10',
+  jaxen               : 'jaxen:jaxen:2.1.0',
   jcommander          : 'org.jcommander:jcommander:3.0',
   jdom                : 'org.jdom:jdom2:2.0.6.1',
-  jetBrainsAnnotations: 'org.jetbrains:annotations:26.1.0',
-  jetty               : 'org.eclipse.jetty:jetty-server:10.0.26',
-  jgit                : 'org.eclipse.jgit:org.eclipse.jgit:6.10.1.202505221210-r',
+  jetty               : 'org.eclipse.jetty:jetty-server:12.1.16',
+  jgit                : 'org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r',
   jolt                : 'com.bazaarvoice.jolt:jolt-core:0.1.8',
-  jruby               : 'org.jruby:jruby:9.4.15.0',
+  jruby               : 'org.jruby:jruby:9.4.16.1',
   jrubyRack           : 'com.github.gocd-contrib:jruby-rack:1.3.0.15',
-  jsonUnit            : 'net.javacrumbs.json-unit:json-unit-assertj:6.3.0',
-  jsoup               : 'org.jsoup:jsoup:1.23.2',
-  junit5Bom           : 'org.junit:junit-bom:6.1.3',
-  liquibase           : 'org.liquibase:liquibase-core:5.0.4',
+  liquibase           : 'org.liquibase:liquibase-core:5.0.5',
   liquibaseSlf4j      : 'com.mattbertolini:liquibase-slf4j:5.1.0',
-  logback             : 'ch.qos.logback:logback-classic:1.6.5',
-  lombok              : 'org.projectlombok:lombok:1.18.48',
-  mockitoBom          : 'org.mockito:mockito-bom:5.24.0',
-  mybatis             : 'org.mybatis:mybatis:3.5.19',
+  logback             : 'ch.qos.logback:logback-classic:1.6.10',
+  mybatis             : 'org.mybatis:mybatis:3.6.0',
   mybatisSpring       : 'org.mybatis:mybatis-spring:2.1.2',
-  mysql               : 'com.mysql:mysql-connector-j:26.7.0',
+  mysql               : 'com.mysql:mysql-connector-j:26.10.0',
   objenesis           : 'org.objenesis:objenesis:3.6',
-  oshi                : 'com.github.oshi:oshi-core:7.7.1',
-  plexusUtils         : 'org.codehaus.plexus:plexus-utils:4.1.0',
-  postgresql          : 'org.postgresql:postgresql:42.7.14',
+  oshi                : 'com.github.oshi:oshi-core:7.9.0',
+  plexusUtils         : 'org.codehaus.plexus:plexus-utils:4.3.0',
+  postgresql          : 'org.postgresql:postgresql:42.7.15',
   quartz              : 'org.quartz-scheduler:quartz:2.5.2',
-  resilience4jRetry   : 'io.github.resilience4j:resilience4j-retry:2.4.0',
   semanticVersion     : 'de.skuzzle:semantic-version:2.1.1',
-  servletApi          : 'jakarta.servlet:jakarta.servlet-api:4.0.4',
+  servletApi          : 'org.eclipse.jetty.toolchain:jetty-servlet-api:4.0.9',
   slf4jBom            : 'org.slf4j:slf4j-bom:2.0.20',
   spark               : 'com.sparkjava:spark-core:2.9.4',
   spring              : 'org.springframework:spring-core:4.3.30.RELEASE',
   springSecurity      : 'org.springframework.security:spring-security-config:4.2.20.RELEASE',
+  urlrewrite          : 'org.tuckey:urlrewritefilter:4.0.4',
+  ztExec              : 'org.zeroturnaround:zt-exec:1.13.0',
+
+  // Dev / Test only
+  assertJ             : 'org.assertj:assertj-core:3.27.7',
+  assertJ_DB          : 'org.assertj:assertj-db:3.0.2',
+  awaitility          : 'org.awaitility:awaitility:4.4.1',
+  dbunit              : 'org.dbunit:dbunit:3.5.4',
+  hamcrest            : 'org.hamcrest:hamcrest:3.0',
+  jetBrainsAnnotations: 'org.jetbrains:annotations:26.1.0',
+  jsonUnit            : 'net.javacrumbs.json-unit:json-unit-assertj:6.4.1',
+  jsoup               : 'org.jsoup:jsoup:1.24.1',
+  junit5Bom           : 'org.junit:junit-bom:6.1.3',
+  lombok              : 'org.projectlombok:lombok:1.18.48',
+  mockitoBom          : 'org.mockito:mockito-bom:5.25.0',
+  resilience4jRetry   : 'io.github.resilience4j:resilience4j-retry:2.4.0',
   springTestJunit5    : 'com.github.sbrannen:spring-test-junit5:1.5.0',
   systemStubs         : 'uk.org.webcompere:system-stubs-jupiter:2.1.8',
   testcontainersBom   : 'org.testcontainers:testcontainers-bom:2.0.5',
   tinybundles         : 'org.ops4j.pax.tinybundles:tinybundles:4.0.1',
-  urlrewrite          : 'org.tuckey:urlrewritefilter:3.2.0',
   xmlUnit             : 'org.xmlunit:xmlunit-assertj:2.14.0',
-  ztExec              : 'org.zeroturnaround:zt-exec:1.13.0',
 ]
 
 // Export versions that are needed outside of this file (and elsewhere within)
 def v = libraries.collectEntries { lib, libGav -> [lib, libGav.split(':').last()] } + [
-  tanuki         : '3.7.3-st', // https://wrapper.tanukisoftware.com/doc/english/download.jsp#stable
-  tanukiSha256sum: '9a676b8224907ee2b413de63874f8920c393ad994a7440301ed278e40af7169b',
+  tanuki         : '3.7.4-st', // https://wrapper.tanukisoftware.com/doc/english/download.jsp#stable
+  tanukiSha256sum: 'e99a5bd5afe62674a76a64678e05a1051f862849ab054689c066f498b48b98d4',
   tfsSdk         : '14.139.0', // https://github.com/microsoft/team-explorer-everywhere/releases
   tfsSdkSha256sum: '744df70f70d28f6039938917ce02b07cbe07a577bdd662a64bb7dffb42512b90',
 ] as Map<String, String>
@@ -175,20 +184,14 @@ def relatedLibraries = [
   jacksonDatabind         : "com.fasterxml.jackson.core:jackson-databind",
   jaxbApi                 : "jakarta.xml.bind:jakarta.xml.bind-api",
   jaxbRuntime             : "org.glassfish.jaxb:jaxb-runtime",
-  jettyDeploy             : "org.eclipse.jetty:jetty-deploy:${v.jetty}",
+  jettyCompressionGzip    : "org.eclipse.jetty.compression:jetty-compression-gzip:${v.jetty}",
+  jettyCompressionServer  : "org.eclipse.jetty.compression:jetty-compression-server:${v.jetty}",
   jettyJmx                : "org.eclipse.jetty:jetty-jmx:${v.jetty}",
-  jettyServlet            : "org.eclipse.jetty:jetty-servlet:${v.jetty}",
   jettyUtil               : "org.eclipse.jetty:jetty-util:${v.jetty}",
-  jettyWebapp             : "org.eclipse.jetty:jetty-webapp:${v.jetty}",
-  jettyWebsocket          : "org.eclipse.jetty.websocket:websocket-jetty-server:${v.jetty}",
-  jgitServer              : "org.eclipse.jgit:org.eclipse.jgit.http.server:${v.jgit}",
+  jettyServlet            : "org.eclipse.jetty.ee8:jetty-ee8-servlet:${v.jetty}",
+  jettyWebapp             : "org.eclipse.jetty.ee8:jetty-ee8-webapp:${v.jetty}",
+  jettyWebsocket          : "org.eclipse.jetty.ee8.websocket:jetty-ee8-websocket-jetty-server:${v.jetty}",
   joltJsonUtils           : "com.bazaarvoice.jolt:json-utils:${v.jolt}",
-  junit5Api               : "org.junit.jupiter:junit-jupiter-api",
-  junit5Engine            : "org.junit.jupiter:junit-jupiter-engine",
-  junit5Params            : "org.junit.jupiter:junit-jupiter-params",
-  junit5PlatformLauncher  : "org.junit.platform:junit-platform-launcher",
-  mockitoCore             : "org.mockito:mockito-core",
-  mockitoJunit5           : "org.mockito:mockito-junit-jupiter",
   slf4jApi                : "org.slf4j:slf4j-api",
   slf4jJcl                : "org.slf4j:jcl-over-slf4j",
   slf4jJul                : "org.slf4j:jul-to-slf4j",
@@ -196,10 +199,18 @@ def relatedLibraries = [
   springContextSupport    : "org.springframework:spring-context-support:${v.spring}",
   springOrm               : "org.springframework:spring-orm:${v.spring}",
   springSecurityWeb       : "org.springframework.security:spring-security-web:${v.springSecurity}",
-  springTest              : "org.springframework:spring-test:${v.spring}",
   springTx                : "org.springframework:spring-tx:${v.spring}",
   springWeb               : "org.springframework:spring-web:${v.spring}",
   springWebmvc            : "org.springframework:spring-webmvc:${v.spring}",
+
+  // Dev / Test only
+  junit5Api               : "org.junit.jupiter:junit-jupiter-api",
+  junit5Engine            : "org.junit.jupiter:junit-jupiter-engine",
+  junit5Params            : "org.junit.jupiter:junit-jupiter-params",
+  junit5PlatformLauncher  : "org.junit.platform:junit-platform-launcher",
+  mockitoCore             : "org.mockito:mockito-core",
+  mockitoJunit5           : "org.mockito:mockito-junit-jupiter",
+  springTest              : "org.springframework:spring-test:${v.spring}",
   testcontainers          : "org.testcontainers:testcontainers",
   testcontainersJdbc      : "org.testcontainers:testcontainers-jdbc",
   testcontainersJunit     : "org.testcontainers:testcontainers-junit-jupiter",
@@ -333,20 +344,6 @@ subprojects {
 
     dependencies {
       testJavaAgents("${rootProject.deps.mockitoCore}:${rootProject.versions.mockitoBom}")
-
-      components {
-        // workaround for Caffeine metadata declaring dependencies that are not needed at runtime
-        withModule('com.github.ben-manes.caffeine:caffeine', { details ->
-          details.allVariants {
-            withDependencies { removeAll { it.name in ["jspecify", "error_prone_annotations"] } }
-          }
-        })
-        withModule('com.google.code.gson:gson', { details ->
-          details.allVariants {
-            withDependencies { removeAll { it.name in ["error_prone_annotations"] } }
-          }
-        })
-      }
     }
   }
 
@@ -355,6 +352,25 @@ subprojects {
     apply plugin: 'java-test-fixtures'
 
     layout.buildDirectory = "${projectDir}/target"
+  }
+
+  dependencies.components {
+    // workaround for Caffeine metadata declaring dependencies that are not needed at runtime
+    withModule('com.github.ben-manes.caffeine:caffeine', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name in ["jspecify", "error_prone_annotations"] } }
+      }
+    })
+    withModule('com.google.code.gson:gson', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name in ["error_prone_annotations"] } }
+      }
+    })
+    withModule('org.eclipse.jetty.ee8.websocket:jetty-ee8-websocket-jetty-server', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name == 'jetty-ee8-annotations' } }
+      }
+    })
   }
 
   configurations.configureEach {
@@ -368,9 +384,9 @@ subprojects {
 
         substitute module("javax.annotation:javax.annotation-api") using module(rootProject.deps.jakartaAnnotation as String) because("Javax Annotation has migrated to jakarta annotations")
         substitute module("javax.inject:javax.inject") using module(rootProject.deps.jakartaInject as String) because("Javax Inject API has migrated to jakarta Inject API")
-        substitute module("javax.servlet:javax.servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
-        substitute module("javax.servlet:servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
-        substitute module("org.eclipse.jetty.toolchain:jetty-servlet-api") using module(rootProject.deps.servletApi as String) because("Javax Servlet API has migrated to jakarta Servlet API")
+        substitute module("javax.servlet:javax.servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
+        substitute module("javax.servlet:servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
+        substitute module("jakarta.servlet:jakarta.servlet-api") using module(rootProject.deps.servletApi as String) because("Jetty 12 needs its own Servlet 4 API jar, which includes the descriptor schemas")
         substitute module("javax.transaction:jta") using module(rootProject.deps.jakartaTransaction as String) because("Javax Transaction API has migrated to jakarta Transaction API")
 
         substitute module("org.hamcrest:hamcrest-core") using module(rootProject.deps.hamcrest as String) because("Hamcrest core/library/all have been merged together: https://hamcrest.org/JavaHamcrest/distributables")
@@ -449,8 +465,10 @@ subprojects {
       jvmArgs += InstallerTypeServer.instance.jvmInternalAccessArgs
     }
 
+    def testConfigs = testTask.project.configurations
+
     doFirst {
-      jvmArgs += testTask.project.configurations.hasProperty('testJavaAgents') ? ["-javaagent:${testTask.project.configurations.testJavaAgents.asPath}", "-XX:-PrintWarnings"] : []
+      jvmArgs += testConfigs.hasProperty('testJavaAgents') ? ["-javaagent:${testConfigs.testJavaAgents.asPath}", "-XX:-PrintWarnings"] : []
       classpath += rootProject.findProject(':test:test-utils').files("resource-include-in-all-projects")
     }
 
@@ -658,24 +676,23 @@ dependencyCheck {
   failBuildOnCVSS = 1
   failBuildOnUnusedSuppressionRule = true
   suppressionFile = rootProject.file('build-platform/dependency-check-suppress.xml').toPath().toString()
+  hintsFile = rootProject.file('build-platform/dependency-check-hints.xml').toPath().toString()
   skipTestGroups = true
   skipConfigurations = ['dependencyAnalysisKotlinMetadataClasspath']
 
-  nvd.validForHours = 24
-  nvd.datafeedUrl = 'https://nexus.gocd.io/repository/nvd-data-feeds-proxy/nvdcve-2.0-{0}.json.gz'
-  
-  analyzers.ossIndex.password = System.getenv("OSS_INDEX_API_TOKEN") ?: ""
-  analyzers.ossIndex.validForHours = 24 * 2 // save credits by checking only every 2 days
-  analyzers.centralEnabled = true // Allow for matching jar dependencies which sit inside jruby gems etc
+  nvd.datafeedUrl = 'https://nexus.gocd.io/repository/nvd-data-feeds-proxy/nvdcve-{0}.json.gz'
 
-  analyzers.assemblyEnabled = false // Avoid dotnet false positives
-  analyzers.retirejs.filterNonVulnerable = true // Reduces effort/memory processing retirejs results
-  analyzers.nodeAudit.skipDevDependencies = true // Reduce lower priority noise
-}
+  analyzers {
+    ossIndex {
+      password = System.getenv("OSS_INDEX_API_TOKEN") ?: ""
+      validForHours = 24 * 2 // save credits by checking only every 2 days
+    }
 
-// Temporary workaround until ODC 13.0.1: https://github.com/dependency-check/dependency-check-gradle/issues/517
-tasks.withType(org.owasp.dependencycheck.gradle.tasks.ConfiguredTask).configureEach {
-  data.directory = layout.buildDirectory.dir("dependency-check-data").get().asFile.path
+    centralEnabled = true // Allow for matching jar dependencies which sit inside jruby gems etc
+    assemblyEnabled = false // Avoid dotnet false positives
+    retirejs.filterNonVulnerable = true // Reduces effort/memory processing retirejs results
+    nodeAudit.skipDevDependencies = true // Reduce lower priority noise
+  }
 }
 
 dependencyCheckAggregate {

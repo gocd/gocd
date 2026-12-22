@@ -18,6 +18,8 @@ import com.github.jk1.license.task.ReportTask
 import com.thoughtworks.go.build.GoVersions
 import com.thoughtworks.go.build.LicenseReport
 import com.thoughtworks.go.build.TextUtils
+import com.thoughtworks.go.build.AbstractVerifyJarTask
+import com.thoughtworks.go.build.VerifyClasspathJarsTask
 import com.thoughtworks.go.build.VerifyJarTask
 import dev.yumi.gradle.licenser.task.ApplyLicenseTask
 import dev.yumi.gradle.licenser.task.CheckLicenseTask
@@ -154,7 +156,7 @@ dependencies {
 
   implementation rootProject.deps.slf4jApi
   implementation rootProject.deps.slf4jJul
-  implementation(rootProject.deps.jgitServer) {
+  implementation(rootProject.deps.jgit) {
     exclude(module: 'jsch')
     exclude(module: 'jzlib')
   }
@@ -194,6 +196,8 @@ dependencies {
   testImplementation(testFixtures(project(':domain')))
 
   integrationTestImplementation(project(':base'))
+  integrationTestImplementation rootProject.deps.jetty
+  integrationTestImplementation rootProject.deps.jettyWebapp
   integrationTestImplementation rootProject.deps.urlrewrite
   integrationTestImplementation rootProject.deps.apacheHttpComponents
   integrationTestImplementation rootProject.deps.springTest
@@ -505,40 +509,40 @@ def configureWar = tasks.register('configureWar') {
   }
 }
 
+// The jars to be packaged into the war's WEB-INF/lib
+def warLibs = files({
+  def appServerJarTask = project(':app-server').tasks.named('jar') as TaskProvider<Jar>
+
+  // Using a Set<String> is more reliable than Set<File> because File.equals() may be affected by other internal fields
+  // aside from `path` that aren't important to us; thus, Set<File> may allow duplicate paths and Set<String> will not.
+  Set<String> classpath = (
+    configurations.runtimeClasspath
+      + configurations.packagingOnly
+      + configurations.allApis
+      + configurations.spark
+      // Rely on logging libs from launcher parent classloader; JettyServer pins org.slf4j/org.apache.commons.logging as system classes
+      - configurations.runtimeClasspath.findAll { jar -> ['logback', 'slf4j-api', 'jcl-over-slf4j', 'jul-to-slf4j'].any { jar.name.startsWith(it) } }
+  )
+    .collect { f -> f.toString() }
+    .toSet()
+
+  // exclude app-server because it causes class cast exceptions (loaded by different classloaders)
+  classpath.removeAll([
+    appServerJarTask.get().archiveFile.get().toString(),
+    jar.archiveFile.get().toString()
+  ])
+
+  classpath
+}).builtBy(configurations.runtimeClasspath, configurations.packagingOnly, configurations.allApis, configurations.spark)
+
 def war = tasks.register('war', Jar) {
   dependsOn configureWar, ':server:jar'
-  dependsOn configurations.runtimeClasspath, configurations.packagingOnly, configurations.allApis, configurations.spark
 
   finalizedBy 'verifyWar'
   archiveBaseName = 'cruise'
   archiveExtension = 'war'
 
-  def appServerJarTask = project(':app-server').tasks.named('jar') as TaskProvider<Jar>
-
-  def classpathResolver = {
-    // Using a Set<String> is more reliable than Set<File> because File.equals() may be affected by other internal fields
-    // aside from `path` that aren't important to us; thus, Set<File> may allow duplicate paths and Set<String> will not.
-    Set<String> classpath = (
-      configurations.runtimeClasspath
-        + configurations.packagingOnly
-        + configurations.allApis
-        + configurations.spark
-        // Rely on logging libs from launcher parent classloader; JettyServer pins org.slf4j/org.apache.commons.logging as system classes
-        - configurations.runtimeClasspath.findAll { jar -> ['logback', 'slf4j-api', 'jcl-over-slf4j', 'jul-to-slf4j'].any { jar.name.startsWith(it) } }
-    )
-      .collect { f -> f.toString() }
-      .toSet()
-
-    // exclude app-server because it causes class cast exceptions (loaded by different classloaders)
-    classpath.removeAll([
-      appServerJarTask.get().archiveFile.get().toString(),
-      jar.archiveFile.get().toString()
-    ])
-
-    classpath
-  }
-
-  from(classpathResolver) {
+  from(warLibs) {
     into 'WEB-INF/lib'
   }
 
@@ -568,9 +572,8 @@ def war = tasks.register('war', Jar) {
   }
 }
 
-tasks.register('verifyWar', VerifyJarTask) {
-  jarTask = war
-  expectedJars = [
+def expectedWarJars = { ->
+  [
     "WEB-INF/lib": (
       ((project(':api').subprojects + project(':spark').subprojects).collect { eachProject -> eachProject.jar.archiveFile.get().asFile.name })
         + [
@@ -636,7 +639,7 @@ tasks.register('verifyWar', VerifyJarTask) {
         "httpclient-${rootProject.versions.apacheHttpComponents}.jar",
         "httpcore-4.4.16.jar",
         "invokebinder-1.13.jar",
-        "istack-commons-runtime-4.1.2.jar",
+        "istack-commons-runtime-4.1.3.jar",
         "jackson-annotations-[\\d.]+\\.jar",
         "jackson-core-[\\d.]+\\.jar",
         "jackson-databind-[\\d.]+\\.jar",
@@ -645,29 +648,29 @@ tasks.register('verifyWar', VerifyJarTask) {
         "jakarta.inject-api-${rootProject.versions.jakartaInject}.jar",
         "jakarta.jms-api-3.1.0.jar",
         "jakarta.mail-api-${rootProject.versions.jakartaMail}.jar",
-        "jakarta.servlet-api-${rootProject.versions.servletApi}.jar",
         "jakarta.transaction-api-${rootProject.versions.jakartaTransaction}.jar",
-        "jakarta.xml.bind-api-4.0.5.jar",
+        "jakarta.xml.bind-api-4.0.6.jar",
         "javassist-${rootProject.versions.javassist}.jar",
         "jaxb-core-${rootProject.versions.jaxbBom}.jar",
         "jaxb-runtime-${rootProject.versions.jaxbBom}.jar",
         "jaxen-${rootProject.versions.jaxen}.jar",
-        "jcodings-1.0.63.jar",
+        "jcodings-1.0.67.jar",
         "jdom2-${rootProject.versions.jdom}.jar",
-        "jffi-1.3.15.jar",
-        "jffi-1.3.15-native.jar",
+        "jetty-servlet-api-${rootProject.versions.servletApi}.jar",
+        "jffi-1.4.7.jar",
+        "jffi-1.4.7-native.jar",
         "jitescript-0.4.1.jar",
         "jnr-a64asm-1.0.0.jar",
-        "jnr-constants-0.10.4.jar",
-        "jnr-enxio-0.32.20.jar",
-        "jnr-ffi-2.2.19.jar",
+        "jnr-constants-0.11.4.jar",
+        "jnr-enxio-0.33.6.jar",
+        "jnr-ffi-2.3.7.jar",
         "jnr-netdb-1.2.0.jar",
-        "jnr-posix-3.1.22.jar",
-        "jnr-unixsocket-0.38.25.jar",
+        "jnr-posix-3.2.8.jar",
+        "jnr-unixsocket-0.39.9.jar",
         "jnr-x86asm-1.0.2.jar",
         "joda-time-2.12.7.jar",
         "jolt-core-${rootProject.versions.jolt}.jar",
-        "joni-2.2.5.jar",
+        "joni-2.2.12.jar",
         "jruby-${rootProject.versions.jruby}.jar",
         "jruby-base-${rootProject.versions.jruby}.jar",
         "jruby-rack-${rootProject.versions.jrubyRack}.jar",
@@ -683,7 +686,6 @@ tasks.register('verifyWar', VerifyJarTask) {
         "options-1.6.jar",
         "org.apache.felix.framework-${rootProject.versions.felix}.jar",
         "org.eclipse.jgit-${rootProject.versions.jgit}.jar",
-        "org.eclipse.jgit.http.server-${rootProject.versions.jgit}.jar",
         "plugin-metadata-store-${project.version}.jar",
         "plexus-utils-${rootProject.versions.plexusUtils}.jar",
         "postgresql-${rootProject.versions.postgresql}.jar",
@@ -713,6 +715,18 @@ tasks.register('verifyWar', VerifyJarTask) {
         "zt-exec-${rootProject.versions.ztExec}.jar",
       ])
   ] as Map<String, List<String>>
+}
+
+// Verifies the war's libraries prior to packaging, since the war depends on the license report, which relies on these
+// expectations being correct. This allows extra/missing jars to be reported before license report errors.
+def verifyWarLibs = tasks.register('verifyWarLibs', VerifyClasspathJarsTask) {
+  classpath.from(warLibs)
+  expectedJars = expectedWarJars()
+}
+
+tasks.register('verifyWar', VerifyJarTask) {
+  jarTask = war
+  expectedJars = expectedWarJars()
 
   doLast {
     def denylistedContents = [
@@ -740,20 +754,25 @@ tasks.register('licenseReportAggregate') {
   dependsOn(licenseReportTasks)
   licenseReportTasks.each { rt -> inputs.dir(rt.outputFolder) }
 
+  def tanukiDeltaPackLicense = findProject(':installers').tasks.named('tanukiDeltaPackLicense')
+  dependsOn tanukiDeltaPackLicense
   dependsOn compileAssetsWebpackProd
   dependsOn generateRubygemsLicenseReport
 
-  // try our best to run verifications first since logic here relies on the expectations here
-  def verifyJarTasks = rootProject.subprojects.collectMany { eachProject -> eachProject.tasks.withType(VerifyJarTask) }
+  // try our best to run verifications first since logic here relies on the expectations here. verifyWar cannot be
+  // ordered first since the war bundles compiled assets, which depend on this task; so verify its libraries directly.
+  dependsOn verifyWarLibs
+  def verifyJarTasks = rootProject.subprojects.collectMany { eachProject -> eachProject.tasks.withType(AbstractVerifyJarTask) }
   shouldRunAfter verifyJarTasks
 
-  def rubygemsReportFile = (generateRubygemsLicenseReport as Task).outputs.files.singleFile
-  def extraJavascriptLicenses = project.file("${project.railsRoot}/app/assets/javascripts/lib/_licenses.json")
   def yarnLicenseReportDir = (compileAssetsWebpackProd as Task).outputs.files.find { f -> f.name == 'yarn-license-prod' } as File
-  def goVersions = rootProject.goVersions as GoVersions
-  inputs.file(rubygemsReportFile)
-  inputs.file(extraJavascriptLicenses)
   inputs.dir(yarnLicenseReportDir)
+  def extraJavascriptLicenses = project.file("${project.railsRoot}/app/assets/javascripts/lib/_licenses.json")
+  def rubygemsReportFile = (generateRubygemsLicenseReport as Task).outputs.files.singleFile
+  def extraInstallerLicenses = rootProject.findProject(':installers').file("windows/nsis-plugins-x86-unicode/_licenses.json")
+  def tanukiLicenses = tanukiDeltaPackLicense.map { it.outputs.files.singleFile }
+  inputs.files(extraJavascriptLicenses, rubygemsReportFile, extraInstallerLicenses, tanukiLicenses)
+  def goVersions = rootProject.goVersions as GoVersions
   inputs.property('goVersions', goVersions)
 
   def licenseReportAggregateOutputDir = layout.getBuildDirectory().dir('reports/license-report-aggregate') as Provider<Directory>
@@ -869,7 +888,8 @@ tasks.register('licenseReportAggregate') {
   }
 
   def getLicenseDataFor = { Set<String> allExpectedJarRegexes, Set<Map<String, Object>> allDependenciesInReport ->
-    allExpectedJarRegexes.inject(new LinkedHashMap<String, Map<String, Object>>(), { result, packagedJarRegex ->
+    def missing = [] as List<String>
+    def result = allExpectedJarRegexes.inject(new LinkedHashMap<String, Map<String, Object>>(), { result, packagedJarRegex ->
       Map<String, Object> module = allDependenciesInReport.find { Map<String, Object> eachDependencyInReport ->
         def (_, artifactId) = (eachDependencyInReport.moduleName as String).split(':')
         def version = eachDependencyInReport.moduleVersion
@@ -877,12 +897,23 @@ tasks.register('licenseReportAggregate') {
       }
 
       if (module == null) {
-        throw new GradleException("Expected to find packaged jar ${packagedJarRegex} but was not found in the license report")
+        // This task is a (transitive) dependency of the war, so runs before verifyWar can report extra/missing jars.
+        // Most commonly the version of a dependency has changed, so hint at what the license report actually contains.
+        def candidates = allDependenciesInReport.findAll { Map<String, Object> eachDependencyInReport ->
+          def (_, artifactId) = (eachDependencyInReport.moduleName as String).split(':')
+          packagedJarRegex.startsWith("${artifactId}-") && packagedJarRegex.substring(artifactId.length() + 1) =~ /^\d/
+        }.collect { "${it.moduleName}:${it.moduleVersion}" }.unique().sort()
+        missing.add("  - ${packagedJarRegex}" + (candidates ? " (license report has ${candidates.join(', ')} - did the version change? Update the verifyJar/verifyWar expectations)" : ''))
+      } else {
+        result.put(module.moduleName as String, module)
       }
-
-      result.put(module.moduleName as String, module)
       result
     })
+
+    if (!missing.empty) {
+      throw new GradleException((["Expected to find the following packaged jars in the license report, but they were not found:"] + missing).join(System.lineSeparator()))
+    }
+    result
   }
 
   def goCDJarsWithoutLicenses = ['agent-launcher.jar',
@@ -901,7 +932,7 @@ tasks.register('licenseReportAggregate') {
 
     // list of all jars that we expect to package
     Set<String> allExpectedJarRegexes = verifyJarTasks
-      .collectMany { VerifyJarTask eachTask -> eachTask.expectedJars.values().flatten() }
+      .collectMany { AbstractVerifyJarTask eachTask -> eachTask.expectedJars.values().flatten() }
       .collect { name -> name.toString() }.sort().unique()
 
     // remove unwanted stuff, mostly nested zip files and jars with GoCD package version
@@ -914,11 +945,19 @@ tasks.register('licenseReportAggregate') {
     delete(licenseReportAggregateOutputDir)
     licenseReportAggregateOutputDir.get().asFile.mkdirs()
 
-    def licenseReport = new LicenseReport(
+    new LicenseReport(
       injected.fileOps, injected.objectFactory,
-      licenseReportTasks, licenseReportAggregateOutputDir, licensesForPackagedJarDependencies,
-      [ Ruby: rubygemsReportFile, Javascript: extraJavascriptLicenses ], new File(yarnLicenseReportDir, 'license-report.json'), goVersions)
-    licenseReport.generate()
+      licenseReportTasks, licenseReportAggregateOutputDir,
+      licensesForPackagedJarDependencies,                    // Java
+      new File(yarnLicenseReportDir, 'license-report.json'), // JavaScript
+      [
+        Javascript: extraJavascriptLicenses,
+        Ruby: rubygemsReportFile,
+        'NsisPlugins (Windows installers only)': extraInstallerLicenses,
+        Runtime: tanukiLicenses.get()
+      ],
+      goVersions                                             // Runtime
+    ).generate()
   }
 }
 

@@ -20,8 +20,8 @@ import {Package, Packages} from "models/package_repositories/package_repositorie
 import {getPackage} from "models/package_repositories/spec/test_data";
 import {PackageOperations} from "views/pages/package_repositories";
 import {stubAllMethods, TestHelper} from "views/pages/spec/test_helper";
-import {PackagesWidget} from "../packages_widget";
 import {PackageRepoScrollOptions} from "../package_repositories_widget";
+import {PackagesWidget} from "../packages_widget";
 
 describe('PackagesWidgetSpec', () => {
   const helper        = new TestHelper();

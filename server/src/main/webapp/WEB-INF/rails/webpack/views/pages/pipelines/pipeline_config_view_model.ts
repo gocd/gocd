@@ -17,9 +17,9 @@
 // utils
 import {ApiRequestBuilder, ApiVersion} from "helpers/api_request_builder";
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import m from "mithril";
 import Stream from "mithril/stream";
-import s from "underscore.string";
 
 // models and such
 import {ConfigRepo} from "models/config_repos/types";
@@ -28,8 +28,8 @@ import {Job} from "models/pipeline_configs/job";
 import {NameableSet} from "models/pipeline_configs/nameable_set";
 import {PipelineConfig} from "models/pipeline_configs/pipeline_config";
 import {Stage} from "models/pipeline_configs/stage";
-import {ConfigRepoExtension} from "models/shared/plugin_infos_new/extensions";
 import {ExtensionTypeString} from "models/shared/plugin_infos_new/extension_type";
+import {ConfigRepoExtension} from "models/shared/plugin_infos_new/extensions";
 import {PluginInfo} from "models/shared/plugin_infos_new/plugin_info";
 import {PluginInfosCache} from "models/shared/plugin_infos_new/plugin_infos_cache";
 import {Option} from "views/components/forms/input_fields";

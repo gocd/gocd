@@ -21,9 +21,11 @@ import com.thoughtworks.go.agent.testhelper.FakeGoServer;
 import com.thoughtworks.go.agent.testhelper.FakeGoServerExtension;
 import com.thoughtworks.go.agent.testhelper.GoTestResource;
 import com.thoughtworks.go.util.SslVerificationMode;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.util.EntityUtils;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,6 +55,21 @@ class GoAgentServerHttpClientBuilderTest {
         GoAgentServerHttpClientBuilder builder = new GoAgentServerHttpClientBuilder(null, SslVerificationMode.NONE, null, null, null);
         try (CloseableHttpResponse response = requestFor(builder, generatorFor("localhost", server.getPort()))) {
             assertThat(response.getStatusLine().getStatusCode()).isEqualTo(200);
+        }
+    }
+
+    @Test
+    public void shouldRetainServerSessionAcrossRequests() throws Exception {
+        GoAgentServerHttpClientBuilder builder = new GoAgentServerHttpClientBuilder(null, SslVerificationMode.NONE, null, null, null);
+        ServerUrlGenerator urlGen = generatorFor("localhost", server.getPort());
+        try (CloseableHttpClient client = builder.build()) {
+            HttpGet withoutOwnConfig = new HttpGet(urlGen.serverUrlFor("session"));
+            HttpGet withOwnConfig = new HttpGet(urlGen.serverUrlFor("session"));
+            withOwnConfig.setConfig(RequestConfig.custom().setConnectTimeout(1000).build());
+
+            String sessionId = EntityUtils.toString(client.execute(withoutOwnConfig).getEntity());
+            assertThat(EntityUtils.toString(client.execute(withoutOwnConfig).getEntity())).isEqualTo(sessionId);
+            assertThat(EntityUtils.toString(client.execute(withOwnConfig).getEntity())).isEqualTo(sessionId);
         }
     }
 

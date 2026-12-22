@@ -29,7 +29,6 @@ import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.JobConfig.RESOURCES;
 import static com.thoughtworks.go.util.CommaSeparatedString.*;
-import static com.thoughtworks.go.util.SystemUtil.isLocalhost;
 import static java.lang.String.format;
 import static java.util.stream.Collectors.toSet;
 
@@ -55,7 +54,6 @@ public class Agent extends PersistentObject {
     private boolean deleted;
 
     private final ConfigErrors errors = new ConfigErrors();
-    private transient Boolean cachedIsFromLocalHost;
 
     public Agent() {
     }
@@ -214,13 +212,6 @@ public class Agent extends PersistentObject {
 
     public boolean isNull() {
         return false;
-    }
-
-    public boolean isFromLocalHost() {
-        if (cachedIsFromLocalHost == null) {
-            cachedIsFromLocalHost = isLocalhost(ipaddress);
-        }
-        return cachedIsFromLocalHost;
     }
 
     public boolean isElastic() {

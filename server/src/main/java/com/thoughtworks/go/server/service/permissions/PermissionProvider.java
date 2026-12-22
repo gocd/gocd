@@ -66,11 +66,11 @@ public abstract class PermissionProvider {
     }
 
     public boolean canView(SupportedEntity entity, String resource, String resourceToOperateWithin) {
-        return securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, entity, resource, resourceToOperateWithin);
+        return securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, entity, resource, resourceToOperateWithin);
     }
 
     public boolean canAdminister(SupportedEntity entity, String resource, String resourceToOperateWithin) {
-        return securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, entity, resource, resourceToOperateWithin);
+        return securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, entity, resource, resourceToOperateWithin);
     }
 
 }

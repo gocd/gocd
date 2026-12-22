@@ -67,6 +67,31 @@ describe("Site Header", () => {
     expect(findMenuItem("https://gocd.org/help")).toHaveText("Need Help?");
   });
 
+  it("should toggle the main navigation from the menu button", () => {
+    mount({
+            isAnonymous:            true,
+            userDisplayName:        "",
+            canViewTemplates:       false,
+            isGroupAdmin:           false,
+            isUserAdmin:            false,
+            canViewAdminPage:       false,
+            showAnalyticsDashboard: false
+          });
+    const toggle = helper.byTestId("site-menu-toggle");
+    expect(toggle).toHaveAttr("aria-expanded", "false");
+    expect(helper.q(`.${styles.mainNavigation}`)).not.toHaveClass(styles.open);
+    expect(helper.q(`.${styles.bar}`)).not.toHaveClass(styles.animate);
+
+    helper.clickByTestId("site-menu-toggle");
+    expect(toggle).toHaveAttr("aria-expanded", "true");
+    expect(helper.q(`.${styles.mainNavigation}`)).toHaveClass(styles.open);
+    expect(helper.q(`.${styles.bar}`)).toHaveClass(styles.animate);
+
+    helper.clickByTestId("site-menu-toggle");
+    expect(toggle).toHaveAttr("aria-expanded", "false");
+    expect(helper.q(`.${styles.mainNavigation}`)).not.toHaveClass(styles.open);
+  });
+
   function mount(attrs: Attrs) {
     helper.mount(() => <SiteHeader {...attrs}/>);
   }

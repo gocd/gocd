@@ -14,13 +14,14 @@
  * limitations under the License.
  */
 
+import {leftForViewportX, placeWithinViewport} from "helpers/popup_position";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {MithrilComponent} from "../../../jsx/mithril-component";
 import {Spinner} from "../../components/spinner";
 import * as styles from "./index.scss";
-import {JobsListWidget} from "./jobs_list_widget";
 import {JobCountAndRerunWidget} from "./job_count_and_rerun_widget";
+import {JobsListWidget} from "./jobs_list_widget";
 import {StageOverviewViewModel} from "./models/stage_overview_view_model";
 import {StageState} from "./models/types";
 import {StageHeaderWidget} from "./stage_overview_header";
@@ -66,28 +67,14 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       e.stopPropagation();
     };
 
-    const windowWidth = window.innerWidth;
-    // @ts-ignore
-    const stageOverviewRightBoundry = vnode.dom.getBoundingClientRect().right;
-
-    // align stage overview to left when the right boundry of the stage overview is outside of the window width
-    const shouldAlignLeft = stageOverviewRightBoundry > windowWidth;
-
     // @ts-ignore
     const status = styles[`${vnode.attrs.stageInstanceFromDashboard.status.toLowerCase()}-stage`];
     let classNames = `${styles.stageOverviewContainer} ${status}`;
     if (vnode.attrs.isDisplayedOnPipelineActivityPage) {
-      classNames = `${classNames} ${styles.pipelineActivityClass}`;
-      if (shouldAlignLeft) {
-        classNames = `${classNames} ${styles.pipelineActivityAlignLeft}`;
-      } else {
-        classNames = `${classNames} ${styles.pipelineActivityAlignRight}`;
-      }
+      classNames = `${classNames} ${styles.pipelineActivityClass} ${styles.pipelineActivityAlignRight}`;
     } else if (vnode.attrs.isDisplayedOnVSMPage) {
       classNames = `${classNames} ${styles.vsmClass}`;
       classNames = `${classNames} ${styles.pipelineActivityAlignRight}`;
-    } else if (shouldAlignLeft) {
-      classNames = `${classNames} ${styles.alignLeft}`;
     }
 
     // @ts-ignore
@@ -96,9 +83,6 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
     if (vnode.attrs.isDisplayedOnPipelineActivityPage) {
       // @ts-ignore
       vnode.dom.style.top = `-3px`;
-      // @ts-ignore
-      vnode.dom.style.left = `${shouldAlignLeft ? -655 : -6}px`;
-      return;
     } else if (vnode.attrs.isDisplayedOnVSMPage) {
       // @ts-ignore
       vnode.dom.style.marginTop = `22px`;
@@ -107,48 +91,16 @@ export class StageOverview extends MithrilComponent<Attrs, State> {
       return;
     }
 
-    //   // horizontal left alignment
-    //   // 725px is the initial alignment and each stage bar is of 45px in width (including margin)
-    const currentStageIndex = vnode.attrs.stages.findIndex(s => s.name === vnode.attrs.stageName);
-    const toOperate = vnode.attrs.stages.slice(0, currentStageIndex + 1);
+    // line up the overview's inner edge with the stage that opened it, so its arrow points into the stage, then shift left
+    // only as much as needed to fit within the viewport. The dashboard and pipeline activity pages render the overview just
+    // after that stage.
+    const dom         = (vnode as m.VnodeDOM<Attrs, State>).dom as HTMLElement;
+    const stage       = dom.previousElementSibling;
+    const naturalLeft = stage ? leftForViewportX(dom, stage.getBoundingClientRect().left - dom.clientLeft) : 0;
+    const shift       = placeWithinViewport(dom, naturalLeft);
 
-    //initial alignment is 10px (margin)
-    let stagesWidth = 10;
-    let stageTriggerWidth = 0;
-
-    toOperate.forEach((stage, index) => {
-      if (index === 0) {
-        return;
-      }
-
-      //the stage width container value changes based on whether the stage is manual or not.
-      // if the stage is manual, width will be stage_width (45px) + manual_gate(18px) + margin(5px).
-      const possibleStageWithManualGateWidth = stage.isManual() ? 68 : 45;
-
-      // the pipeline tile in which stages are rendered in a row is of width is 235 px,
-      // so, when the sum of the stage width reaches the row width, the stage is rendered in the next row
-      if ((stagesWidth + stageTriggerWidth) + possibleStageWithManualGateWidth > 220) {
-        stagesWidth = 10;
-        stageTriggerWidth = stage.isManual() ? 18 : 0;
-        return;
-      }
-
-      // each manual stage icon is of 18px in width
-      if (stage.isManual()) {
-        stageTriggerWidth = stageTriggerWidth + 18;
-      }
-
-      // each manual stage bar is of 44.5px in width
-      stagesWidth = stagesWidth + 44.5;
-    });
-
-    // 563 is the initial right alignment
-    const leftAlign = shouldAlignLeft ? -(563 - (stagesWidth + stageTriggerWidth)) : (stagesWidth + stageTriggerWidth);
-
-    // horizontal alignment
-    // 10px is the initial margin left and each stage bar is of 45px in width (including margin)
-    // @ts-ignore
-    vnode.dom.style.left = `${leftAlign}px`;
+    // the stylesheet moves the arrow back by this much, to keep pointing at the stage
+    dom.style.setProperty("--gocd-stage-overview-shift", `${shift}px`);
   }
 
   onupdate(vnode: m.VnodeDOM<Attrs, State>): any {

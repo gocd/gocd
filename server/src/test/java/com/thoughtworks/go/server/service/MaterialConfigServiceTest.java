@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.config.BasicPipelineConfigs;
 import com.thoughtworks.go.config.PipelineConfig;
 import com.thoughtworks.go.config.PipelineConfigs;
@@ -60,9 +61,9 @@ class MaterialConfigServiceTest {
 
     @BeforeEach
     void setup() {
-        when(securityService.hasViewPermissionForGroup(user, "group1")).thenReturn(true);
-        when(securityService.hasViewPermissionForGroup(user, "group2")).thenReturn(false);
-        when(securityService.hasViewPermissionForGroup(user, "group3")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(new Username(user), "group1")).thenReturn(true);
+        when(securityService.hasViewPermissionForGroup(new Username(user), "group2")).thenReturn(false);
+        when(securityService.hasViewPermissionForGroup(new Username(user), "group3")).thenReturn(true);
         when(securityService.hasOperatePermissionForGroup(any(), eq("group3"))).thenReturn(true);
 
         GIT_REPO_1_DUPLICATE.setFolder("non-default-folder");

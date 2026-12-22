@@ -78,7 +78,7 @@ public class RolesConfigBulkUpdateCommandTest {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         Username viewUser = mock(Username.class);
 
-        when(goConfigService.isUserAdmin(viewUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(viewUser)).thenReturn(false);
 
         GoCDRolesBulkUpdateRequest request = new GoCDRolesBulkUpdateRequest(Collections.emptyList());
         RolesConfigBulkUpdateCommand command = new RolesConfigBulkUpdateCommand(request, viewUser, goConfigService, result);
@@ -91,7 +91,7 @@ public class RolesConfigBulkUpdateCommandTest {
     @Test
     public void shouldNotContinueIfExistingRoleIsDeleted() {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         GoCDRolesBulkUpdateRequest request = new GoCDRolesBulkUpdateRequest(List.of(
                 new GoCDRolesBulkUpdateRequest.Operation("role_that_doesnt_exist", Collections.emptyList(), Collections.emptyList())));

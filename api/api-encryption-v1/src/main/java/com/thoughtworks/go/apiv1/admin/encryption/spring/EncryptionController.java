@@ -37,6 +37,7 @@ public class EncryptionController implements SparkSpringController {
 
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
+        delegate.setupCommonFilters();
         delegate.setupRoutes(exceptionMapper);
     }
 }

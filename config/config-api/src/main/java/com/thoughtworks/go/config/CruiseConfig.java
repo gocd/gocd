@@ -193,7 +193,7 @@ public interface CruiseConfig extends Validatable, ConfigOriginTraceable {
 
     EnvironmentVariablesConfig variablesFor(String pipelineName);
 
-    boolean isGroupAdministrator(CaseInsensitiveString userName);
+    boolean isConfiguredAsAdminOfSomeGroup(CaseInsensitiveString userName);
 
     List<ConfigErrors> getAllErrors();
 
@@ -247,13 +247,9 @@ public interface CruiseConfig extends Validatable, ConfigOriginTraceable {
 
     boolean isAuthorizedToEditTemplates(CaseInsensitiveString username);
 
-    boolean isAuthorizedToEditTemplate(CaseInsensitiveString templateName, CaseInsensitiveString username);
+    boolean isAuthorizedToEditTemplate(CaseInsensitiveString username, PipelineTemplateConfig templateConfig);
 
-    boolean isAuthorizedToEditTemplate(PipelineTemplateConfig templateConfig, CaseInsensitiveString username);
-
-    boolean isAuthorizedToViewTemplate(CaseInsensitiveString templateName, CaseInsensitiveString username);
-
-    boolean isAuthorizedToViewTemplate(PipelineTemplateConfig templateConfig, CaseInsensitiveString username);
+    boolean isAuthorizedToViewTemplate(CaseInsensitiveString username, PipelineTemplateConfig templateConfig);
 
     boolean isAuthorizedToViewTemplates(CaseInsensitiveString username);
 

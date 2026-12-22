@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import _ from "lodash";
-import {mixins as s} from "helpers/string-plus";
+import * as s from "helpers/string-plus";
 import {Errors} from "models/mixins/errors";
 import {Mixins} from "models/mixins/model_mixins";
 

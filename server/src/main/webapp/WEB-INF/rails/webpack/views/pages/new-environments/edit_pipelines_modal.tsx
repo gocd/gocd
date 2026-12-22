@@ -15,12 +15,12 @@
  */
 
 import {SparkRoutes} from "helpers/spark_routes";
+import * as s from "helpers/string-plus";
 import {MithrilViewComponent} from "jsx/mithril-component";
 import m from "mithril";
 import {PipelineWithOrigin} from "models/internal_pipeline_structure/pipeline_structure";
 import {Environments, EnvironmentWithOrigin} from "models/new-environments/environments";
 import {EnvironmentsAPIs} from "models/new-environments/environments_apis";
-import s from "underscore.string";
 import {Cancel, Primary} from "views/components/buttons";
 import {FlashMessage, MessageType} from "views/components/flash_message";
 import {CheckboxField, HelpText, SearchField} from "views/components/forms/input_fields";

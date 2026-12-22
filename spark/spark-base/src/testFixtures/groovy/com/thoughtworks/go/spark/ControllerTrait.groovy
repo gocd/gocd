@@ -88,7 +88,7 @@ trait ControllerTrait<T extends SparkController> {
   }
 
   void putWithApiHeader(String path, Map headers, Object body) {
-    sendRequest('put', path, headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
+    sendRequest('put', path, confirmHeaderIfBodyless(body) + headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
   }
 
   void postWithApiHeader(String path, Object body) {
@@ -96,7 +96,7 @@ trait ControllerTrait<T extends SparkController> {
   }
 
   void postWithApiHeader(String path, Map headers, Object body) {
-    sendRequest('post', path, headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
+    sendRequest('post', path, confirmHeaderIfBodyless(body) + headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
   }
 
   void patchWithApiHeader(String path, Object body) {
@@ -104,7 +104,7 @@ trait ControllerTrait<T extends SparkController> {
   }
 
   void patchWithApiHeader(String path, Map headers, Object body) {
-    sendRequest('patch', path, headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
+    sendRequest('patch', path, confirmHeaderIfBodyless(body) + headers + ['accept': controller.mimeType, 'content-type': 'application/json'], body)
   }
 
   void deleteWithApiHeader(String path) {
@@ -117,6 +117,13 @@ trait ControllerTrait<T extends SparkController> {
 
   void deleteWithApiHeader(String path, Map headers, Object body) {
     sendRequest('delete', path, headers + ['accept': controller.mimeType], body)
+  }
+
+  /**
+   * Mirrors the UI, which confirms modifications that have no body
+   */
+  private static Map<String, String> confirmHeaderIfBodyless(Object body) {
+    body == null || body == '' ? ['X-GoCD-Confirm': 'true'] : [:]
   }
 
   void sendRequest(String httpVerb, String path, Map<String, String> headers, Object requestBody) {

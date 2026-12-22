@@ -82,10 +82,6 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setContentType);
-            before("/*", mimeType, this::setContentType);
-            before("", mimeType, this::verifyContentType);
-            before("/*", mimeType, this::verifyContentType);
 
             before("", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
             before("/*", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
@@ -211,7 +207,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
     }
 
     private UserToRepresent getUserToRepresent(User user, Map<Username, RolesConfig> userToRolesMap) {
-        return UserToRepresent.from(user, securityService.isUserAdmin(user.getUsername()), userToRolesMap.get(user.getUsername()));
+        return UserToRepresent.from(user, securityService.hasAdminPermission(user.getUsername()), userToRolesMap.get(user.getUsername()));
     }
 
     public Consumer<OutputWriter> jsonWriter(User user, HashMap<Username, RolesConfig> userToRolesMap) {

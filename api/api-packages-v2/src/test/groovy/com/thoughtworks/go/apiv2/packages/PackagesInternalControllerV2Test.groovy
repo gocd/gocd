@@ -29,7 +29,7 @@ import com.thoughtworks.go.server.service.EntityHashingService
 import com.thoughtworks.go.server.service.materials.PackageDefinitionService
 import com.thoughtworks.go.server.service.materials.PackageRepositoryService
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult
-import com.thoughtworks.go.spark.AnyGroupAdminUserSecurity
+import com.thoughtworks.go.spark.SomeGroupAdminUserSecurity
 import com.thoughtworks.go.spark.ControllerTrait
 import com.thoughtworks.go.spark.Routes
 import com.thoughtworks.go.spark.SecurityServiceTrait
@@ -70,7 +70,7 @@ class PackagesInternalControllerV2Test implements SecurityServiceTrait, Controll
   }
 
   @Nested
-  class Security implements SecurityTestTrait, AnyGroupAdminUserSecurity {
+  class Security implements SecurityTestTrait, SomeGroupAdminUserSecurity {
     @Delegate SecurityServiceTrait s = PackagesInternalControllerV2Test.this
     @Delegate ControllerTrait<PackagesInternalControllerV2> c = PackagesInternalControllerV2Test.this
 

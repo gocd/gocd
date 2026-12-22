@@ -55,7 +55,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.config.PipelineConfig.LOCK_VALUE_LOCK_ON_FAILURE;
@@ -172,7 +171,7 @@ public class GoConfigServiceTest {
         newPipeline.setAuthorization(new Authorization(new AdminsConfig(new AdminUser(cis("dawg")))));
         expectLoad(new BasicCruiseConfig(newPipeline));
         final Username dawg = new Username(cis("dawg"));
-        assertThat(goConfigService.isGroupAdministrator(dawg.getUsername())).isTrue();
+        assertThat(goConfigService.isConfiguredAsAdminOfSomeGroup(dawg)).isTrue();
     }
 
     @Test
@@ -557,46 +556,6 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void shouldThrowExceptionIfGroupDoesNotExist_WhenUserIsAdmin() {
-        CaseInsensitiveString adminName = cis("admin");
-        GoConfigMother.enableSecurityWithPasswordFilePlugin(cruiseConfig);
-        cruiseConfig.server().security().adminsConfig().add(new AdminUser(adminName));
-        String groupName = String.format("group_%s", UUID.randomUUID());
-        try {
-            goConfigService.isUserAdminOfGroup(adminName, groupName);
-            fail("Should fail since group does not exist");
-        } catch (Exception e) {
-            assertThat(e).isInstanceOf(RecordNotFoundException.class);
-        }
-    }
-
-    @Test
-    public void shouldThrowExceptionIfGroupDoesNotExist_WhenUserIsNonAdmin() {
-        CaseInsensitiveString adminName = cis("admin");
-        String groupName = String.format("group_%s", UUID.randomUUID());
-        GoConfigMother.enableSecurityWithPasswordFilePlugin(cruiseConfig);
-        cruiseConfig.server().security().adminsConfig().add(new AdminUser(adminName));
-        try {
-            goConfigService.isUserAdminOfGroup(cis("foo"), groupName);
-            fail("Should fail since group does not exist");
-        } catch (Exception e) {
-            assertThat(e).isInstanceOf(RecordNotFoundException.class);
-        }
-    }
-
-    @Test
-    public void shouldReturnTrueIfUserIsTheAdminForGroup() {
-        CaseInsensitiveString adminName = cis("admin");
-        String groupName = String.format("group_%s", UUID.randomUUID());
-        GoConfigMother mother = new GoConfigMother();
-        GoConfigMother.enableSecurityWithPasswordFilePlugin(cruiseConfig);
-        cruiseConfig.server().security().adminsConfig().add(new AdminUser(adminName));
-        mother.addPipelineWithGroup(cruiseConfig, groupName, "pipeline", "stage");
-        mother.addAdminUserForPipelineGroup(cruiseConfig, "user", groupName);
-        assertThat(goConfigService.isUserAdminOfGroup(cis("user"), groupName)).isTrue();
-    }
-
-    @Test
     public void shouldReturnValidOnUpdateXml() {
         String groupName = "group_name";
         String md5 = "md5";
@@ -769,7 +728,7 @@ public class GoConfigServiceTest {
     public void shouldTellIfAnUserIsAdministrator() {
         final Username user = new Username(cis("user"));
         expectLoad(mock(BasicCruiseConfig.class));
-        goConfigService.isAdministrator(user.getUsername());
+        goConfigService.hasAdminPermission(user);
         verify(goConfigDao.currentConfig()).isAdministrator(user.getUsername().toString());
     }
 

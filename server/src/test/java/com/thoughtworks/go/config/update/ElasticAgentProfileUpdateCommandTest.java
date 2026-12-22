@@ -62,7 +62,7 @@ public class ElasticAgentProfileUpdateCommandTest {
 
     @Test
     public void shouldNotContinueWithConfigSaveIfRequestIsNotFresh() {
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         ElasticProfile oldProfile = new ElasticProfile("foo", "prod-cluster");
         ElasticProfile newProfile = new ElasticProfile("foo", "prod-cluster");

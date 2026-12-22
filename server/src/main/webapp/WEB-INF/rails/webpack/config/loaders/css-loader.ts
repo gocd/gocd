@@ -52,9 +52,12 @@ export function getCssLoaders(configOptions: ConfigOptions): webpack.RuleSetRule
         options: {
           sourceMap: true,
           sassOptions: { // Also see rails/config/application.rb for similar config for Sprockets
-            quietDeps: true, // Mainly noise from FontAwesome and/or Bourbon left
-            silenceDeprecations: [
-              'import', // Can't do much about this until FontAwesome updates
+            quietDeps: false, // Want to know if dependencies will break with future Dart Sass versions
+            silenceDeprecations: [ // Dart Sass 3.0 removals; mainly within FontAwesome, Foundation Sites and Bourbon
+              'import',
+              'global-builtin',
+              'if-function',
+              'color-module-compat',
             ],
           }
         }

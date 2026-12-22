@@ -56,7 +56,7 @@ public class PluginProfileCommandTest {
     @Test
     public void shouldNotContinueWithConfigSaveIfUserIsUnauthorized() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("ldap", "cd.go.ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(false);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(false);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         PluginProfileCommand<SecurityAuthConfig, SecurityAuthConfigs> command = new StubSecurityAuthConfigCommand(goConfigService, securityAuthConfig, currentUser, result);
@@ -69,7 +69,7 @@ public class PluginProfileCommandTest {
     @Test
     public void shouldContinueWithConfigSaveIfUserIsAuthorized() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("ldap", "cd.go.ldap");
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         PluginProfileCommand<SecurityAuthConfig, SecurityAuthConfigs> command = new StubSecurityAuthConfigCommand(goConfigService, securityAuthConfig, currentUser, result);
@@ -94,7 +94,7 @@ public class PluginProfileCommandTest {
     public void shouldContinueWithConfigSaveIfUserIsAdmin() {
         SecurityAuthConfig securityAuthConfig = new SecurityAuthConfig("ldap", "cd.go.ldap");
 
-        when(goConfigService.isUserAdmin(currentUser)).thenReturn(true);
+        when(goConfigService.hasAdminPermission(currentUser)).thenReturn(true);
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         PluginProfileCommand<SecurityAuthConfig, SecurityAuthConfigs> command = new StubSecurityAuthConfigCommand(goConfigService, securityAuthConfig, currentUser, result);
@@ -136,7 +136,7 @@ public class PluginProfileCommandTest {
 
         @Override
         protected final boolean isAuthorized() {
-            if (goConfigService.isUserAdmin(currentUser)) {
+            if (goConfigService.hasAdminPermission(currentUser)) {
                 return true;
             }
             result.forbidden(forbiddenToEdit(), forbidden());

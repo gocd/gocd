@@ -88,13 +88,13 @@ public class EnvironmentPermissionTest {
         cruiseConfig.addEnvironment("UAT");
         cruiseConfig.addEnvironment("Prod");
 
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "QA", null)).thenReturn(true);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "UAT", null)).thenReturn(true);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "Prod", null)).thenReturn(false);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "QA", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "UAT", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), VIEW, ENVIRONMENT, "Prod", null)).thenReturn(false);
 
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "QA", null)).thenReturn(true);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "UAT", null)).thenReturn(false);
-        when(securityService.doesUserHasPermissions(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "Prod", null)).thenReturn(false);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "QA", null)).thenReturn(true);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "UAT", null)).thenReturn(false);
+        when(securityService.hasPolicyPermission(SessionUtils.currentUsername(), ADMINISTER, ENVIRONMENT, "Prod", null)).thenReturn(false);
 
         Map<String, Object> permissions = permission.permissions(username);
 

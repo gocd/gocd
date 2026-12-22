@@ -18,7 +18,6 @@ import {ErrorResponse} from "helpers/api_request_builder";
 import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
-import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {
   Package,
   PackageRepositories,
@@ -27,6 +26,7 @@ import {
   Packages
 } from "models/package_repositories/package_repositories";
 import {PackageRepositoriesCRUD} from "models/package_repositories/package_repositories_crud";
+import {PackagesCRUD} from "models/package_repositories/packages_crud";
 import {ExtensionTypeString, PackageRepoExtensionType} from "models/shared/plugin_infos_new/extension_type";
 import {PluginInfoCRUD} from "models/shared/plugin_infos_new/plugin_info_crud";
 import {AnchorVM, ScrollManager} from "views/components/anchor/anchor";

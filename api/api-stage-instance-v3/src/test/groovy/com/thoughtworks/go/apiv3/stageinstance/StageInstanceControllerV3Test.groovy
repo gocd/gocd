@@ -50,7 +50,6 @@ import java.time.LocalDateTime
 import java.util.stream.Stream
 
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
-import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static org.mockito.ArgumentMatchers.*
 import static org.mockito.Mockito.*
 
@@ -375,11 +374,6 @@ class StageInstanceControllerV3Test implements SecurityServiceTrait, ControllerT
     String stageName = "run-tests"
     String stageCounter = "1"
 
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
-
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {
       @Delegate SecurityServiceTrait s = StageInstanceControllerV3Test.this
@@ -473,11 +467,6 @@ class StageInstanceControllerV3Test implements SecurityServiceTrait, ControllerT
   class History {
     String pipelineName = "up42"
     String stageName = "run-tests"
-
-    @BeforeEach
-    void setUp() {
-      when(goConfigService.hasPipelineNamed(cis(pipelineName))).thenReturn(true)
-    }
 
     @Nested
     class Security implements SecurityTestTrait, PipelineAccessSecurity {

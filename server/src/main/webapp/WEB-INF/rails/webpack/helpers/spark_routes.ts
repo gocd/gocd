@@ -514,6 +514,10 @@ export class SparkRoutes {
     return `/go/pipeline/activity/${pipelineName}`;
   }
 
+  static pipelineDashboardPath(pipelineName: string) {
+    return `/go/pipelines?${m.buildQueryString({viewName: "Default"})}#!/${encodeURIComponent(pipelineName)}?exact=true`;
+  }
+
   static comparePipelines(pipelineName: string, fromCounter: number, toCounter: number) {
     return `/go/api/pipelines/${pipelineName}/compare/${fromCounter}/${toCounter}`;
   }

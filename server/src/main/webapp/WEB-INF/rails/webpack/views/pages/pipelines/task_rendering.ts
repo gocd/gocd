@@ -159,7 +159,7 @@ function interlaceWithSpaces(nodes: HTMLElement[]): Array<HTMLElement|string> {
   return len = nodes.length, _.reduce(nodes, (memo, node, idx) => {
     memo.push(node);
     if ((len - 1) !== idx) {
-      if (!!nodes[idx + 1].textContent) { // only interlace space if the next node is not empty
+      if (nodes[idx + 1].textContent) { // only interlace space if the next node is not empty
         memo.push(" ");
       }
     }

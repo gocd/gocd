@@ -68,9 +68,9 @@ public class VerifyAuthorityFilterTest {
 
         @Test
         void shouldContinueIfAnyAuthorityInSessionMatches() throws Exception {
-            SessionUtilsHelper.setCurrentUser(request, "foo", ROLE_GROUP_SUPERVISOR.asAuthority(), ROLE_TEMPLATE_SUPERVISOR.asAuthority());
+            SessionUtilsHelper.setCurrentUser(request, "foo", ROLE_GROUP_ADMIN.asAuthority(), ROLE_TEMPLATE_ADMIN.asAuthority());
 
-            new VerifyAuthorityFilter(Set.of(ROLE_TEMPLATE_SUPERVISOR.asAuthority()), responseHandler)
+            new VerifyAuthorityFilter(Set.of(ROLE_TEMPLATE_ADMIN.asAuthority()), responseHandler)
                     .doFilter(request, response, filterChain);
 
             verifyNoInteractions(responseHandler);

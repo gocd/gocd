@@ -20,6 +20,7 @@ import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.config.ParamConfig
 import com.thoughtworks.go.config.materials.PasswordDeserializer
 import com.thoughtworks.go.config.materials.git.GitMaterial
+import com.thoughtworks.go.config.materials.perforce.P4Material
 import com.thoughtworks.go.domain.materials.MaterialConfig
 import com.thoughtworks.go.domain.materials.ValidationBean
 import com.thoughtworks.go.domain.materials.git.GitCommand
@@ -164,7 +165,6 @@ class InternalMaterialTestControllerV1Test implements SecurityServiceTrait, Cont
               "name"            : null,
               "auto_update"     : true,
               "branch"          : "master",
-              "submodule_folder": null,
               "shallow_clone"   : false
             ]
           ]
@@ -290,6 +290,33 @@ class InternalMaterialTestControllerV1Test implements SecurityServiceTrait, Cont
         def captor = ArgumentCaptor.forClass(MaterialConfig.class)
         verify(materialConfigConverter).toMaterial(captor.capture())
         assertEquals("http://some-url/val/param-value", captor.value.getUriForDisplay())
+      }
+
+      @Test
+      void 'should validate material after resolving params'() {
+        def pipelineName = "some-pipeline-name"
+        loginAsGroupAdmin(groupName: groupName, pipelineName: pipelineName) // need to mock access to both
+
+        def material = mock(P4Material.class)
+        when(materialConfigConverter.toMaterial(any(MaterialConfig.class))).thenReturn(material)
+
+        def pipelineConfig = pipelineConfig(pipelineName)
+        pipelineConfig.addParam(new ParamConfig("test-param", "rsh:p4d -i"))
+        when(goConfigService.findGroupByPipelineOptional(cis(pipelineName))).thenReturn(Optional.of(createGroup(groupName, pipelineConfig)))
+
+        postWithApiHeader(controller.controllerPath(Map.of("group_name", groupName, "pipeline_name", pipelineName)), [
+          "type"      : "p4",
+          "attributes": [
+            "port": "#{test-param}",
+            "view": "//depot/... //ws/..."
+          ]
+        ])
+
+        assertThatResponse()
+          .hasBodyContaining("serverAndPort: P4 port cannot use the rsh or jsh protocols.")
+          .isUnprocessableEntity()
+
+        verify(material, never()).checkConnection(any())
       }
 
       @Test

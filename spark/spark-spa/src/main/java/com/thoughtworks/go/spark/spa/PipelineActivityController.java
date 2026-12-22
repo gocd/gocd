@@ -78,8 +78,8 @@ public class PipelineActivityController implements SparkController {
 
         meta.put("isEditableFromUI", goConfigService.isPipelineEditable(pipelineName));
         meta.put("pipelineName", pipelineName);
-        meta.put("canOperatePipeline", securityService.hasOperatePermissionForPipeline(currentUsernameCis(), pipelineName));
-        meta.put("canAdministerPipeline", securityService.hasAdminPermissionsForPipeline(currentUsername(), name));
+        meta.put("canOperatePipeline", securityService.hasOperatePermissionForPipeline(currentUsername(), pipelineName));
+        meta.put("canAdministerPipeline", securityService.hasAdminPermissionForPipeline(currentUsername(), pipelineName));
 
         PipelineConfig found = goConfigService.findPipelineByName(name);
         if (found != null && found.hasTemplate()) {

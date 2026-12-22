@@ -32,7 +32,6 @@ import static com.thoughtworks.go.domain.AgentRuntimeStatus.Building;
 import static com.thoughtworks.go.domain.AgentRuntimeStatus.Cancelled;
 import static com.thoughtworks.go.domain.AgentStatus.Pending;
 import static com.thoughtworks.go.server.service.AgentBuildingInfo.NOT_BUILDING;
-import static com.thoughtworks.go.util.SystemUtil.isLocalIpAddress;
 import static java.lang.String.format;
 import static org.apache.commons.lang3.StringUtils.isEmpty;
 
@@ -79,12 +78,7 @@ public class AgentRuntimeInfo implements Serializable {
             throw new RuntimeException("Agent should not register without installation path.");
         }
 
-        AgentStatus status = Pending;
-        if (isLocalIpAddress(agent.getIpaddress()) || registeredAlready) {
-            status = AgentStatus.Idle;
-        }
-
-        AgentRuntimeStatus runtimeStatus = status.getRuntimeStatus();
+        AgentRuntimeStatus runtimeStatus = (registeredAlready ? AgentStatus.Idle : Pending).getRuntimeStatus();
         AgentIdentifier identifier = agent.getAgentIdentifier();
         AgentRuntimeInfo runtimeInfo = new AgentRuntimeInfo(identifier, runtimeStatus, location, null);
         runtimeInfo.setUsableSpace(freeDiskSpace);

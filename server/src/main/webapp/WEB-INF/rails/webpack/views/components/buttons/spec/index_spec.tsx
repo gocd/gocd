@@ -41,6 +41,19 @@ describe("Button", () => {
       helper.clickByTestId("ajax-button");
     });
 
+    it("should re-enable the button once the ajax operation completes, without needing another redraw", async () => {
+      // e.g. a request completing outside Mithril, after the redraw from the click itself
+      const operation = () => new Promise<void>((resolve) => setTimeout(resolve, 10));
+      helper.mount(() => <Primary dataTestId="ajax-button" ajaxOperation={operation}>Save</Primary>);
+      helper.clickByTestId("ajax-button");
+      expect(helper.byTestId("ajax-button")).toBeDisabled();
+
+      await helper.delay();
+
+      expect(helper.byTestId("ajax-button")).not.toBeDisabled();
+      expect(helper.byTestId("ajax-button")).not.toHaveClass(buttonStyles.iconSpinner);
+    });
+
     it("should ignore clicks when ajax operation is in progress", (done) => {
       const spy                           = jasmine.createSpy();
       const promises: Array<Promise<any>> = [];

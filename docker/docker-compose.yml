@@ -1,9 +1,12 @@
 services:
   trivy:
-    image: docker.io/aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
-    command: [ image, --input, /scan-image, --exit-code, "${EXIT_CODE_ON_ERROR}", --config, /trivy.yaml ]
+    image: docker.io/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    command: [ image, --input, /scan-image, --exit-code, "${EXIT_CODE_ON_ERROR:-0}", --config, /trivy.yaml ]
     volumes:
       - ./trivy.yaml:/trivy.yaml:ro
       - trivycache:/root/.cache
+    environment:
+      - TRIVY_USERNAME=${DOCKERHUB_MIRROR_USERNAME:-}
+      - TRIVY_PASSWORD=${DOCKERHUB_MIRROR_PASSWORD:-}
 volumes:
   trivycache:

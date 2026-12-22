@@ -122,12 +122,12 @@ export class ArtifactStoresPage extends Page<null, State> {
                     results[0].do((successResponse) => {
                       vnode.state.pluginInfos(successResponse.body);
                       this.pageState = PageState.OK;
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
 
                     results[1].do((successResponse) => {
                       vnode.state.artifactStores = successResponse.body;
                       this.pageState             = PageState.OK;
-                    }, () => this.setErrorState());
+                    }, this.setErrorState);
                   });
   }
 

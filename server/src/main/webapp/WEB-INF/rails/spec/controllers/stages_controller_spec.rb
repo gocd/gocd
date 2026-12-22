@@ -45,7 +45,7 @@ describe StagesController do
     allow(controller).to receive(:go_config_service).and_return(@go_config_service)
     allow(controller).to receive(:system_environment).and_return(@system_environment)
 
-    allow(@go_config_service).to receive(:findGroupNameByPipeline).and_return(nil)
+    allow(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.empty)
     allow(@go_config_service).to receive(:isPipelineEditable)
 
     @pim = PipelineHistoryMother.singlePipeline("pipeline-name", StageInstanceModels.new)
@@ -155,6 +155,7 @@ describe StagesController do
       expect(@status).to receive(:canContinue).and_return(false)
       expect(@status).to receive(:detailedMessage).and_return("Not Found")
       expect(@status).to receive(:httpCode).and_return(404)
+      expect(@go_config_service).not_to receive(:findGroupNameByPipelineOptional)
 
       get :overview, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
       expect(response.status).to eq 404
@@ -252,7 +253,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(true)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(true)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
       end
@@ -265,7 +266,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(true)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(true)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
         expect(assigns(:has_operate_permissions)).to eq true
@@ -279,7 +280,7 @@ describe StagesController do
         stage_summary = StageSummaryModel.new(stage, Stages.new([stage]), JobDurationStrategy::ALWAYS_ZERO, nil)
         expect(@stage_service).to receive(:findStageSummaryByIdentifier).with(StageIdentifier.new("pipeline", 2, "stage", "3"), @user, @localized_result).and_return(stage_summary)
         expect(@job_presentation_service).to receive(:jobInstanceModelFor).with(job_instances).and_return(model = java.util.List.of([JobInstanceModel.new(nil, nil, nil)].to_java(JobInstanceModel)))
-        expect(@security_service).to receive(:hasOperatePermissionForStage).with('pipeline', 'stage', @user.getUsername().to_s).and_return(false)
+        expect(@security_service).to receive(:hasOperatePermissionForStage).with(@user, 'pipeline', 'stage').and_return(false)
         get :jobs, params:{:pipeline_name => "pipeline", :pipeline_counter => "2", :stage_name => "stage", :stage_counter => "3"}
         expect(assigns(:jobs)).to eq model
         expect(assigns(:has_operate_permissions)).to eq false
@@ -516,6 +517,25 @@ describe StagesController do
       expect(assigns(:start_end_dates)).to eq ["22 Feb 2008", "22 Feb 2008"]
     end
 
+    describe "rendering" do
+      render_views
+
+      it "should escape graph data for use in a script" do
+        scheduledTime = ZonedDateTime.of(2008, 2, 22, 10, 21, 23, 0, ZoneOffset.ofHoursMinutes(5, 30))
+        stage1 = StageMother.createPassedStageWithFakeDuration("pipeline-name", 1, "stage", 1, "dev", scheduledTime.to_instant, scheduledTime.plus_seconds(10).to_instant)
+        stage1.setPipelineId(100)
+        stage2 = StageMother.createPassedStageWithFakeDuration("pipeline-name", 2, "stage", 1, "dev", scheduledTime.to_instant, scheduledTime.plus_seconds(20).to_instant)
+        stage2.setPipelineId(101)
+        stage2.setIdentifier(StageIdentifier.new("pipeline-name", 2, "</script><script>alert(1)</script>", "stage", "1"))
+
+        setup_stubs(StageSummaryModel.new(stage1, nil, JobDurationStrategy::ALWAYS_ZERO, nil), StageSummaryModel.new(stage2, nil, JobDurationStrategy::ALWAYS_ZERO, nil))
+        get :stats_iframe, params:{:pipeline_name => "pipeline-name", :pipeline_counter => "1", :stage_name => "stage", :stage_counter => "1", :page_number => "2"}
+
+        expect(response.body).not_to include("</script><script>alert(1)")
+        expect(response.body).to include('"pipeline_label": "\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"')
+      end
+    end
+
     def setup_stubs(*stage_summary_models)
       models = StageSummaryModels.new
       models.addAll(stage_summary_models)
@@ -536,16 +556,30 @@ describe StagesController do
       expect(@pipeline_history_service).to receive(:validate).and_return(nil)
       @security_service = double('stage service')
       allow(controller).to receive(:security_service).and_return(@security_service)
-      allow(controller).to receive(:can_continue).and_return(nil)
+      allow(controller).to receive(:can_continue).and_return(true)
       allow(controller).to receive(:load_stage_history).and_return(nil)
       allow(controller).to receive(:load_current_config_version).and_return(nil)
+      allow(@stage_service).to receive(:findStageSummaryByIdentifier).and_return(double('stage summary', getPipelineId: 100))
+      allow(@pipeline_history_service).to receive(:findPipelineInstance).and_return(:pim)
+      allow(@pipeline_lock_service).to receive(:lockedPipeline).and_return(nil)
       allow(@go_config_service).to receive(:isPipelineEditable).and_return(true)
-      expect(@go_config_service).to receive(:findGroupNameByPipeline).and_return('group')
+      allow(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.of('group'))
     end
+
+    it 'should return false if pipeline group cannot be found' do
+      login_as_admin
+      expect(@go_config_service).to receive(:findGroupNameByPipelineOptional).and_return(java.util.Optional.empty)
+      expect(@security_service).not_to receive(:hasAdminPermissionForGroup)
+
+      get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
+
+      expect(controller.instance_variable_get(:@can_user_view_settings)).to eq(false)
+    end
+
     it 'should return false for normal users' do
       login_as_user
 
-      expect(@security_service).to receive(:isUserAdminOfGroup).with(anything, 'group').and_return(false)
+      expect(@security_service).to receive(:hasAdminPermissionForGroup).with(anything, 'group').and_return(false)
 
       get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
 
@@ -555,7 +589,7 @@ describe StagesController do
     it 'should return true for admin users' do
       login_as_admin
 
-      expect(@security_service).to receive(:isUserAdminOfGroup).with(anything, 'group').and_return(true)
+      expect(@security_service).to receive(:hasAdminPermissionForGroup).with(anything, 'group').and_return(true)
 
       get :overview, params:{pipeline_name: "pipeline", pipeline_counter: "2", stage_name: "stage", stage_counter: "3"}
 

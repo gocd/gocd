@@ -45,14 +45,14 @@ public class BuildRepositoryServiceTest {
     public void setup() {
         buildRepositoryService = new BuildRepositoryService(jobInstanceService, scheduleService);
         jobInstance = JobInstanceMother.assignAgent(JobInstanceMother.building("job"), agentUuid);
-        lenient().when(jobInstanceService.buildByIdWithTransitions(jobInstance.getIdentifier().getBuildId())).thenReturn(jobInstance);
+        lenient().when(jobInstanceService.isJobAllocatedToAgent(jobInstance.getIdentifier(), agentUuid)).thenReturn(true);
     }
 
     @Test
     public void shouldNotUpdateStatusFromWrongAgent() throws Exception {
         assertThatThrownBy(() -> buildRepositoryService.updateStatusFromAgent(jobInstance.getIdentifier(), JobState.Assigned, "wrongId"))
                 .isInstanceOf(InvalidAgentException.class)
-                .hasMessageContaining("AgentUUID has changed in the middle of a job. AgentUUID:");
+                .hasMessageContaining("Job is not allocated to this agent. AgentUUID:");
         verify(scheduleService, never()).updateJobStatus(eq(jobInstance.getIdentifier()), any());
     }
 
@@ -75,7 +75,7 @@ public class BuildRepositoryServiceTest {
         final JobResult result = JobResult.Passed;
         assertThatThrownBy(() ->  buildRepositoryService.completing(jobInstance.getIdentifier(), result, "wrong-agent"))
                 .isInstanceOf(InvalidAgentException.class)
-                .hasMessageContaining("AgentUUID has changed in the middle of a job. AgentUUID:");
+                .hasMessageContaining("Job is not allocated to this agent. AgentUUID:");
         verify(scheduleService, never()).jobCompleting(eq(jobInstance.getIdentifier()), any(), any());
     }
 

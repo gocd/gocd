@@ -19,7 +19,7 @@
     <div class="material_revision">
         <div class="material">
             <span class="revision_scmtype">${% _.escape(revision.scmType) %}</span>
-            <span class="revision_location">{if revision.materialName}${% _.escape(revision.materialName) %} - {/if}${% _.escape(revision.location) %}</span>
+            <span class="revision_location">{if revision.materialName}${% _.escape(revision.materialName.concat(' - ')) %}{/if}${% _.escape(revision.location) %}</span>
             <br/>
             {if revision.scmType=='Dependency'}
             {var modification = revision.modifications[0]}

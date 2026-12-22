@@ -68,7 +68,7 @@ describe('NotificationsWidgetSpec', () => {
     expect(helper.q('table')).not.toBeInDOM();
     const helpInfo = helper.byTestId('notification-filters-info');
     expect(helpInfo).toBeInDOM();
-    expect(helper.qa('li', helpInfo)[0].textContent).toBe('Click on "Add Notification Filter" to add a new email notification filter.');
+    expect(helper.qa('li', helpInfo)[0].textContent).toBe('Click on "Create Notification Filter" to add a new email notification filter.');
     expect(helper.qa('li', helpInfo)[1].textContent).toBe('Notifications will only work if security is enabled and mailhost information is correct. You can read more from here.');
 
     expect(helper.q('a', helpInfo)).toHaveAttr('href', docsUrl("configuration/dev_notifications.html"));

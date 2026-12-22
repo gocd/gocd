@@ -180,7 +180,7 @@ export class CreateNotificationFilterModal extends BaseModal {
   }
 
   title(): string {
-    return "Add Notification Filter";
+    return "Create Notification Filter";
   }
 
   protected operationPromise(): Promise<any> {

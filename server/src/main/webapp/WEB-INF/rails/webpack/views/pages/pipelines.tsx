@@ -62,7 +62,7 @@ export class PipelineCreatePage extends Page<{}, State> {
   private model = new PipelineConfigVM();
 
   pageName(): string {
-    return "Add a New Pipeline";
+    return "Create Pipeline";
   }
 
   oninit(vnode: m.Vnode<{}, State>) {

@@ -306,7 +306,7 @@ class ConfigRepoWidget extends MithrilComponent<SingleAttrs> {
 export class ConfigReposWidget extends MithrilViewComponent<CollectionAttrs> {
   public static helpText() {
     return <ul>
-      <li>Click on "Add" to add a new config repository.</li>
+      <li>Click on "Create Config Repository" to add a new config repository.</li>
       <li>GoCD can utilize the pipeline definitions stored in an external source code repository (either in your application’s repository, or in a
         separate repository).
       </li>

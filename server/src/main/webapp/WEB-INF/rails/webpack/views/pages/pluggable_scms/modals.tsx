@@ -178,7 +178,7 @@ export class CreatePluggableScmModal extends PluggableScmModal {
   }
 
   title(): string {
-    return "Create a scm";
+    return "Create SCM";
   }
 
   protected operationPromise(): Promise<any> {

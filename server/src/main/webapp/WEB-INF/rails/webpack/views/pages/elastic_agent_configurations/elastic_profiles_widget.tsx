@@ -51,7 +51,7 @@ export class ElasticProfilesWidget extends MithrilComponent<Attrs & PluginInfoAt
   view(vnode: m.Vnode<Attrs & PluginInfoAttrs, {}>) {
     if (vnode.attrs.pluginInfo !== undefined && ElasticProfilesWidget.noElasticProfileConfigured(vnode)) {
       return <FlashMessage type={MessageType.info}
-                           message="Click on 'Add' button to create new elastic agent profile."/>;
+                           message='Click on "Create Elastic Agent Profile" to create new elastic agent profile.'/>;
     }
 
     return (

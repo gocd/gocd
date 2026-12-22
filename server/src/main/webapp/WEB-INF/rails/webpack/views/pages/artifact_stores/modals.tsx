@@ -78,7 +78,7 @@ export class CreateArtifactStoreModal extends ArtifactStoreModal {
   }
 
   title(): string {
-    return "Create a new artifact store";
+    return "Create artifact store";
   }
 
   operationPromise(): Promise<any> {

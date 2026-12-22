@@ -29,7 +29,7 @@ describe("Add Stage Modal", () => {
   afterEach(helper.unmount.bind(helper));
 
   it("should render modal title", () => {
-    expect(modal.title()).toBe("Add new stage");
+    expect(modal.title()).toBe("Add stage");
   });
 
   it("should render stage settings tab for defining a new stage", () => {

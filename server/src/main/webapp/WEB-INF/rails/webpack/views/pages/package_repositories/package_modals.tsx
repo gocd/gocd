@@ -114,7 +114,7 @@ export class CreatePackageModal extends PackageModal {
   }
 
   title(): string {
-    return "Create a package";
+    return "Create package";
   }
 
   protected operationPromise(): Promise<any> {

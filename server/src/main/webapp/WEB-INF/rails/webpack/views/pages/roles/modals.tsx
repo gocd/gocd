@@ -126,7 +126,7 @@ export class NewRoleModal extends BaseRoleModal {
   }
 
   modalTitle(role: GoCDRole | PluginRole): string {
-    return "Add a new role";
+    return "Create role";
   }
 
   performSave(): Promise<any> {

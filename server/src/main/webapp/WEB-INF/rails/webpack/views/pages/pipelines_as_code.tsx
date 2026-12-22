@@ -70,7 +70,7 @@ export class PipelinesAsCodeCreatePage extends Page {
   }
 
   pageName() {
-    return "Add a New Pipeline as Code";
+    return "Create Pipeline as Code";
   }
 
   onContentChange(isSupportedScm: boolean, updated: boolean) {

@@ -66,7 +66,7 @@ export class CreateEnvModal extends Modal {
   }
 
   title(): string {
-    return "Add New Environment";
+    return "Create environment";
   }
 
   buttons() {

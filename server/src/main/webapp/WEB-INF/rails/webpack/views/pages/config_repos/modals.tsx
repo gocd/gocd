@@ -465,7 +465,7 @@ export class NewConfigRepoModal extends ConfigRepoModal {
   }
 
   title(): string {
-    return `Create new configuration repository`;
+    return `Create config repository`;
   }
 
   getRepo() {

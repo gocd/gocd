@@ -67,7 +67,7 @@ describe("Elastic Agent Profiles Widget", () => {
   it("should display message to add new elastic agent profiles if no elastic agent profiles defined", () => {
     mount(pluginInfo, new ElasticAgentProfiles([]));
 
-    expect(helper.textByTestId("flash-message-info")).toBe("Click on 'Add' button to create new elastic agent profile.");
+    expect(helper.textByTestId("flash-message-info")).toBe('Click on "Create Elastic Agent Profile" to create new elastic agent profile.');
 
     helper.unmount();
   });

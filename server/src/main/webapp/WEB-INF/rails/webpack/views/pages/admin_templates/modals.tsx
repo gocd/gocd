@@ -86,7 +86,7 @@ export class CreateTemplateModal extends Modal {
   }
 
   title(): string {
-    return "Create a new template";
+    return "Create template";
   }
 
   private create() {

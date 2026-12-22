@@ -17,7 +17,6 @@
 import classnames from "classnames";
 import {caseInsensitiveCompare} from "helpers/string-plus";
 import {MithrilComponent} from "jsx/mithril-component";
-import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {NameableSet} from "models/pipeline_configs/nameable_set";
@@ -76,7 +75,7 @@ export class PipelineTemplateWidget extends MithrilComponent<Attrs> {
 
     const sortedTemplates = [...attrs.templates()].sort((a, b) => caseInsensitiveCompare(a.name, b.name));
 
-    const templatesAsOptions = _.map(sortedTemplates, (template: Template) => {
+    const templatesAsOptions = sortedTemplates.map((template: Template) => {
       return { id: template.name, text: template.name } as Option;
     });
 

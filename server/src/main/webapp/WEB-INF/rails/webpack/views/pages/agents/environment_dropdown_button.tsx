@@ -16,7 +16,6 @@
 
 import {ApiResult} from "helpers/api_request_builder";
 import {caseInsensitiveCompare} from "helpers/string-plus";
-import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Agent} from "models/agents/agents";
@@ -83,9 +82,9 @@ export class EnvironmentsDropdownButton extends AbstractDropdownButton<EnvAttrs>
 
     const allSelectedAgents = allAgents.filter((agent) => selectedAgentsUUID.includes(agent.uuid));
     const allSelectedAgentsEnvs = allSelectedAgents.map((agent) => agent.environments);
-    const allAgentsEnvs = _.flatMap(allSelectedAgentsEnvs).map((env) => env.name);
+    const allAgentsEnvs = allSelectedAgentsEnvs.flat().map((env) => env.name);
 
-    const allUniqueEnvs = _.uniq(allAgentsEnvs.concat(this.data())).sort(caseInsensitiveCompare);
+    const allUniqueEnvs = Array.from(new Set(allAgentsEnvs.concat(this.data()))).sort(caseInsensitiveCompare);
 
     allUniqueEnvs.map((item) => {
       let isAssociatedViaConfigRepo = false;
@@ -131,7 +130,7 @@ export class EnvironmentsDropdownButton extends AbstractDropdownButton<EnvAttrs>
   }
 
   private areAllEnvsDisabled() {
-    return _.every(Array.from(this.triStateCheckboxMap.values()), (checkbox: TriStateCheckbox) => checkbox.isDisabled());
+    return Array.from(this.triStateCheckboxMap.values()).every((checkbox: TriStateCheckbox) => checkbox.isDisabled());
   }
 }
 

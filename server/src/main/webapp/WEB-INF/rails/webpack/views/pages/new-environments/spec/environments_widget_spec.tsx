@@ -15,7 +15,6 @@
  */
 
 import {docsUrl} from "gen/gocd_version";
-import _ from "lodash";
 import m from "mithril";
 import Stream from "mithril/stream";
 import {Agents} from "models/agents/agents";
@@ -38,7 +37,7 @@ describe("Environments Widget", () => {
       environments={Stream(environments)}
       agents={Stream(new Agents())}
       onDelete={jasmine.createSpy()}
-      onSuccessfulSave={_.noop}
+      onSuccessfulSave={() => undefined}
       sm={sm}/>);
     return environments;
   }
@@ -175,7 +174,7 @@ describe("Environments Widget", () => {
       environments={Stream(Environments.fromJSON({_embedded: {environments: []}}))}
       agents={Stream(new Agents())}
       onDelete={jasmine.createSpy()}
-      onSuccessfulSave={_.noop}
+      onSuccessfulSave={() => undefined}
       sm={scrollManager}/>);
 
     expect(helper.byTestId("anchor-env-not-present")).toBeInDOM();

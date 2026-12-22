@@ -96,7 +96,7 @@ public class AgentJobHistoryControllerV1 extends ApiController implements SparkS
             throw new RecordNotFoundException(EntityType.Agent, uuid);
         }
         JobInstancesModel jobInstances = jobInstanceService.completedJobsOnAgent(uuid, column, sortOrder, pagination);
-        return writerForTopLevelObject(request, response, outputWriter -> AgentJobHistoryRepresenter.toJSON(outputWriter, uuid, jobInstances));
+        return writerForTopLevelObject(request, response, outputWriter -> AgentJobHistoryRepresenter.toJSON(outputWriter, agent, jobInstances));
     }
 
     private SortOrder getSortOrder(Request request) {

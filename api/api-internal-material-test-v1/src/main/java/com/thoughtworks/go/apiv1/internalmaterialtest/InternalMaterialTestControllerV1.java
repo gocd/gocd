@@ -93,7 +93,7 @@ public class InternalMaterialTestControllerV1 extends AbstractMaterialTestContro
         }
 
         // Check permissions for, and resolve secrets within the (authorized) group
-        return resolveMaterialSecretsForPipelineGroup(scmMaterialConfig, pipelineGroupName);
+        return resolveMaterialSecretsFor(scmMaterialConfig, (resolver, material) -> resolver.resolveForPipelineGroup(material, pipelineGroupName));
     }
 
     private void expandParamsIntoMaterialFromExisting(ScmMaterialConfig scmMaterialConfig, PipelineConfig existingPipeline) {

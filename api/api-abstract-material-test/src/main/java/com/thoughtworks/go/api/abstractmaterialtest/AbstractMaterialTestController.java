@@ -39,6 +39,7 @@ import spark.Request;
 import spark.Response;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -91,18 +92,13 @@ public abstract class AbstractMaterialTestController extends ApiController {
 
     abstract protected Material resolveTestMaterial(Request request, ScmMaterialConfig materialConfig);
 
-    protected Material resolveMaterialSecretsForPipelineGroup(ScmMaterialConfig scmMaterialConfig, String pipelineGroupName) {
-        return resolveMaterialSecrets(scmMaterialConfig, scmMaterial -> secretParamResolver.resolveForPipelineGroup(scmMaterial, pipelineGroupName));
-    }
-
-    protected Material resolveMaterialSecretsForConfigRepo(ScmMaterialConfig scmMaterialConfig, String configRepoId) {
-        return resolveMaterialSecrets(scmMaterialConfig, scmMaterial -> secretParamResolver.resolveForConfigRepo(scmMaterial, configRepoId));
-    }
-
-    private Material resolveMaterialSecrets(ScmMaterialConfig scmMaterialConfig, Consumer<ScmMaterial> secretResolution) {
+    /**
+     * Converts the material config to a material, resolving any secrets within the context determined by the subclass.
+     */
+    protected Material resolveMaterialSecretsFor(ScmMaterialConfig scmMaterialConfig, BiConsumer<SecretParamResolver, ScmMaterial> secretResolution) {
         Material material = materialConfigConverter.toMaterial(scmMaterialConfig);
         if (material instanceof ScmMaterial scmMaterial) {
-            secretResolution.accept(scmMaterial);
+            secretResolution.accept(secretParamResolver, scmMaterial);
         }
         return material;
     }

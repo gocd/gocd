@@ -40,6 +40,7 @@ def createJRubyBinstubs = tasks.register('createJRubyBinstubs') {
   ] as Map<String, ?>
 
   inputs.dir("script-templates")
+  inputs.files(configurations.jruby).withPropertyName('jrubyClasspath') // Script embeds this classpath, so regenerate when JRuby changes
   inputs.properties(templateProperties)
   outputs.files(outputScriptFile)
   outputs.cacheIf { true }

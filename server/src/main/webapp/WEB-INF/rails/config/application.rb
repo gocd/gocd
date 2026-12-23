@@ -87,7 +87,7 @@ module Go
     if config.respond_to?(:sass)
       config.sass.quiet_deps = false # Want to know if dependencies will break with Dart Sass 2.0
       # Only warn for deprecations to be removed in Dart Sass 2.0 (i.e. 'dart-sass-2'); silence those due in 3.0. Webpack is
-      # already on Sass 2.x, but the sass-embedded gem is stuck at 1.102.0 (later versions need Ruby >= 3.2) until JRuby 10.
+      # already on Sass 2.x, but the sass-embedded gem is held on 1.x by dartsass-sprockets (via sassc-embedded ~> 1.80).
       config.sass.silence_deprecations = %w[import global-builtin if-function color-module-compat]
     end
   end

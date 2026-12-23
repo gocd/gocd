@@ -26,6 +26,8 @@ import com.thoughtworks.go.listener.ConfigChangedListener;
 import com.thoughtworks.go.listener.EntityConfigChangedListener;
 import com.thoughtworks.go.server.dao.FeedModifier;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener.Transition;
 import com.thoughtworks.go.server.domain.JobStatusListener;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.messaging.JobResultMessage;
@@ -72,7 +74,7 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
     private final SecurityService securityService;
     private final ServerHealthService serverHealthService;
     private final List<JobStatusListener> listeners = new CopyOnWriteArrayList<>();
-
+    private List<JobStateTransitionListener> transitionListeners = List.of();
 
     @Autowired
     public JobInstanceService(JobInstanceDao jobInstanceDao, JobResultTopic jobResultTopic,
@@ -91,6 +93,11 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
         this.listeners.addAll(Arrays.stream(listener).toList());
         this.goConfigService.register(this);
         this.goConfigService.register(new PipelineConfigChangedListener());
+    }
+
+    @Autowired
+    public void setTransitionListeners(List<JobStateTransitionListener> transitionListeners) {
+        this.transitionListeners = transitionListeners;
     }
 
     public JobInstances latestCompletedJobs(String pipelineName, String stageName, String jobConfigName) {
@@ -131,25 +138,44 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
     }
 
     public void updateAssignedInfo(JobInstance jobInstance) {
+        var transitions = newTransitions(jobInstance);
         jobInstanceDao.updateAssignedInfo(jobInstance);
-        notifyJobStatusChangeListeners(jobInstance);
+        notifyJobStatusChangeListeners(jobInstance, transitions);
     }
 
     public void updateStateAndResult(final JobInstance job) {
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
             @Override
             protected void doInTransactionWithoutResult(TransactionStatus status) {
+                var transitions = newTransitions(job);
                 internalUpdateJobStateAndResult(job);
 
                 if (LOGGER.isDebugEnabled()) {
                     LOGGER.debug("job status updated [{}]", job);
                 }
-                notifyJobStatusChangeListeners(job);
+                notifyJobStatusChangeListeners(job, transitions);
             }
         });
     }
 
-    private void notifyJobStatusChangeListeners(final JobInstance job) {
+    private List<JobStateTransition> newTransitions(JobInstance job) {
+        // Partial reruns copy historical transitions with reset IDs. Only newly executed jobs produce events.
+        if (transitionListeners.isEmpty() || job.isCopy()) {
+            return List.of();
+        }
+        // The DAO assigns IDs during persistence, even before the transaction commits.
+        return job.getTransitions().stream().filter(transition -> !transition.hasId()).toList();
+    }
+
+    private void notifyJobStatusChangeListeners(JobInstance job, List<JobStateTransition> transitions) {
+        // The job now has an identifier, but its state and result can change again before commit.
+        var events = transitions.stream().map(transition -> {
+            JobState state = transition.getCurrentState();
+            JobResult result = state == JobState.Completing || state == JobState.Completed ? job.getResult() : JobResult.Unknown;
+            return new Transition(new JobIdentifier(job.getIdentifier()), state, result, job.getAgentUuid(),
+                transition.getStateChangeTime().toInstant());
+        }).toList();
+
         transactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
             @Override
             public void afterCommit() {
@@ -158,6 +184,15 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
                         jobStatusListener.jobStatusChanged(job);
                     } catch (Exception e) {
                         LOGGER.error("error notifying listener for job {}", job, e);
+                    }
+                }
+                for (Transition event : events) {
+                    for (JobStateTransitionListener listener : transitionListeners) {
+                        try {
+                            listener.jobStateChanged(event);
+                        } catch (Exception e) {
+                            LOGGER.error("Error notifying listener for job transition {}", event, e);
+                        }
                     }
                 }
             }
@@ -222,10 +257,11 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
     }
 
     public void save(StageIdentifier stageIdentifier, long stageId, final JobInstance job) {
+        var transitions = newTransitions(job);
         jobInstanceDao.save(stageId, job);
         job.setIdentifier(new JobIdentifier(stageIdentifier, job));
 
-        notifyJobStatusChangeListeners(job);
+        notifyJobStatusChangeListeners(job, transitions);
     }
 
     public List<JobInstance> allRunningJobs() {

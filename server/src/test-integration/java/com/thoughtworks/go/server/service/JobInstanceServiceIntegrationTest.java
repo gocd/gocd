@@ -26,6 +26,8 @@ import com.thoughtworks.go.helper.StageConfigMother;
 import com.thoughtworks.go.server.dao.DatabaseAccessHelper;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
 import com.thoughtworks.go.server.dao.StageDao;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener.Transition;
 import com.thoughtworks.go.server.domain.JobStatusListener;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
@@ -82,6 +84,8 @@ public class JobInstanceServiceIntegrationTest {
     @Autowired
     private JobInstanceService jobInstanceService;
     @Autowired
+    private List<JobStateTransitionListener> transitionListeners;
+    @Autowired
     private StageService stageService;
     @Autowired
     private ScheduleService scheduleService;
@@ -113,6 +117,7 @@ public class JobInstanceServiceIntegrationTest {
 
     @AfterEach
     public void teardown() throws Exception {
+        jobInstanceService.setTransitionListeners(transitionListeners);
         pipelineFixture.onTearDown();
     }
 
@@ -424,6 +429,66 @@ public class JobInstanceServiceIntegrationTest {
         return StreamSupport.stream(instances.spliterator(), false).collect(Collectors.toList());
     }
 
+    private List<Transition> captureTransitions() {
+        List<Transition> events = new ArrayList<>();
+        jobInstanceService.setTransitionListeners(List.of(events::add));
+        return events;
+    }
+
+    @Test
+    void shouldPublishEveryNewTransitionInOrderOnlyAfterCommit() {
+        JobInstance job = pipelineFixture.createPipelineWithFirstStageScheduled().getFirstStage().getFirstJob();
+        List<Transition> events = captureTransitions();
+
+        transactionTemplate.execute(status -> {
+            job.changeState(JobState.Preparing);
+            jobInstanceService.updateStateAndResult(job);
+            job.fail();
+            jobInstanceService.updateStateAndResult(job);
+            jobInstanceService.updateStateAndResult(job);
+            assertThat(events).isEmpty();
+            return null;
+        });
+
+        assertThat(events).extracting(Transition::state)
+            .containsExactly(JobState.Preparing, JobState.Building, JobState.Completing, JobState.Completed);
+        assertThat(events).extracting(Transition::result)
+            .containsExactly(JobResult.Unknown, JobResult.Unknown, JobResult.Failed, JobResult.Failed);
+    }
+
+    @Test
+    void shouldPublishCancellationOnlyOnce() {
+        JobInstance job = pipelineFixture.createPipelineWithFirstStageScheduled().getFirstStage().getFirstJob();
+        List<Transition> events = captureTransitions();
+
+        jobInstanceService.cancelJob(job);
+        jobInstanceService.cancelJob(job);
+
+        assertThat(events).singleElement().satisfies(event -> {
+            assertThat(event.state()).isEqualTo(JobState.Completed);
+            assertThat(event.result()).isEqualTo(JobResult.Cancelled);
+        });
+    }
+
+    @Test
+    void shouldDistinguishTheRescheduledJobFromItsReplacement() {
+        JobInstance job = pipelineFixture.createPipelineWithFirstStageScheduled().getFirstStage().getFirstJob();
+        List<Transition> events = captureTransitions();
+        transactionTemplate.execute(status -> {
+            job.assign("agent", new Date());
+            jobInstanceService.updateAssignedInfo(job);
+            return null;
+        });
+
+        scheduleService.rescheduleJob(job);
+
+        assertThat(events).extracting(Transition::state)
+            .containsExactly(JobState.Assigned, JobState.Rescheduled, JobState.Scheduled);
+        assertThat(events.get(1).identifier().getBuildId()).isEqualTo(job.getId());
+        assertThat(events.get(2).identifier().getBuildId()).isNotEqualTo(job.getId());
+        assertThat(events.get(2).agentUuid()).isNull();
+    }
+
     @Test
     public void shouldNotNotifyListenersWhenTransactionRollsback() {
         final boolean[] isListenerCalled = {false};
@@ -434,6 +499,7 @@ public class JobInstanceServiceIntegrationTest {
         Stage stage = pipeline.getStages().byName(CaseInsensitiveString.str(ftStage.name()));
         final JobInstance instance = stage.getJobInstances().getFirst();
         instance.changeState(JobState.Building, new Date());
+        List<Transition> events = captureTransitions();
         RuntimeException toThrow = new RuntimeException("to rollback txn");
         assertThatThrownBy(() ->
             transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -445,6 +511,7 @@ public class JobInstanceServiceIntegrationTest {
             })).isSameAs(toThrow);
 
         assertThat(isListenerCalled[0]).isFalse();
+        assertThat(events).isEmpty();
     }
 
     @Test

@@ -26,6 +26,7 @@ import com.thoughtworks.go.helper.JobInstanceMother;
 import com.thoughtworks.go.helper.PipelineConfigMother;
 import com.thoughtworks.go.server.dao.FeedModifier;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener;
 import com.thoughtworks.go.server.domain.JobStatusListener;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.messaging.JobResultMessage;
@@ -103,6 +104,28 @@ public class JobInstanceServiceTest {
 
         verify(jobInstanceDao).updateStateAndResult(job);
         verify(listener).jobStatusChanged(job);
+    }
+
+    @Test
+    void shouldNotReplayHistoricalTransitionsForCopiedJobs() {
+        var listener = mock(JobStatusListener.class);
+        var transitionListener = mock(JobStateTransitionListener.class);
+        var service = new JobInstanceService(jobInstanceDao, null, transactionTemplate, transactionSynchronizationManager,
+            null, null, goConfigService, null, serverHealthService, listener);
+        service.setTransitionListeners(List.of(transitionListener));
+        JobInstance copy = completed("already-passed");
+        copy.setOriginalJobId(42L);
+        copy.getTransitions().resetTransitionIds();
+        StageIdentifier stage = new StageIdentifier("pipeline", 1, "v1", "stage", "2");
+
+        transactionTemplate.execute(status -> {
+            service.save(stage, 10L, copy);
+            return null;
+        });
+
+        verify(jobInstanceDao).save(10L, copy);
+        verify(listener).jobStatusChanged(copy);
+        verifyNoInteractions(transitionListener);
     }
 
     @Test

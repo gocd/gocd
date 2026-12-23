@@ -34,6 +34,7 @@ import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener.Transition;
 import com.thoughtworks.go.server.messaging.activemq.ActiveMqMessagingService;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.support.DaemonThreadStatsCollector;
@@ -108,7 +109,8 @@ public class PluginNotificationServiceMessagingTest {
         job.setId(123);
         job.setIdentifier(new JobIdentifier("app", 42, "v42", "build", "2", "test", 123));
 
-        pluginNotificationService.jobStatusChanged(job);
+        pluginNotificationService.jobStateChanged(new Transition(job.getIdentifier(), job.getState(), job.getResult(),
+            job.getAgentUuid(), job.getScheduledDate().toInstant()));
 
         verify(notificationExtension, timeout(5000)).notify(PLUGIN_ID, "job-status",
             new JobNotificationData("app", 42, "v42", null, "build", "2", 123, "test",

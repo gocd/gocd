@@ -35,14 +35,21 @@ import com.thoughtworks.go.plugin.access.notification.NotificationExtension;
 import com.thoughtworks.go.plugin.access.notification.NotificationPluginRegistry;
 import com.thoughtworks.go.plugin.api.response.Result;
 import com.thoughtworks.go.remote.AgentIdentifier;
+import com.thoughtworks.go.server.dao.JobInstanceDao;
 import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener.Transition;
 import com.thoughtworks.go.server.service.ElasticAgentRuntimeInfo;
 import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.JobInstanceService;
+import com.thoughtworks.go.server.transaction.TestTransactionSynchronizationManager;
+import com.thoughtworks.go.server.transaction.TestTransactionTemplate;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -88,13 +95,20 @@ public class PluginNotificationServiceTest {
 
     @Test
     void shouldSkipJobDataWhenNoPluginIsInterested() {
-        pluginNotificationService.jobStatusChanged(new JobInstance("test"));
+        pluginNotificationService.jobStateChanged(new Transition(new JobIdentifier(), JobState.Scheduled,
+            JobResult.Unknown, null, Instant.now()));
 
         verifyNoInteractions(goConfigService, pluginNotificationsQueueHandler, systemEnvironment);
     }
 
-    @Test
-    void shouldCaptureSeparateJobResultsBeforeAndAfterArtifactPublishing() {
+    @ParameterizedTest
+    @EnumSource(value = JobResult.class, names = {"Passed", "Failed"})
+    void shouldPublishCompletingOnceAndUseFinalResultAfterArtifactPublishing(JobResult finalResult) {
+        var dao = mock(JobInstanceDao.class);
+        var sync = new TestTransactionSynchronizationManager();
+        var service = new JobInstanceService(dao, null, new TestTransactionTemplate(sync), sync, null, null,
+            goConfigService, null, null);
+        service.setTransitionListeners(List.of(pluginNotificationService));
         when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID_1));
         when(systemEnvironment.get(NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS)).thenReturn(1000L);
         when(goConfigService.findGroupNameByPipelineOptional(cis("app"))).thenReturn(Optional.of("apps"));
@@ -105,18 +119,33 @@ public class PluginNotificationServiceTest {
         Instant completing = Instant.parse("2026-01-02T03:04:05Z");
         Instant completed = completing.plusSeconds(10);
 
+        // The DAO assigns IDs when inserting new transitions.
+        job.getTransition(JobState.Scheduled).setId(1);
+        when(dao.updateStateAndResult(job)).thenAnswer(invocation -> {
+            job.getTransitions().forEach(transition -> {
+                if (!transition.hasId()) {
+                    transition.setId(job.getTransitions().size());
+                }
+            });
+            return job;
+        });
+
         job.completing(JobResult.Passed, Date.from(completing));
-        pluginNotificationService.jobStatusChanged(job);
-        job.setResult(JobResult.Failed);
+        service.updateStateAndResult(job);
+        job.changeState(JobState.Completing);
+        service.updateStateAndResult(job);
+        job.completing(finalResult);
+        service.updateStateAndResult(job);
         job.completed(Date.from(completed));
-        pluginNotificationService.jobStatusChanged(job);
+        service.updateStateAndResult(job);
 
         verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
             new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
                 JobState.Completing, JobResult.Passed, "agent", completing)), 1000L);
         verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
             new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
-                JobState.Completed, JobResult.Failed, "agent", completed)), 1000L);
+                JobState.Completed, finalResult, "agent", completed)), 1000L);
+        verifyNoMoreInteractions(pluginNotificationsQueueHandler);
     }
 
     @Test

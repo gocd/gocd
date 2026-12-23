@@ -19,7 +19,6 @@ import com.thoughtworks.go.config.Approval;
 import com.thoughtworks.go.config.StageConfig;
 import com.thoughtworks.go.domain.AgentInstance;
 import com.thoughtworks.go.domain.JobIdentifier;
-import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.Stage;
 import com.thoughtworks.go.domain.StageIdentifier;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
@@ -30,7 +29,7 @@ import com.thoughtworks.go.plugin.access.notification.NotificationExtension;
 import com.thoughtworks.go.plugin.access.notification.NotificationPluginRegistry;
 import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
-import com.thoughtworks.go.server.domain.JobStatusListener;
+import com.thoughtworks.go.server.domain.JobStateTransitionListener;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +37,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -47,7 +45,7 @@ import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.util.SystemEnvironment.NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS;
 
 @Component
-public class PluginNotificationService implements JobStatusListener {
+public class PluginNotificationService implements JobStateTransitionListener {
     private final NotificationPluginRegistry notificationPluginRegistry;
     private final PluginNotificationsQueueHandler pluginNotificationsQueueHandler;
     private final GoConfigService goConfigService;
@@ -73,8 +71,8 @@ public class PluginNotificationService implements JobStatusListener {
     }
 
     @Override
-    public void jobStatusChanged(JobInstance job) {
-        notify(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION, job);
+    public void jobStateChanged(Transition transition) {
+        notify(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION, transition);
     }
 
     public void notifyAgentStatus(AgentInstance agentInstance) {
@@ -98,15 +96,14 @@ public class PluginNotificationService implements JobStatusListener {
         }
     }
 
-    private class JobNotificationDataCreator implements NotificationDataCreator<JobInstance, JobNotificationData> {
+    private class JobNotificationDataCreator implements NotificationDataCreator<Transition, JobNotificationData> {
         @Override
-        public JobNotificationData notificationDataFor(JobInstance job) {
-            JobIdentifier id = job.getIdentifier();
+        public JobNotificationData notificationDataFor(Transition transition) {
+            JobIdentifier id = transition.identifier();
             String group = goConfigService.findGroupNameByPipelineOptional(cis(id.getPipelineName())).orElse(null);
-            Date transitionTime = job.getStartedDateFor(job.getState());
             return new JobNotificationData(id.getPipelineName(), id.getPipelineCounter(), id.getPipelineLabel(), group,
-                id.getStageName(), id.getStageCounter(), job.getId(), job.getName(), job.getState(), job.getResult(),
-                job.getAgentUuid(), transitionTime == null ? null : transitionTime.toInstant());
+                id.getStageName(), id.getStageCounter(), id.getBuildId(), id.getBuildName(), transition.state(), transition.result(),
+                transition.agentUuid(), transition.time());
         }
     }
 

@@ -4864,7 +4864,7 @@ __metadata:
     url-loader: "npm:^4.1.1"
     url-parse: "npm:^1.5.10"
     uuid: "npm:^14.0.3"
-    webpack: "npm:^5.114.0"
+    webpack: "npm:^5.114.1"
     webpack-assets-manifest: "npm:^6.5.7"
     webpack-cli: "npm:^7.3.3"
   languageName: unknown
@@ -8429,9 +8429,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack@npm:^5.114.0":
-  version: 5.114.0
-  resolution: "webpack@npm:5.114.0"
+"webpack@npm:^5.114.1":
+  version: 5.114.1
+  resolution: "webpack@npm:5.114.1"
   dependencies:
     "@types/estree": "npm:^1.0.8"
     "@types/json-schema": "npm:^7.0.15"
@@ -8454,7 +8454,7 @@ __metadata:
       optional: true
   bin:
     webpack: bin/webpack.js
-  checksum: 10c0/3a405cb64fca5a9be0ee5683860ed9b697317d2221c2fa9fd59c927cffe3edf71c4f03ac47bc6c4b1fdec89d381604d9f789eaff733c6f005f01eed5209afe21
+  checksum: 10c0/e98f093f2897931f13aaf5512be8edacf081ebc2ba6d5aecad56c31d15bf9a6bc21035a7a6aa98f9659c5bcd0136214654e52804f622b86a7304e4be7432da4c
   languageName: node
   linkType: hard
 

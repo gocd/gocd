@@ -71,13 +71,11 @@ GEM
     ffi-compiler (1.4.3)
       ffi (>= 1.15.5)
       rake
-    google-protobuf (4.35.1-java)
-      bigdecimal
+    google-protobuf (4.37.1-java)
       ffi (~> 1)
       ffi-compiler (~> 1)
       rake (~> 13.3)
-    google-protobuf (4.35.1-x86_64-linux-gnu)
-      bigdecimal
+    google-protobuf (4.37.1-x86_64-linux-gnu)
       rake (~> 13.3)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
@@ -214,8 +212,8 @@ CHECKSUMS
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   ffi (1.17.4-java) sha256=449281c799727413eb367e396a838328e767a41fd76a14ae2dfbee0c37f0a279
   ffi-compiler (1.4.3) sha256=51dc46db54d87753c6facdcde695e6850c5d7cf986ae9dd33246cb486478f343
-  google-protobuf (4.35.1-java) sha256=1ab134cb790939adea2da9bad8af249a0c2489900cdbb4913806b5171193e6f8
-  google-protobuf (4.35.1-x86_64-linux-gnu) sha256=c786439087512a3fbd199e9897d265b855f951d4027e218ea55e858d45969edd
+  google-protobuf (4.37.1-java) sha256=3950bf99b9d96bd7d17326b71687a95804b8c7cb5081692cd22633d56313aeae
+  google-protobuf (4.37.1-x86_64-linux-gnu) sha256=dbfec358670257ab0aa7f4455404e88b5253d592af8c84b8243161d7d420c1ea
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   irb (1.99.0)
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203

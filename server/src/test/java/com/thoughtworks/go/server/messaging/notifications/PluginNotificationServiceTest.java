@@ -38,7 +38,6 @@ import com.thoughtworks.go.remote.AgentIdentifier;
 import com.thoughtworks.go.server.dao.JobInstanceDao;
 import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
-import com.thoughtworks.go.server.domain.JobStateTransitionListener.Transition;
 import com.thoughtworks.go.server.service.ElasticAgentRuntimeInfo;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.JobInstanceService;
@@ -95,10 +94,20 @@ public class PluginNotificationServiceTest {
 
     @Test
     void shouldSkipJobDataWhenNoPluginIsInterested() {
-        pluginNotificationService.jobStateChanged(new Transition(new JobIdentifier(), JobState.Scheduled,
-            JobResult.Unknown, null, Instant.now()));
+        var dao = mock(JobInstanceDao.class);
+        var sync = new TestTransactionSynchronizationManager();
+        var service = new JobInstanceService(dao, null, new TestTransactionTemplate(sync), sync, null, null,
+            goConfigService, null, null);
+        service.setTransitionListeners(List.of(pluginNotificationService));
+        var job = spy(new JobInstance("test"));
 
-        verifyNoInteractions(goConfigService, pluginNotificationsQueueHandler, systemEnvironment);
+        service.updateStateAndResult(job);
+
+        verify(dao).updateStateAndResult(job);
+        verify(job, never()).getTransitions();
+        verify(notificationPluginRegistry).isAnyPluginInterestedIn("job-status");
+        verifyNoMoreInteractions(notificationPluginRegistry);
+        verifyNoInteractions(pluginNotificationsQueueHandler, systemEnvironment);
     }
 
     @ParameterizedTest
@@ -109,6 +118,7 @@ public class PluginNotificationServiceTest {
         var service = new JobInstanceService(dao, null, new TestTransactionTemplate(sync), sync, null, null,
             goConfigService, null, null);
         service.setTransitionListeners(List.of(pluginNotificationService));
+        when(notificationPluginRegistry.isAnyPluginInterestedIn("job-status")).thenReturn(true);
         when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID_1));
         when(systemEnvironment.get(NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS)).thenReturn(1000L);
         when(goConfigService.findGroupNameByPipelineOptional(cis("app"))).thenReturn(Optional.of("apps"));
@@ -330,6 +340,7 @@ public class PluginNotificationServiceTest {
         verify(pluginNotificationsQueueHandler, times(2)).post(captor.capture(), eq(1000L));
         List<PluginNotificationMessage<?>> messages = captor.getAllValues();
         assertThat(messages.size()).isEqualTo(2);
+        assertThat(messages.getFirst().data()).isSameAs(messages.getLast().data());
         assertMessage(messages.getFirst(), PLUGIN_ID_1, NotificationExtension.AGENT_STATUS_CHANGE_NOTIFICATION, agentInstance);
         assertMessage(messages.getLast(), PLUGIN_ID_2, NotificationExtension.AGENT_STATUS_CHANGE_NOTIFICATION, agentInstance);
     }

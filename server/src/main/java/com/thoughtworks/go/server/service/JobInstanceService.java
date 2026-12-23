@@ -160,7 +160,7 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
 
     private List<JobStateTransition> newTransitions(JobInstance job) {
         // Partial reruns copy historical transitions with reset IDs. Only newly executed jobs produce events.
-        if (transitionListeners.isEmpty() || job.isCopy()) {
+        if (job.isCopy() || transitionListeners.stream().noneMatch(JobStateTransitionListener::isInterestedInJobTransitions)) {
             return List.of();
         }
         // The DAO assigns IDs during persistence, even before the transaction commits.
@@ -169,7 +169,7 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
 
     private void notifyJobStatusChangeListeners(JobInstance job, List<JobStateTransition> transitions) {
         // The job now has an identifier, but its state and result can change again before commit.
-        var events = transitions.stream().map(transition -> {
+        List<Transition> events = transitions.isEmpty() ? List.of() : transitions.stream().map(transition -> {
             JobState state = transition.getCurrentState();
             JobResult result = state == JobState.Completing || state == JobState.Completed ? job.getResult() : JobResult.Unknown;
             return new Transition(new JobIdentifier(job.getIdentifier()), state, result, job.getAgentUuid(),

@@ -23,6 +23,10 @@ import java.time.Instant;
 
 @FunctionalInterface
 public interface JobStateTransitionListener {
+    default boolean isInterestedInJobTransitions() {
+        return true;
+    }
+
     void jobStateChanged(Transition transition);
 
     record Transition(JobIdentifier identifier, JobState state, JobResult result, String agentUuid, Instant time) {}

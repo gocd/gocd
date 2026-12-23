@@ -71,6 +71,11 @@ public class PluginNotificationService implements JobStateTransitionListener {
     }
 
     @Override
+    public boolean isInterestedInJobTransitions() {
+        return notificationPluginRegistry.isAnyPluginInterestedIn(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION);
+    }
+
+    @Override
     public void jobStateChanged(Transition transition) {
         notify(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION, transition);
     }
@@ -89,9 +94,10 @@ public class PluginNotificationService implements JobStateTransitionListener {
             return;
         }
         long timeToLive = systemEnvironment.get(NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS);
+        @SuppressWarnings("unchecked") var creator = (NotificationDataCreator<Object, ? extends Serializable>) notificationCreators.get(requestName);
+        var data = creator.notificationDataFor(instance);
         for (String pluginId : interestedPlugins) {
-            @SuppressWarnings("unchecked") var creator = (NotificationDataCreator<Object, ? extends Serializable>) notificationCreators.get(requestName);
-            PluginNotificationMessage<?> message = new PluginNotificationMessage<>(pluginId, requestName, creator.notificationDataFor(instance));
+            PluginNotificationMessage<?> message = new PluginNotificationMessage<>(pluginId, requestName, data);
             pluginNotificationsQueueHandler.post(message, timeToLive);
         }
     }

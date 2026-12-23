@@ -57,7 +57,7 @@ updates:
       - dependency-type: all
     groups:
       rails:
-        patterns: [ "rail*", "active*", "action*" ]
+        patterns: [ "railties", "active*", "action*" ]
       rack:
         patterns: [ "rack*" ]
       rspec:

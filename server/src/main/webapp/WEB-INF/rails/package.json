@@ -115,7 +115,7 @@
     "typescript-eslint": "^8.76.0",
     "upath": "^3.0.8",
     "url-loader": "^4.1.1",
-    "webpack": "^5.114.0",
+    "webpack": "^5.114.1",
     "webpack-assets-manifest": "^6.5.7",
     "webpack-cli": "^7.3.3"
   },

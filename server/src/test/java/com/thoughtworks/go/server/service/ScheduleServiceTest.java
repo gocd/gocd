@@ -144,6 +144,25 @@ public class ScheduleServiceTest {
     }
 
     @Test
+    void shouldIgnoreReplayedCompletionAndLateStatusReportsForCompletedJobs() {
+        var id = new JobIdentifier("pipeline", 1, "label", "stage", "1", "build", 1L);
+        var job = new JobInstance("build");
+        job.setAgentUuid("agent");
+        job.setState(Completed);
+        job.setResult(Passed);
+        when(jobInstanceService.buildByIdWithTransitions(1L)).thenReturn(job);
+
+        service.jobCompleting(id, Failed, "agent");
+        service.updateJobStatus(id, Completed);
+        service.updateJobStatus(id, Building);
+
+        assertThat(job.getState()).isEqualTo(Completed);
+        assertThat(job.getResult()).isEqualTo(Passed);
+        verify(jobInstanceService, never()).updateStateAndResult(any());
+        verifyNoInteractions(stageService);
+    }
+
+    @Test
     public void shouldNotCompleteBuildThatIsCancelled() {
         String agentUuid = "uuid";
         JobIdentifier jobIdendifier = new JobIdentifier("pipeline", 1, "label", "stage", "LATEST", "build", 1L);

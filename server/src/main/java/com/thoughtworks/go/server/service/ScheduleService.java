@@ -563,14 +563,13 @@ public class ScheduleService {
         synchronized (stageMutex) {
             synchronized (mutexForJob(jobIdentifier)) {
                 final JobInstance job = jobInstanceService.buildByIdWithTransitions(jobIdentifier.getBuildId());
+                if (shouldIgnoreAgentReport(job)) {
+                    return;
+                }
 
                 transactionTemplate.executeWithExceptionHandling(new com.thoughtworks.go.server.transaction.TransactionCallbackWithoutResult() {
                     @Override
                     public void doInTransactionWithoutResult(TransactionStatus status) {
-                        if (job.isNull() || job.getState() == JobState.Rescheduled || job.getResult() == JobResult.Cancelled) {
-                            return;
-                        }
-
                         job.changeState(jobState);
                         jobInstanceService.updateStateAndResult(job);
 
@@ -706,12 +705,16 @@ public class ScheduleService {
         }
     }
 
+    private boolean shouldIgnoreAgentReport(JobInstance job) {
+        return job.isNull() || job.getState().isInactiveOnAgent() || job.getResult() == JobResult.Cancelled;
+    }
+
     public void jobCompleting(JobIdentifier jobIdentifier, JobResult result, String agentUuid) {
         // have to synchronize at stage-level because cancellation happens at stage-level
         synchronized (mutexForStageInstance(jobIdentifier)) {
             synchronized (mutexForJob(jobIdentifier)) {
                 JobInstance jobInstance = jobInstanceService.buildByIdWithTransitions(jobIdentifier.getBuildId());
-                if (jobInstance.isNull() || jobInstance.getResult() == JobResult.Cancelled || jobInstance.getState() == JobState.Rescheduled) {
+                if (shouldIgnoreAgentReport(jobInstance)) {
                     return;
                 }
                 if (!Strings.CS.equals(jobInstance.getAgentUuid(), agentUuid)) {

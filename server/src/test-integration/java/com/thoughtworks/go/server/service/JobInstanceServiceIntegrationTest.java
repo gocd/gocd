@@ -457,6 +457,23 @@ public class JobInstanceServiceIntegrationTest {
     }
 
     @Test
+    void shouldNotReopenACompletedJobWhenTheAgentRetriesItsReport() {
+        var job = pipelineFixture.createPipelineWithFirstStageAssigned().getFirstStage().getFirstJob();
+        var id = job.getIdentifier();
+        scheduleService.updateJobStatus(id, JobState.Building);
+        List<Transition> events = captureTransitions();
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            scheduleService.jobCompleting(id, JobResult.Passed, "uuid");
+            scheduleService.updateJobStatus(id, JobState.Completed);
+        }
+
+        assertThat(events).filteredOn(event -> event.identifier().getBuildId() == job.getId())
+            .extracting(Transition::state).containsExactly(JobState.Completing, JobState.Completed);
+        assertThat(events).filteredOn(event -> event.state() == JobState.Scheduled).hasSize(1);
+    }
+
+    @Test
     void shouldPublishCancellationOnlyOnce() {
         JobInstance job = pipelineFixture.createPipelineWithFirstStageScheduled().getFirstStage().getFirstJob();
         List<Transition> events = captureTransitions();

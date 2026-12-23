@@ -19,6 +19,7 @@ import com.thoughtworks.go.server.messaging.GoMessage;
 import com.thoughtworks.go.server.messaging.MessageSender;
 import jakarta.jms.JMSException;
 import jakarta.jms.MessageProducer;
+import jakarta.jms.ObjectMessage;
 import jakarta.jms.Session;
 
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
@@ -32,10 +33,19 @@ public class ActiveMqMessageSender implements MessageSender {
         this.producer = producer;
     }
 
+    private ObjectMessage toObjectMessage(GoMessage message) throws JMSException {
+        ObjectMessage objectMessage = session.createObjectMessage(message);
+        String group = message.messageGroupId();
+        if (group != null) {
+            objectMessage.setStringProperty("JMSXGroupID", group);
+        }
+        return objectMessage;
+    }
+
     @Override
     public void sendMessage(GoMessage message) {
         try {
-            producer.send(session.createObjectMessage(message));
+            producer.send(toObjectMessage(message));
         } catch (JMSException e) {
             throw bomb(e);
         }
@@ -44,7 +54,7 @@ public class ActiveMqMessageSender implements MessageSender {
     @Override
     public void sendMessage(GoMessage goMessage, long timeToLive) {
         try {
-            producer.send(session.createObjectMessage(goMessage), producer.getDeliveryMode(), producer.getPriority(), timeToLive);
+            producer.send(toObjectMessage(goMessage), producer.getDeliveryMode(), producer.getPriority(), timeToLive);
         } catch (JMSException e) {
             throw bomb(e);
         }

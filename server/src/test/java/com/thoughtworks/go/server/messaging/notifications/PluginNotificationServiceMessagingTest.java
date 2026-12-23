@@ -48,10 +48,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.plugin.access.notification.NotificationExtension.AGENT_STATUS_CHANGE_NOTIFICATION;
@@ -84,7 +88,12 @@ public class PluginNotificationServiceMessagingTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        SystemEnvironment systemEnvironment = new SystemEnvironment();
+        SystemEnvironment systemEnvironment = new SystemEnvironment() {
+            @Override
+            public Integer getNotificationListenerCountForPlugin(String pluginId) {
+                return 2;
+            }
+        };
         messaging = new ActiveMqMessagingService(daemonThreadStatsCollector, systemEnvironment, serverHealthService);
 
         PluginNotificationsQueueHandler queueHandler = new PluginNotificationsQueueHandler(messaging, notificationExtension, pluginManager, systemEnvironment, serverHealthService);
@@ -93,8 +102,6 @@ public class PluginNotificationServiceMessagingTest {
         // Spin up the per-plugin queue and its listening consumer, as would happen when the notification plugin loads.
         when(notificationExtension.canHandlePlugin(PLUGIN_ID)).thenReturn(true);
         queueHandler.pluginLoaded(GoPluginDescriptor.builder().id(PLUGIN_ID).build());
-
-        when(notificationExtension.notify(anyString(), anyString(), any())).thenReturn(new Result());
     }
 
     @AfterEach
@@ -104,6 +111,7 @@ public class PluginNotificationServiceMessagingTest {
 
     @Test
     void shouldSerializeAndDeserializeJobNotificationDataAcrossTheBroker() {
+        when(notificationExtension.notify(eq(PLUGIN_ID), eq("job-status"), any(JobNotificationData.class))).thenReturn(new Result());
         when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID));
         JobInstance job = new JobInstance("test");
         job.setId(123);
@@ -118,7 +126,37 @@ public class PluginNotificationServiceMessagingTest {
     }
 
     @Test
+    void shouldKeepTransitionsForTheSameJobInOrderWithMultipleConsumers() throws InterruptedException {
+        when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID));
+        var id = new JobIdentifier("app", 42, "v42", "build", "2", "test", 123);
+        var states = List.of(JobState.Scheduled, JobState.Assigned, JobState.Preparing, JobState.Building,
+            JobState.Completing, JobState.Completed);
+        var received = new ConcurrentLinkedQueue<JobState>();
+        var consumers = new ConcurrentLinkedQueue<Long>();
+        var delivered = new CountDownLatch(states.size());
+        when(notificationExtension.notify(eq(PLUGIN_ID), eq("job-status"), any(JobNotificationData.class)))
+            .thenAnswer(invocation -> {
+                JobNotificationData data = invocation.getArgument(2);
+                consumers.add(Thread.currentThread().threadId());
+                received.add(data.state());
+                delivered.countDown();
+                return new Result();
+            });
+
+        long transitionId = 0;
+        for (JobState state : states) {
+            pluginNotificationService.jobStateChanged(new Transition(id, state, JobResult.Unknown, null,
+                ++transitionId, Instant.now()));
+        }
+
+        assertThat(delivered.await(5, TimeUnit.SECONDS)).isTrue();
+        assertThat(received).containsExactlyElementsOf(states);
+        assertThat(consumers).containsOnly(consumers.element());
+    }
+
+    @Test
     public void shouldSerializeAndDeserializeStageNotificationDataAcrossTheBroker() {
+        when(notificationExtension.notify(eq(PLUGIN_ID), eq(STAGE_STATUS_CHANGE_NOTIFICATION), any(StageNotificationData.class))).thenReturn(new Result());
         Stage stage = StageMother.custom("Stage");
         BuildCause buildCause = BuildCause.createManualForced();
         when(notificationPluginRegistry.getPluginsInterestedIn(STAGE_STATUS_CHANGE_NOTIFICATION)).thenReturn(new LinkedHashSet<>(List.of(PLUGIN_ID)));
@@ -140,6 +178,7 @@ public class PluginNotificationServiceMessagingTest {
 
     @Test
     public void shouldSerializeAndDeserializeAgentNotificationDataAcrossTheBroker() {
+        when(notificationExtension.notify(eq(PLUGIN_ID), eq(AGENT_STATUS_CHANGE_NOTIFICATION), any(AgentNotificationData.class))).thenReturn(new Result());
         AgentInstance agentInstance = AgentInstanceMother.building();
         when(notificationPluginRegistry.getPluginsInterestedIn(AGENT_STATUS_CHANGE_NOTIFICATION)).thenReturn(new LinkedHashSet<>(List.of(PLUGIN_ID)));
 

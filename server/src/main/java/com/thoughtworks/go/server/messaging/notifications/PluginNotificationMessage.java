@@ -15,7 +15,9 @@
  */
 package com.thoughtworks.go.server.messaging.notifications;
 
+import com.thoughtworks.go.domain.notificationdata.JobNotificationData;
 import com.thoughtworks.go.server.messaging.PluginAwareMessage;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
 
@@ -23,4 +25,12 @@ public record PluginNotificationMessage<T extends Serializable>(
     String pluginId,
     String requestName,
     T data
-) implements PluginAwareMessage {}
+) implements PluginAwareMessage {
+    // Bound the number of groups so long-running jobs keep their consumer even as new jobs are scheduled.
+    private static final int JOB_GROUP_COUNT = 256;
+
+    @Override
+    public @Nullable String messageGroupId() {
+        return data instanceof JobNotificationData job ? "job-" + job.jobId() % JOB_GROUP_COUNT : null;
+    }
+}

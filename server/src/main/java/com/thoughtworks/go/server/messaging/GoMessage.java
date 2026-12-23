@@ -15,7 +15,13 @@
  */
 package com.thoughtworks.go.server.messaging;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.io.Serializable;
 
 public interface GoMessage extends Serializable {
+    /** Messages with the same group on a queue are dispatched to the same consumer in enqueue order. */
+    default @Nullable String messageGroupId() {
+        return null;
+    }
 }

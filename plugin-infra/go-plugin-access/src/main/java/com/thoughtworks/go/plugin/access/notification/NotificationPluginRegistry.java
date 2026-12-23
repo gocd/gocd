@@ -23,11 +23,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 @Component
 public class NotificationPluginRegistry {
     private final Map<String, Set<String>> notificationNameToPluginsInterestedMap = new ConcurrentHashMap<>();
-    private final Set<String> notificationPlugins = new HashSet<>();
+    private final Set<String> notificationPlugins = new CopyOnWriteArraySet<>();
 
     public void registerPluginInterests(String pluginId, List<String> notificationNames) {
         if (notificationNames != null && !notificationNames.isEmpty()) {
@@ -38,7 +39,7 @@ public class NotificationPluginRegistry {
     }
 
     private void addToMap(String notificationName, String pluginId) {
-        notificationNameToPluginsInterestedMap.computeIfAbsent(notificationName, k -> new HashSet<>()).add(pluginId);
+        notificationNameToPluginsInterestedMap.computeIfAbsent(notificationName, k -> new CopyOnWriteArraySet<>()).add(pluginId);
     }
 
     public void removePluginInterests(String pluginId) {
@@ -52,8 +53,7 @@ public class NotificationPluginRegistry {
     }
 
     public Set<String> getPluginsInterestedIn(String notificationName) {
-        Set<String> plugins = notificationNameToPluginsInterestedMap.get(notificationName);
-        return plugins == null ? new HashSet<>() : plugins;
+        return notificationNameToPluginsInterestedMap.getOrDefault(notificationName, Set.of());
     }
 
     public Set<String> getPluginInterests(String pluginId) {
@@ -69,6 +69,7 @@ public class NotificationPluginRegistry {
     @TestOnly
     public void clear() {
         notificationNameToPluginsInterestedMap.clear();
+        notificationPlugins.clear();
     }
 
     public void registerPlugin(String pluginId) {

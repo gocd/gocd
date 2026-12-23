@@ -52,6 +52,20 @@ public class NotificationPluginRegistryTest {
     }
 
     @Test
+    void shouldFinishDeliveryToTheOriginalSubscribersWhenAPluginReloads() {
+        var recipients = notificationPluginRegistry.getPluginsInterestedIn(STAGE_STATUS).iterator();
+        String delivered = recipients.next();
+        notificationPluginRegistry.removePluginInterests(delivered);
+        notificationPluginRegistry.registerPluginInterests(PLUGIN_ID_4, List.of(STAGE_STATUS));
+
+        String remaining = delivered.equals(PLUGIN_ID_1) ? PLUGIN_ID_3 : PLUGIN_ID_1;
+        assertThat(recipients.next()).isEqualTo(remaining);
+        assertThat(recipients.hasNext()).isFalse();
+        assertThat(notificationPluginRegistry.getPluginsInterestedIn(STAGE_STATUS))
+            .containsExactlyInAnyOrder(remaining, PLUGIN_ID_4);
+    }
+
+    @Test
     public void should_getPluginsInterestedIn_Correctly() {
         assertThat(notificationPluginRegistry.getPluginsInterestedIn(PIPELINE_STATUS)).contains(PLUGIN_ID_1, PLUGIN_ID_2);
         assertThat(notificationPluginRegistry.getPluginsInterestedIn(STAGE_STATUS)).contains(PLUGIN_ID_1, PLUGIN_ID_3);

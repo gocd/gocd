@@ -19,9 +19,14 @@ import com.thoughtworks.go.config.Agent;
 import com.thoughtworks.go.config.StageConfig;
 import com.thoughtworks.go.domain.AgentInstance;
 import com.thoughtworks.go.domain.AgentRuntimeStatus;
+import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.domain.JobInstance;
+import com.thoughtworks.go.domain.JobResult;
+import com.thoughtworks.go.domain.JobState;
 import com.thoughtworks.go.domain.Stage;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.domain.notificationdata.AgentNotificationData;
+import com.thoughtworks.go.domain.notificationdata.JobNotificationData;
 import com.thoughtworks.go.domain.notificationdata.StageNotificationData;
 import com.thoughtworks.go.helper.AgentInstanceMother;
 import com.thoughtworks.go.helper.StageMother;
@@ -42,9 +47,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.thoughtworks.go.config.Approval.TYPE_MANUAL;
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -76,6 +84,39 @@ public class PluginNotificationServiceTest {
     @BeforeEach
     public void setUp() {
         pluginNotificationService = new PluginNotificationService(notificationPluginRegistry, pluginNotificationsQueueHandler, goConfigService, pipelineDao, stageDao, systemEnvironment);
+    }
+
+    @Test
+    void shouldSkipJobDataWhenNoPluginIsInterested() {
+        pluginNotificationService.jobStatusChanged(new JobInstance("test"));
+
+        verifyNoInteractions(goConfigService, pluginNotificationsQueueHandler, systemEnvironment);
+    }
+
+    @Test
+    void shouldCaptureSeparateJobResultsBeforeAndAfterArtifactPublishing() {
+        when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID_1));
+        when(systemEnvironment.get(NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS)).thenReturn(1000L);
+        when(goConfigService.findGroupNameByPipelineOptional(cis("app"))).thenReturn(Optional.of("apps"));
+        JobInstance job = new JobInstance("test");
+        job.setId(123);
+        job.setIdentifier(new JobIdentifier("app", 42, "v42", "build", "2", "test", 123));
+        job.setAgentUuid("agent");
+        Instant completing = Instant.parse("2026-01-02T03:04:05Z");
+        Instant completed = completing.plusSeconds(10);
+
+        job.completing(JobResult.Passed, Date.from(completing));
+        pluginNotificationService.jobStatusChanged(job);
+        job.setResult(JobResult.Failed);
+        job.completed(Date.from(completed));
+        pluginNotificationService.jobStatusChanged(job);
+
+        verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
+            new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
+                JobState.Completing, JobResult.Passed, "agent", completing)), 1000L);
+        verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
+            new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
+                JobState.Completed, JobResult.Failed, "agent", completed)), 1000L);
     }
 
     @Test

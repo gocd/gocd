@@ -16,9 +16,14 @@
 package com.thoughtworks.go.server.messaging.notifications;
 
 import com.thoughtworks.go.domain.AgentInstance;
+import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.domain.JobInstance;
+import com.thoughtworks.go.domain.JobResult;
+import com.thoughtworks.go.domain.JobState;
 import com.thoughtworks.go.domain.Stage;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.domain.notificationdata.AgentNotificationData;
+import com.thoughtworks.go.domain.notificationdata.JobNotificationData;
 import com.thoughtworks.go.domain.notificationdata.StageNotificationData;
 import com.thoughtworks.go.helper.AgentInstanceMother;
 import com.thoughtworks.go.helper.StageMother;
@@ -45,6 +50,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.plugin.access.notification.NotificationExtension.AGENT_STATUS_CHANGE_NOTIFICATION;
@@ -93,6 +99,20 @@ public class PluginNotificationServiceMessagingTest {
     @AfterEach
     public void tearDown() throws Exception {
         messaging.stop();
+    }
+
+    @Test
+    void shouldSerializeAndDeserializeJobNotificationDataAcrossTheBroker() {
+        when(notificationPluginRegistry.getPluginsInterestedIn("job-status")).thenReturn(Set.of(PLUGIN_ID));
+        JobInstance job = new JobInstance("test");
+        job.setId(123);
+        job.setIdentifier(new JobIdentifier("app", 42, "v42", "build", "2", "test", 123));
+
+        pluginNotificationService.jobStatusChanged(job);
+
+        verify(notificationExtension, timeout(5000)).notify(PLUGIN_ID, "job-status",
+            new JobNotificationData("app", 42, "v42", null, "build", "2", 123, "test",
+                JobState.Scheduled, JobResult.Unknown, null, job.getScheduledDate().toInstant()));
     }
 
     @Test

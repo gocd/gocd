@@ -18,15 +18,19 @@ package com.thoughtworks.go.server.messaging.notifications;
 import com.thoughtworks.go.config.Approval;
 import com.thoughtworks.go.config.StageConfig;
 import com.thoughtworks.go.domain.AgentInstance;
+import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.domain.JobInstance;
 import com.thoughtworks.go.domain.Stage;
 import com.thoughtworks.go.domain.StageIdentifier;
 import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.domain.notificationdata.AgentNotificationData;
+import com.thoughtworks.go.domain.notificationdata.JobNotificationData;
 import com.thoughtworks.go.domain.notificationdata.StageNotificationData;
 import com.thoughtworks.go.plugin.access.notification.NotificationExtension;
 import com.thoughtworks.go.plugin.access.notification.NotificationPluginRegistry;
 import com.thoughtworks.go.server.dao.PipelineDao;
 import com.thoughtworks.go.server.dao.StageDao;
+import com.thoughtworks.go.server.domain.JobStatusListener;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +38,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -42,7 +47,7 @@ import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.util.SystemEnvironment.NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS;
 
 @Component
-public class PluginNotificationService {
+public class PluginNotificationService implements JobStatusListener {
     private final NotificationPluginRegistry notificationPluginRegistry;
     private final PluginNotificationsQueueHandler pluginNotificationsQueueHandler;
     private final GoConfigService goConfigService;
@@ -64,6 +69,12 @@ public class PluginNotificationService {
         this.systemEnvironment = systemEnvironment;
         notificationCreators.put(NotificationExtension.STAGE_STATUS_CHANGE_NOTIFICATION, new StageNotificationDataCreator());
         notificationCreators.put(NotificationExtension.AGENT_STATUS_CHANGE_NOTIFICATION, new AgentNotificationDataCreator());
+        notificationCreators.put(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION, new JobNotificationDataCreator());
+    }
+
+    @Override
+    public void jobStatusChanged(JobInstance job) {
+        notify(NotificationExtension.JOB_STATUS_CHANGE_NOTIFICATION, job);
     }
 
     public void notifyAgentStatus(AgentInstance agentInstance) {
@@ -76,11 +87,26 @@ public class PluginNotificationService {
 
     private void notify(String requestName, Object instance) {
         Set<String> interestedPlugins = notificationPluginRegistry.getPluginsInterestedIn(requestName);
+        if (interestedPlugins.isEmpty()) {
+            return;
+        }
         long timeToLive = systemEnvironment.get(NOTIFICATION_PLUGIN_MESSAGES_TTL_IN_MILLIS);
         for (String pluginId : interestedPlugins) {
             @SuppressWarnings("unchecked") var creator = (NotificationDataCreator<Object, ? extends Serializable>) notificationCreators.get(requestName);
             PluginNotificationMessage<?> message = new PluginNotificationMessage<>(pluginId, requestName, creator.notificationDataFor(instance));
             pluginNotificationsQueueHandler.post(message, timeToLive);
+        }
+    }
+
+    private class JobNotificationDataCreator implements NotificationDataCreator<JobInstance, JobNotificationData> {
+        @Override
+        public JobNotificationData notificationDataFor(JobInstance job) {
+            JobIdentifier id = job.getIdentifier();
+            String group = goConfigService.findGroupNameByPipelineOptional(cis(id.getPipelineName())).orElse(null);
+            Date transitionTime = job.getStartedDateFor(job.getState());
+            return new JobNotificationData(id.getPipelineName(), id.getPipelineCounter(), id.getPipelineLabel(), group,
+                id.getStageName(), id.getStageCounter(), job.getId(), job.getName(), job.getState(), job.getResult(),
+                job.getAgentUuid(), transitionTime == null ? null : transitionTime.toInstant());
         }
     }
 

@@ -26,6 +26,7 @@ import com.thoughtworks.go.plugin.access.notification.v1.JsonMessageHandler1_0;
 import com.thoughtworks.go.plugin.access.notification.v2.JsonMessageHandler2_0;
 import com.thoughtworks.go.plugin.access.notification.v3.JsonMessageHandler3_0;
 import com.thoughtworks.go.plugin.access.notification.v4.JsonMessageHandler4_0;
+import com.thoughtworks.go.plugin.access.notification.v5.JsonMessageHandler5_0;
 import com.thoughtworks.go.plugin.api.response.Result;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,10 +42,11 @@ import static com.thoughtworks.go.plugin.domain.common.PluginConstants.NOTIFICAT
 public class NotificationExtension extends AbstractExtension {
     public static final String STAGE_STATUS_CHANGE_NOTIFICATION = "stage-status";
     public static final String AGENT_STATUS_CHANGE_NOTIFICATION = "agent-status";
-    static final List<String> VALID_NOTIFICATION_TYPES = List.of(STAGE_STATUS_CHANGE_NOTIFICATION, AGENT_STATUS_CHANGE_NOTIFICATION);
+    public static final String JOB_STATUS_CHANGE_NOTIFICATION = "job-status";
+    static final List<String> VALID_NOTIFICATION_TYPES = List.of(STAGE_STATUS_CHANGE_NOTIFICATION, AGENT_STATUS_CHANGE_NOTIFICATION, JOB_STATUS_CHANGE_NOTIFICATION);
     static final String REQUEST_NOTIFICATIONS_INTERESTED_IN = "notifications-interested-in";
 
-    static final List<String> goSupportedVersions = List.of("1.0", "2.0", "3.0", "4.0");
+    static final List<String> goSupportedVersions = List.of("1.0", "2.0", "3.0", "4.0", "5.0");
 
     private final Map<String, JsonMessageHandler> messageHandlerMap = new HashMap<>();
 
@@ -59,6 +61,8 @@ public class NotificationExtension extends AbstractExtension {
         registerHandlers("3.0", new PluginSettingsJsonMessageHandler2_0(), new JsonMessageHandler3_0());
 
         registerHandlers("4.0", new PluginSettingsJsonMessageHandler2_0(), new JsonMessageHandler4_0());
+
+        registerHandlers("5.0", new PluginSettingsJsonMessageHandler2_0(), new JsonMessageHandler5_0());
     }
 
     private void registerHandlers(String version, PluginSettingsJsonMessageHandler pluginSettingsJsonMessageHandler, JsonMessageHandler jsonMessageHandler) {
@@ -72,7 +76,11 @@ public class NotificationExtension extends AbstractExtension {
 
             @Override
             public List<String> onSuccess(String responseBody, Map<String, String> responseHeaders, String resolvedExtensionVersion) {
-                return messageHandlerMap.get(resolvedExtensionVersion).responseMessageForNotificationsInterestedIn(responseBody);
+                List<String> interests = messageHandlerMap.get(resolvedExtensionVersion).responseMessageForNotificationsInterestedIn(responseBody);
+                if (!"5.0".equals(resolvedExtensionVersion) && interests.contains(JOB_STATUS_CHANGE_NOTIFICATION)) {
+                    return interests.stream().filter(name -> !JOB_STATUS_CHANGE_NOTIFICATION.equals(name)).toList();
+                }
+                return interests;
             }
         });
     }

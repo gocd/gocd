@@ -29,5 +29,5 @@ public interface JobStateTransitionListener {
 
     void jobStateChanged(Transition transition);
 
-    record Transition(JobIdentifier identifier, JobState state, JobResult result, String agentUuid, Instant time) {}
+    record Transition(JobIdentifier identifier, JobState state, JobResult result, String agentUuid, long transitionId, Instant time) {}
 }

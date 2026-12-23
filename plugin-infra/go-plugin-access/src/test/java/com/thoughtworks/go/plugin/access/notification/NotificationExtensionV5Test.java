@@ -70,7 +70,7 @@ class NotificationExtensionV5Test {
             {"status":"success"}
             """);
         var data = new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
-            JobState.Scheduled, JobResult.Unknown, null, Instant.parse("2026-01-02T03:04:05Z"));
+            JobState.Scheduled, JobResult.Unknown, null, 456, Instant.parse("2026-01-02T03:04:05Z"));
 
         assertThat(extension.notify("plugin", "job-status", data).isSuccessful()).isTrue();
 
@@ -78,10 +78,10 @@ class NotificationExtensionV5Test {
         assertThat(request.getValue().requestName()).isEqualTo("job-status");
         assertThatJson(request.getValue().requestBody()).isEqualTo("""
             {
-              "pipeline": {"name":"app","counter":42,"label":"v42","group":"apps"},
+              "pipeline": {"name":"app","counter":"42","label":"v42","group":"apps"},
               "stage": {"name":"build","counter":"2"},
               "job": {"id":123,"name":"test","state":"Scheduled","result":"Unknown",
-                      "agent_uuid":null,"transition_time":"2026-01-02T03:04:05.000+0000"}
+                      "agent-uuid":null,"transition-id":456,"transition-time":"2026-01-02T03:04:05.000+0000"}
             }
             """);
     }

@@ -452,6 +452,8 @@ public class JobInstanceServiceIntegrationTest {
 
         assertThat(events).extracting(Transition::state)
             .containsExactly(JobState.Preparing, JobState.Building, JobState.Completing, JobState.Completed);
+        assertThat(events).extracting(Transition::transitionId).isSorted().doesNotHaveDuplicates()
+            .allMatch(id -> id > 0);
         assertThat(events).extracting(Transition::result)
             .containsExactly(JobResult.Unknown, JobResult.Unknown, JobResult.Failed, JobResult.Failed);
     }

@@ -20,6 +20,10 @@ import com.thoughtworks.go.plugin.api.response.Result;
 import java.util.List;
 
 public interface JsonMessageHandler {
+    default boolean supportsJobStatus() {
+        return false;
+    }
+
     List<String> responseMessageForNotificationsInterestedIn(String responseBody);
 
     <T> String requestMessageForNotify(T data);

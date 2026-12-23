@@ -173,7 +173,7 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
             JobState state = transition.getCurrentState();
             JobResult result = state == JobState.Completing || state == JobState.Completed ? job.getResult() : JobResult.Unknown;
             return new Transition(new JobIdentifier(job.getIdentifier()), state, result, job.getAgentUuid(),
-                transition.getStateChangeTime().toInstant());
+                transition.getId(), transition.getStateChangeTime().toInstant());
         }).toList();
 
         transactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {

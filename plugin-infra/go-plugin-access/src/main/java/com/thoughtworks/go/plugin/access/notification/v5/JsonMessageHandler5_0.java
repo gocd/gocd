@@ -20,6 +20,11 @@ import com.thoughtworks.go.plugin.access.notification.v4.JsonMessageHandler4_0;
 
 public class JsonMessageHandler5_0 extends JsonMessageHandler4_0 {
     @Override
+    public boolean supportsJobStatus() {
+        return true;
+    }
+
+    @Override
     public <T> String requestMessageForNotify(T data) {
         if (data instanceof JobNotificationData job) {
             return new JobConverter(job).createRequest();

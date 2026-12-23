@@ -33,5 +33,6 @@ public record JobNotificationData(
     JobState state,
     JobResult result,
     String agentUuid,
+    long transitionId,
     Instant transitionTime
 ) implements Serializable {}

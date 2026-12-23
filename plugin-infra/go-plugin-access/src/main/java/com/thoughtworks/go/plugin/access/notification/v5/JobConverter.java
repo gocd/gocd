@@ -31,20 +31,21 @@ class JobConverter extends DataConverter<JobConverter.JobNotificationDTO> {
     @Override
     protected JobNotificationDTO transformData() {
         return new JobNotificationDTO(
-            new Pipeline(data.pipelineName(), data.pipelineCounter(), data.pipelineLabel(), data.pipelineGroup()),
+            new Pipeline(data.pipelineName(), String.valueOf(data.pipelineCounter()), data.pipelineLabel(), data.pipelineGroup()),
             new Stage(data.stageName(), data.stageCounter()),
-            new Job(data.jobId(), data.jobName(), data.state().name(), data.result().name(), data.agentUuid(),
+            new Job(data.jobId(), data.jobName(), data.state().name(), data.result().name(), data.agentUuid(), data.transitionId(),
                 data.transitionTime() == null ? null : Dates.formatIso8601UtcCompactOffsetWithMillis(data.transitionTime()))
         );
     }
 
     record JobNotificationDTO(@Expose Pipeline pipeline, @Expose Stage stage, @Expose Job job) {}
 
-    private record Pipeline(@Expose String name, @Expose int counter, @Expose String label, @Expose String group) {}
+    private record Pipeline(@Expose String name, @Expose String counter, @Expose String label, @Expose String group) {}
 
     private record Stage(@Expose String name, @Expose String counter) {}
 
     private record Job(@Expose long id, @Expose String name, @Expose String state, @Expose String result,
-                       @Expose @SerializedName("agent_uuid") String agentUuid,
-                       @Expose @SerializedName("transition_time") String transitionTime) {}
+                       @Expose @SerializedName("agent-uuid") String agentUuid,
+                       @Expose @SerializedName("transition-id") long transitionId,
+                       @Expose @SerializedName("transition-time") String transitionTime) {}
 }

@@ -151,10 +151,10 @@ public class PluginNotificationServiceTest {
 
         verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
             new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
-                JobState.Completing, JobResult.Passed, "agent", completing)), 1000L);
+                JobState.Completing, JobResult.Passed, "agent", 2, completing)), 1000L);
         verify(pluginNotificationsQueueHandler).post(new PluginNotificationMessage<>(PLUGIN_ID_1, "job-status",
             new JobNotificationData("app", 42, "v42", "apps", "build", "2", 123, "test",
-                JobState.Completed, finalResult, "agent", completed)), 1000L);
+                JobState.Completed, finalResult, "agent", 3, completed)), 1000L);
         verifyNoMoreInteractions(pluginNotificationsQueueHandler);
     }
 

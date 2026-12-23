@@ -110,11 +110,11 @@ public class PluginNotificationServiceMessagingTest {
         job.setIdentifier(new JobIdentifier("app", 42, "v42", "build", "2", "test", 123));
 
         pluginNotificationService.jobStateChanged(new Transition(job.getIdentifier(), job.getState(), job.getResult(),
-            job.getAgentUuid(), job.getScheduledDate().toInstant()));
+            job.getAgentUuid(), 456, job.getScheduledDate().toInstant()));
 
         verify(notificationExtension, timeout(5000)).notify(PLUGIN_ID, "job-status",
             new JobNotificationData("app", 42, "v42", null, "build", "2", 123, "test",
-                JobState.Scheduled, JobResult.Unknown, null, job.getScheduledDate().toInstant()));
+                JobState.Scheduled, JobResult.Unknown, null, 456, job.getScheduledDate().toInstant()));
     }
 
     @Test

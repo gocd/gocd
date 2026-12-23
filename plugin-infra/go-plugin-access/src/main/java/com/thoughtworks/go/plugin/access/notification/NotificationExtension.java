@@ -76,8 +76,9 @@ public class NotificationExtension extends AbstractExtension {
 
             @Override
             public List<String> onSuccess(String responseBody, Map<String, String> responseHeaders, String resolvedExtensionVersion) {
-                List<String> interests = messageHandlerMap.get(resolvedExtensionVersion).responseMessageForNotificationsInterestedIn(responseBody);
-                if (!"5.0".equals(resolvedExtensionVersion) && interests.contains(JOB_STATUS_CHANGE_NOTIFICATION)) {
+                JsonMessageHandler handler = messageHandlerMap.get(resolvedExtensionVersion);
+                List<String> interests = handler.responseMessageForNotificationsInterestedIn(responseBody);
+                if (!handler.supportsJobStatus() && interests.contains(JOB_STATUS_CHANGE_NOTIFICATION)) {
                     return interests.stream().filter(name -> !JOB_STATUS_CHANGE_NOTIFICATION.equals(name)).toList();
                 }
                 return interests;

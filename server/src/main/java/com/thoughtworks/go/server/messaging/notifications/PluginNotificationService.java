@@ -109,7 +109,7 @@ public class PluginNotificationService implements JobStateTransitionListener {
             String group = goConfigService.findGroupNameByPipelineOptional(cis(id.getPipelineName())).orElse(null);
             return new JobNotificationData(id.getPipelineName(), id.getPipelineCounter(), id.getPipelineLabel(), group,
                 id.getStageName(), id.getStageCounter(), id.getBuildId(), id.getBuildName(), transition.state(), transition.result(),
-                transition.agentUuid(), transition.time());
+                transition.agentUuid(), transition.transitionId(), transition.time());
         }
     }
 

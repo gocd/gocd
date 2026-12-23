@@ -92,8 +92,8 @@ public class InternalMaterialTestControllerV1 extends AbstractMaterialTestContro
             expandParamsIntoMaterialFromExisting(scmMaterialConfig, pipelineConfig);
         }
 
-        // Check permissions for, and resolve secrets. This will work for a config repo material only if there is an Allow/*/* rule.
-        return resolveMaterialSecretsFor(scmMaterialConfig, Optional.of(pipelineGroupName));
+        // Check permissions for, and resolve secrets within the (authorized) group
+        return resolveMaterialSecretsForPipelineGroup(scmMaterialConfig, pipelineGroupName);
     }
 
     private void expandParamsIntoMaterialFromExisting(ScmMaterialConfig scmMaterialConfig, PipelineConfig existingPipeline) {

@@ -54,6 +54,8 @@ import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
 import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.anyString
+import static org.mockito.ArgumentMatchers.eq
+import static org.mockito.Mockito.inOrder
 import static org.mockito.Mockito.mock
 import static org.mockito.Mockito.when
 
@@ -470,6 +472,10 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
       assertThatResponse()
         .isOk()
         .hasJsonMessage("Connection OK.")
+
+      def mockOrders = inOrder(secretParamResolver, material)
+      mockOrders.verify(secretParamResolver).resolveForConfigRepo(eq(material), eq(ID_1))
+      mockOrders.verify(material).checkConnection(any())
     }
   }
 

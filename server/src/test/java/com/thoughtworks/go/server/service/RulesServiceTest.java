@@ -58,6 +58,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
+import static com.thoughtworks.go.config.remote.ConfigRepoConfig.createConfigRepoConfig;
 import static com.thoughtworks.go.config.rules.SupportedEntity.ENVIRONMENT;
 import static com.thoughtworks.go.helper.GoConfigMother.configWithSecretConfig;
 import static com.thoughtworks.go.helper.GoConfigMother.defaultCruiseConfig;
@@ -93,7 +94,6 @@ class RulesServiceTest {
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
             when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(any())).thenReturn(Optional.of(defaultGroup));
             when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
@@ -118,7 +118,6 @@ class RulesServiceTest {
 
             when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
             when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findGroupByPipelineOptional(cis("up43"))).thenReturn(Optional.of(someGroup));
             when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(secretConfig);
             when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
             when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
@@ -144,13 +143,61 @@ class RulesServiceTest {
             when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
             when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
             when(goConfigService.findGroupByPipelineOptional(cis("up43"))).thenReturn(Optional.of(someGroup));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(secretConfig);
             when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
             when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
                     .isInstanceOf(RulesViolationException.class)
-                    .hasMessageContaining("Pipeline 'up42' is referring to non-existent secret config 'secret_config_id'.")
-                    .hasMessageContaining("Pipeline 'up43' is referring to non-existent secret config 'secret_config_id'.");
+                    .hasMessageContaining("Pipeline 'up42' does not have permission to refer to secrets using secret config 'secret_config_id'")
+                    .hasMessageContaining("Pipeline 'up43' does not have permission to refer to secrets using secret config 'secret_config_id'");
+        }
+
+        @Test
+        void forAMaterialReferredInMultiplePipelines_shouldErrorOutIfOnlyPipelinesNotReferringToTheSecretConfigArePermitted() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+            GitMaterial sameMaterialWithoutSecret = new GitMaterial("http://example.com");
+
+            SecretConfig secretConfig = new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "pipeline_group", "other_group")));
+
+            PipelineConfig up42 = PipelineConfigMother.pipelineConfig("up42", new MaterialConfigs(gitMaterial.config()));
+            PipelineConfig up43 = PipelineConfigMother.pipelineConfig("up43", new MaterialConfigs(sameMaterialWithoutSecret.config()));
+            PipelineConfigs someGroup = PipelineConfigMother.createGroup("some_group", up42, up43);
+
+            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
+            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(someGroup));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(secretConfig);
+            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Pipeline 'up42' does not have permission to refer to secrets using secret config 'secret_config_id'");
+        }
+
+        @Test
+        void forAMaterialReferredInMultiplePipelines_shouldErrorOutIfOtherPipelineIsOnlyPermittedToReferToADifferentSecretConfig() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[forbidden_config][password]}}");
+            GitMaterial sameMaterialWithOtherSecret = new GitMaterial("http://example.com");
+            sameMaterialWithOtherSecret.setPassword("{{SECRET:[allowed_config][password]}}");
+
+            SecretConfig forbidden = new SecretConfig("forbidden_config", "cd.go.file", new Rules(new Allow("refer", "pipeline_group", "other_group")));
+
+            PipelineConfig up42 = PipelineConfigMother.pipelineConfig("up42", new MaterialConfigs(gitMaterial.config()));
+            PipelineConfig up43 = PipelineConfigMother.pipelineConfig("up43", new MaterialConfigs(sameMaterialWithOtherSecret.config()));
+            PipelineConfigs someGroup = PipelineConfigMother.createGroup("some_group", up42, up43);
+
+            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
+            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(someGroup));
+            when(goConfigService.getSecretConfigById("forbidden_config")).thenReturn(forbidden);
+            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Pipeline 'up42' does not have permission to refer to secrets using secret config 'forbidden_config'");
         }
 
         @Test
@@ -186,7 +233,6 @@ class RulesServiceTest {
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
             when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
             when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
@@ -205,18 +251,86 @@ class RulesServiceTest {
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
             when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(any())).thenReturn(Optional.of(defaultGroup));
             when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
 
             assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
         }
 
         @Test
-        void shouldNotErrorOutOnScmMaterialUsedOnlyForConfigRepo() {
+        void shouldNotErrorOutOnScmMaterialUsedOnlyForConfigRepoWhenSecretConfigAllowsAll() {
             GitMaterial gitMaterial = new GitMaterial("http://example.com");
             gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
 
+            when(goConfigService.configReposWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(createConfigRepoConfig(gitMaterial.config(), "plugin", "some-repo")));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "*", "*"))));
+
             assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+        }
+
+        @Test
+        void shouldNotErrorOutOnScmMaterialUsedOnlyForConfigRepoWhenWildcardTypeRuleMatchesConfigRepoId() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+
+            when(goConfigService.configReposWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(createConfigRepoConfig(gitMaterial.config(), "plugin", "team-a-repo")));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "*", "team-a-*"))));
+
+            assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+        }
+
+        @Test
+        void shouldErrorOutOnScmMaterialUsedOnlyForConfigRepoWhenRulesDoNotMatchConfigRepoId() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+
+            when(goConfigService.configReposWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(createConfigRepoConfig(gitMaterial.config(), "plugin", "team-b-repo")));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "*", "team-a-*"), new Allow("refer", "pipeline_group", "*"))));
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Configuration Repository 'team-b-repo' does not have permission to refer to secrets using secret config 'secret_config_id'");
+        }
+
+        @Test
+        void shouldErrorOutOnScmMaterialUsedOnlyForConfigRepoWhenSecretConfigDoesNotExist() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+
+            when(goConfigService.configReposWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(createConfigRepoConfig(gitMaterial.config(), "plugin", "some-repo")));
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Configuration Repository 'some-repo' is referring to non-existent secret config 'secret_config_id'.");
+        }
+
+        @Test
+        void shouldErrorOutOnConfigRepoMaterialSharedWithPipelinesNotReferringToTheSecretConfigWhenRulesDoNotMatchConfigRepoId() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+            GitMaterial sameMaterialWithoutSecret = new GitMaterial("http://example.com");
+
+            PipelineConfig up42 = PipelineConfigMother.pipelineConfig("up42", new MaterialConfigs(sameMaterialWithoutSecret.config()));
+
+            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
+            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.configReposWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(createConfigRepoConfig(gitMaterial.config(), "plugin", "some-repo")));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "pipeline_group", "*"))));
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Configuration Repository 'some-repo' does not have permission to refer to secrets using secret config 'secret_config_id'");
+        }
+
+        @Test
+        void shouldErrorOutIfNoPipelineOrConfigRepoRefersToTheSecretConfigOnTheMaterial() {
+            GitMaterial gitMaterial = new GitMaterial("http://example.com");
+            gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
+
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(new Allow("refer", "*", "*"))));
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Material with url: 'http://example.com' is referring to secret config 'secret_config_id', but is not used with this reference by any pipeline or configuration repository.");
         }
     }
 

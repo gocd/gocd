@@ -22,8 +22,8 @@ import com.thoughtworks.go.config.materials.PackageMaterial;
 import com.thoughtworks.go.config.materials.PluggableSCMMaterial;
 import com.thoughtworks.go.config.materials.ScmMaterial;
 import com.thoughtworks.go.config.materials.ScmMaterialConfig;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.domain.JobIdentifier;
-import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.packagerepository.PackageDefinition;
 import com.thoughtworks.go.domain.packagerepository.PackageRepository;
 import com.thoughtworks.go.domain.scm.SCM;
@@ -35,10 +35,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.function.Predicate;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.server.exceptions.RulesViolationException.throwCannotRefer;
@@ -55,36 +57,67 @@ public class RulesService {
         this.goConfigService = goConfigService;
     }
 
+    /**
+     * Materials are shared (de-duplicated by fingerprint, which excludes credentials) across pipelines, possibly in
+     * different pipeline groups, and configuration repositories. A secret config referenced by the material being resolved
+     * is permitted only if at least one pipeline or configuration repository that itself refers to that same secret config
+     * on this material is allowed to refer to it, via the rules for its pipeline group, or config repo id respectively.
+     * Those using the material without referring to the secret config do not grant any permission.
+     */
     public boolean validateSecretConfigReferences(ScmMaterial scmMaterial) {
-        List<CaseInsensitiveString> pipelines = goConfigService.pipelinesWithMaterial(scmMaterial.getFingerprint());
+        String fingerprint = scmMaterial.getFingerprint();
+        List<SecretReferrer> referrers = secretReferrersFor(fingerprint);
 
-        Map<CaseInsensitiveString, StringBuilder> pipelinesWithErrors = new HashMap<>();
-        pipelines.forEach(pipelineName -> {
-            MaterialConfig materialConfig = goConfigService
-                    .findPipelineByName(pipelineName)
-                    .materialConfigs()
-                    .getByMaterialFingerPrint(scmMaterial.getFingerprint());
-            Optional<PipelineConfigs> group = goConfigService.findGroupByPipelineOptional(pipelineName);
-            ScmMaterialConfig scmMaterialConfig = (ScmMaterialConfig) materialConfig;
-            SecretParams secretParams = SecretParams.parse(scmMaterialConfig.getPassword());
-            secretParams.forEach(secretParam -> {
-                String secretConfigId = secretParam.getSecretConfigId();
-                SecretConfig secretConfig = goConfigService.getSecretConfigById(secretConfigId);
-                if (secretConfig == null) {
-                    addError(pipelinesWithErrors, pipelineName, format("Pipeline '%s' is referring to non-existent secret config '%s'.", pipelineName, secretConfigId));
-                } else if (!group.map(g -> secretConfig.canRefer(g.getClass(), g.getGroup())).orElseThrow()) {
-                    addError(pipelinesWithErrors, pipelineName, format("Pipeline '%s' does not have permission to refer to secrets using secret config '%s'", pipelineName, secretConfigId));
-                }
-            });
+        Map<CaseInsensitiveString, StringBuilder> errors = new LinkedHashMap<>();
+        scmMaterial.getSecretParams().groupBySecretConfigId().keySet().forEach(secretConfigId -> {
+            List<SecretReferrer> referring = referrers.stream().filter(r -> r.refersTo(secretConfigId)).toList();
+            SecretConfig secretConfig = goConfigService.getSecretConfigById(secretConfigId);
+            if (referring.isEmpty()) {
+                CaseInsensitiveString material = cis(format("Material with url: '%s'", scmMaterial.getUriForDisplay()));
+                addError(errors, material, format("%s is referring to secret config '%s', but is not used with this reference by any pipeline or configuration repository.", material, secretConfigId));
+            } else if (secretConfig == null) {
+                referring.forEach(r -> addError(errors, cis(r.description()), format("%s is referring to non-existent secret config '%s'.", r.description(), secretConfigId)));
+            } else if (referring.stream().noneMatch(r -> r.canRefer().test(secretConfig))) {
+                referring.forEach(r -> addError(errors, cis(r.description()), format("%s does not have permission to refer to secrets using secret config '%s'", r.description(), secretConfigId)));
+            }
         });
-        if (LOGGER.isDebugEnabled() && !pipelinesWithErrors.isEmpty()) {
-            LOGGER.debug("[Material Update] Failure: {}", errorString(pipelinesWithErrors));
-        }
-        if (!pipelines.isEmpty() && pipelines.size() == pipelinesWithErrors.size()) {
-            throw new RulesViolationException(errorString(pipelinesWithErrors));
+
+        if (!errors.isEmpty()) {
+            LOGGER.debug("[Material Update] Failure: {}", errorString(errors));
+            throw new RulesViolationException(errorString(errors));
         }
 
         return true;
+    }
+
+    private record SecretReferrer(String description, SecretParams secretParams, Predicate<SecretConfig> canRefer) {
+        boolean refersTo(String secretConfigId) {
+            return secretParams.stream().anyMatch(p -> secretConfigId.equals(p.getSecretConfigId()));
+        }
+    }
+
+    private List<SecretReferrer> secretReferrersFor(String fingerprint) {
+        List<SecretReferrer> referrers = new ArrayList<>();
+        goConfigService.pipelinesWithMaterial(fingerprint).forEach(pipelineName -> {
+            ScmMaterialConfig materialConfig = (ScmMaterialConfig) goConfigService
+                    .findPipelineByName(pipelineName)
+                    .materialConfigs()
+                    .getByMaterialFingerPrint(fingerprint);
+            referrers.add(new SecretReferrer(format("Pipeline '%s'", pipelineName), SecretParams.parse(materialConfig.getPassword()), secretConfig -> canRefer(secretConfig, pipelineName)));
+        });
+        goConfigService.configReposWithMaterial(fingerprint).forEach(configRepo -> {
+            if (configRepo.getRepo() instanceof ScmMaterialConfig materialConfig) {
+                // Config repos cannot yet be specified as a type within rules (#14422), however the id can be matched by rules with wildcard types.
+                referrers.add(new SecretReferrer(format("Configuration Repository '%s'", configRepo.getId()), SecretParams.parse(materialConfig.getPassword()), secretConfig -> secretConfig.canRefer(ConfigRepoConfig.class, configRepo.getId())));
+            }
+        });
+        return referrers;
+    }
+
+    private boolean canRefer(SecretConfig secretConfig, CaseInsensitiveString pipelineName) {
+        return goConfigService.findGroupByPipelineOptional(pipelineName)
+                .map(g -> secretConfig.canRefer(g.getClass(), g.getGroup()))
+                .orElseThrow();
     }
 
     public void validateSecretConfigReferences(PluggableSCMMaterial pluggableSCMMaterial) {

@@ -37,7 +37,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -85,19 +84,22 @@ public class SecretParamResolver {
         }
     }
 
-    // Method used for check_connection in new pipeline or config repository flow
-    public void resolve(ScmMaterial scmMaterial, @NotNull Optional<String> pipelineGroupName) {
+    // Method used for check_connection in new/existing pipeline flow; caller must have authorized the group
+    public void resolveForPipelineGroup(ScmMaterial scmMaterial, @NotNull String pipelineGroupName) {
+        resolveFor(scmMaterial, PipelineConfigs.class, pipelineGroupName, "in Pipeline Group:");
+    }
+
+    // Method used for check_connection in new/existing config repository flow; caller must have authorized the config repo id
+    public void resolveForConfigRepo(ScmMaterial scmMaterial, @NotNull String configRepoId) {
+        resolveFor(scmMaterial, ConfigRepoConfig.class, configRepoId, "for Configuration Repository:");
+    }
+
+    private void resolveFor(ScmMaterial scmMaterial, Class<? extends Validatable> entityClass, String entityName, String entityDescription) {
         if (scmMaterial.hasSecretParams()) {
-            pipelineGroupName.ifPresentOrElse(
-                g -> rulesService.validateSecretConfigReferences(scmMaterial.getSecretParams(), PipelineConfigs.class, g, format("Material with url: '%s' in Pipeline Group:", scmMaterial.getUriForDisplay())),
-                () -> rulesService.validateSecretConfigReferences(scmMaterial.getSecretParams(), ConfigRepoConfig.class, "", format("Material with url: '%s' for Configuration Repository:", scmMaterial.getUriForDisplay()))
-            );
+            rulesService.validateSecretConfigReferences(scmMaterial.getSecretParams(), entityClass, entityName, format("Material with url: '%s' %s", scmMaterial.getUriForDisplay(), entityDescription));
             resolve(scmMaterial.getSecretParams());
         } else if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("No secret params to resolve in SCM material {} {}.",
-                scmMaterial.getDisplayName(),
-                pipelineGroupName.map(g -> "for group " + g).orElse("for unnamed configuration repository")
-            );
+            LOGGER.debug("No secret params to resolve in SCM material {} {} {}.", scmMaterial.getDisplayName(), entityDescription, entityName);
         }
     }
 

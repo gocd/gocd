@@ -161,7 +161,7 @@ def libraries = [
   systemStubs         : 'uk.org.webcompere:system-stubs-jupiter:2.1.8',
   testcontainersBom   : 'org.testcontainers:testcontainers-bom:2.0.5',
   tinybundles         : 'org.ops4j.pax.tinybundles:tinybundles:4.0.1',
-  xmlUnit             : 'org.xmlunit:xmlunit-assertj:2.14.0',
+  xmlUnit             : 'org.xmlunit:xmlunit-assertj:2.14.1',
 ]
 
 // Export versions that are needed outside of this file (and elsewhere within)

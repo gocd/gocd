@@ -148,6 +148,9 @@ public class UrlRewriterIntegrationTest {
     private static final ResponseAssertion PIPELINES_STAGE_DETAILS_ENCODED = of(
         "/go/pipelines/pipe%20line/1/stage/2",
         "/go/rails/pipelines/pipe%20line/1/stage/2");
+    private static final ResponseAssertion PIPELINE_INSTANCE_FIRST_STAGE_REDIRECT = of(
+        "/go/internal/pipelines/pipeline/1",
+        "/go/rails/internal/pipelines/pipeline/1");
     private static final ResponseAssertion PIPELINES_STAGE_HISTORY_PAGINATION = of(
         "/go/history/stage/pipeline/1/stage/2?page=3&tab=jobs",
         "/go/rails/history/stage/pipeline/1/stage/2?page=3&tab=jobs");
@@ -230,6 +233,7 @@ public class UrlRewriterIntegrationTest {
             ARTIFACT_API_CONSOLE_LOG,
             PIPELINES_STAGE_DETAILS,
             PIPELINES_STAGE_DETAILS_ENCODED,
+            PIPELINE_INSTANCE_FIRST_STAGE_REDIRECT,
             PIPELINES_STAGE_HISTORY_PAGINATION,
             BUILD_JOB_DETAILS,
             MATERIALS_VALUE_STREAM_MAP,

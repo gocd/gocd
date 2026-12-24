@@ -73,7 +73,7 @@ public class CachedGoConfig {
         }
     }
 
-    //NOTE: This method is called on a thread from Spring
+    @SuppressWarnings("unused") // This method is called on a thread from Spring
     public void onTimer() {
         if (maintenanceModeService.isMaintenanceMode()) {
             LOGGER.debug("[Maintenance Mode] GoCD server is in 'maintenance' mode, skip loading cruise-config.xml");

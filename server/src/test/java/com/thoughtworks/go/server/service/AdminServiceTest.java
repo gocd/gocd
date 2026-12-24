@@ -46,15 +46,15 @@ public class AdminServiceTest {
         String md5 = "config_md5";
         attributes.put("md5", md5);
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
-        @SuppressWarnings("unchecked") GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = mock(GoConfigService.XmlPartialSaver.class);
+        GoConfigService.ConfigXmlSaver fileSaver = mock(GoConfigService.ConfigXmlSaver.class);
         when(fileSaver.saveXml(content, md5)).thenReturn(GoConfigValidity.valid());
-        when(goConfigService.fileSaver(false)).thenReturn(fileSaver);
+        when(goConfigService.fileSaver()).thenReturn(fileSaver);
 
         adminService.updateConfig(attributes, result);
 
         assertThat(result.isSuccessful()).isTrue();
         verify(fileSaver).saveXml(content, md5);
-        verify(goConfigService).fileSaver(false);
+        verify(goConfigService).fileSaver();
     }
 
 
@@ -66,10 +66,10 @@ public class AdminServiceTest {
         String md5 = "config_md5";
         attributes.put("md5", md5);
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
-        @SuppressWarnings("unchecked") GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = mock(GoConfigService.XmlPartialSaver.class);
+        GoConfigService.ConfigXmlSaver fileSaver = mock(GoConfigService.ConfigXmlSaver.class);
         GoConfigValidity validity = GoConfigValidity.invalid("Wrong config xml");
         when(fileSaver.saveXml(content, md5)).thenReturn(validity);
-        when(goConfigService.fileSaver(false)).thenReturn(fileSaver);
+        when(goConfigService.fileSaver()).thenReturn(fileSaver);
 
         GoConfigValidity actual = adminService.updateConfig(attributes, result);
 
@@ -79,6 +79,6 @@ public class AdminServiceTest {
         assertThat(invalidGoConfig.errorMessage()).isEqualTo("Wrong config xml");
 
         verify(fileSaver).saveXml(content, md5);
-        verify(goConfigService).fileSaver(false);
+        verify(goConfigService).fileSaver();
     }
 }

@@ -75,28 +75,28 @@ public class GoConfigAdministrationController {
         } else if (!isCurrentUserAdmin()) {
             return JsonAction.jsonForbidden(forbiddenMessage()).respond(response);
         }
-        return postXmlPartial(goConfigService.fileSaver(false), xmlFile, md5).respond(response);
+        return postConfigXml(goConfigService.fileSaver(), xmlFile, md5).respond(response);
     }
 
     private RestfulAction configXmlFromMemory() {
         try {
-            GoConfigService.XmlPartialSaver<?> xmlPartialSaver = goConfigService.fileSaver(false);
-            return xmlFound(xmlPartialSaver.asXml(), xmlPartialSaver.getMd5());
+            GoConfigService.ConfigXmlSaver configXmlSaver = goConfigService.fileSaver();
+            return xmlFound(configXmlSaver.asXml(), configXmlSaver.getMd5());
         } catch (Exception e) {
             LOGGER.warn("Unable to serialize config XML from memory for return: {}", e.toString());
             return notFound("Unable to retrieve config XML for return");
         }
     }
 
-    private RestfulAction postXmlPartial(GoConfigService.XmlPartialSaver<?> xmlPartialSaver, String xmlPartial, String expectedMd5) {
-        GoConfigValidity configValidity = xmlPartialSaver.saveXml(xmlPartial, expectedMd5);
+    private RestfulAction postConfigXml(GoConfigService.ConfigXmlSaver configXmlSaver, String xml, String expectedMd5) {
+        GoConfigValidity configValidity = configXmlSaver.saveXml(xml, expectedMd5);
         if (configValidity.isValid()) {
             return JsonAction.jsonFound(Map.<String, Object>of("result", "File changed successfully."));
         } else {
             GoConfigValidity.InvalidGoConfig invalidGoConfig = (GoConfigValidity.InvalidGoConfig) configValidity;
             Map<String, Object> jsonMap = new LinkedHashMap<>();
             jsonMap.put("result", invalidGoConfig.errorMessage());
-            jsonMap.put("originalContent", xmlPartial);
+            jsonMap.put("originalContent", xml);
             return jsonByValidity(jsonMap, invalidGoConfig);
         }
     }

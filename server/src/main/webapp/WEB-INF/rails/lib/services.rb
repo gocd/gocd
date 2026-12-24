@@ -52,7 +52,6 @@ module Services
     :go_config_service,
     :job_presentation_service,
     :material_config_service,
-    :pipeline_configs_service,
     :pipeline_history_service,
     :pipeline_lock_service,
     :pipeline_service,

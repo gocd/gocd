@@ -16,7 +16,6 @@
 package com.thoughtworks.go.config;
 
 import com.thoughtworks.go.config.materials.git.GitMaterialConfig;
-import com.thoughtworks.go.config.validation.GoConfigValidity;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.packagerepository.PackageDefinition;
 import com.thoughtworks.go.domain.packagerepository.PackageRepository;
@@ -24,7 +23,6 @@ import com.thoughtworks.go.helper.ConfigFileFixture;
 import com.thoughtworks.go.security.CryptoException;
 import com.thoughtworks.go.security.GoCipher;
 import com.thoughtworks.go.security.ResetCipher;
-import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.util.*;
 import org.jdom2.Document;
@@ -67,8 +65,6 @@ public class GoConfigMigrationIntegrationTest {
     ConfigRepository configRepository;
     @Autowired
     private SystemEnvironment systemEnvironment;
-    @Autowired
-    private GoConfigService goConfigService;
     @Autowired
     private ServerHealthService serverHealthService;
 
@@ -228,47 +224,32 @@ public class GoConfigMigrationIntegrationTest {
 
     @Test
     public void shouldSetServerId_toARandomUUID_ifServerTagDoesntExist() {
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(true);
-        GoConfigValidity configValidity = fileSaver.saveXml("<cruise schemaVersion='" + 53 + "'>\n"
-            + "</cruise>", goConfigService.getCurrentConfig().getMd5());
-        assertThat(configValidity.isValid()).as("Has no error").isTrue();
-
-        CruiseConfig config = goConfigService.getCurrentConfig();
-        ServerConfig server = config.server();
+        ServerConfig server = ConfigMigrator.loadWithMigration("<cruise schemaVersion='" + 53 + "'>\n"
+            + "</cruise>").config.server();
 
         assertThat(server.getServerId().matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")).isTrue();
     }
 
     @Test
     public void shouldSetServerId_toARandomUUID_ifOneDoesntExist() {
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(true);
-        GoConfigValidity configValidity = fileSaver.saveXml("""
+        ServerConfig server = ConfigMigrator.loadWithMigration("""
             <cruise schemaVersion='55'>
             <server artifactsdir="logs" siteUrl="http://go-server-site-url:8153" secureSiteUrl="https://go-server-site-url" jobTimeout="60">
               </server>
             </cruise>
-            """, goConfigService.getCurrentConfig().getMd5());
-        assertThat(configValidity.isValid()).as("Has no error").isTrue();
-
-        CruiseConfig config = goConfigService.getCurrentConfig();
-        ServerConfig server = config.server();
+            """).config.server();
 
         assertThat(server.getServerId().matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")).isTrue();
     }
 
     @Test
     public void shouldLoadServerId_ifOneExists() {
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(true);
-        GoConfigValidity configValidity = fileSaver.saveXml("""
+        ServerConfig server = ConfigMigrator.loadWithMigration("""
             <cruise schemaVersion='55'>
             <server artifactsdir="logs" siteUrl="http://go-server-site-url:8153" secureSiteUrl="https://go-server-site-url" jobTimeout="60" serverId="foo">
               </server>
             </cruise>
-            """, goConfigService.getCurrentConfig().getMd5());
-        assertThat(configValidity.isValid()).as("Has no error").isTrue();
-
-        CruiseConfig config = goConfigService.getCurrentConfig();
-        ServerConfig server = config.server();
+            """).config.server();
 
         assertThat(server.getServerId()).isEqualTo("foo");
     }

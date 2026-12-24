@@ -23,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -259,19 +258,6 @@ public class SecurityService {
 
     public boolean isConfiguredAsAdminOfSomeGroup(Username username) {
         return goConfigService.isConfiguredAsAdminOfSomeGroup(username);
-    }
-
-    public List<String> modifiableGroupsForUser(Username userName) {
-        if (hasAdminPermission(userName)) {
-            return goConfigService.allGroupNames();
-        }
-        List<String> modifiableGroups = new ArrayList<>();
-        for (String group : goConfigService.allGroupNames()) {
-            if (hasAdminPermissionForGroup(userName, group)) {
-                modifiableGroups.add(group);
-            }
-        }
-        return modifiableGroups;
     }
 
     public boolean hasAdminPermissionForSomeTemplate(Username username) {

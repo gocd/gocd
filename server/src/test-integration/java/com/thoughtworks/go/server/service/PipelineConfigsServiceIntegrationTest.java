@@ -16,7 +16,6 @@
 package com.thoughtworks.go.server.service;
 
 import com.thoughtworks.go.config.*;
-import com.thoughtworks.go.domain.config.Configuration;
 import com.thoughtworks.go.plugin.access.artifact.ArtifactMetadataStore;
 import com.thoughtworks.go.plugin.api.info.PluginDescriptor;
 import com.thoughtworks.go.plugin.domain.artifact.ArtifactPluginInfo;
@@ -39,7 +38,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -82,37 +80,6 @@ public class PipelineConfigsServiceIntegrationTest {
     public void tearDown() {
         configHelper.onTearDown();
         ArtifactMetadataStore.instance().clear();
-    }
-
-    @Test
-    public void shouldEncryptPluginPropertiesOfPublishTask() throws Exception {
-        pipelineConfigsService.updateXml("first",
-                groupSnippetWithSecurePropertiesBeforeEncryption(), configHelper.currentConfig().getMd5(),
-                new Username("user"), new HttpLocalizedOperationResult());
-
-
-        PipelineConfig ancestor = goConfigDao.loadConfigHolder().configForEdit.pipelineConfigByName(cis("ancestor"));
-        Configuration ancestorPluggablePublishArtifactConfigAfterEncryption = ancestor
-                .getExternalArtifactConfigs().getFirst().getConfiguration();
-        assertThat(ancestorPluggablePublishArtifactConfigAfterEncryption.getProperty("Image").getValue()).isEqualTo("SECRET");
-        assertThat(ancestorPluggablePublishArtifactConfigAfterEncryption.getProperty("Image").getEncryptedValue()).startsWith("AES:");
-        assertThat(ancestorPluggablePublishArtifactConfigAfterEncryption.getProperty("Image").getConfigValue()).isNull();
-    }
-
-    @Test
-    public void shouldEncryptPluginPropertiesOfFetchTask() throws Exception {
-        pipelineConfigsService.updateXml("first",
-                groupSnippetWithSecurePropertiesBeforeEncryption(), configHelper.currentConfig().getMd5(),
-                new Username("user"), new HttpLocalizedOperationResult());
-
-
-        PipelineConfig child = goConfigDao.loadConfigHolder().configForEdit.pipelineConfigByName(cis("child"));
-        Configuration childFetchConfigAfterEncryption = ((FetchPluggableArtifactTask) child
-                .getFirst().getJobs().getFirst().tasks().getFirst()).getConfiguration();
-
-        assertThat(childFetchConfigAfterEncryption.getProperty("FetchProperty").getValue()).isEqualTo("SECRET");
-        assertThat(childFetchConfigAfterEncryption.getProperty("FetchProperty").getEncryptedValue()).startsWith("AES:");
-        assertThat(childFetchConfigAfterEncryption.getProperty("FetchProperty").getConfigValue()).isNull();
     }
 
     @Test
@@ -217,9 +184,4 @@ public class PipelineConfigsServiceIntegrationTest {
         ArtifactPluginInfo artifactPluginInfo = new ArtifactPluginInfo(pluginDescriptor, storeConfigSettings, publishArtifactSettings, fetchArtifactSettings, null, new Capabilities());
         ArtifactMetadataStore.instance().setPluginInfo(artifactPluginInfo);
     }
-
-    private String groupSnippetWithSecurePropertiesBeforeEncryption() throws IOException {
-        return TestFileUtil.resourceToString("/data/pipeline_group_snippet_with_pluggable_artifacts.xml");
-    }
-
 }

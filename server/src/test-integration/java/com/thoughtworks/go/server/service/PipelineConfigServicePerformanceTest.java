@@ -234,7 +234,7 @@ public class PipelineConfigServicePerformanceTest {
         String configFile = "<FULL PATH TO YOUR CONFIG FILE>";
         String xml = Files.readString(Path.of(configFile), UTF_8);
         xml = goConfigMigration.upgradeIfNecessary(xml);
-        goConfigService.fileSaver(false).saveConfig(xml, goConfigService.getConfigForEditing().getMd5());
+        goConfigService.fileSaver().saveConfig(xml, goConfigService.getConfigForEditing().getMd5());
         LOG.info("Total number of pipelines in this config: " + goConfigService.getConfigForEditing().allPipelines().size());
         if (goConfigService.getConfigForEditing().hasPipelineGroup(groupName)) {
             ((BasicPipelineConfigs) goConfigService.getConfigForEditing().findGroup(groupName)).clear();

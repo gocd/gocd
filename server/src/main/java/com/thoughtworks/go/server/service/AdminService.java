@@ -15,7 +15,6 @@
  */
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.config.CruiseConfig;
 import com.thoughtworks.go.config.validation.GoConfigValidity;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +35,7 @@ public class AdminService {
         GoConfigValidity validity;
         String configXml = (String) attributes.get("content");
         String configMd5 = (String) attributes.get("md5");
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver fileSaver = goConfigService.fileSaver();
         validity = fileSaver.saveXml(configXml, configMd5);
         if (!validity.isValid()) {
             result.badRequest("Save failed, see errors below");

@@ -68,9 +68,6 @@ public class UrlRewriterIntegrationTest {
         "/go/assets/some-image.png",
         "/go/rails/assets/some-image.png");
 
-    private static final ResponseAssertion CONFIG_PIPELINES_SNIPPET = of(
-        "/go/admin/pipelines/snippet",
-        "/go/rails/admin/pipelines/snippet");
     private static final ResponseAssertion CONFIG_API_CURRENT = of(
         "/go/api/admin/config.xml",
         "/go/spring-internal/admin/configuration/file/GET/xml");
@@ -208,7 +205,6 @@ public class UrlRewriterIntegrationTest {
             SERVER_BACKUP,
             STATIC_PAGES,
             ASSETS,
-            CONFIG_PIPELINES_SNIPPET,
             CONFIG_API_CURRENT,
             CONFIG_API_CURRENT_EDIT,
             IMAGES_WHILE_BACKUP_IS_IN_PROGRESS,

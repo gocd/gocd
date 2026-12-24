@@ -17,21 +17,12 @@ package com.thoughtworks.go.server.service;
 
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.commands.EntityConfigUpdateCommand;
-import com.thoughtworks.go.config.exceptions.EntityType;
 import com.thoughtworks.go.config.exceptions.GoConfigInvalidException;
-import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
-
-import java.util.Optional;
 import com.thoughtworks.go.config.update.CreatePipelineConfigsCommand;
 import com.thoughtworks.go.config.update.DeletePipelineConfigsCommand;
 import com.thoughtworks.go.config.update.UpdatePipelineConfigsCommand;
-import com.thoughtworks.go.config.validation.GoConfigValidity;
-import com.thoughtworks.go.helper.GoConfigMother;
-import com.thoughtworks.go.i18n.LocalizedMessage;
 import com.thoughtworks.go.server.domain.Username;
-import com.thoughtworks.go.server.service.responses.GoConfigOperationalResponse;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
-import com.thoughtworks.go.util.ConfigElementImplementationRegistryMother;
 import com.thoughtworks.go.util.ReflectionUtil;
 import org.apache.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,9 +46,6 @@ public class PipelineConfigsServiceTest {
     @Mock
     private EntityHashingService entityHashingService;
 
-    @Mock
-    private GoConfigService.XmlPartialSaver<Object> groupSaver;
-
     private PipelineConfigsService service;
     private Username validUser;
     private HttpLocalizedOperationResult result;
@@ -65,202 +53,10 @@ public class PipelineConfigsServiceTest {
     @BeforeEach
     public void setUp() {
         validUser = new Username(cis("validUser"));
-        service = new PipelineConfigsService(ConfigElementImplementationRegistryMother.withNoPlugins(), goConfigService, securityService, entityHashingService);
+        service = new PipelineConfigsService(goConfigService, securityService, entityHashingService);
         result = new HttpLocalizedOperationResult();
 
         ReflectionUtil.setField(new BasicCruiseConfig(), "md5", "md5");
-    }
-
-    @Test
-    public void shouldReturnXmlForGivenGroup_onGetXml() {
-        CruiseConfig cruiseConfig = new BasicCruiseConfig();
-        String groupName = "group_name";
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        when(goConfigService.getConfigForEditing()).thenReturn(cruiseConfig);
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        String actualXml = service.getXml(groupName, validUser, result);
-        String expectedXml = "<pipelines group=\"group_name\">\n  <pipeline name=\"pipeline_name\">\n    <materials>\n      <svn url=\"file:///tmp/foo\" />\n    </materials>\n    <stage name=\"stage_name\">\n      <jobs>\n        <job name=\"job_name\">\n          <tasks>\n            <ant />\n          </tasks>\n        </job>\n      </jobs>\n    </stage>\n  </pipeline>\n</pipelines>";
-        assertThat(actualXml).isEqualTo(expectedXml);
-        assertThat(result.isSuccessful()).isTrue();
-        verify(goConfigService, times(1)).getConfigForEditing();
-    }
-
-    @Test
-    public void shouldThrowExceptionWhenTheGroupIsNotFound_onGetXml() {
-        String groupName = "non-existent-group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.of(SecurityService.Denial.NOT_FOUND));
-
-        service.getXml(groupName, validUser, result);
-
-        assertThat(result.httpCode()).isEqualTo(404);
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(result.message()).isEqualTo(EntityType.PipelineGroup.notFoundMessage(groupName));
-        verify(securityService, times(1)).deniedAdminForGroup(validUser, groupName);
-        verify(goConfigService, never()).getConfigForEditing();
-
-    }
-
-    @Test
-    public void shouldReturnUnauthorizedResultWhenUserIsNotAuthorizedToViewGroup_onGetXml() {
-        String groupName = "some-secret-group";
-        Username invalidUser = new Username(cis("invalidUser"));
-        when(securityService.deniedAdminForGroup(invalidUser, groupName)).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
-
-        String actual = service.getXml(groupName, invalidUser, result);
-
-        assertThat(actual).isNull();
-        assertThat(result.httpCode()).isEqualTo(403);
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(result.message()).isEqualTo(EntityType.PipelineGroup.forbiddenToEdit(groupName, invalidUser.getUsername()));
-        verify(goConfigService, never()).getConfigForEditing();
-        verify(securityService, times(1)).deniedAdminForGroup(invalidUser, groupName);
-    }
-
-    @Test
-    public void shouldUpdateXmlAndReturnPipelineConfigsIfUserHasEditPermissionsForTheGroupAndUpdateWasSuccessful() throws Exception {
-        final String groupName = "group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        String md5 = "md5";
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        String updatedPartial = groupXml();
-        when(groupSaver.saveXml(updatedPartial, md5)).thenReturn(GoConfigValidity.valid());
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, updatedPartial, md5, validUser, result);
-        PipelineConfigs configs = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configs).isNotNull();
-        assertThat(configs.getGroup()).isEqualTo("renamed_group_name");
-        assertThat(result.httpCode()).isEqualTo(200);
-        assertThat(result.isSuccessful()).isTrue();
-        assertThat(validity.isValid()).isTrue();
-        verify(groupSaver).saveXml(updatedPartial, md5);
-    }
-
-    @Test
-    public void shouldReturnUnsuccessfulResultWhenXmlIsInvalid_onUpdateXml() throws Exception {
-        String errorMessage = "Can not parse xml.";
-        final String groupName = "group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        String md5 = "md5";
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        String updatedPartial = "foobar";
-        when(groupSaver.saveXml(updatedPartial, md5)).thenReturn(GoConfigValidity.invalid(errorMessage));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, updatedPartial, md5, validUser, result);
-        PipelineConfigs configs = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configs).isNull();
-        assertThat(result.httpCode()).isEqualTo(500);
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(result.message()).isEqualTo("Failed to update group 'group_name'. Can not parse xml.");
-        assertThat(validity.isValid()).isFalse();
-        verify(securityService, times(1)).deniedAdminForGroup(validUser, groupName);
-    }
-
-    @Test
-    public void shouldReturnUnsuccessfulResultWhenTheGroupIsNotFound_onUpdateXml() throws Exception {
-        String groupName = "non-existent-group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.of(SecurityService.Denial.NOT_FOUND));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, "", "md5", validUser, result);
-        PipelineConfigs configs = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configs).isNull();
-        assertThat(result.httpCode()).isEqualTo(404);
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(result.message()).isEqualTo(EntityType.PipelineGroup.notFoundMessage(groupName));
-        assertThat(validity.isValid()).isTrue();
-        verify(securityService, times(1)).deniedAdminForGroup(validUser, groupName);
-    }
-
-    @Test
-    public void shouldReturnUnauthorizedResultWhenUserIsNotAuthorizedToViewGroup_onUpdateXml() throws Exception {
-        String groupName = "some-secret-group";
-        Username invalidUser = new Username(cis("invalidUser"));
-        when(securityService.deniedAdminForGroup(invalidUser, groupName)).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, "", "md5", invalidUser, result);
-        PipelineConfigs configElement = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configElement).isNull();
-        assertThat(result.httpCode()).isEqualTo(403);
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(result.message()).isEqualTo(EntityType.PipelineGroup.forbiddenToEdit(groupName, invalidUser.getUsername()));
-        assertThat(validity.isValid()).isTrue();
-        verify(securityService, times(1)).deniedAdminForGroup(invalidUser, groupName);
-    }
-
-    @Test
-    public void shouldSetSuccessMessageOnSuccessfulUpdate() throws Exception {
-        String groupName = "renamed_group_name";
-        String md5 = "md5";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        when(groupSaver.saveXml(groupXml(), md5)).thenReturn(GoConfigValidity.valid(ConfigSaveState.UPDATED));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, groupXml(), md5, validUser, result);
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(result.message()).isEqualTo("Saved configuration successfully.");
-        assertThat(validity.isValid()).isTrue();
-    }
-
-    @Test
-    public void shouldSetSuccessMessageOnSuccessfulMerge() throws Exception {
-        String groupName = "renamed_group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        when(groupSaver.saveXml(groupXml(), "md5")).thenReturn(GoConfigValidity.valid(ConfigSaveState.MERGED));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, groupXml(), "md5", validUser, result);
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(result.message()).isEqualTo(LocalizedMessage.composite("Saved configuration successfully.", "The configuration was modified by someone else, but your changes were merged successfully."));
-        assertThat(validity.isValid()).isTrue();
-    }
-
-    @Test
-    public void shouldThrowUpWithDifferentMessageForMergeExceptions() throws Exception {
-        String groupName = "renamed_group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        when(groupSaver.saveXml(null, "md5")).thenReturn(GoConfigValidity.mergeConflict("some error"));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, null, "md5", validUser, result);
-        PipelineConfigs configElement = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configElement).isNull();
-        assertThat(result.isSuccessful()).isFalse();
-
-        GoConfigValidity.InvalidGoConfig invalidGoConfig = (GoConfigValidity.InvalidGoConfig) validity;
-        assertThat(invalidGoConfig.isValid()).isFalse();
-        assertThat(invalidGoConfig.isMergeConflict()).isTrue();
-        assertThat(result.message()).isEqualTo("Someone has modified the configuration and your changes are in conflict. Please review, amend and retry.");
-    }
-
-    @Test
-    public void shouldThrowUpWithDifferentMessageForPostMergeValidationExceptions() throws Exception {
-        String groupName = "renamed_group_name";
-        when(securityService.deniedAdminForGroup(validUser, groupName)).thenReturn(Optional.empty());
-        when(goConfigService.groupSaver(groupName)).thenReturn(groupSaver);
-        when(groupSaver.saveXml(null, "md5")).thenReturn(GoConfigValidity.mergePostValidationError("some error"));
-
-        GoConfigOperationalResponse<PipelineConfigs> actual = service.updateXml(groupName, null, "md5", validUser, result);
-        PipelineConfigs configElement = actual.getConfigElement();
-        GoConfigValidity validity = actual.getValidity();
-
-        assertThat(configElement).isNull();
-        assertThat(result.isSuccessful()).isFalse();
-        assertThat(validity.isValid()).isFalse();
-
-        GoConfigValidity.InvalidGoConfig invalidGoConfig = (GoConfigValidity.InvalidGoConfig) validity;
-        assertThat(invalidGoConfig.isPostValidationError()).isTrue();
-        assertThat(result.message()).isEqualTo("Someone has modified the configuration and your changes are in conflict. Please review, amend and retry.");
     }
 
     @Test
@@ -405,21 +201,4 @@ public class PipelineConfigsServiceTest {
         assertThat(result.httpCode()).isEqualTo(HttpStatus.SC_INTERNAL_SERVER_ERROR);
         assertThat(result.message()).isEqualTo("Save failed. server error");
     }
-
-    private String groupXml() {
-        return """
-                <pipelines group="renamed_group_name">
-                  <pipeline name="new_name">
-                    <materials>
-                      <svn url="file:///tmp/foo" />
-                    </materials>
-                    <stage name="stage_name">
-                      <jobs>
-                        <job name="job_name" />
-                      </jobs>
-                    </stage>
-                  </pipeline>
-                </pipelines>""";
-    }
-
 }

@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.List;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -139,40 +138,6 @@ public class SecurityServiceIntegrationTest {
 
         assertThat(securityService.hasOperatePermissionForStage(new Username(VIEWER), PIPELINE_NAME, STAGE_NAME)).isFalse();
         assertThat(securityService.hasOperatePermissionForStage(new Username(OPERATOR), PIPELINE_NAME, STAGE_NAME)).isTrue();
-    }
-
-    @Test
-    public void shouldGiveTheGroupsModifiableByAdmin() {
-        configHelper.addAdmins("admin");
-        configHelper.addPipelineWithGroup("newGroup", "newPipeline", "newStage", "newJob");
-        List<String> groups = securityService.modifiableGroupsForUser(new Username(cis("admin")));
-        assertThat(groups).contains(GROUP_NAME, "newGroup");
-    }
-
-    @Test
-    public void shouldGiveTheGroupsModifiableByAGroupAdmin() {
-        configHelper.addPipelineWithGroup("newGroup", "newPipeline", "newStage", "newJob");
-        configHelper.setAdminPermissionForGroup("newGroup", "groupAdmin");
-        List<String> groups = securityService.modifiableGroupsForUser(new Username(cis("groupAdmin")));
-        assertThat(groups).contains("newGroup");
-    }
-
-    @Test
-    public void shouldGiveAllTheGroupsForAUserWhoIsAnAdminAndAGroupAdmin() {
-        configHelper.addAdmins("admin");
-        configHelper.addPipelineWithGroup("newGroup", "newPipeline", "newStage", "newJob");
-        configHelper.setAdminPermissionForGroup("newGroup", "admin");
-        List<String> groups = securityService.modifiableGroupsForUser(new Username(cis("admin")));
-        assertThat(groups).contains(GROUP_NAME, "newGroup");
-    }
-
-    @Test
-    public void shouldNotGiveAnyGroupsForAUserWhoIsNotAnAdminOrAGroupAdmin() {
-        configHelper.addAdmins("admin");
-        configHelper.addPipelineWithGroup("newGroup", "newPipeline", "newStage", "newJob");
-        configHelper.setAdminPermissionForGroup("newGroup", "groupAdmin");
-        List<String> groups = securityService.modifiableGroupsForUser(new Username(cis("loser")));
-        assertThat(groups.isEmpty()).isTrue();
     }
 
     @Test

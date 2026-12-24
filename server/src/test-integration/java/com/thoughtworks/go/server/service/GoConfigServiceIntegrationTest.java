@@ -173,7 +173,7 @@ public class GoConfigServiceIntegrationTest {
         configHelper.getXml(user1SeeingConfig, os);
 
         // User 1 saves edited config
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(os.toString(), user1SeeingMd5);
 
         assertThat(validity.isValid()).isFalse();
@@ -202,7 +202,7 @@ public class GoConfigServiceIntegrationTest {
         xml = xml.replace("user1_pipeline", "user1 pipeline");
 
         // User 1 saves edited config
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(xml, user1SeeingMd5);
 
         assertThat(validity.isValid()).isFalse();
@@ -232,7 +232,7 @@ public class GoConfigServiceIntegrationTest {
 
         // User 1 saves edited config
         String xml = os.toString();
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(xml, user1SeeingMd5);
 
         assertThat(validity.isValid()).isFalse();
@@ -257,7 +257,7 @@ public class GoConfigServiceIntegrationTest {
         xml = xml.replace("user1_pipeline", "user1 pipeline");
 
         // User 1 saves edited config
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(xml, user1SeeingMd5);
 
         assertThat(validity.isValid()).isFalse();
@@ -287,7 +287,7 @@ public class GoConfigServiceIntegrationTest {
         configHelper.getXml(user1SeeingConfig, os);
 
         // User 1 saves edited config
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(os.toString(), user1SeeingMd5);
 
         assertThat(validity.isValid()).isTrue();
@@ -309,7 +309,7 @@ public class GoConfigServiceIntegrationTest {
         configHelper.getXml(user2SeeingConfig, os);
 
         // User 1 saves edited config
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         GoConfigValidity validity = saver.saveXml(os.toString(), user2SeeingMd5);
 
         assertThat(validity.isValid()).isTrue();

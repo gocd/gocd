@@ -23,7 +23,6 @@ import com.thoughtworks.go.config.materials.dependency.DependencyMaterialConfig;
 import com.thoughtworks.go.config.materials.mercurial.HgMaterialConfig;
 import com.thoughtworks.go.config.pluggabletask.PluggableTask;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
-import com.thoughtworks.go.config.validation.GoConfigValidity;
 import com.thoughtworks.go.domain.Task;
 import com.thoughtworks.go.domain.config.*;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
@@ -435,36 +434,6 @@ public class GoConfigMigratorIntegrationTest {
         assertThat(roles).contains(new RoleConfig(cis("admins"), new RoleUser(cis("admin_one")), new RoleUser(cis("admin_two"))));
         assertThat(roles).contains(new RoleConfig(cis("devs"), new RoleUser(cis("dev_one")), new RoleUser(cis("dev_two")),
                 new RoleUser(cis("dev_three"))));
-    }
-
-    @Test
-    public void shouldSetServerId_toARandomUUID_ifServerTagDoesNotExist() {
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(true);
-        GoConfigValidity configValidity = fileSaver.saveXml("<cruise schemaVersion='" + 53 + "'>\n"
-                + "</cruise>", goConfigService.getCurrentConfig().getMd5());
-        assertThat(configValidity.isValid()).as("Has no error").isTrue();
-
-        CruiseConfig config = goConfigService.getCurrentConfig();
-        ServerConfig server = config.server();
-
-        assertThat(server.getServerId().matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")).isTrue();
-    }
-
-    @Test
-    public void shouldSetServerId_toARandomUUID_ifOneDoesntExist() {
-        GoConfigService.XmlPartialSaver<CruiseConfig> fileSaver = goConfigService.fileSaver(true);
-        GoConfigValidity configValidity = fileSaver.saveXml("""
-                <cruise schemaVersion='55'>
-                <server artifactsdir="logs" siteUrl="http://go-server-site-url:8153" secureSiteUrl="https://go-server-site-url" jobTimeout="60">
-                  </server>
-                </cruise>
-                """, goConfigService.getCurrentConfig().getMd5());
-        assertThat(configValidity.isValid()).as("Has no error").isTrue();
-
-        CruiseConfig config = goConfigService.getCurrentConfig();
-        ServerConfig server = config.server();
-
-        assertThat(server.getServerId().matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")).isTrue();
     }
 
     @Test

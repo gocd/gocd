@@ -906,7 +906,7 @@ public class CachedGoConfigIntegrationTest {
         updatedConfig.server().setJobTimeout("10");
         String updatedXml = goFileConfigDataSource.configAsXml(updatedConfig, false);
         Files.writeString(Path.of(goConfigDao.fileLocation()), updatedXml, UTF_8);
-        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(updatedXml, configHelper.currentConfig().getMd5());
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(updatedXml, configHelper.currentConfig().getMd5());
         assertThat(validity.isValid()).isTrue();
         assertThat(cachedGoPartials.lastValidPartials().isEmpty()).isTrue();
         assertThat(cachedGoPartials.lastKnownPartials().contains(invalidPartial)).isTrue();

@@ -1032,12 +1032,6 @@
   </rule>
 
   <rule>
-    <name>Rails Pipeline Snippet</name>
-    <from casesensitive="true">^/(admin/pipelines/snippet/.*)$</from>
-    <to last="true">/rails/$1</to>
-  </rule>
-
-  <rule>
     <name>Redirect to Pipeline Config SPA</name>
     <from casesensitive="true">/admin/(pipelines|templates)/([^/]+)/(.*?)?$</from>
     <to type="redirect" last="true">/go/admin/$1/$2/edit</to>
@@ -1050,7 +1044,7 @@
       (currently RackFilter passes a request to Rails only if Java returns a 40* HTTP response
     </note>
     <from casesensitive="true">
-      ^/((assets/.*)|(pipelines/.*)|(materials/.*)|(history/.*)|(admin/config_change/.*)|(admin/config_xml)|(admin/config_xml/.*)|(internal/pipelines/.*)|(admin/pipelines/snippet)|(admin/pipelines/snippet/.*))$
+      ^/((assets/.*)|(pipelines/.*)|(materials/.*)|(history/.*)|(admin/config_change/.*)|(admin/config_xml)|(admin/config_xml/.*)|(internal/pipelines/.*))$
     </from>
     <set name="rails_bound">true</set>
     <to last="true">/rails/$1</to>

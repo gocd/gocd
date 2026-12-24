@@ -454,9 +454,7 @@ fieldset.two-cols button {
 
 /* buttons */
 #group_edit_form .form_buttons .submit,
-#group_edit_form .form_buttons .reset_button,
-#pipeline_snippet_view #view_group .link_as_button,
-#pipeline_snippet_edit #edit_group .form_buttons .link_as_button {
+#group_edit_form .form_buttons .reset_button {
   min-width: 120px;
   box-sizing: border-box;
 

@@ -136,7 +136,6 @@ describe("Site Menu", () => {
     expect(findMenuItem("/go/admin/config_repos")).toHaveText("Config Repositories");
     expect(findMenuItem("/go/admin/templates")).toHaveText("Templates");
     expect(findMenuItem("/go/admin/elastic_agent_configurations")).toHaveText("Elastic Agent Configurations");
-    expect(findMenuItem("/go/admin/pipelines/snippet")).toHaveText("Config XML");
     expect(findMenuItem("/go/admin/config/server")).toBeFalsy();
     expect(findMenuItem("/go/admin/users")).toBeFalsy();
     expect(findMenuItem("/go/admin/backup")).toBeFalsy();
@@ -146,7 +145,7 @@ describe("Site Menu", () => {
     expect(findMenuItem("/go/admin/security/roles")).toBeFalsy();
     expect(findMenuItem("/go/admin/scms")).toHaveText("Pluggable SCMs");
     expect(helper.qa(`a${sel.siteNavLink}`)).toHaveLength(5);
-    expect(helper.qa(`a${sel.siteSubNavLink}`)).toHaveLength(9);
+    expect(helper.qa(`a${sel.siteSubNavLink}`)).toHaveLength(8);
   });
 
   it("should not show analytics when the attribute is passed as false", () => {

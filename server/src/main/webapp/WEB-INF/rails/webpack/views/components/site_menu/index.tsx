@@ -193,7 +193,6 @@ export class SiteMenu extends MithrilViewComponent<Attrs> {
               <SiteSubNavItem href="/go/admin/pipelines" text="Pipelines"/>
               <SiteSubNavItem href="/go/admin/environments" text="Environments"/>
               <SiteSubNavItem href="/go/admin/templates" text="Templates"/>
-              <SiteSubNavItem href="/go/admin/pipelines/snippet" text="Config XML"/>
               <SiteSubNavItem href="/go/admin/plugins" text="Plugins"/>
               <SiteSubNavItem href="/go/admin/package_repositories/new" text="Package Repositories"/>
               <SiteSubNavItem href="/go/admin/config_repos" text="Config Repositories"/>

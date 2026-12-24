@@ -34,6 +34,7 @@ import com.thoughtworks.go.domain.InstanceFactory;
 import com.thoughtworks.go.domain.JobConfigIdentifier;
 import com.thoughtworks.go.domain.RunOnAllAgents;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
+import com.thoughtworks.go.helper.ConfigFileFixture;
 import com.thoughtworks.go.helper.GoConfigMother;
 import com.thoughtworks.go.helper.MaterialConfigsMother;
 import com.thoughtworks.go.helper.PipelineConfigMother;
@@ -276,6 +277,45 @@ public class GoConfigServiceTest {
                 """.formatted(GoConfigSchema.VERSION);
         GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(configContent, "md5");
         assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("Invalid content was found starting with element 'unknown'");
+    }
+
+    @Test
+    public void shouldSaveWholeConfigViaFullConfigUpdate() {
+        when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
+        ArgumentCaptor<FullConfigUpdateCommand> commandCaptor = ArgumentCaptor.forClass(FullConfigUpdateCommand.class);
+        when(goConfigDao.updateFullConfig(commandCaptor.capture())).thenReturn(ConfigSaveState.UPDATED);
+
+        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(ConfigFileFixture.ONE_PIPELINE, "md5");
+
+        assertThat(validity.isValid()).isTrue();
+        PipelineConfig pipeline = commandCaptor.getValue().configForEdit().pipelineConfigByName(cis("pipeline1"));
+        assertThat(pipeline.materialConfigs().getFirst()).isInstanceOf(SvnMaterialConfig.class);
+        assertThat(pipeline.materialConfigs().getFirst().getUriForDisplay()).isEqualTo("foobar");
+    }
+
+    @Test
+    public void shouldReturnInvalidWhenWholeConfigFailsValidation() {
+        when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
+
+        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(ConfigFileFixture.PIPELINES_WITH_DUPLICATE_STAGE_NAME, "md5");
+
+        assertThat(validity.isValid()).isFalse();
+        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("You have defined multiple stages called 'mingle'");
+        verify(goConfigDao, never()).updateFullConfig(any());
+    }
+
+    @Test
+    public void shouldRejectXmlEntitiesInWholeConfig() throws Exception {
+        File targetFile = Files.createTempFile("somefile", null).toFile();
+        Files.writeString(targetFile.toPath(), "CONTENTS_OF_FILE", StandardCharsets.UTF_8);
+        when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
+        String doctype = "<!DOCTYPE cruise [<!ENTITY entity-name SYSTEM \"%s\">]>".formatted(targetFile.getAbsolutePath());
+
+        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(doctype + ConfigFileFixture.configWithPipeline(ConfigFileFixture.SIMPLE_PIPELINE), "md5");
+
+        assertThat(validity.isValid()).isFalse();
+        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("DOCTYPE is disallowed").doesNotContain("CONTENTS_OF_FILE");
+        verify(goConfigDao, never()).updateFullConfig(any());
     }
 
     @Test
@@ -556,130 +596,6 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void shouldReturnValidOnUpdateXml() {
-        String groupName = "group_name";
-        String md5 = "md5";
-        cruiseConfig = new BasicCruiseConfig();
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-
-        GoConfigService.XmlPartialSaver<?>partialSaver = goConfigService.groupSaver(groupName);
-        String renamedGroupName = "renamed_group_name";
-        GoConfigValidity validity = partialSaver.saveXml(groupXml(renamedGroupName), md5);
-        assertThat(validity.isValid()).isEqualTo(true);
-
-        ArgumentCaptor<FullConfigUpdateCommand> commandArgCaptor = ArgumentCaptor.forClass(FullConfigUpdateCommand.class);
-        verify(goConfigDao).updateFullConfig(commandArgCaptor.capture());
-
-        FullConfigUpdateCommand command = commandArgCaptor.getValue();
-        CruiseConfig updatedConfig = command.configForEdit();
-        PipelineConfigs group = updatedConfig.findGroup(renamedGroupName);
-        PipelineConfig pipeline = group.findBy(cis("new_name"));
-        assertThat(pipeline.name()).isEqualTo(cis("new_name"));
-        assertThat(pipeline.getLabelTemplate()).isEqualTo("${COUNT}-#{foo}");
-        assertThat(pipeline.materialConfigs().getFirst()).isInstanceOf(SvnMaterialConfig.class);
-        assertThat(pipeline.materialConfigs().getFirst().getUriForDisplay()).isEqualTo("file:///tmp/foo");
-    }
-
-    @Test
-    public void shouldIgnoreXmlEntitiesAndReplaceThemWithEmptyString_DuringPipelineGroupPartialSave() throws Exception {
-        ArgumentCaptor<FullConfigUpdateCommand> commandArgumentCaptor = ArgumentCaptor.forClass(FullConfigUpdateCommand.class);
-        File targetFile = Files.createTempFile("somefile", null).toFile();
-        Files.writeString(targetFile.toPath(), "CONTENTS_OF_FILE", StandardCharsets.UTF_8);
-
-        cruiseConfig = new BasicCruiseConfig();
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, "group_name", "pipeline1", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-        when(goConfigDao.updateFullConfig(commandArgumentCaptor.capture())).thenReturn(null);
-
-        GoConfigService.XmlPartialSaver<?>partialSaver = goConfigService.groupSaver("group_name");
-        GoConfigValidity validity = partialSaver.saveXml(groupXmlWithEntity(targetFile.getAbsolutePath()), "md5");
-
-        PipelineConfigs group = commandArgumentCaptor.getValue().configForEdit().findGroup("group_name");
-        PipelineConfig pipeline = group.findBy(cis("pipeline1"));
-        assertThat(validity.isValid()).isEqualTo(true);
-
-        String entityValue = pipeline.getParams().getParamNamed("foo").getValue();
-        assertThat(entityValue).doesNotContain("CONTENTS_OF_FILE");
-        assertThat(entityValue).isEmpty();
-    }
-
-    @Test
-    public void shouldUpdateXmlUsingNewFlowIfEnabled() {
-        String groupName = "group_name";
-        String md5 = "md5";
-        cruiseConfig = new BasicCruiseConfig();
-        ArgumentCaptor<FullConfigUpdateCommand> commandArgumentCaptor = ArgumentCaptor.forClass(FullConfigUpdateCommand.class);
-
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-        when(goConfigDao.updateFullConfig(commandArgumentCaptor.capture())).thenReturn(null);
-
-        GoConfigService.XmlPartialSaver<?> partialSaver = goConfigService.groupSaver(groupName);
-        String renamedGroupName = "renamed_group_name";
-
-        GoConfigValidity validity = partialSaver.saveXml(groupXml(renamedGroupName), md5);
-
-        assertThat(validity.isValid()).isEqualTo(true);
-        CruiseConfig updatedConfig = commandArgumentCaptor.getValue().configForEdit();
-
-        PipelineConfigs group = updatedConfig.findGroup(renamedGroupName);
-        PipelineConfig pipeline = group.findBy(cis("new_name"));
-        assertThat(pipeline.name()).isEqualTo(cis("new_name"));
-        assertThat(pipeline.getLabelTemplate()).isEqualTo("${COUNT}-#{foo}");
-        assertThat(pipeline.materialConfigs().getFirst()).isInstanceOf(SvnMaterialConfig.class);
-        assertThat(pipeline.materialConfigs().getFirst().getUriForDisplay()).isEqualTo("file:///tmp/foo");
-    }
-
-    @Test
-    public void shouldReturnInvalidWhenPipelineGroupPartialIsInvalid() {
-        String groupName = "group_name";
-        cruiseConfig = new BasicCruiseConfig();
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-
-        String pipelineGroupContent = groupXmlWithInvalidElement(groupName);
-        GoConfigValidity validity = goConfigService.groupSaver(groupName).saveXml(pipelineGroupContent, "md5");
-        assertThat(validity.isValid()).isEqualTo(false);
-        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("Invalid content was found starting with element 'unknown'");
-        verify(goConfigDao, never()).updateConfig(any());
-    }
-
-    @Test
-    public void shouldReturnInvalidWhenPipelineGroupPartialHasInvalidAttributeValue() {
-        String groupName = "group_name";
-        cruiseConfig = new BasicCruiseConfig();
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-
-        String pipelineGroupContent = groupXmlWithInvalidAttributeValue(groupName);
-        GoConfigValidity validity = goConfigService.groupSaver(groupName).saveXml(pipelineGroupContent, "md5");
-        assertThat(validity.isValid()).isEqualTo(false);
-        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("Name is invalid. \"pipeline@$^\"");
-        verify(goConfigDao, never()).updateConfig(any());
-    }
-
-    @Test
-    public void shouldReturnInvalidWhenPipelineGroupPartialXmlIsInvalid() {
-        String groupName = "group_name";
-        String md5 = "md5";
-        cruiseConfig = new BasicCruiseConfig();
-        expectLoad(cruiseConfig);
-        new GoConfigMother().addPipelineWithGroup(cruiseConfig, groupName, "pipeline_name", "stage_name", "job_name");
-        expectLoadForEditing(cruiseConfig);
-
-        GoConfigValidity validity = goConfigService.groupSaver(groupName).saveXml("<foobar>", "md5");
-        assertThat(validity.isValid()).isEqualTo(false);
-        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("XML document structures must start and end within the same entity");
-        verify(goConfigDao, never()).updateConfig(any());
-    }
-
-    @Test
     public void shouldFindConfigChangesForGivenConfigMd5() throws Exception {
         assertThat(goConfigService.configChangesFor("md5-5", "md5-4", new HttpLocalizedOperationResult())).isNull();
         verify(configRepo).configChangesFor("md5-5", "md5-4");
@@ -886,79 +802,5 @@ public class GoConfigServiceTest {
         when(goConfigDao.checkConfigFileValid()).thenReturn(GoConfigValidity.invalid("JDom exception"));
         return new GoConfigService(goConfigDao, new SystemTimeClock(), mock(GoConfigMigration.class), goCache, null,
                 ConfigElementImplementationRegistryMother.withNoPlugins(), instanceFactory, null);
-    }
-
-    private String groupXml(final String groupName) {
-        return """
-                <pipelines group="%s">
-                  <pipeline name="new_name" labeltemplate="${COUNT}-#{foo}">
-                     <params>
-                      <param name="foo">test</param>
-                    </params>
-                    <materials>
-                      <svn url="file:///tmp/foo" />
-                    </materials>
-                    <stage name="stage_name">
-                      <jobs>
-                        <job name="job_name" />
-                      </jobs>
-                    </stage>
-                  </pipeline>
-                </pipelines>""".formatted(groupName);
-    }
-
-    private String groupXmlWithEntity(String filePathToReferToInEntity) {
-        return """
-                <!DOCTYPE foo [ \s
-                <!ELEMENT param ANY >
-                <!ENTITY myentity SYSTEM "file://%s" >]>
-                <pipelines group="group_name">
-                  <pipeline name="pipeline1" labeltemplate="${COUNT}-#{foo}">
-                     <params>
-                      <param name="foo">&myentity;</param>
-                    </params>
-                    <materials>
-                      <svn url="file:///tmp/foo" />
-                    </materials>
-                    <stage name="stage_name">
-                      <jobs>
-                        <job name="job_name" />
-                      </jobs>
-                    </stage>
-                  </pipeline>
-                </pipelines>""".formatted(filePathToReferToInEntity);
-    }
-
-    private String groupXmlWithInvalidElement(final String groupName) {
-        return """
-                <pipelines group='%s'>
-                  <unknown/>
-                <pipeline name='pipeline'>
-                    <materials>
-                         <svn url ='svnurl' dest='a'/>
-                    </materials>
-                  <stage name='firstStage'>
-                     <jobs>
-                         <job name='jobName'/>
-                      </jobs>
-                  </stage>
-                </pipeline>
-                </pipelines>""".formatted(groupName);
-    }
-
-    private String groupXmlWithInvalidAttributeValue(final String groupName) {
-        return """
-                <pipelines group='%s'>
-                <pipeline name='pipeline@$^'>
-                    <materials>
-                         <svn url ='svnurl' dest='a'/>
-                    </materials>
-                  <stage name='firstStage'>
-                     <jobs>
-                         <job name='jobName'/>
-                      </jobs>
-                  </stage>
-                </pipeline>
-                </pipelines>""".formatted(groupName);
     }
 }

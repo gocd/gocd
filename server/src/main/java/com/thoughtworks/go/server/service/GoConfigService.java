@@ -166,15 +166,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return getCurrentConfig().pipelineConfigByName(name);
     }
 
-    public boolean stageExists(String pipelineName, String stageName) {
-        try {
-            stageConfigNamed(pipelineName, stageName);
-            return true;
-        } catch (StageNotFoundException e) {
-            return false;
-        }
-    }
-
     public File artifactsDir() {
         ServerConfig serverConfig = serverConfig();
         String s = serverConfig.artifactsDir();
@@ -280,6 +271,7 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return new JobConfigIdentifier(translatedPipelineName, translatedStageName, translatedJobName);
     }
 
+    @SuppressWarnings("unused") // Likely used by Rails code
     public CommentRenderer getCommentRendererFor(String pipelineName) {
         return pipelineConfigNamed(cis(pipelineName)).getCommentRenderer();
     }
@@ -431,10 +423,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
 
     public boolean requiresApproval(final CaseInsensitiveString pipelineName, final CaseInsensitiveString stageName) {
         return getCurrentConfig().requiresApproval(pipelineName, stageName);
-    }
-
-    public StageConfig findFirstStageOfPipeline(final CaseInsensitiveString pipelineName) {
-        return getCurrentConfig().pipelineConfigByName(pipelineName).getFirst();
     }
 
     public StageConfig nextStage(String pipelineName, String lastStageName) {

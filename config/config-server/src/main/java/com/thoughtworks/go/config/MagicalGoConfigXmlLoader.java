@@ -171,10 +171,6 @@ public class MagicalGoConfigXmlLoader {
         return classParser(element, o, new GoCipher(), registry, new ConfigReferenceElements()).parse();
     }
 
-    public GoConfigPreprocessor getPreprocessorOfType(final Class<? extends GoConfigPreprocessor> clazz) {
-        return MagicalGoConfigXmlLoader.PREPROCESSORS.stream().filter(clazz::isInstance).findFirst().orElse(null);
-    }
-
     public interface Callback {
         void call(CruiseConfig cruiseConfig);
     }

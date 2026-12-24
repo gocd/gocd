@@ -546,15 +546,6 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void shouldDetermineIfStageExistsInCurrentConfig() {
-        PipelineConfigs pipelineConfigs = new BasicPipelineConfigs();
-        pipelineConfigs.add(createPipelineConfig("pipeline", "stage", "job"));
-        expectLoad(new BasicCruiseConfig(pipelineConfigs));
-        assertThat(goConfigService.stageExists("pipeline", "randomstage")).isFalse();
-        assertThat(goConfigService.stageExists("pipeline", "stage")).isTrue();
-    }
-
-    @Test
     public void shouldRegisterBaseUrlChangeListener() {
         CruiseConfig cruiseConfig = new GoConfigMother().cruiseConfigWithOnePipelineGroup();
         when(goConfigDao.currentConfig()).thenReturn(cruiseConfig);

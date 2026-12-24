@@ -470,7 +470,6 @@ class PipelineHistoryServiceTest {
 
     private void stubConfigServiceToReturnPipeline(String blahPipelineName, PipelineConfig blahPipelineConfig) {
         when(goConfigService.pipelineConfigNamed(cis(blahPipelineName))).thenReturn(blahPipelineConfig);
-        lenient().when(goConfigService.findFirstStageOfPipeline(cis(blahPipelineName))).thenReturn(blahPipelineConfig.getFirst());
     }
 
     @SuppressWarnings("SameParameterValue")

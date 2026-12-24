@@ -86,6 +86,7 @@ public abstract class BaseCommandBuilder extends Builder {
     protected CommandLine buildCommandLine() {
         if (SystemUtils.IS_OS_WINDOWS) {
             return CommandLine.createCommandLine("cmd")
+                    .withoutWindowsArgumentQuoting() // cmd needs its own approach
                     .withWorkingDir(workingDir)
                     .withArgs("/s", "/c", "\"")
                     .withArg(translateToWindowsPath(this.command))

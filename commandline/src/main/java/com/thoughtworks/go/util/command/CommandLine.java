@@ -66,6 +66,7 @@ public class CommandLine {
 
     private File workingDir = null;
     private Charset encoding;
+    private boolean quoteWindowsArguments = true;
 
     private CommandLine(String executable) {
         this.executable = executable;
@@ -256,6 +257,11 @@ public class CommandLine {
         return this;
     }
 
+    public CommandLine withoutWindowsArgumentQuoting() {
+        this.quoteWindowsArguments = false;
+        return this;
+    }
+
     public CommandLine withArg(CommandArgument argument) {
         arguments.add(argument);
         return this;
@@ -366,8 +372,10 @@ public class CommandLine {
         if (executable != null) {
             args.add(executable);
         }
+        boolean quoteArguments = quoteWindowsArguments && SystemEnvironment.isWindows();
         for (CommandArgument argument : arguments) {
-            args.add(argument.forCommandLine());
+            String arg = argument.forCommandLine();
+            args.add(quoteArguments ? WindowsArguments.quoteIfNecessary(arg) : arg);
         }
         return args.toArray(new String[0]);
     }

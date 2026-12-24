@@ -14,10 +14,12 @@
  * limitations under the License.
  */
 
-@SuppressWarnings("unused") // Used by ProcessWrapperTest
+@SuppressWarnings("unused") // Used by ProcessWrapperTest, WindowsArgumentsTest
 class Echo {
     public static void main(String... args) {
-        System.out.println(args[0]);
-        System.err.println(args[1]);
+        for (String arg : args) {
+            System.out.println(arg);
+            System.err.println(arg);
+        }
     }
 }

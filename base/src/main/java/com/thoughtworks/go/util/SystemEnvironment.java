@@ -36,7 +36,6 @@ import java.util.concurrent.atomic.AtomicReference;
 import static java.util.concurrent.TimeUnit.*;
 
 public class SystemEnvironment implements Serializable, ConfigDirProvider {
-
     public static final String CRUISE_LISTEN_HOST = "cruise.listen.host";
     public static final String CRUISE_SERVER_PORT = "cruise.server.port";
 
@@ -59,6 +58,8 @@ public class SystemEnvironment implements Serializable, ConfigDirProvider {
     public static final String CONFIGURATION_YES = "Y";
     public static final String CONFIGURATION_NO = "N";
 
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").startsWith("Windows");
+
     public static final String RESOLVE_FANIN_REVISIONS = "resolve.fanin.revisions";
 
     public static final String CRUISE_PROPERTIES = "/cruise.properties";
@@ -70,10 +71,8 @@ public class SystemEnvironment implements Serializable, ConfigDirProvider {
     public static final String DATABASE_WARNING_SIZE_LIMIT = "db.warning.size.limit";
     private static final String DISK_SPACE_CACHE_REFRESHER_INTERVAL = "disk.space.cache.refresher.interval";
 
-
     public static final String CONFIG_FILE_PROPERTY = "cruise.config.file";
     public static final String CONSOLE_PUBLISH_INTERVAL_SECONDS = "cruise.console.publish.interval";
-
 
     public static final String AGENT_SSL_VERIFICATION_MODE = "sslVerificationMode";
     public static final String AGENT_ROOT_CERT_FILE = "rootCertFile";
@@ -325,8 +324,12 @@ public class SystemEnvironment implements Serializable, ConfigDirProvider {
         }
     }
 
+    public static boolean isWindows() {
+        return IS_WINDOWS;
+    }
+
     public String getOperatingSystemFamilyJvmName() {
-        return System.getProperty("os.name").startsWith("Windows") ? "Windows" : System.getProperty("os.name");
+        return IS_WINDOWS ? "Windows" : System.getProperty("os.name");
     }
 
     public int getActivemqQueuePrefetch() {

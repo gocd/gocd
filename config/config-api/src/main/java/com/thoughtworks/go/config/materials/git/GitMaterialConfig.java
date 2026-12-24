@@ -181,6 +181,10 @@ public class GitMaterialConfig extends ScmMaterialConfig implements PasswordAwar
             return;
         }
 
+        if (localBranch(branchOrRefSpec).startsWith("-") || remoteBranch(branchOrRefSpec).startsWith("-")) {
+            errors().add(BRANCH, "Branch names may not start with '-'");
+        }
+
         if (hasRefSpec(branchOrRefSpec)) {
             final String source = findSource(branchOrRefSpec);
             final String dest = findDest(branchOrRefSpec);

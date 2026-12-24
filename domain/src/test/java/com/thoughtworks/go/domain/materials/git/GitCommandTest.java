@@ -24,6 +24,8 @@ import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,6 +34,7 @@ import static com.thoughtworks.go.domain.materials.git.GitTestRepo.*;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class GitCommandTest {
@@ -72,6 +75,18 @@ public class GitCommandTest {
             git.clone(output, repoUrl);
 
             assertWorkingCopyCheckedOut(workingDir);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"--bare", "does-not-exist\" \"--bare"})
+        void shouldAlwaysTreatUrlAsRepositoryToClone(String url) {
+            InMemoryStreamConsumer output = inMemoryConsumer();
+            assertNotEquals(0, git.clone(output, url));
+            assertThat(output.getStdError()).contains("repository '" + url + "' does not exist");
+
+            output = inMemoryConsumer();
+            assertNotEquals(0, git.cloneWithNoCheckout(output, url));
+            assertThat(output.getStdError()).contains("repository '" + url + "' does not exist");
         }
 
         @Test

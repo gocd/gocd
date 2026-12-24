@@ -273,6 +273,12 @@
   </rule>
 
   <rule>
+    <name>Site url API</name>
+    <from casesensitive="true">^/api/admin/config/server/site_urls$</from>
+    <to last="true">/spark/api/admin/config/server/site_urls</to>
+  </rule>
+
+  <rule>
     <name>environments UI</name>
     <from casesensitive="true">^/admin/environments(/?)$</from>
     <to last="true">/spark/admin/new-environments</to>
@@ -977,12 +983,6 @@
   </rule>
 
   <rule>
-    <name>Initialize for_rails</name>
-    <from casesensitive="true">.*</from>
-    <set name="rails_bound">false</set>
-  </rule>
-
-  <rule>
     <name>Static content when backup in progress</name>
     <note>Serve static content when backup in progress</note>
     <from casesensitive="true">^((/static/.*)|(/images/.*)|(/javascripts/.*)|(/stylesheets/.*)|(/compressed/.*))$</from>
@@ -1046,7 +1046,6 @@
     <from casesensitive="true">
       ^/((assets/.*)|(pipelines/.*)|(materials/.*)|(history/.*)|(admin/config_change/.*)|(admin/config_xml)|(admin/config_xml/.*)|(internal/pipelines/.*))$
     </from>
-    <set name="rails_bound">true</set>
     <to last="true">/rails/$1</to>
   </rule>
 
@@ -1069,12 +1068,6 @@
   </rule>
 
   <rule>
-    <name>Already rails bound</name>
-    <from casesensitive="true">^/(rails/.*)$</from>
-    <set name="rails_bound">true</set>
-  </rule>
-
-  <rule>
     <name>Agent files</name>
     <note>
       For agent to download/upload artifacts
@@ -1086,7 +1079,6 @@
   <!-- Spring/Java RESTful URLS -->
   <rule>
     <name>Set restMethod attribute to METHOD type</name>
-    <condition type="attribute" name="rails_bound">false</condition>
     <from casesensitive="true">.+</from>
     <set name="restMethod">%{method}</set>
   </rule>
@@ -1154,17 +1146,5 @@
     <name>Specific Build Detail</name>
     <from casesensitive="true">/tab/build/detail/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
     <to type="forward">/tab/build/recent?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;jobName=$5</to>
-  </rule>
-
-  <rule>
-    <name>Stage Detail</name>
-    <from casesensitive="true">/pipelines/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
-    <to type="forward">/pipelines/history?pipelineName=$1&amp;label=$2&amp;stageName=$3&amp;counter=$4</to>
-  </rule>
-
-  <rule>
-    <name>Site url API</name>
-    <from casesensitive="true">^/api/admin/config/server/site_urls$</from>
-    <to last="true">/spark/api/admin/config/server/site_urls</to>
   </rule>
 </urlrewrite>

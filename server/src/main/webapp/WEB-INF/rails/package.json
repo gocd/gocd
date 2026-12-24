@@ -36,7 +36,7 @@
     "chartjs-plugin-zoom": "^2.2.0",
     "classnames": "^2.5.1",
     "core-js": "^3.52.0",
-    "filesize": "^11.0.38",
+    "filesize": "^11.0.39",
     "foundation-sites": "^6.9.0",
     "hack-font": "^3.3.0",
     "jquery": "^3.8.0",

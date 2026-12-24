@@ -4475,10 +4475,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"filesize@npm:^11.0.38":
-  version: 11.0.38
-  resolution: "filesize@npm:11.0.38"
-  checksum: 10c0/87ab6121207eaabd04ceef6cdbc98ea9bae24d352af63eb4f0ec3ba202af812d823dcd14384558a6cd9fccb077b733d5344774cfc9afc5c3e60af53b0633c981
+"filesize@npm:^11.0.39":
+  version: 11.0.39
+  resolution: "filesize@npm:11.0.39"
+  checksum: 10c0/62163286ef7743e8b683c25dad14b2cc62bd656e97eba7b46a99329650916af9f9d443841897440a855de4a7578569afc307220550cb810605961d460c56f5f0
   languageName: node
   linkType: hard
 
@@ -4839,7 +4839,7 @@ __metadata:
     eslint-plugin-import-x: "npm:^4.20.4"
     eslint-webpack-plugin: "npm:^6.0.0"
     file-loader: "npm:^6.2.0"
-    filesize: "npm:^11.0.38"
+    filesize: "npm:^11.0.39"
     fork-ts-checker-webpack-plugin: "npm:^9.2.4"
     foundation-sites: "npm:^6.9.0"
     fs-extra: "npm:^11.4.1"

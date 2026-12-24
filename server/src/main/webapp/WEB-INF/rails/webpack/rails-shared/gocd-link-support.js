@@ -50,6 +50,7 @@
       openLinkInNewTab(jobDetailsPagePath);
     },
 
+    // There is no dedicated pipeline instance page; this redirects to the stage details page of the run's first stage.
     "pipeline_instance_page": function pipelineInstancePage(params) {
       var pipelineInstancePath = '/go/internal/pipelines/' + pipelineName(params) + '/' + pipelineCounter(params);
       openLinkInNewTab(pipelineInstancePath);

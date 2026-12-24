@@ -68,10 +68,10 @@ public class GoConfigAdministrationControllerTest {
         userIsAdmin();
 
         String configXml = "config-content";
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = mock();
+        GoConfigService.ConfigXmlSaver saver = mock();
         when(saver.asXml()).thenReturn(configXml);
         when(saver.getMd5()).thenReturn("some-md5");
-        when(goConfigService.fileSaver(false)).thenReturn(saver);
+        when(goConfigService.fileSaver()).thenReturn(saver);
 
         controller.getCurrentConfigXml(response);
 
@@ -85,9 +85,9 @@ public class GoConfigAdministrationControllerTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         userIsAdmin();
 
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = mock();
+        GoConfigService.ConfigXmlSaver saver = mock();
         when(saver.asXml()).thenThrow(new IllegalArgumentException("some error"));
-        when(goConfigService.fileSaver(false)).thenReturn(saver);
+        when(goConfigService.fileSaver()).thenReturn(saver);
 
         controller.getCurrentConfigXml(response);
         assertThat(response.getStatus()).isEqualTo(HTTP_NOT_FOUND);
@@ -111,10 +111,10 @@ public class GoConfigAdministrationControllerTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         userIsAdmin();
 
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = mock();
+        GoConfigService.ConfigXmlSaver saver = mock();
         when(saver.getMd5()).thenReturn("some-md5");
         when(saver.saveXml("content", "some-md5")).thenReturn(GoConfigValidity.valid());
-        when(goConfigService.fileSaver(false)).thenReturn(saver);
+        when(goConfigService.fileSaver()).thenReturn(saver);
 
         ModelAndView modelAndView = controller.postFileAsXml("content", "some-md5", request, response);
 
@@ -133,10 +133,10 @@ public class GoConfigAdministrationControllerTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         userIsAdmin();
 
-        GoConfigService.XmlPartialSaver<CruiseConfig> saver = mock();
+        GoConfigService.ConfigXmlSaver saver = mock();
         when(saver.getMd5()).thenReturn("some-md5");
         when(saver.saveXml("content", "some-md5")).thenReturn(validity);
-        when(goConfigService.fileSaver(false)).thenReturn(saver);
+        when(goConfigService.fileSaver()).thenReturn(saver);
 
         ModelAndView modelAndView = controller.postFileAsXml("content", "some-md5", request, response);
 

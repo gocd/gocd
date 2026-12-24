@@ -70,7 +70,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
     private final ConfigElementImplementationRegistry registry;
     private final CachedGoPartials cachedGoPartials;
     private final GoConfigDao goConfigDao;
-    private final GoConfigMigration upgrader;
     private final GoCache goCache;
     private final ConfigRepository configRepository;
     private final GoConfigCloner cloner = new GoConfigCloner();
@@ -81,7 +80,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
 
     @Autowired
     public GoConfigService(GoConfigDao goConfigDao,
-                           GoConfigMigration upgrader,
                            GoCache goCache,
                            ConfigRepository configRepository,
                            ConfigElementImplementationRegistry registry,
@@ -91,7 +89,6 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         this.goCache = goCache;
         this.configRepository = configRepository;
         this.registry = registry;
-        this.upgrader = upgrader;
         this.instanceFactory = instanceFactory;
         this.cachedGoPartials = cachedGoPartials;
         this.xmlLoader = new MagicalGoConfigXmlLoader(registry);
@@ -100,13 +97,12 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
     @TestOnly
     public GoConfigService(GoConfigDao goConfigDao,
                            Clock clock,
-                           GoConfigMigration upgrader,
                            GoCache goCache,
                            ConfigRepository configRepository,
                            ConfigElementImplementationRegistry registry,
                            InstanceFactory instanceFactory,
                            CachedGoPartials cachedGoPartials) {
-        this(goConfigDao, upgrader, goCache, configRepository, registry, instanceFactory, cachedGoPartials);
+        this(goConfigDao, goCache, configRepository, registry, instanceFactory, cachedGoPartials);
         this.clock = clock;
     }
 
@@ -408,6 +404,7 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return pipelines;
     }
 
+    @SuppressWarnings("unused") // May be used via Rails code.
     public GoConfigValidity checkConfigFileValid() {
         return goConfigDao.checkConfigFileValid();
     }
@@ -457,8 +454,8 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         }
     }
 
-    public XmlPartialSaver<CruiseConfig> fileSaver(final boolean shouldUpgrade) {
-        return new XmlPartialFileSaver(shouldUpgrade, registry);
+    public ConfigXmlSaver fileSaver() {
+        return new ConfigXmlSaver();
     }
 
     public boolean hasVariableInScope(String pipelineName, String variableName) {
@@ -618,46 +615,20 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return goConfigDao.loadConfigHolder().configForEdit.findTemplate(templateName);
     }
 
-    public abstract class XmlPartialSaver<T> {
-        private final ConfigElementImplementationRegistry registry;
+    public class ConfigXmlSaver {
         private String md5;
 
-        protected XmlPartialSaver(ConfigElementImplementationRegistry registry) {
-            this.registry = registry;
+        private ConfigXmlSaver() {
         }
 
-        protected abstract ConfigSaveState updatePartial(String xmlPartial, final String md5) throws JDOMException;
-
-        protected ConfigSaveState saveConfig(final String xmlString, final String md5) throws JDOMException {
-            LOGGER.debug("[Config Save] Started saving XML");
-            final MagicalGoConfigXmlLoader configXmlLoader = new MagicalGoConfigXmlLoader(registry);
-
-            LOGGER.debug("[Config Save] Updating config");
-            final CruiseConfig deserializedConfig = configXmlLoader.deserializeConfig(xmlString);
-
-            ConfigSaveState configSaveState = saveConfigNewFlow(deserializedConfig, md5);
-
-            LOGGER.debug("[Config Save] Finished saving XML");
-            return configSaveState;
-        }
-
-        private ConfigSaveState saveConfigNewFlow(CruiseConfig cruiseConfig, String md5) {
-            LOGGER.debug("[Config Save] Updating config using the new flow");
-            return goConfigDao.updateFullConfig(new FullConfigUpdateCommand(cruiseConfig, md5));
-        }
-
-        protected abstract T valid();
-
-        public abstract String asXml();
-
-        public GoConfigValidity saveXml(String xmlPartial, String expectedMd5) {
+        public GoConfigValidity saveXml(String xml, String expectedMd5) {
             GoConfigValidity hasValidRequest = checkValidity();
             if (!hasValidRequest.isValid()) {
                 return hasValidRequest;
             }
 
             try {
-                return GoConfigValidity.valid(updatePartial(xmlPartial, expectedMd5));
+                return GoConfigValidity.valid(saveConfig(xml, expectedMd5));
             } catch (JDOMException jsonException) {
                 return fromConflict(String.format("%s - %s", INVALID_CRUISE_CONFIG_XML, jsonException.getMessage()));
             } catch (Exception e) {
@@ -665,6 +636,23 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
                     .or(() -> toMergeInvalidResult(e.getCause()))
                     .orElseGet(() -> fromConflict(e.getMessage()));
             }
+        }
+
+        ConfigSaveState saveConfig(final String xmlString, final String md5) throws JDOMException {
+            LOGGER.debug("[Config Save] Started saving XML");
+            LOGGER.debug("[Config Save] Updating config");
+            final CruiseConfig deserializedConfig = new MagicalGoConfigXmlLoader(registry).deserializeConfig(xmlString);
+            ConfigSaveState configSaveState = goConfigDao.updateFullConfig(new FullConfigUpdateCommand(deserializedConfig, md5));
+            LOGGER.debug("[Config Save] Finished saving XML");
+            return configSaveState;
+        }
+
+        public String asXml() {
+            return configAsXml(configForEditing());
+        }
+
+        public String getMd5() {
+            return md5;
         }
 
         private static @NotNull Optional<InvalidGoConfig> toMergeInvalidResult(Throwable e) {
@@ -680,49 +668,17 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
 
         private GoConfigValidity checkValidity() {
             try {
-                valid();
+                configForEditing();
                 return GoConfigValidity.valid();
             } catch (Exception e) {
                 return invalid(e.getMessage());
             }
         }
 
-        protected final CruiseConfig configForEditing() {
+        private CruiseConfig configForEditing() {
             CruiseConfig config = getConfigForEditing();
             this.md5 = config.getMd5();
             return config;
-        }
-
-        public String getMd5() {
-            return md5;
-        }
-    }
-
-    private class XmlPartialFileSaver extends XmlPartialSaver<CruiseConfig> {
-        private final boolean shouldUpgrade;
-
-        XmlPartialFileSaver(final boolean shouldUpgrade,
-                            final ConfigElementImplementationRegistry registry) {
-            super(registry);
-            this.shouldUpgrade = shouldUpgrade;
-        }
-
-        @Override
-        protected ConfigSaveState updatePartial(String xmlFile, final String md5) throws JDOMException {
-            if (shouldUpgrade) {
-                xmlFile = upgrader.upgradeIfNecessary(xmlFile);
-            }
-            return saveConfig(xmlFile, md5);
-        }
-
-        @Override
-        public String asXml() {
-            return configAsXml(valid());
-        }
-
-        @Override
-        protected CruiseConfig valid() {
-            return configForEditing();
         }
     }
 }

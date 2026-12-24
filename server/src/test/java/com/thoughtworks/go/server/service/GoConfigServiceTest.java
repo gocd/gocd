@@ -98,7 +98,7 @@ public class GoConfigServiceTest {
         instanceFactory = mock(InstanceFactory.class);
 
         ConfigElementImplementationRegistry registry = ConfigElementImplementationRegistryMother.withNoPlugins();
-        goConfigService = new GoConfigService(goConfigDao, this.clock, new GoConfigMigration(new TimeProvider()),
+        goConfigService = new GoConfigService(goConfigDao, this.clock,
             goCache, configRepo, registry, instanceFactory, mock(CachedGoPartials.class));
     }
 
@@ -242,22 +242,14 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void shouldReturnInvalidWhenWholeConfigIsInvalidAndShouldUpgrade() {
-        CruiseConfig config = configWithPipeline();
-        when(goConfigDao.loadForEditing()).thenReturn(config);
-        String configContent = """
-                <?xml version="1.0" encoding="utf-8"?>
-                <cruise xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="cruise-config.xsd" schemaVersion="14">
-                  <server>
-                    <artifacts>
-                      <artifactsDir>artifacts</artifactsDir>
-                    </artifacts>
-                  </server>
-                  <unknown/>
-                </cruise>
-                """;
-        GoConfigValidity validity = goConfigService.fileSaver(true).saveXml(configContent, "md5");
-        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).isEqualTo("Go config file with version 14 is invalid. Unable to upgrade.");
+    public void shouldRejectWholeConfigWithOutdatedSchemaVersionRatherThanUpgrading() {
+        when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
+        String configContent = ConfigFileFixture.configWithPipeline(ConfigFileFixture.SIMPLE_PIPELINE, 14);
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(configContent, "md5");
+        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage())
+            .contains("Value '14' of attribute 'schemaVersion'")
+            .contains("fixed value of '%d'".formatted(GoConfigSchema.VERSION));
+        verify(goConfigDao, never()).updateFullConfig(any());
     }
 
     @Test
@@ -275,7 +267,7 @@ public class GoConfigServiceTest {
                   <unknown/>
                 </cruise>
                 """.formatted(GoConfigSchema.VERSION);
-        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(configContent, "md5");
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(configContent, "md5");
         assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("Invalid content was found starting with element 'unknown'");
     }
 
@@ -285,7 +277,7 @@ public class GoConfigServiceTest {
         ArgumentCaptor<FullConfigUpdateCommand> commandCaptor = ArgumentCaptor.forClass(FullConfigUpdateCommand.class);
         when(goConfigDao.updateFullConfig(commandCaptor.capture())).thenReturn(ConfigSaveState.UPDATED);
 
-        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(ConfigFileFixture.ONE_PIPELINE, "md5");
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(ConfigFileFixture.ONE_PIPELINE, "md5");
 
         assertThat(validity.isValid()).isTrue();
         PipelineConfig pipeline = commandCaptor.getValue().configForEdit().pipelineConfigByName(cis("pipeline1"));
@@ -297,7 +289,7 @@ public class GoConfigServiceTest {
     public void shouldReturnInvalidWhenWholeConfigFailsValidation() {
         when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
 
-        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(ConfigFileFixture.PIPELINES_WITH_DUPLICATE_STAGE_NAME, "md5");
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(ConfigFileFixture.PIPELINES_WITH_DUPLICATE_STAGE_NAME, "md5");
 
         assertThat(validity.isValid()).isFalse();
         assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("You have defined multiple stages called 'mingle'");
@@ -311,7 +303,7 @@ public class GoConfigServiceTest {
         when(goConfigDao.loadForEditing()).thenReturn(configWithPipeline());
         String doctype = "<!DOCTYPE cruise [<!ENTITY entity-name SYSTEM \"%s\">]>".formatted(targetFile.getAbsolutePath());
 
-        GoConfigValidity validity = goConfigService.fileSaver(false).saveXml(doctype + ConfigFileFixture.configWithPipeline(ConfigFileFixture.SIMPLE_PIPELINE), "md5");
+        GoConfigValidity validity = goConfigService.fileSaver().saveXml(doctype + ConfigFileFixture.configWithPipeline(ConfigFileFixture.SIMPLE_PIPELINE), "md5");
 
         assertThat(validity.isValid()).isFalse();
         assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).contains("DOCTYPE is disallowed").doesNotContain("CONTENTS_OF_FILE");
@@ -349,18 +341,9 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void shouldNotThrowExceptionWhenUpgradeFailsForConfigFileUpdate() {
-        expectLoadForEditing(configWith(createPipelineConfig("pipeline", "stage", "build")));
-        GoConfigService.XmlPartialSaver<?>saver = goConfigService.fileSaver(true);
-        GoConfigValidity validity = saver.saveXml("some_junk", "junk_md5");
-        assertThat(validity.isValid()).isFalse();
-        assertThat(((GoConfigValidity.InvalidGoConfig) validity).errorMessage()).isEqualTo("Error on line 1: Content is not allowed in prolog.");
-    }
-
-    @Test
     public void shouldProvideDetailsWhenXmlConfigDomIsInvalid() {
         expectLoadForEditing(configWith(createPipelineConfig("pipeline", "stage", "build")));
-        GoConfigService.XmlPartialSaver<?>saver = goConfigService.fileSaver(false);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         String configContent = """
                 <?xml version="1.0" encoding="utf-8"?>
                 <cruise xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="cruise-config.xsd" schemaVersion="%d">
@@ -373,9 +356,9 @@ public class GoConfigServiceTest {
     }
 
     @Test
-    public void xmlPartialSaverShouldReturnTheRightXMLThroughAsXml() {
+    public void configXmlSaverShouldReturnTheRightXMLThroughAsXml() {
         expectLoadForEditing(GoConfigMother.defaultCruiseConfig());
-        GoConfigService.XmlPartialSaver<?>saver = goConfigService.fileSaver(true);
+        GoConfigService.ConfigXmlSaver saver = goConfigService.fileSaver();
         assertThat(saver.asXml()).contains(String.format("schemaVersion=\"%s\"", GoConfigSchema.VERSION));
         assertThat(saver.asXml()).contains("xsi:noNamespaceSchemaLocation=\"cruise-config.xsd\"");
     }
@@ -800,7 +783,7 @@ public class GoConfigServiceTest {
     private GoConfigService goConfigServiceWithInvalidStatus() {
         goConfigDao = mock(GoConfigDao.class, "badCruiseConfigManager");
         when(goConfigDao.checkConfigFileValid()).thenReturn(GoConfigValidity.invalid("JDom exception"));
-        return new GoConfigService(goConfigDao, new SystemTimeClock(), mock(GoConfigMigration.class), goCache, null,
+        return new GoConfigService(goConfigDao, new SystemTimeClock(), goCache, null,
                 ConfigElementImplementationRegistryMother.withNoPlugins(), instanceFactory, null);
     }
 }

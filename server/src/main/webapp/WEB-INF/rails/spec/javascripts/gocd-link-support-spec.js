@@ -37,6 +37,20 @@ describe("GoCD Link Support", function () {
     expect(jobDetailsPagePath).toBe(`/go/tab/build/detail/${params.pipeline_name}/${params.pipeline_counter}/${params.stage_name}/${params.stage_counter}/${params.job_name}`);
   });
 
+  it('should link to pipeline instance page', function () {
+    var linkTo = 'pipeline_instance_page';
+    var params = {
+      'pipeline_name':    'up42',
+      'pipeline_counter': 1
+    };
+
+    GoCDLinkSupport[linkTo](params);
+
+    expect(window.open).toHaveBeenCalled();
+    var pipelineInstancePagePath = window.open.calls.mostRecent().args[0];
+    expect(pipelineInstancePagePath).toBe(`/go/internal/pipelines/${params.pipeline_name}/${params.pipeline_counter}`);
+  });
+
   it('should link to vsm page', function () {
     var linkTo = 'vsm_page';
     var params = {

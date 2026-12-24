@@ -27,6 +27,7 @@ dependencies {
 
   testImplementation(testFixtures(project(':test:test-utils')))
   testImplementation rootProject.deps.junit5Api
+  testImplementation rootProject.deps.junit5Params
   testRuntimeOnly rootProject.deps.junit5Engine
   testRuntimeOnly rootProject.deps.junit5PlatformLauncher
   testImplementation rootProject.deps.mockitoCore

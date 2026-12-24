@@ -91,7 +91,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
     @Override
     public List<SvnExternal> getAllExternalURLs() {
         CommandLine svnExternalCommand = svn(true)
-                .withArgs("propget", "--non-interactive", "svn:externals", "-R")
+                .withArgs("propget", "--non-interactive", "svn:externals", "-R", "--")
                 .withArg(repositoryUrl);
         ConsoleResult result = executeCommand(svnExternalCommand);
         String svnExternalConsoleOut = result.outputAsString();
@@ -114,7 +114,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
 
     CommandLine buildSvnLogCommandForLatestOne() {
         return svn(true)
-                .withArgs("log", "--non-interactive", "--xml", "-v", "--limit", "1")
+                .withArgs("log", "--non-interactive", "--xml", "-v", "--limit", "1", "--")
                 .withArg(repositoryUrl);
     }
 
@@ -133,7 +133,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
     @Override
     public List<Modification> modificationsSince(SubversionRevision subversionRevision) {
         CommandLine command = svn(true)
-                .withArgs("log", "--non-interactive", "--xml", "-v", "-r", "HEAD:" + subversionRevision.getRevision())
+                .withArgs("log", "--non-interactive", "--xml", "-v", "-r", "HEAD:" + subversionRevision.getRevision(), "--")
                 .withArg(repositoryUrl);
         ConsoleResult result = executeCommand(command);
         String output = result.outputAsString();
@@ -165,7 +165,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
     public SvnInfo remoteInfo(SafeSaxBuilder builder) {
         SvnInfo svnInfo = new SvnInfo();
         svnInfo.parse(executeCommand(svn(true)
-                .withArgs("info", "--xml", "--non-interactive")
+                .withArgs("info", "--xml", "--non-interactive", "--")
                 .withArg(repositoryUrl)).outputAsString(), builder);
         return svnInfo;
     }
@@ -180,7 +180,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
     public SubversionRevision checkoutTo(ConsoleOutputStreamConsumer outputStreamConsumer, File targetFolder,
                                          SubversionRevision revision) {
         CommandLine command = svn(true)
-                .withArgs("checkout", "--non-interactive", "-r", revision.getRevision())
+                .withArgs("checkout", "--non-interactive", "-r", revision.getRevision(), "--")
                 .withArg(repositoryUrl)
                 .withArg(targetFolder.getAbsolutePath());
         executeCommand(command, outputStreamConsumer);

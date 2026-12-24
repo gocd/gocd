@@ -102,7 +102,7 @@ public class GitCommand extends SCMCommand {
     public int cloneWithNoCheckout(ConsoleOutputStreamConsumer outputStreamConsumer, String url) {
         CommandLine gitClone = cloneCommand()
             .when(!hasRefSpec(), git -> git.withArgs("--branch", branch))
-            .withArg("--no-checkout")
+            .withArgs("--no-checkout", "--")
             .withArg(new UrlArgument(url))
             .withArg(workingDir.getAbsolutePath());
 
@@ -142,7 +142,9 @@ public class GitCommand extends SCMCommand {
         CommandLine gitClone = cloneCommand()
             .when(!hasRefSpec(), git -> git.withArgs("--branch", branch))
             .when(depth < Integer.MAX_VALUE, git -> git.withArg(format("--depth=%s", depth)))
-            .withArg(new UrlArgument(url)).withArg(workingDir.getAbsolutePath());
+            .withArg("--")
+            .withArg(new UrlArgument(url))
+            .withArg(workingDir.getAbsolutePath());
 
         if (!hasRefSpec()) {
             return run(gitClone, outputStreamConsumer);

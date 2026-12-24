@@ -22,6 +22,8 @@ import com.thoughtworks.go.security.GoCipher;
 import com.thoughtworks.go.util.ReflectionUtil;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -218,6 +220,19 @@ class GitMaterialConfigTest {
             assertEquals("Refspecs may not contain wildcards; source and destination refs must be exact",
                     String.join(";", validating(git("/foo", "refs/heads/*:branches/*")).errors()
                         .getAllOn(GitMaterialConfig.BRANCH)));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"-branch", "refs/heads/foo:-branch", "refs/heads/foo:refs/heads/-branch", "refs/heads/foo:refs/remotes/origin/-branch", "refs/heads/foo:refs/remotes/-origin/branch"})
+        void rejectsBranchesStartingWithDash(String branch) {
+            assertEquals("Branch names may not start with '-'",
+                String.join(";", validating(git("/foo", branch)).errors().getAllOn(GitMaterialConfig.BRANCH)));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"my-branch", "feature/-branch", "refs/heads/-foo:my-branch"})
+        void acceptsBranchesContainingDashesElsewhere(String branch) {
+            assertTrue(validating(git("/foo", branch)).errors().isEmpty());
         }
 
         @Test

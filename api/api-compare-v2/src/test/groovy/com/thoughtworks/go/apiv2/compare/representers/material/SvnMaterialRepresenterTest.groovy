@@ -21,7 +21,6 @@ import com.thoughtworks.go.config.PipelineConfigSaveValidationContext
 import com.thoughtworks.go.config.materials.MaterialConfigs
 import com.thoughtworks.go.domain.materials.MaterialConfig
 import com.thoughtworks.go.helper.MaterialConfigsMother
-import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.util.command.UrlArgument
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
@@ -55,7 +54,6 @@ class SvnMaterialRepresenterTest implements MaterialRepresenterTrait {
         auto_update       : false,
         check_externals   : true,
         username          : "user",
-        encrypted_password: new GoCipher().encrypt("pass"),
         display_type      : "Subversion",
         description       : "URL: url, Username: user, CheckExternals: true",
       ]

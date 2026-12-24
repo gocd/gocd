@@ -22,7 +22,6 @@ import com.thoughtworks.go.config.PipelineConfigSaveValidationContext
 import com.thoughtworks.go.config.materials.MaterialConfigs
 import com.thoughtworks.go.domain.materials.MaterialConfig
 import com.thoughtworks.go.helper.MaterialConfigsMother
-import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.util.command.HgUrlArgument
 
 import static com.thoughtworks.go.helper.MaterialConfigsMother.tfs
@@ -51,7 +50,6 @@ class TfsMaterialRepresenterTest implements MaterialRepresenterTrait {
         invert_filter     : false,
         domain            : "some_domain",
         username          : "loser",
-        encrypted_password: new GoCipher().encrypt("passwd"),
         project_path      : "walk_this_path",
         name              : "tfs-material",
         auto_update       : true,

@@ -21,6 +21,7 @@ import com.thoughtworks.go.domain.AgentInstance;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.AgentRuntimeInfo;
 import com.thoughtworks.go.server.service.AgentService;
+import com.thoughtworks.go.server.service.AgentTokenService;
 import com.thoughtworks.go.server.service.EphemeralAutoRegisterKeyService;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.util.UuidGenerator;
@@ -61,6 +62,8 @@ public class AgentRegistrationControllerIntegrationTest {
     @Autowired
     private AgentService agentService;
     @Autowired
+    private AgentTokenService agentTokenService;
+    @Autowired
     private UuidGenerator uuidGenerator;
     @Autowired
     EphemeralAutoRegisterKeyService ephemeralAutoRegisterKeyService;
@@ -82,7 +85,7 @@ public class AgentRegistrationControllerIntegrationTest {
         System.setProperty(AUTO_REGISTER_LOCAL_AGENT_ENABLED.propertyName(), "true");
         String uuid = UUID.randomUUID().toString();
         MockHttpServletRequest request = new MockHttpServletRequest();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(uuid), request);
         Agent agent = agentService.getAgentByUUID(uuid);
 
         assertThat(agent.getHostname()).isEqualTo("hostname");
@@ -98,7 +101,7 @@ public class AgentRegistrationControllerIntegrationTest {
         String uuid = UUID.randomUUID().toString();
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr(nonLoopbackIp);
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(uuid), request);
 
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(agentService.getAgentByUUID(uuid).getIpaddress()).isEqualTo(nonLoopbackIp);
@@ -110,7 +113,7 @@ public class AgentRegistrationControllerIntegrationTest {
         String uuid = UUID.randomUUID().toString();
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setAttribute(AppServer.REQUEST_ATTRIBUTE_REMOTE_ADDRESS_FORWARDED, true);
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(uuid), request);
 
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         assertThat(agentService.findAgent(uuid).isPending()).isTrue();
@@ -133,7 +136,7 @@ public class AgentRegistrationControllerIntegrationTest {
                 "hostname",
                 elasticAgentId,
                 "elastic-plugin-id",
-                controller.hmacOf(uuid),
+                agentTokenService.tokenFor(uuid),
                 request);
         Agent agent = agentService.getAgentByUUID(uuid);
 
@@ -160,7 +163,7 @@ public class AgentRegistrationControllerIntegrationTest {
                 "hostname",
                 elasticAgentId,
                 "elastic-plugin-id",
-            controller.hmacOf(uuid),
+            agentTokenService.tokenFor(uuid),
                 request);
         Agent agent = agentService.getAgentByUUID(uuid);
         assertTrue(agent.isElastic());
@@ -176,7 +179,7 @@ public class AgentRegistrationControllerIntegrationTest {
                 "hostname",
                 elasticAgentId,
                 "elastic-plugin-id",
-                controller.hmacOf(uuid),
+                agentTokenService.tokenFor(uuid),
                 request);
 
         assertThat(responseEntity.getStatusCode()).isEqualTo(UNPROCESSABLE_ENTITY);
@@ -188,7 +191,7 @@ public class AgentRegistrationControllerIntegrationTest {
         System.setProperty(AUTO_REGISTER_LOCAL_AGENT_ENABLED.propertyName(), "false");
         String uuid = UUID.randomUUID().toString();
         MockHttpServletRequest request = new MockHttpServletRequest();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(uuid), request);
         AgentInstance agentInstance = agentService.findAgent(uuid);
 
         assertTrue(agentInstance.isPending());
@@ -202,7 +205,7 @@ public class AgentRegistrationControllerIntegrationTest {
         System.setProperty(AUTO_REGISTER_LOCAL_AGENT_ENABLED.propertyName(), "false");
         String uuid = UUID.randomUUID().toString();
         MockHttpServletRequest request = new MockHttpServletRequest();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, goConfigService.serverConfig().getAgentAutoRegisterKey(), "", "", null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, goConfigService.serverConfig().getAgentAutoRegisterKey(), "", "", null, null, null, agentTokenService.tokenFor(uuid), request);
         AgentInstance agentInstance = agentService.findAgent(uuid);
 
         assertTrue(agentInstance.isIdle());
@@ -215,7 +218,7 @@ public class AgentRegistrationControllerIntegrationTest {
     public void shouldNotRegisterAgentWhenValidationFails() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         int totalAgentsBeforeRegistrationRequest = agentService.findRegisteredAgents().size();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", "", "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(""), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", "", "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(""), request);
         int totalAgentsAfterRegistrationRequest = agentService.findRegisteredAgents().size();
         assertThat(totalAgentsBeforeRegistrationRequest).isEqualTo(totalAgentsAfterRegistrationRequest);
 
@@ -225,7 +228,7 @@ public class AgentRegistrationControllerIntegrationTest {
 
     @Test
     public void shouldGenerateToken() {
-        final String token = controller.hmacOf("uuid-from-agent");
+        final String token = agentTokenService.tokenFor("uuid-from-agent");
 
         final ResponseEntity<String> responseEntity = controller.getToken("uuid-from-agent");
 
@@ -289,7 +292,7 @@ public class AgentRegistrationControllerIntegrationTest {
         assertThat(agentService.findAgent(uuid).getAgentConfigStatus()).isEqualTo(AgentConfigStatus.Enabled);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, null, null, null, null, null, null, agentTokenService.tokenFor(uuid), request);
 
         AgentInstance agentInstance = agentService.findAgent(uuid);
 
@@ -305,7 +308,7 @@ public class AgentRegistrationControllerIntegrationTest {
         assertThat(agentService.findAgent(uuid).getAgentConfigStatus()).isEqualTo(AgentConfigStatus.Enabled);
 
         MockHttpServletRequest request = new MockHttpServletRequest();
-        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, goConfigService.serverConfig().getAgentAutoRegisterKey(), "", "", null, null, null, controller.hmacOf(uuid), request);
+        final ResponseEntity<String> responseEntity = controller.agentRequest("hostname", uuid, "sandbox", "100", null, goConfigService.serverConfig().getAgentAutoRegisterKey(), "", "", null, null, null, agentTokenService.tokenFor(uuid), request);
 
         AgentInstance agentInstance = agentService.findAgent(uuid);
 

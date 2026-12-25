@@ -77,14 +77,18 @@ public class DigestUtils {
     }
 
     public static String hmacSha256Hex(String key, String data) {
-        return HexFormat.of().formatHex(hmacSha256(key.getBytes(StandardCharsets.UTF_8)).doFinal(data.getBytes(StandardCharsets.UTF_8)));
+        return HexFormat.of().formatHex(hmacSha256(key, data));
     }
 
-    public static Mac hmacSha256(byte[] key) {
+    public static String hmacSha256Base64(String key, String data) {
+        return Base64.getEncoder().encodeToString(hmacSha256(key, data));
+    }
+
+    private static byte[] hmacSha256(String key, String data) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key, mac.getAlgorithm()));
-            return mac;
+            mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), mac.getAlgorithm()));
+            return mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException(e);
         }

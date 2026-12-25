@@ -25,11 +25,13 @@ import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.GoAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.AgentService;
+import com.thoughtworks.go.server.service.AgentTokenService;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.util.TestingClock;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -57,6 +59,9 @@ public class AgentAuthenticationFilterTest {
     @Mock
     private AgentService agentService;
 
+    @InjectMocks
+    private AgentTokenService agentTokenService;
+
     @Nested
     class TokenBased {
         @Test
@@ -67,11 +72,11 @@ public class AgentAuthenticationFilterTest {
             when(goConfigService.serverConfig()).thenReturn(serverConfig);
             when(agentService.isRegistered("blah")).thenReturn(true);
 
-            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(goConfigService, clock, agentService);
+            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(agentTokenService, clock, agentService);
 
             final MockHttpServletRequest request = HttpRequestBuilder.GET("/")
                     .withHeader(StandardHeaders.REQUEST_UUID, "blah")
-                    .withHeader(StandardHeaders.REQUEST_AUTH, filter.hmacOf("blah"))
+                    .withHeader(StandardHeaders.REQUEST_AUTH, agentTokenService.tokenFor("blah"))
                     .build();
 
             filter.doFilter(request, response, filterChain);
@@ -94,11 +99,11 @@ public class AgentAuthenticationFilterTest {
             when(goConfigService.serverConfig()).thenReturn(serverConfig);
             when(agentService.isRegistered("blah")).thenReturn(false);
 
-            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(goConfigService, clock, agentService);
+            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(agentTokenService, clock, agentService);
 
             final MockHttpServletRequest request = HttpRequestBuilder.GET("/")
                     .withHeader(StandardHeaders.REQUEST_UUID, "blah")
-                    .withHeader(StandardHeaders.REQUEST_AUTH, filter.hmacOf("blah"))
+                    .withHeader(StandardHeaders.REQUEST_AUTH, agentTokenService.tokenFor("blah"))
                     .build();
 
             filter.doFilter(request, response, filterChain);
@@ -117,7 +122,7 @@ public class AgentAuthenticationFilterTest {
             when(goConfigService.serverConfig()).thenReturn(serverConfig);
             when(agentService.isRegistered("blah")).thenReturn(true);
 
-            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(goConfigService, clock, agentService);
+            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(agentTokenService, clock, agentService);
 
             final MockHttpServletRequest request = HttpRequestBuilder.GET("/")
                     .withHeader(StandardHeaders.REQUEST_UUID, "blah")
@@ -147,9 +152,9 @@ public class AgentAuthenticationFilterTest {
             when(agentService.isRegistered(uuid)).thenReturn(true);
             when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-            AgentAuthenticationFilter authenticationFilter = new AgentAuthenticationFilter(goConfigService, clock, agentService);
+            AgentAuthenticationFilter authenticationFilter = new AgentAuthenticationFilter(agentTokenService, clock, agentService);
 
-            String token = authenticationFilter.hmacOf(uuid);
+            String token = agentTokenService.tokenFor(uuid);
 
             final MockHttpServletRequest request = HttpRequestBuilder.GET("/")
                     .withSession(originalSession)
@@ -180,11 +185,11 @@ public class AgentAuthenticationFilterTest {
             when(goConfigService.serverConfig()).thenReturn(serverConfig);
             when(agentService.isRegistered(uuid)).thenReturn(true);
 
-            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(goConfigService, clock, agentService);
+            AgentAuthenticationFilter filter = new AgentAuthenticationFilter(agentTokenService, clock, agentService);
 
             MockHttpSession existingSession = new MockHttpSession();
             GoUserPrincipal goodAgentPrincipal = new GoUserPrincipal("_go_agent_blah", "");
-            String token = filter.hmacOf(uuid);
+            String token = agentTokenService.tokenFor(uuid);
 
             SessionUtils.setAuthenticationTokenWithoutRecreatingSession(new AuthenticationToken<>(goodAgentPrincipal, new AgentToken(uuid, token), null, 0, null), HttpRequestBuilder.GET("/dont-care").withSession(existingSession).build());
 

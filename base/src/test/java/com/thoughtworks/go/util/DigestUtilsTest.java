@@ -77,5 +77,6 @@ class DigestUtilsTest {
     @Test
     void hmacSha256OfString() {
         assertThat(hmacSha256Hex("key", "Some String")).isEqualTo("bf050fbc1c024ac960de5aad5bd43c4b7ce91a5cbdac7894a5ccad9d2227e2df");
+        assertThat(hmacSha256Base64("key", "Some String")).isEqualTo("vwUPvBwCSslg3lqtW9Q8S3zpGly9rHiUpcytnSIn4t8=");
     }
 }

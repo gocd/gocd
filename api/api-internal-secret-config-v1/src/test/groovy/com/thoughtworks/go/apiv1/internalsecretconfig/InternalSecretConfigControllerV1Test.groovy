@@ -135,7 +135,7 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
 
         assertThatResponse()
           .isOk()
-          .hasEtag('"8dd934512809c6e098596d7fc2664b19c39a328ef02ed2ff6486fe22767a999e"')
+          .hasEtag('"1fde9781309847da7303b7d3e3dc95208562ac1aeadfe50e8ac302f8e150ffef"')
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(SecretConfigsViewModelRepresenter.class, model)
       }
@@ -151,7 +151,7 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
         when(packageRepositoryService.getPackageRepositories()).thenReturn(new PackageRepositories())
         when(clusterProfilesService.getPluginProfiles()).thenReturn(new ClusterProfiles())
 
-        getWithApiHeader(controller.controllerPath(), ['if-none-match': '"a3caff4e46952283cc3f4a80c1410d5d93bf46d1ec678d4b890ee49f204a3f0b"'])
+        getWithApiHeader(controller.controllerPath(), ['if-none-match': '"70dae4815e8670282dc4b2f006db311f13286ed76c32d9610748891e76669c6d"'])
 
         assertThatResponse()
           .isNotModified()

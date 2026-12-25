@@ -103,7 +103,7 @@ class SecurityAuthConfigControllerV2Test implements SecurityServiceTrait, Contro
         assertThatResponse()
           .isOk()
           .hasContentType(controller.mimeType)
-          .hasEtag('"dec1f8ff1188475487d4a6a7c2316b3568befd3756abdecf92ee211c44e4f01c"')
+          .hasEtag('"4264ac2d702a1ee45d234eb6d997ff4fdc46816db6ea34ed6e59d9169234a0c1"')
           .hasBodyWithJsonObject(SecurityAuthConfigsRepresenter, securityAuthConfigs)
       }
     }

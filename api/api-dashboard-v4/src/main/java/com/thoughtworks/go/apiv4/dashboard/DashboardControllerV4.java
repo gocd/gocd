@@ -32,7 +32,6 @@ import com.thoughtworks.go.server.service.support.toggle.Toggles;
 import com.thoughtworks.go.spark.GlobalExceptionMapper;
 import com.thoughtworks.go.spark.Routes;
 import com.thoughtworks.go.spark.spring.SparkSpringController;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import spark.Request;
@@ -40,11 +39,10 @@ import spark.Response;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.thoughtworks.go.server.domain.user.DashboardFilter.DEFAULT_NAME;
+import static com.thoughtworks.go.server.util.DigestMixin.digestMany;
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.apache.commons.lang3.StringUtils.joinWith;
 import static spark.Spark.*;
 
 @Component
@@ -54,7 +52,6 @@ public class DashboardControllerV4 extends ApiController implements SparkSpringC
     private static final int ACCEPTED = 202;
 
     private static final String COOKIE_NAME = "selected_pipelines";
-    private static final String SEP_CHAR = "/";
     private static final String VIEW_NAME = "viewName";
 
     private final PipelineSelectionsService pipelineSelectionsService;
@@ -118,11 +115,11 @@ public class DashboardControllerV4 extends ApiController implements SparkSpringC
     }
 
     private String calcEtag(Username username, List<GoDashboardPipelineGroup> pipelineGroups, List<GoDashboardEnvironment> environments) {
-        final String pipelineSegment = pipelineGroups.stream()
-            .map(GoDashboardPipelineGroup::etag).collect(Collectors.joining(SEP_CHAR));
-        final String environmentSegment = environments.stream()
-            .map(GoDashboardEnvironment::etag).collect(Collectors.joining(SEP_CHAR));
-        return DigestUtils.sha256Hex(joinWith(SEP_CHAR, username.getUsername(), pipelineSegment, environmentSegment));
+        return digestMany(
+            username.getUsername().toString(),
+            digestMany(pipelineGroups.stream().map(GoDashboardPipelineGroup::etag)),
+            digestMany(environments.stream().map(GoDashboardEnvironment::etag))
+        );
     }
 
     private String getViewName(Request request) {

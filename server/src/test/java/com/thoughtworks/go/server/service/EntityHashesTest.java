@@ -45,7 +45,7 @@ class EntityHashesTest {
 
     @Test
     void digest_Strings() {
-        assertEquals(sha256Hex("a/b/c"), hashes.digest("a", "b", "c"));
+        assertEquals(sha256Hex("a\u001Fb\u001Fc"), hashes.digest("a", "b", "c"));
     }
 
     @Test
@@ -93,7 +93,7 @@ class EntityHashesTest {
 
         @Test
         void digest_Entities() {
-            final String expected = sha256Hex(format("%s/%s",
+            final String expected = sha256Hex(format("%s\u001F%s",
                     sha256Hex("bilbo"),
                     sha256Hex("baggins")
             ));

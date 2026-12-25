@@ -37,7 +37,6 @@ import com.thoughtworks.go.server.service.PipelineSelectionsService;
 import com.thoughtworks.go.spark.GlobalExceptionMapper;
 import com.thoughtworks.go.spark.Routes;
 import com.thoughtworks.go.spark.spring.SparkSpringController;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import spark.Request;
@@ -51,9 +50,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.thoughtworks.go.server.util.DigestMixin.digestMany;
 import static com.thoughtworks.go.util.SystemEnvironment.WEBAPP_CONTEXT_PATH;
 import static java.lang.String.format;
-import static org.apache.commons.lang3.StringUtils.joinWith;
 import static spark.Spark.*;
 
 @Component
@@ -156,6 +155,6 @@ public class PipelineSelectionController extends ApiController implements SparkS
                 pipelinesDataSegment.put(group.getGroup(), pipelineNames);
             }
         }
-        return DigestUtils.sha256Hex(joinWith("/", username.getUsername(), pipelinesDataSegment));
+        return digestMany(username.getUsername().toString(), pipelinesDataSegment.toString());
     }
 }

@@ -33,7 +33,6 @@ import com.thoughtworks.go.server.service.support.toggle.Toggles
 import com.thoughtworks.go.spark.ControllerTrait
 import com.thoughtworks.go.spark.NormalUserSecurity
 import com.thoughtworks.go.spark.SecurityServiceTrait
-import org.apache.commons.codec.digest.DigestUtils
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -124,8 +123,8 @@ class DashboardControllerV4Test implements SecurityServiceTrait, ControllerTrait
         when(goDashboardService.allPipelineGroupsForDashboard(eq(Filters.WILDCARD_FILTER), eq(currentUsername()), anyBoolean())).thenReturn([group])
         when(goDashboardService.allEnvironmentsForDashboard(eq(Filters.WILDCARD_FILTER), eq(currentUsername()))).thenReturn([env])
 
-        def etag = computeEtag([group], [env])
-        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
+        getWithApiHeader(controller.controllerBasePath())
+        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
 
         assertThatResponse()
           .isNotModified()
@@ -182,7 +181,8 @@ class DashboardControllerV4Test implements SecurityServiceTrait, ControllerTrait
         def pipelineGroups = [pipelineGroup]
         when(goDashboardService.allPipelineGroupsForDashboard(eq(Filters.WILDCARD_FILTER), eq(currentUsername()), anyBoolean())).thenReturn(pipelineGroups)
 
-        String etag = computeEtag(pipelineGroups, [])
+        getWithApiHeader(controller.controllerBasePath())
+        def etag = response.getHeader('ETag')
         getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
         assertThatResponse()
           .isNotModified()
@@ -215,13 +215,5 @@ class DashboardControllerV4Test implements SecurityServiceTrait, ControllerTrait
 
   private static Permissions permissions() {
     new Permissions(Users.EVERYONE, Users.EVERYONE, Users.EVERYONE, PipelinePermission.EVERYONE)
-  }
-
-  private String computeEtag(List<GoDashboardPipelineGroup> pipelineGroups, List<GoDashboardEnvironment> envs) {
-    '"' + DigestUtils.sha256Hex([
-      currentUsernameString(),
-      pipelineGroups.collect { it.etag() }.join("/"),
-      envs.collect { it.etag() }.join("/")
-    ].join('/')) + '"'
   }
 }

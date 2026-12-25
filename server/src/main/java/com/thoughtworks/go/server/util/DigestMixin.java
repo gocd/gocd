@@ -23,7 +23,7 @@ import static org.apache.commons.codec.digest.DigestUtils.sha256Hex;
 import static org.apache.commons.lang3.StringUtils.join;
 
 public interface DigestMixin {
-    String SEP_CHAR = "/";
+    String SEP_CHAR = "\u001F"; // ASCII unit separator; unlikely to be within values, and not allowed within XML
 
     static String digestHex(String datum) {
         return sha256Hex(datum);

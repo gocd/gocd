@@ -122,7 +122,7 @@ public class DashboardControllerV4 extends ApiController implements SparkSpringC
             .map(GoDashboardPipelineGroup::etag).collect(Collectors.joining(SEP_CHAR));
         final String environmentSegment = environments.stream()
             .map(GoDashboardEnvironment::etag).collect(Collectors.joining(SEP_CHAR));
-        return DigestUtils.md5Hex(joinWith(SEP_CHAR, username.getUsername(), pipelineSegment, environmentSegment));
+        return DigestUtils.sha256Hex(joinWith(SEP_CHAR, username.getUsername(), pipelineSegment, environmentSegment));
     }
 
     private String getViewName(Request request) {

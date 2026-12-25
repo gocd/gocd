@@ -18,7 +18,7 @@ package com.thoughtworks.go.server.util;
 
 import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import static com.thoughtworks.go.util.CachedDigestUtils.sha256Hex;
 import static java.util.stream.Collectors.joining;
 import static org.apache.commons.lang3.StringUtils.join;
 
@@ -26,7 +26,7 @@ public interface DigestMixin {
     String SEP_CHAR = "/";
 
     static String digestHex(String datum) {
-        return sha512_256Hex(datum);
+        return sha256Hex(datum);
     }
 
     static String digestMany(String... data) {

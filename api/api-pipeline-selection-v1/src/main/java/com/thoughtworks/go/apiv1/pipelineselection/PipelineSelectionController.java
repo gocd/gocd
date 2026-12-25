@@ -156,6 +156,6 @@ public class PipelineSelectionController extends ApiController implements SparkS
                 pipelinesDataSegment.put(group.getGroup(), pipelineNames);
             }
         }
-        return DigestUtils.md5Hex(joinWith("/", username.getUsername(), pipelinesDataSegment));
+        return DigestUtils.sha256Hex(joinWith("/", username.getUsername(), pipelinesDataSegment));
     }
 }

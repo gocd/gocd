@@ -49,7 +49,6 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.domain.packagerepository.PackageRepositoryMother.create
 import static com.thoughtworks.go.helper.PipelineConfigMother.pipelineConfig
-import static com.thoughtworks.go.server.util.DigestMixin.digestMany
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.Mockito.when
 
@@ -136,7 +135,7 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
 
         assertThatResponse()
           .isOk()
-          .hasEtag("\"${digestMany("digest", String.valueOf(model.getAutoSuggestions()))}\"")
+          .hasEtag('"8dd934512809c6e098596d7fc2664b19c39a328ef02ed2ff6486fe22767a999e"')
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(SecretConfigsViewModelRepresenter.class, model)
       }
@@ -152,10 +151,7 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
         when(packageRepositoryService.getPackageRepositories()).thenReturn(new PackageRepositories())
         when(clusterProfilesService.getPluginProfiles()).thenReturn(new ClusterProfiles())
 
-        model.getAutoSuggestions().replaceAll { key, value -> [] }
-        def etag = digestMany("digest", String.valueOf(model.getAutoSuggestions()))
-
-        getWithApiHeader(controller.controllerPath(), ['if-none-match': etag])
+        getWithApiHeader(controller.controllerPath(), ['if-none-match': '"a3caff4e46952283cc3f4a80c1410d5d93bf46d1ec678d4b890ee49f204a3f0b"'])
 
         assertThatResponse()
           .isNotModified()

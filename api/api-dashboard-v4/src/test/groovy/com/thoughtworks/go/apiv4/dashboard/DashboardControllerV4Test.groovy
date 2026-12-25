@@ -218,7 +218,7 @@ class DashboardControllerV4Test implements SecurityServiceTrait, ControllerTrait
   }
 
   private String computeEtag(List<GoDashboardPipelineGroup> pipelineGroups, List<GoDashboardEnvironment> envs) {
-    '"' + DigestUtils.md5Hex([
+    '"' + DigestUtils.sha256Hex([
       currentUsernameString(),
       pipelineGroups.collect { it.etag() }.join("/"),
       envs.collect { it.etag() }.join("/")

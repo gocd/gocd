@@ -96,13 +96,14 @@ class SecurityAuthConfigControllerV2Test implements SecurityServiceTrait, Contro
         )
 
         when(securityAuthConfigService.getPluginProfiles()).thenReturn(securityAuthConfigs)
+        when(entityHashingService.hashForEntity(any() as SecurityAuthConfig)).thenReturn('digest')
 
         getWithApiHeader(controller.controllerPath())
 
         assertThatResponse()
           .isOk()
           .hasContentType(controller.mimeType)
-          .hasEtag('"2ed2348f198e14381f2dd0e5a0e317f8a2287feb8807891a90ca9cd60248d45b"')
+          .hasEtag('"dec1f8ff1188475487d4a6a7c2316b3568befd3756abdecf92ee211c44e4f01c"')
           .hasBodyWithJsonObject(SecurityAuthConfigsRepresenter, securityAuthConfigs)
       }
     }

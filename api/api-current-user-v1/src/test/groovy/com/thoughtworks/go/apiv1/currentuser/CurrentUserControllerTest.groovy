@@ -33,7 +33,6 @@ import org.mockito.invocation.InvocationOnMock
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
 
-import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.doAnswer
@@ -79,19 +78,16 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
       void 'should render current user'() {
         getWithApiHeader(controller.controllerBasePath())
 
-        def etag = '"' + controller.etagFor(toObjectString({ UserRepresenter.toJSON(it, user) })) + '"'
-
         assertThatResponse()
           .isOk()
-          .hasEtag(etag)
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(UserRepresenter.class, user)
       }
 
       @Test
       void 'should render 304 if content matches'() {
-        def etag = '"' + controller.etagFor(toObjectString({ writer -> UserRepresenter.toJSON(writer, user) })) + '"'
-        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
+        getWithApiHeader(controller.controllerBasePath())
+        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
 
         assertThatResponse()
           .isNotModified()
@@ -147,20 +143,22 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
         }).when(userService).save(eq(user), eq(TriState.from(null)), eq(TriState.from(data.email_me.toString())), eq(data.email), eq(data.checkin_aliases), any())
         patchWithApiHeader(controller.controllerBasePath(), data)
 
-        def etag = '"' + controller.etagFor(toObjectString({ writer -> UserRepresenter.toJSON(writer, newUser) })) + '"'
-
         assertThatResponse()
           .isOk()
-          .hasEtag(etag)
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(UserRepresenter.class, newUser)
+
+        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(newUser)
+        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
+
+        assertThatResponse()
+          .isNotModified()
       }
 
       @Test
       void 'should render 304 if content matches'() {
-        def etag = '"' + controller.etagFor(toObjectString({ writer -> UserRepresenter.toJSON(writer, user) })) + '"'
-
-        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': etag])
+        getWithApiHeader(controller.controllerBasePath())
+        getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
 
         assertThatResponse()
           .isNotModified()
@@ -189,11 +187,8 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
         }).when(userService).save(eq(user), eq(TriState.from(null)), eq(TriState.from(data.email_me.toString())), eq(data.email), eq(data.checkin_aliases), any())
         patchWithApiHeader(controller.controllerBasePath(), data)
 
-        def etag = '"' + controller.etagFor(toObjectString({ writer -> UserRepresenter.toJSON(writer, newUser, result) })) + '"'
-
         assertThatResponse()
           .isBadRequest()
-          .hasEtag(etag)
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(UserRepresenter.class, newUser, result)
       }

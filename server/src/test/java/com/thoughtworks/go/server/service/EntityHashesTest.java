@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.lang.String.format;
+import static org.apache.commons.codec.digest.DigestUtils.sha256Hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -45,12 +45,12 @@ class EntityHashesTest {
 
     @Test
     void digest_Strings() {
-        assertEquals(sha512_256Hex("a/b/c"), hashes.digest("a", "b", "c"));
+        assertEquals(sha256Hex("a/b/c"), hashes.digest("a", "b", "c"));
     }
 
     @Test
     void digestDomainNonConfigEntity() {
-        assertEquals(sha512_256Hex("{\"hello\":\"world\"}"), hashes.digestDomainNonConfigEntity(Map.of("hello", "world")));
+        assertEquals(sha256Hex("{\"hello\":\"world\"}"), hashes.digestDomainNonConfigEntity(Map.of("hello", "world")));
     }
 
     @Test
@@ -93,9 +93,9 @@ class EntityHashesTest {
 
         @Test
         void digest_Entities() {
-            final String expected = sha512_256Hex(format("%s/%s",
-                    sha512_256Hex("bilbo"),
-                    sha512_256Hex("baggins")
+            final String expected = sha256Hex(format("%s/%s",
+                    sha256Hex("bilbo"),
+                    sha256Hex("baggins")
             ));
 
             assertEquals(expected, hashes.digest(
@@ -108,7 +108,7 @@ class EntityHashesTest {
 
         @Test
         void digestDomainConfigEntity() {
-            assertEquals(sha512_256Hex("bilbo"), hashes.digestDomainConfigEntity(new AdminUser("bilbo")));
+            assertEquals(sha256Hex("bilbo"), hashes.digestDomainConfigEntity(new AdminUser("bilbo")));
         }
     }
 }

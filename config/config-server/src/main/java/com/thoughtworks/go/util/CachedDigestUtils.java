@@ -26,15 +26,6 @@ public class CachedDigestUtils {
         .newBuilder()
         .maximumSize(1024)
         .build();
-    private static final Cache<String, String> sha512DigestCache = Caffeine
-        .newBuilder()
-        .maximumSize(1024)
-        .build();
-
-    @SneakyThrows // compute() doesn't throw checked exceptions
-    public static String sha512_256Hex(String data) {
-        return sha512DigestCache.get(data, DigestUtils::sha512_256Hex);
-    }
 
     @SneakyThrows // compute() doesn't throw checked exceptions
     public static String sha256Hex(String data) {

@@ -19,24 +19,9 @@ import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.Test;
 
 import static com.thoughtworks.go.util.CachedDigestUtils.sha256Hex;
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CachedDigestUtilsTest {
-    @Test
-    public void shouldComputeForAGivenStringUsingSHA_512_256() {
-        String fingerprint = "Some String";
-        String digest = sha512_256Hex(fingerprint);
-        assertEquals(DigestUtils.sha512_256Hex(fingerprint), digest);
-    }
-
-    @Test
-    public void shouldComputeForAnEmptyStringUsingSHA_512_256() {
-        String fingerprint = "";
-        String digest = sha512_256Hex(fingerprint);
-        assertEquals(DigestUtils.sha512_256Hex(fingerprint), digest);
-    }
-
     @Test
     public void shouldComputeForAGivenStringUsingSHA_256() {
         String fingerprint = "Some String";

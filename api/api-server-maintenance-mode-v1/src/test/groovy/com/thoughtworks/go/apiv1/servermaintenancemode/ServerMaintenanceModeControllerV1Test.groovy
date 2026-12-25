@@ -24,6 +24,7 @@ import com.thoughtworks.go.domain.JobInstance
 import com.thoughtworks.go.domain.JobResult
 import com.thoughtworks.go.domain.JobState
 import com.thoughtworks.go.helper.AgentInstanceMother
+import com.thoughtworks.go.helper.MaterialsMother
 import com.thoughtworks.go.helper.PipelineConfigMother
 import com.thoughtworks.go.presentation.pipelinehistory.*
 import com.thoughtworks.go.server.dashboard.GoDashboardCache
@@ -51,6 +52,7 @@ import java.sql.Timestamp
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.domain.PipelinePauseInfo.notPaused
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
 import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.Mockito.*
 
@@ -310,6 +312,23 @@ class ServerMaintenanceModeControllerV1Test implements SecurityServiceTrait, Con
           .hasBody(toObjectString({
           MaintenanceModeInfoRepresenter.toJSON(it, maintenanceModeService.get(), false, runningMDUs, buildingJobs, scheduledJobs)
         }))
+      }
+
+      @Test
+      void 'should omit encrypted passwords of materials being updated'() {
+        def material = MaterialsMother.svnMaterial()
+        assertThat(material.config().getEncryptedPassword()).isNotBlank()
+
+        when(maintenanceModeService.get()).thenReturn(new ServerMaintenanceMode(true, currentUsernameString(), testingClock.currentUtilDate()))
+        when(maintenanceModeService.getRunningMDUs()).thenReturn([new MaintenanceModeService.MaterialPerformingMDU(material, new Timestamp(1))])
+        when(goDashboardCache.allEntries()).thenReturn(new GoDashboardPipelines(new HashMap<>(), new TimeStampBasedCounter(testingClock)))
+        when(agentService.getAgentInstances()).thenReturn(new AgentInstances(null))
+
+        getWithApiHeader(controller.controllerPath('/info'))
+
+        assertThatResponse().isOk()
+        assertThatJson(response.contentAsString).node("attributes.running_systems.material_update_in_progress[0].attributes.username").isEqualTo("user")
+        assertThatJson(response.contentAsString).node("attributes.running_systems.material_update_in_progress[0].attributes.encrypted_password").isAbsent()
       }
 
       @Test

@@ -45,7 +45,7 @@ class ConfigurationPropertyRepresenterTest {
       def actualJson = toObjectString({
         ConfigurationPropertyRepresenter.toJSON(it, configProperty)
       })
-      assertThatJson(actualJson).isEqualTo([key: 'password', encrypted_value: configProperty.getEncryptedValue()])
+      assertThatJson(actualJson).isEqualTo([key: 'password', secure: true, encrypted_value: configProperty.getEncryptedValue()])
     }
 
     @Test

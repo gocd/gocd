@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv4.scms;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -75,6 +76,12 @@ public class SCMControllerV4 extends ApiController implements SparkSpringControl
     @Override
     public String controllerBasePath() {
         return Routes.SCM.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to pipeline group administrators, who can edit all SCMs
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

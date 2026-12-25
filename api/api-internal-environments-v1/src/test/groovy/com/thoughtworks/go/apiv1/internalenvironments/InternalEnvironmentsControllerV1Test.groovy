@@ -18,7 +18,9 @@ package com.thoughtworks.go.apiv1.internalenvironments
 import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv1.internalenvironments.representers.MergedEnvironmentsRepresenter
+import com.thoughtworks.go.config.BasicEnvironmentConfig
 import com.thoughtworks.go.config.CaseInsensitiveString
+import com.thoughtworks.go.config.EnvironmentVariableConfig
 import com.thoughtworks.go.config.RoleConfig
 import com.thoughtworks.go.config.Users
 import com.thoughtworks.go.config.exceptions.EntityType
@@ -27,6 +29,7 @@ import com.thoughtworks.go.config.merge.MergeEnvironmentConfig
 import com.thoughtworks.go.config.policy.Allow
 import com.thoughtworks.go.config.policy.Policy
 import com.thoughtworks.go.helper.EnvironmentConfigMother
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.service.AgentService
 import com.thoughtworks.go.server.service.EnvironmentConfigService
@@ -44,6 +47,7 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.Mockito.doThrow
 import static org.mockito.Mockito.when
@@ -234,6 +238,38 @@ class InternalEnvironmentsControllerV1Test implements SecurityServiceTrait, Cont
           .isOk()
           .hasBodyWithJson(toObjectString({ MergedEnvironmentsRepresenter.toJSON(it, []) }))
       }
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "environment", "editable"), new Allow("view", "environment", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def environments = ["editable", "viewable"].collect { name ->
+        def environment = new BasicEnvironmentConfig(cis(name))
+        environment.addEnvironmentVariable(new EnvironmentVariableConfig(new GoCipher(), "password", "secret-of-$name", true))
+        environment
+      }
+      when(environmentConfigService.getAllMergedEnvironments()).thenReturn(environments)
+    }
+
+    @Test
+    void 'should only include encrypted values in list for environments which user can administer'() {
+      getWithApiHeader(controller.controllerPath('/merged'))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.environments[0].environment_variables[0].secure").isEqualTo(true)
+      assertThatJson(response.contentAsString).node("_embedded.environments[0].environment_variables[0].encrypted_value").isEqualTo(encrypted("editable"))
+      assertThatJson(response.contentAsString).node("_embedded.environments[1].environment_variables[0].secure").isEqualTo(true)
+      assertThatJson(response.contentAsString).node("_embedded.environments[1].environment_variables[0].encrypted_value").isAbsent()
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

@@ -30,7 +30,6 @@ public class EnvironmentsRepresenter {
                 .addChild("_embedded",
                         embeddedWriter -> embeddedWriter.addChildList("environments",
                                 environmentsWriter -> envConfigList.forEach(
-                                        environment -> environmentsWriter.addChild(
-                                                environmentWriter -> EnvironmentRepresenter.toJSON(environmentWriter, environment)))));
+                                        environment -> environmentsWriter.addChild(environment, EnvironmentRepresenter::toJSON))));
     }
 }

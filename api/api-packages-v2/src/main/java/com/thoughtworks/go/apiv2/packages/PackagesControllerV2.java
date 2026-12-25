@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv2.packages;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -75,6 +76,12 @@ public class PackagesControllerV2 extends ApiController implements SparkSpringCo
     }
 
     @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to pipeline group administrators, who can edit all packages
+        return EncryptedValues.INCLUDED;
+    }
+
+    @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
             before("", mimeType, this.apiAuthorizationHelper::checkAnyPipelineGroupAdminUserAnd403);
@@ -103,7 +110,7 @@ public class PackagesControllerV2 extends ApiController implements SparkSpringCo
         if (fresh(request, etag)) {
             return notModified(response);
         }
-        setEtagHeader(packageDefinition, response);
+        setEtagHeaderFor(response, packageDefinition);
 
         return writerForTopLevelObject(request, response, outputWriter -> PackageDefinitionRepresenter.toJSON(outputWriter, packageDefinition));
     }
@@ -129,7 +136,7 @@ public class PackagesControllerV2 extends ApiController implements SparkSpringCo
 
         packageDefinitionService.updatePackage(oldPackageId, newPackageDefinition, digest, currentUsername(), result);
 
-        setEtagHeader(newPackageDefinition, response);
+        setEtagHeaderFor(response, newPackageDefinition);
         return handleCreateOrUpdateResponse(request, response, newPackageDefinition, result);
     }
 

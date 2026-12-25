@@ -28,7 +28,7 @@ public class ConfigRepoWithResultListRepresenter {
         attachLinks(outputWriter);
         outputWriter.addChild("_embedded", w -> w.addChildList(
                 "config_repos", all -> repos.forEach(
-                        repo -> all.addChild(el -> ConfigRepoWithResultRepresenter.toJSON(el, repo))
+                        repo -> all.addChild(repo, ConfigRepoWithResultRepresenter::toJSON)
                 )
         )).addChildList("auto_completion", suggestionWriter -> autoSuggestions.forEach(
                 (key, value) -> suggestionWriter.addChild(childWriter -> childWriter

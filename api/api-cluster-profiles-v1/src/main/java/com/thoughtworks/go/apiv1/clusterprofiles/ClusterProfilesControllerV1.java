@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.clusterprofiles;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -28,6 +29,7 @@ import com.thoughtworks.go.config.PluginProfiles;
 import com.thoughtworks.go.config.elastic.ClusterProfile;
 import com.thoughtworks.go.config.elastic.ClusterProfiles;
 import com.thoughtworks.go.config.exceptions.EntityType;
+import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.policy.SupportedEntity;
 import com.thoughtworks.go.server.service.ClusterProfilesService;
 import com.thoughtworks.go.server.service.EntityHashingService;
@@ -53,7 +55,7 @@ public class ClusterProfilesControllerV1 extends ApiController implements SparkS
 
     private final ApiAuthorizationHelper apiAuthorizationHelper;
     private final ClusterProfilesService clusterProfilesService;
-    private EntityHashingService entityHashingService;
+    private final EntityHashingService entityHashingService;
 
     @Autowired
     public ClusterProfilesControllerV1(ApiAuthorizationHelper apiAuthorizationHelper, ClusterProfilesService clusterProfilesService, EntityHashingService entityHashingService) {
@@ -106,19 +108,20 @@ public class ClusterProfilesControllerV1 extends ApiController implements SparkS
             }
         }
 
-        return writerForTopLevelObject(request, response, outputWriter -> ClusterProfilesRepresenter.toJSON(outputWriter, userSpecificClusterProfiles));
+        return writerForTopLevelObject(request, response, EncryptedValues.includedIf(this::canAdminister, userSpecificClusterProfiles), outputWriter -> ClusterProfilesRepresenter.toJSON(outputWriter, userSpecificClusterProfiles));
     }
 
     public String getClusterProfile(Request request, Response response) throws IOException {
         final ClusterProfile clusterProfile = fetchEntityFromConfig(request.params("cluster_id"));
-        String etag = etagFor(clusterProfile);
+        EncryptedValues encryptedValues = encryptedValuesHandling(clusterProfile);
+        String etag = etagFor(clusterProfile, encryptedValues);
 
         if (fresh(request, etag)) {
             return notModified(response);
         }
 
         setEtagHeader(response, etag);
-        return writerForTopLevelObject(request, response, jsonWriter(clusterProfile));
+        return writerForTopLevelObject(request, response, encryptedValues, writer -> ClusterProfileRepresenter.toJSON(writer, clusterProfile));
     }
 
     public String create(Request request, Response response) {
@@ -182,6 +185,15 @@ public class ClusterProfilesControllerV1 extends ApiController implements SparkS
     @Override
     public Consumer<OutputWriter> jsonWriter(ClusterProfile clusterProfile) {
         return outputWriter -> ClusterProfileRepresenter.toJSON(outputWriter, clusterProfile);
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling(ClusterProfile clusterProfile) {
+        return EncryptedValues.includedIf(canAdminister(clusterProfile));
+    }
+
+    private boolean canAdminister(ClusterProfile clusterProfile) {
+        return apiAuthorizationHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, SupportedEntity.CLUSTER_PROFILE, clusterProfile.getId());
     }
 
     private boolean isRenameAttempt(String profileIdFromRequestParam, String profileIdFromRequestBody) {

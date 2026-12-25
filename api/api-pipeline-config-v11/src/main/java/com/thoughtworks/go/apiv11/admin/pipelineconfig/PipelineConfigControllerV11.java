@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv11.admin.pipelineconfig;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -81,6 +82,12 @@ public class PipelineConfigControllerV11 extends ApiController implements SparkS
     @Override
     public String controllerBasePath() {
         return Routes.PipelineConfig.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to administrators of the pipeline's group, who can edit the pipeline
+        return EncryptedValues.INCLUDED;
     }
 
     @Override
@@ -177,7 +184,7 @@ public class PipelineConfigControllerV11 extends ApiController implements SparkS
         if (isGetOrHeadRequestFresh(req, pipelineConfig)) {
             return notModified(res);
         } else {
-            setEtagHeader(pipelineConfig, res);
+            setEtagHeaderFor(res, pipelineConfig);
             return writerForTopLevelObject(req, res, writer -> PipelineConfigRepresenter.toJSON(writer, pipelineConfig, groupName));
         }
     }

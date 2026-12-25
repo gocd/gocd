@@ -28,6 +28,6 @@ public class ClusterProfilesRepresenter {
                         .addAbsoluteLink("doc", Routes.ClusterProfilesAPI.DOC))
                 .addChild("_embedded", embeddedWriter ->
                         embeddedWriter.addChildList("cluster_profiles", clustersWriter ->
-                                clusterProfiles.forEach(cluster -> clustersWriter.addChild(clusterWriter -> ClusterProfileRepresenter.toJSON(clusterWriter, cluster)))));
+                                clusterProfiles.forEach(cluster -> clustersWriter.addChild(cluster, ClusterProfileRepresenter::toJSON))));
     }
 }

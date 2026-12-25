@@ -41,7 +41,8 @@ public class ConfigurationPropertyRepresenter {
             writer.add("value", configurationProperty.getConfigValue());
         }
         if (configurationProperty.isSecure() && configurationProperty.getEncryptedValue() != null && !configurationProperty.getEncryptedValue().isBlank()) {
-            writer.add("encrypted_value", configurationProperty.getEncryptedValue());
+            writer.add("secure", true);
+            writer.addEncrypted("encrypted_value", configurationProperty.getEncryptedValue());
         }
         if (configurationProperty.hasErrors()) {
             writer.addChild("errors", errorWriter -> new ErrorGetter(Map.of(

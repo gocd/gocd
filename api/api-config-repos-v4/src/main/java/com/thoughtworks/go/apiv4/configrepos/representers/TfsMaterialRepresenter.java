@@ -29,7 +29,7 @@ class TfsMaterialRepresenter implements MaterialRepresenter<TfsMaterialConfig> {
         json.add("project_path", material.getProjectPath());
         json.add("domain", material.getDomain());
         json.add("username", material.getUserName());
-        json.addIfNotNull("encrypted_password", material.getEncryptedPassword());
+        json.addEncryptedIfNotNull("encrypted_password", material.getEncryptedPassword());
     }
 
     @Override

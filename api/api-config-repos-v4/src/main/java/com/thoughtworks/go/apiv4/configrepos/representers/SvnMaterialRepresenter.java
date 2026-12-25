@@ -28,7 +28,7 @@ class SvnMaterialRepresenter implements MaterialRepresenter<SvnMaterialConfig> {
         json.add("url", material.getUriForDisplay());
         json.add("check_externals", material.isCheckExternals());
         json.add("username", material.getUserName());
-        json.addIfNotNull("encrypted_password", material.getEncryptedPassword());
+        json.addEncryptedIfNotNull("encrypted_password", material.getEncryptedPassword());
     }
 
     @Override

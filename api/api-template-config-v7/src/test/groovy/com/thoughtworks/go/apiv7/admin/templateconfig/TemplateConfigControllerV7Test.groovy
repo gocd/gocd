@@ -21,6 +21,7 @@ import com.thoughtworks.go.apiv7.admin.templateconfig.representers.ParametersRep
 import com.thoughtworks.go.apiv7.admin.templateconfig.representers.TemplateConfigRepresenter
 import com.thoughtworks.go.apiv7.admin.templateconfig.representers.TemplatesConfigRepresenter
 import com.thoughtworks.go.config.*
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.service.EntityHashingService
 import com.thoughtworks.go.server.service.TemplateConfigService
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult
@@ -36,6 +37,8 @@ import org.mockito.quality.Strictness
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.helper.PipelineTemplateConfigMother.createTemplateWithParams
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.*
@@ -170,6 +173,45 @@ class TemplateConfigControllerV7Test implements SecurityServiceTrait, Controller
           .hasContentType(controller.mimeType)
 
       }
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      when(securityService.hasViewPermissionForTemplate(any(), any() as CaseInsensitiveString)).thenReturn(true)
+      when(securityService.hasAdminPermissionForTemplate(any(), eq(cis("editable")))).thenReturn(true)
+
+      ["editable", "viewable"].each {
+        def job = new JobConfig(cis("job"))
+        job.variables.add(new EnvironmentVariableConfig(new GoCipher(), "password", "secret-of-$it", true))
+        def config = new PipelineTemplateConfig(cis(it), new StageConfig(cis("stage"), new JobConfigs(job)))
+        when(templateConfigService.loadForView(eq(it), any())).thenReturn(config)
+      }
+      when(entityHashingService.hashForEntity(any(PipelineTemplateConfig) as PipelineTemplateConfig)).thenReturn("digest")
+    }
+
+    @Test
+    void 'should include encrypted values when user can administer'() {
+      getWithApiHeader(controller.controllerPath("/editable"))
+
+      assertThatResponse().isOk().hasEtag('"digest"')
+      assertThatJson(response.contentAsString).node("stages[0].jobs[0].environment_variables").isEqualTo([[name: "password", secure: true, encrypted_value: encrypted("editable")]])
+    }
+
+    @Test
+    void 'should hide encrypted values with a different etag when user can only view'() {
+      getWithApiHeader(controller.controllerPath("/viewable"))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("stages[0].jobs[0].environment_variables").isEqualTo([[name: "password", secure: true]])
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

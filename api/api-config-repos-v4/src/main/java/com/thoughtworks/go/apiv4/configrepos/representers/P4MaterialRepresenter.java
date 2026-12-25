@@ -29,7 +29,7 @@ class P4MaterialRepresenter implements MaterialRepresenter<P4MaterialConfig> {
         json.add("use_tickets", material.getUseTickets());
         json.add("view", material.getView());
         json.add("username", material.getUserName());
-        json.addIfNotNull("encrypted_password", material.getEncryptedPassword());
+        json.addEncryptedIfNotNull("encrypted_password", material.getEncryptedPassword());
     }
 
     @Override

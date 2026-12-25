@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv2.elasticprofile;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.api.util.GsonTransformer;
@@ -27,6 +28,7 @@ import com.thoughtworks.go.config.elastic.ClusterProfile;
 import com.thoughtworks.go.config.elastic.ElasticProfile;
 import com.thoughtworks.go.config.elastic.ElasticProfiles;
 import com.thoughtworks.go.config.exceptions.EntityType;
+import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.policy.SupportedEntity;
 import com.thoughtworks.go.server.service.ClusterProfilesService;
 import com.thoughtworks.go.server.service.ElasticProfileService;
@@ -110,18 +112,20 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
                 .filter(elasticProfile -> apiAuthorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId()))
                 .collect(Collectors.toCollection(ElasticProfiles::new));
 
-        return writerForTopLevelObject(request, response, outputWriter -> ElasticProfilesRepresenter.toJSON(outputWriter, userSpecificElasticProfiles));
+        return writerForTopLevelObject(request, response, EncryptedValues.includedIf(this::canAdminister, userSpecificElasticProfiles), outputWriter -> ElasticProfilesRepresenter.toJSON(outputWriter, userSpecificElasticProfiles));
     }
 
     public String show(Request request, Response response) throws IOException {
         final ElasticProfile elasticProfile = fetchEntityFromConfig(request.params(PROFILE_ID_PARAM));
 
-        if (isGetOrHeadRequestFresh(request, elasticProfile)) {
+        EncryptedValues encryptedValues = encryptedValuesHandling(elasticProfile);
+        String etag = etagFor(elasticProfile, encryptedValues);
+        if (fresh(request, etag)) {
             return notModified(response);
         }
 
-        setEtagHeader(elasticProfile, response);
-        return writerForTopLevelObject(request, response, writer -> ElasticProfileRepresenter.toJSON(writer, elasticProfile));
+        setEtagHeader(response, etag);
+        return writerForTopLevelObject(request, response, encryptedValues, writer -> ElasticProfileRepresenter.toJSON(writer, elasticProfile));
     }
 
     public String create(Request request, Response response) {
@@ -168,6 +172,15 @@ public class ElasticProfileControllerV2 extends ApiController implements SparkSp
         return renderHTTPOperationResult(result, request, response);
     }
 
+
+    @Override
+    public EncryptedValues encryptedValuesHandling(ElasticProfile elasticProfile) {
+        return EncryptedValues.includedIf(canAdminister(elasticProfile));
+    }
+
+    private boolean canAdminister(ElasticProfile elasticProfile) {
+        return apiAuthorizationHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, SupportedEntity.ELASTIC_AGENT_PROFILE, elasticProfile.getId(), elasticProfile.getClusterProfileId());
+    }
 
     private boolean isRenameAttempt(String profileIdFromRequestParam, String profileIdFromRequestBody) {
         return !Strings.CS.equals(profileIdFromRequestBody, profileIdFromRequestParam);

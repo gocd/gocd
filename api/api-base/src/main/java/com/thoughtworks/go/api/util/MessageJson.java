@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.api.util;
 
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.JsonOutputWriter;
 import com.thoughtworks.go.api.base.OutputWriter;
 
@@ -42,12 +43,13 @@ public class MessageJson {
     @Override
     public String toString() {
         StringWriter buffer = new StringWriter(1024);
-        new JsonOutputWriter(buffer, null).forTopLevelObject((OutputWriter writer) -> {
-            writer.add("message", message);
-            if (json != null) {
-                writer.addChild("data", json);
-            }
-        });
+        new JsonOutputWriter(buffer, null, EncryptedValues.INCLUDED) // reflecting user values back to them, so include
+            .forTopLevelObject((OutputWriter writer) -> {
+                writer.add("message", message);
+                if (json != null) {
+                    writer.addChild("data", json);
+                }
+            });
 
         return buffer.toString();
     }

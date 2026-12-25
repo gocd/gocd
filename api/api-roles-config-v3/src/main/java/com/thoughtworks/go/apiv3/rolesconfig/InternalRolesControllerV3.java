@@ -17,6 +17,7 @@ package com.thoughtworks.go.apiv3.rolesconfig;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.apiv3.rolesconfig.models.RolesViewModel;
 import com.thoughtworks.go.apiv3.rolesconfig.representers.RolesViewModelRepresenter;
@@ -68,6 +69,12 @@ public class InternalRolesControllerV3 extends ApiController implements SparkSpr
     @Override
     public String controllerBasePath() {
         return Routes.Roles.INTERNAL_BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

@@ -16,6 +16,7 @@
 package com.thoughtworks.go.api;
 
 
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.JsonOutputWriter;
 import com.thoughtworks.go.api.base.OutputListWriter;
 import com.thoughtworks.go.api.base.OutputWriter;
@@ -30,6 +31,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.function.Consumer;
 
 public interface ControllerMethods {
@@ -67,11 +69,11 @@ public interface ControllerMethods {
         return NOTHING;
     }
 
-    default void setEtagHeader(Response res, String value) {
-        if (value == null) {
+    default void setEtagHeader(Response res, String etagValue) {
+        if (etagValue == null) {
             return;
         }
-        res.header("ETag", '"' + value + '"');
+        res.header("ETag", '"' + etagValue + '"');
     }
 
     default String etagFor(String str) {
@@ -80,7 +82,15 @@ public interface ControllerMethods {
 
     default String etagFor(Request request, Consumer<OutputWriter> consumer) throws IOException {
         return DigestUtils.sha256HexWhileWriting(stream ->
-            new JsonOutputWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8), RequestContext.requestContext(request)).forTopLevelObject(consumer));
+            new JsonOutputWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8), RequestContext.requestContext(request), encryptedValuesHandling()).forTopLevelObject(consumer));
+    }
+
+    default String varyEtag(String etag, String variation) {
+        return etagFor(etag + variation);
+    }
+
+    default String varyEtag(String etag, List<String> variations) {
+        return variations.isEmpty() ? etag : varyEtag(etag, String.join(",", variations));
     }
 
     default String renderHTTPOperationResult(HttpLocalizedOperationResult result, Request request, Response response) throws IOException {
@@ -93,25 +103,41 @@ public interface ControllerMethods {
         return writerForTopLevelObject(request, response, writer -> writer.add("message", result.fullMessage()));
     }
 
+    /**
+     * Override if everyone who can access the controller can also edit the encrypted values it returns. Otherwise, specify
+     * whether to include them for each response.
+     */
+    default EncryptedValues encryptedValuesHandling() {
+        return EncryptedValues.UNSPECIFIED;
+    }
+
     default String writerForTopLevelObject(Request request, Response response, Consumer<OutputWriter> consumer) throws IOException {
-        new JsonOutputWriter(response.raw().getWriter(), RequestContext.requestContext(request)).forTopLevelObject(consumer);
+        return writerForTopLevelObject(request, response, encryptedValuesHandling(), consumer);
+    }
+
+    default String writerForTopLevelObject(Request request, Response response, EncryptedValues encryptedValues, Consumer<OutputWriter> consumer) throws IOException {
+        new JsonOutputWriter(response.raw().getWriter(), RequestContext.requestContext(request), encryptedValues).forTopLevelObject(consumer);
         return NOTHING;
     }
 
     default String writerForTopLevelArray(Request request, Response response, Consumer<OutputListWriter> consumer) throws IOException {
-        new JsonOutputWriter(response.raw().getWriter(), RequestContext.requestContext(request)).forTopLevelArray(consumer);
+        new JsonOutputWriter(response.raw().getWriter(), RequestContext.requestContext(request), encryptedValuesHandling()).forTopLevelArray(consumer);
         return NOTHING;
     }
 
     default String jsonizeAsTopLevelObject(Request request, Consumer<OutputWriter> consumer) {
+        return jsonizeAsTopLevelObject(request, encryptedValuesHandling(), consumer);
+    }
+
+    default String jsonizeAsTopLevelObject(Request request, EncryptedValues encryptedValues, Consumer<OutputWriter> consumer) {
         StringWriter writer = new StringWriter(1024);
-        new JsonOutputWriter(writer, RequestContext.requestContext(request)).forTopLevelObject(consumer);
+        new JsonOutputWriter(writer, RequestContext.requestContext(request), encryptedValues).forTopLevelObject(consumer);
         return writer.toString();
     }
 
     default String jsonizeAsTopLevelArray(Request request, Consumer<OutputListWriter> consumer) {
         StringWriter writer = new StringWriter(1024);
-        new JsonOutputWriter(writer, RequestContext.requestContext(request)).forTopLevelArray(consumer);
+        new JsonOutputWriter(writer, RequestContext.requestContext(request), encryptedValuesHandling()).forTopLevelArray(consumer);
         return writer.toString();
     }
 

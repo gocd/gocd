@@ -44,10 +44,7 @@ export class EncryptedValue implements ConfigValue {
   }
 
   getDisplayValue(): string {
-    if (this.getValue()) {
-      return EncryptedValue.MASKED;
-    }
-    return this.getValue();
+    return EncryptedValue.MASKED;
   }
 }
 

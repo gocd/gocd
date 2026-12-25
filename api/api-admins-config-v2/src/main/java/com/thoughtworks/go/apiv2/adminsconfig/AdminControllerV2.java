@@ -78,7 +78,7 @@ public class AdminControllerV2 extends ApiController implements SparkSpringContr
         if (isGetOrHeadRequestFresh(req, adminsConf)) {
             return notModified(res);
         } else {
-            setEtagHeader(adminsConf, res);
+            setEtagHeaderFor(res, adminsConf);
             return writerForTopLevelObject(req, res, jsonWriter(adminsConf));
         }
     }

@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.api;
 
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.util.MessageJson;
 import com.thoughtworks.go.config.exceptions.EntityType;
@@ -28,6 +29,11 @@ import java.util.function.Consumer;
 public interface CrudController<Entity> extends ControllerMethods {
     String etagFor(Entity entityFromServer);
 
+    default String etagFor(Entity entity, EncryptedValues encryptedValues) {
+        String etag = etagFor(entity);
+        return encryptedValues.includedFor(entity) ? etag : varyEtag(etag, "view-only");
+    }
+
     default boolean isGetOrHeadRequestFresh(Request req, Entity entity) {
         return fresh(req, etagFor(entity));
     }
@@ -39,6 +45,10 @@ public interface CrudController<Entity> extends ControllerMethods {
         }
         String etagFromServer = etagFor(entity);
         return !etagFromClient.equals(etagFromServer);
+    }
+
+    default void setEtagHeaderFor(Response res, Entity entity) {
+        setEtagHeader(res, etagFor(entity));
     }
 
     default Entity fetchEntityFromConfig(String nameOrId) {
@@ -71,7 +81,7 @@ public interface CrudController<Entity> extends ControllerMethods {
 
     default String handleCreateOrUpdateResponse(Request req, Response res, Entity entity, HttpLocalizedOperationResult result) {
         if (result.isSuccessful()) {
-            setEtagHeader(entity, res);
+            setEtagHeaderFor(res, entity);
             return jsonize(req, entity);
         } else {
             res.status(result.httpCode());
@@ -90,13 +100,16 @@ public interface CrudController<Entity> extends ControllerMethods {
         return MessageJson.create(result.message());
     }
 
+    /**
+     * Override if only some users who can access the controller can edit the entity.
+     */
+    default EncryptedValues encryptedValuesHandling(Entity entity) {
+        return encryptedValuesHandling();
+    }
+
     default String jsonize(Request req, Entity entity) {
-        return jsonizeAsTopLevelObject(req, jsonWriter(entity));
+        return jsonizeAsTopLevelObject(req, encryptedValuesHandling(entity), jsonWriter(entity));
     }
 
     Consumer<OutputWriter> jsonWriter(Entity entity);
-
-    default void setEtagHeader(Entity entity, Response res) {
-        setEtagHeader(res, etagFor(entity));
-    }
 }

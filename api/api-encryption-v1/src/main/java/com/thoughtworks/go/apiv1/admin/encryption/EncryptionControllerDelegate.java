@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.admin.encryption;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.api.util.GsonTransformer;
@@ -67,6 +68,12 @@ public class EncryptionControllerDelegate extends ApiController {
     @Override
     public String controllerBasePath() {
         return Routes.Encrypt.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only returns the encrypted form of the value submitted in the request
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

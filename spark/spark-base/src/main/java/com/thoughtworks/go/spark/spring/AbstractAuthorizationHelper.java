@@ -152,6 +152,12 @@ public abstract class AbstractAuthorizationHelper {
         }
     }
 
+    public boolean hasAdminPermissionForTemplate(CaseInsensitiveString templateName) {
+        return !securityService.isSecurityEnabled()
+            || securityService.hasAdminPermission(currentUsername())
+            || securityService.hasAdminPermissionForTemplate(currentUsername(), templateName);
+    }
+
     public boolean hasViewPermissionForPipeline(String pipelineName) {
         return securityService.hasViewPermissionForPipeline(currentUsername(), pipelineName);
     }

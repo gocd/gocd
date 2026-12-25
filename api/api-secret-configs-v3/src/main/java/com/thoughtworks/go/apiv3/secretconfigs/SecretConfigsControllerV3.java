@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv3.secretconfigs;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.api.util.GsonTransformer;
@@ -63,6 +64,12 @@ public class SecretConfigsControllerV3 extends ApiController implements SparkSpr
     @Override
     public String controllerBasePath() {
         return Routes.SecretConfigsAPI.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

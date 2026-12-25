@@ -19,6 +19,7 @@ package com.thoughtworks.go.apiv1.artifactstoreconfig;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -93,6 +94,12 @@ public class ArtifactStoreConfigController extends ApiController implements Spar
     }
 
     @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
+    }
+
+    @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
 
@@ -119,7 +126,7 @@ public class ArtifactStoreConfigController extends ApiController implements Spar
         if (isGetOrHeadRequestFresh(request, artifactStore)) {
             return notModified(response);
         } else {
-            setEtagHeader(artifactStore, response);
+            setEtagHeaderFor(response, artifactStore);
             return writerForTopLevelObject(request, response, writer -> ArtifactStoreRepresenter.toJSON(writer, artifactStore));
         }
     }

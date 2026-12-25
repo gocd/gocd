@@ -85,6 +85,7 @@ class SCMRepresenterTest {
           "value": "value1"
         ], [
           "key"            : "key2",
+          "secure"         : true,
           "encrypted_value": new GoCipher().encrypt("secret")
         ]
       ]

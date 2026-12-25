@@ -120,7 +120,7 @@ public class PipelineGroupsControllerV1 extends ApiController implements SparkSp
         if (isGetOrHeadRequestFresh(req, pipelineConfigs)) {
             return notModified(res);
         } else {
-            setEtagHeader(pipelineConfigs, res);
+            setEtagHeaderFor(res, pipelineConfigs);
             return writerForTopLevelObject(req, res, writer -> PipelineGroupRepresenter.toJSON(writer, pipelineConfigs));
         }
     }

@@ -114,6 +114,31 @@ describe("ConfigRepo attribute util functions", () => {
     expect(map.has("don't show me")).toBe(false);
   });
 
+  it("allAttributes() omits the password when there is no encrypted value", () => {
+    const repo = ConfigRepo.fromJSON({
+      material: {
+        type: "git",
+        attributes: {
+          url: "https://example.com/git/my-repo",
+          name: "foo",
+          username: "bob",
+          auto_update: true,
+          branch: "master",
+          destination: ""
+        }
+      },
+      can_administer: false,
+      configuration: [],
+      parse_info: {},
+      id: "my-repo",
+      plugin_id: "json.config.plugin",
+      material_update_in_progress: false,
+      rules: []
+    });
+
+    expect(allAttributes(repo).has("Password")).toBe(false);
+  });
+
   it("userDefinedProperties() only gets user-defined properties and strips the namespace", () => {
     const repo = ConfigRepo.fromJSON({
       material: {

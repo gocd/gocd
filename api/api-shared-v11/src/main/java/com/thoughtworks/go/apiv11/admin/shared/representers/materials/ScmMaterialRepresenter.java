@@ -39,7 +39,7 @@ public abstract class ScmMaterialRepresenter<T extends ScmMaterialConfig> implem
         jsonWriter.add("name", scmMaterialConfig.getName());
         jsonWriter.add("auto_update", scmMaterialConfig.isAutoUpdate());
         jsonWriter.addIfNotNull("username", scmMaterialConfig.getUserName());
-        jsonWriter.addIfNotNull("encrypted_password", scmMaterialConfig.getEncryptedPassword());
+        jsonWriter.addEncryptedIfNotNull("encrypted_password", scmMaterialConfig.getEncryptedPassword());
     }
 
     public void fromJSON(JsonReader jsonReader, ScmMaterialConfig scmMaterialConfig, ConfigHelperOptions options) {

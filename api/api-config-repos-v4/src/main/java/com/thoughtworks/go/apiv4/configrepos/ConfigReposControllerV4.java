@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv4.configrepos;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -28,6 +29,7 @@ import com.thoughtworks.go.apiv4.configrepos.representers.ConfigReposConfigRepre
 import com.thoughtworks.go.apiv4.configrepos.representers.PartialConfigRepresenter;
 import com.thoughtworks.go.config.exceptions.EntityType;
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
+import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.remote.ConfigReposConfig;
 import com.thoughtworks.go.config.remote.PartialConfig;
@@ -45,6 +47,7 @@ import org.springframework.stereotype.Component;
 import spark.Request;
 import spark.Response;
 
+import java.io.IOException;
 import java.util.function.Consumer;
 
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEntityAlreadyExists;
@@ -53,6 +56,7 @@ import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseRenameOfE
 import static com.thoughtworks.go.config.policy.SupportedEntity.CONFIG_REPO;
 import static java.net.HttpURLConnection.HTTP_CONFLICT;
 import static java.net.HttpURLConnection.HTTP_CREATED;
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.toCollection;
 import static spark.Spark.*;
 
@@ -114,14 +118,15 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         });
     }
 
-    String index(Request req, Response res) {
+    String index(Request req, Response res) throws IOException {
         ConfigReposConfig repos = allRepos();
 
         ConfigReposConfig userSpecificRepos = repos.stream()
                 .filter(configRepoConfig -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, configRepoConfig.getId()))
                 .collect(toCollection(ConfigReposConfig::new));
 
-        String etag = entityHashingService.hashForEntity(userSpecificRepos);
+        EncryptedValues encryptedValues = EncryptedValues.includedIf(this::canAdminister, userSpecificRepos);
+        String etag = etagFor(userSpecificRepos, encryptedValues);
 
         setEtagHeader(res, etag);
 
@@ -129,12 +134,13 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
             return notModified(res);
         }
 
-        return jsonizeAsTopLevelObject(req, w -> ConfigReposConfigRepresenterV4.toJSON(w, userSpecificRepos));
+        return writerForTopLevelObject(req, res, encryptedValues, w -> ConfigReposConfigRepresenterV4.toJSON(w, userSpecificRepos));
     }
 
-    String showRepo(Request req, Response res) {
+    String showRepo(Request req, Response res) throws IOException {
         ConfigRepoConfig repo = fetchEntityFromConfig(req.params(":id"));
-        String etag = etagFor(repo);
+        EncryptedValues encryptedValues = encryptedValuesHandling(repo);
+        String etag = etagFor(repo, encryptedValues);
 
         setEtagHeader(res, etag);
 
@@ -142,7 +148,7 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
             return notModified(res);
         }
 
-        return jsonize(req, repo);
+        return writerForTopLevelObject(req, res, encryptedValues, w -> ConfigRepoConfigRepresenterV4.toJSON(w, repo));
     }
 
     String createRepo(Request req, Response res) {
@@ -231,6 +237,12 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         return entityHashingService.hashForEntity(repo);
     }
 
+    private String etagFor(ConfigReposConfig repos, EncryptedValues encryptedValues) {
+        return varyEtag(
+                entityHashingService.hashForEntity(repos),
+                repos.stream().filter(not(encryptedValues::includedFor)).map(ConfigRepoConfig::getId).toList());
+    }
+
     @Override
     public EntityType getEntityType() {
         return EntityType.ConfigRepo;
@@ -264,6 +276,15 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
 
         repo.addError("id", "ConfigRepo ids should be unique. A ConfigRepo with the same id already exists.");
         throw haltBecauseEntityAlreadyExists(jsonWriter(repo), "config-repo", id);
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling(ConfigRepoConfig repo) {
+        return EncryptedValues.includedIf(canAdminister(repo));
+    }
+
+    private boolean canAdminister(ConfigRepoConfig repo) {
+        return authHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, CONFIG_REPO, repo.getId());
     }
 
     private void authorize(Request request, Response response) {

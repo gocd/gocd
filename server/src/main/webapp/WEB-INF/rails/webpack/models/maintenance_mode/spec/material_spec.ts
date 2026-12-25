@@ -75,6 +75,13 @@ describe("Material specs", () => {
     expect(materialAttributes.invertFilter()).toEqual(attributesJSON.invert_filter);
   });
 
+  it("should not include passwords when displaying attributes", () => {
+    const attributes = Material.fromJSON(TestData.svn()).attributesAsMap();
+
+    expect(attributes.has("username")).toBe(true);
+    expect(attributes.has("password")).toBe(false);
+  });
+
   it("should validate URL presence", () => {
     const materialJSON   = TestData.git();
     const attributesJSON = materialJSON.attributes as ScmAttributesJSON;
@@ -142,19 +149,6 @@ describe("Material specs", () => {
       expect(material.attributes().errors().count()).toBe(1);
       expect(material.attributes().errors().keys()).toEqual(["username"]);
     });
-
-    it("should validate presence of password", () => {
-      const materialJSON   = TestData.tfs();
-      const attributesJSON = materialJSON.attributes as TfsMaterialAttributesJSON;
-
-      // @ts-ignore
-      delete attributesJSON.password;
-      const material = Material.fromJSON(materialJSON);
-
-      expect(material.attributes().isValid()).toBe(false);
-      expect(material.attributes().errors().count()).toBe(1);
-      expect(material.attributes().errors().keys()).toEqual(["password"]);
-    });
   });
 
   it('should convert filter into json correctly', () => {
@@ -202,8 +196,7 @@ class TestData {
         auto_update: true,
         domain: "foo.com",
         project_path: "/var/project",
-        username: "bob",
-        password: "badger"
+        username: "bob"
       },
       mdu_start_time: "1970-01-01T02:46:40Z"
     } as MaterialJSON;
@@ -243,8 +236,7 @@ class TestData {
         name: "SvnMaterial",
         auto_update: true,
         check_externals: true,
-        username: "user",
-        encrypted_password: "AES:lzcCuNSe4vUx+CsWgN11Uw==:3RLqvnnHqhiSx+iq7ak41A=="
+        username: "user"
       },
       mdu_start_time: "1970-01-01T08:20:00Z"
     } as MaterialJSON;

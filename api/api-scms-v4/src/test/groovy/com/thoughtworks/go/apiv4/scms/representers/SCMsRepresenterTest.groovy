@@ -78,6 +78,7 @@ class SCMsRepresenterTest {
               ],
               [
                 "key"            : "key2",
+                "secure"         : true,
                 "encrypted_value": new GoCipher().encrypt("secret")
               ]
             ]

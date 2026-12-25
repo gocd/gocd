@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.packagerepository;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -62,6 +63,12 @@ public class PackageRepositoryControllerV1 extends ApiController implements Spar
     @Override
     public String controllerBasePath() {
         return Routes.PackageRepository.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to pipeline group administrators, who can edit all package repositories
+        return EncryptedValues.INCLUDED;
     }
 
     @Override
@@ -118,7 +125,7 @@ public class PackageRepositoryControllerV1 extends ApiController implements Spar
 
         packageRepositoryService.updatePackageRepository(packageRepository, currentUsername(), etag, result, repoId);
 
-        setEtagHeader(packageRepository, response);
+        setEtagHeaderFor(response, packageRepository);
 
         return handleCreateOrUpdateResponse(request, response, packageRepository, result);
     }

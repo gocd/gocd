@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv2.securityauthconfig;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -60,6 +61,12 @@ public class SecurityAuthConfigInternalControllerV2 extends ApiController implem
     @Override
     public String controllerBasePath() {
         return Routes.SecurityAuthConfigAPI.INTERNAL_BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Verifying a connection only returns encrypted values which were submitted in the request
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

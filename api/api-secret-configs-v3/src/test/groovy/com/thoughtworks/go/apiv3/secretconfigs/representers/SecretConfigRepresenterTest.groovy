@@ -80,6 +80,7 @@ class SecretConfigRepresenterTest {
           ],
           [
             "key"            : "key2",
+            "secure"         : true,
             "encrypted_value": new GoCipher().encrypt("secret")
           ]
         ],
@@ -147,6 +148,7 @@ class SecretConfigRepresenterTest {
           ],
           [
             "key"            : "key2",
+            "secure"         : true,
             "encrypted_value": new GoCipher().encrypt("secret")
           ]
         ]

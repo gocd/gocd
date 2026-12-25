@@ -36,7 +36,7 @@ public class MailServerRepresenter {
                 .add("hostname", mailhost.getHostName())
                 .add("port", mailhost.getPort())
                 .add("username", mailhost.getUsername())
-                .add("encrypted_password", mailhost.getEncryptedPassword())
+                .addEncrypted("encrypted_password", mailhost.getEncryptedPassword())
                 .add("tls", mailhost.isTls())
                 .add("sender_email", mailhost.getFrom())
                 .add("admin_email", mailhost.getAdminMail());

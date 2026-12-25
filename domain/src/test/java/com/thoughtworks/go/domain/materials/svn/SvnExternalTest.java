@@ -22,15 +22,20 @@ import com.thoughtworks.go.domain.MaterialRevisions;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.TestSubprocessExecutionContext;
 import com.thoughtworks.go.helper.SvnTestRepoWithExternal;
+import com.thoughtworks.go.util.TempDirUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
 import static com.thoughtworks.go.helper.MaterialsMother.svnMaterial;
+import static com.thoughtworks.go.util.command.CommandLine.createCommandLine;
+import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class SvnExternalTest {
@@ -84,5 +89,22 @@ public class SvnExternalTest {
         assertThat(external.getMaterial()).isEqualTo(svnExt);
         assertThat(external.getRevision().getRevision()).isEqualTo("4");
         assertThat(external.getModifications().size()).isEqualTo(1);
+    }
+
+    @Test
+    public void shouldFetchAndRemoveExternalsInWorkingCopy(@TempDir Path tempDir) throws IOException {
+        SvnTestRepoWithExternal repo = new SvnTestRepoWithExternal(tempDir);
+        SvnCommand svn = new SvnCommand(null, repo.projectRepositoryUrl(), null, null, false);
+        File workingCopy = TempDirUtils.createTempDirectoryIn(tempDir, "working-copy").toFile();
+        File external = new File(workingCopy, "end2end");
+
+        svn.checkoutTo(inMemoryConsumer(), workingCopy, SubversionRevision.HEAD);
+        assertThat(external).isNotEmptyDirectory();
+
+        createCommandLine("svn").withArgs("propdel", "svn:externals", repo.workingFolder().getAbsolutePath()).withEncoding(UTF_8).runOrBomb(null);
+        svn.commit(inMemoryConsumer(), repo.workingFolder(), "remove externals");
+
+        svn.updateTo(inMemoryConsumer(), workingCopy, SubversionRevision.HEAD);
+        assertThat(external).doesNotExist();
     }
 }

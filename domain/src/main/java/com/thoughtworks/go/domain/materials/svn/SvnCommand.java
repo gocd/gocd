@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -179,21 +180,53 @@ public class SvnCommand extends SCMCommand implements Subversion {
     @Override
     public SubversionRevision checkoutTo(ConsoleOutputStreamConsumer outputStreamConsumer, File targetFolder,
                                          SubversionRevision revision) {
-        CommandLine command = svn(true)
-                .withArgs("checkout", "--non-interactive", "-r", revision.getRevision(), "--")
+        executeCommand(svn(true)
+                .withArgs("checkout", "--ignore-externals", "--non-interactive", "-r", revision.getRevision(), "--")
                 .withArg(repositoryUrl)
-                .withArg(targetFolder.getAbsolutePath());
-        executeCommand(command, outputStreamConsumer);
+                .withArg(targetFolder.getAbsolutePath()), outputStreamConsumer);
         bombIf(!targetFolder.exists(), "Folder was not created or does not exist.. something broken");
+        if (hasExternals(targetFolder)) {
+            updateExternals(outputStreamConsumer, targetFolder, revision);
+        }
         return null;
     }
 
     @Override
     public void updateTo(ConsoleOutputStreamConsumer outputStreamConsumer, File workingFolder,
                          SubversionRevision targetRevision) {
-        CommandLine command = svn(true).withArgs("update", "--non-interactive", "-r", targetRevision.getRevision(),
-                workingFolder.getAbsolutePath());
-        executeCommand(command, outputStreamConsumer);
+        boolean hadExternals = hasExternals(workingFolder);
+        executeCommand(svn(true)
+                .withArgs("update", "--ignore-externals", "--non-interactive", "-r", targetRevision.getRevision(), workingFolder.getAbsolutePath()), outputStreamConsumer);
+        if (hadExternals || hasExternals(workingFolder)) {
+            updateExternals(outputStreamConsumer, workingFolder, targetRevision);
+        }
+    }
+
+    private boolean hasExternals(File workingFolder) {
+        return !executeCommand(svn(false).withArgs("propget", "--non-interactive", "svn:externals", "-R", workingFolder.getAbsolutePath()))
+                .outputAsString().isBlank();
+    }
+
+    /**
+     * Externals can be on other servers, which should not be sent our credentials.
+     */
+    private void updateExternals(ConsoleOutputStreamConsumer outputStreamConsumer, File workingFolder, SubversionRevision targetRevision) {
+        if (isBlank(userName.originalArgument()) || isBlank(password.originalArgument())) {
+            executeCommand(svn(true).withArgs("update", "--non-interactive", "-r", targetRevision.getRevision(), workingFolder.getAbsolutePath()), outputStreamConsumer);
+            return;
+        }
+
+        try (SvnSavedLogin login = new SvnSavedLogin(userName.originalArgument(), password.originalArgument(), this::saveLogin)) {
+            executeCommand(svn(false)
+                    .withArgs("update", "--config-dir", login.configDir().toString(), "--non-interactive", "-r", targetRevision.getRevision(), workingFolder.getAbsolutePath())
+                    .withNonArgSecret(password), outputStreamConsumer);
+        }
+    }
+
+    private void saveLogin(Path configDir) {
+        executeCommand(svn(true)
+                .withArgs("info", "--config-dir", configDir.toString(), "--config-option", "config:auth:password-stores=", "--non-interactive", "--")
+                .withArg(repositoryUrl));
     }
 
     @Override

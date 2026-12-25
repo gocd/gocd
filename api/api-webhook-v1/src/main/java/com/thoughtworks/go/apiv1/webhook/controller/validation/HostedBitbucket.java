@@ -21,11 +21,9 @@ import com.thoughtworks.go.config.exceptions.HttpException;
 import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemUtil;
 
-import java.util.HexFormat;
 import java.util.Set;
 import java.util.function.Function;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -35,7 +33,7 @@ public class HostedBitbucket implements ValidateAuth.Provider {
     public static final Set<String> PING = Set.of("diagnostics:ping");
 
     public static String calculateSignature(String secret, String content) {
-        return "sha256=" + HexFormat.of().formatHex(DigestUtils.hmacSha256(secret.getBytes(UTF_8)).doFinal(requireNonNullElse(content, "").getBytes(UTF_8)));
+        return "sha256=" + DigestUtils.hmacSha256Hex(secret, requireNonNullElse(content, ""));
     }
 
     @Override

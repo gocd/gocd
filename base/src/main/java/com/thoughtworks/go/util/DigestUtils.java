@@ -76,18 +76,14 @@ public class DigestUtils {
         return HexFormat.of().formatHex(digestWhileWriting(digest("SHA-256"), OutputStream.nullOutputStream(), writer));
     }
 
-    public static Mac hmacSha1(byte[] key) {
-        return hmac("HmacSHA1", key);
+    public static String hmacSha256Hex(String key, String data) {
+        return HexFormat.of().formatHex(hmacSha256(key.getBytes(StandardCharsets.UTF_8)).doFinal(data.getBytes(StandardCharsets.UTF_8)));
     }
 
     public static Mac hmacSha256(byte[] key) {
-        return hmac("HmacSHA256", key);
-    }
-
-    private static Mac hmac(String algorithm, byte[] key) {
         try {
-            Mac mac = Mac.getInstance(algorithm);
-            mac.init(new SecretKeySpec(key, algorithm));
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key, mac.getAlgorithm()));
             return mac;
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException(e);

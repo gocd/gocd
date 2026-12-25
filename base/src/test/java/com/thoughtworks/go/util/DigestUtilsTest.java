@@ -75,8 +75,7 @@ class DigestUtilsTest {
     }
 
     @Test
-    void hmacs() {
-        assertThat(hmacSha1("key".getBytes(UTF_8)).doFinal("Some String".getBytes(UTF_8))).asHexString().isEqualToIgnoringCase("ef9fc570b8c43ccf8b4be633066e8e46fd5e7755");
-        assertThat(hmacSha256("key".getBytes(UTF_8)).doFinal("Some String".getBytes(UTF_8))).asHexString().isEqualToIgnoringCase("bf050fbc1c024ac960de5aad5bd43c4b7ce91a5cbdac7894a5ccad9d2227e2df");
+    void hmacSha256OfString() {
+        assertThat(hmacSha256Hex("key", "Some String")).isEqualTo("bf050fbc1c024ac960de5aad5bd43c4b7ce91a5cbdac7894a5ccad9d2227e2df");
     }
 }

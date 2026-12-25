@@ -32,7 +32,7 @@ public class GitHubRequest extends WebhookRequest {
 
     @Override
     public String authToken() {
-        return request().headers("X-Hub-Signature");
+        return request().headers("X-Hub-Signature-256");
     }
 
     @Override

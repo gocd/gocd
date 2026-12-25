@@ -37,7 +37,7 @@ public class GitHubRequestBuilder {
     }
 
     public GitHubRequestBuilder auth(final String auth) {
-        when(req.headers("X-Hub-Signature")).thenReturn(auth);
+        when(req.headers("X-Hub-Signature-256")).thenReturn(auth);
         return this;
     }
 

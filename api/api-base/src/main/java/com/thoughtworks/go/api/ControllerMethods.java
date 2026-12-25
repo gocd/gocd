@@ -73,7 +73,7 @@ public interface ControllerMethods {
     }
 
     default String etagFor(String str) {
-        return DigestUtils.md5Hex(str);
+        return DigestUtils.sha256Hex(str);
     }
 
     default String renderHTTPOperationResult(HttpLocalizedOperationResult result, Request request, Response response) throws IOException {

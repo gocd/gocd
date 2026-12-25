@@ -16,8 +16,7 @@
 
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.config.AdminUser;
-import com.thoughtworks.go.config.MagicalGoConfigXmlWriter;
+import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.util.ConfigElementImplementationRegistryMother;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +26,7 @@ import org.mockito.stubbing.Answer;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.lang.String.format;
@@ -51,6 +51,24 @@ class EntityHashesTest {
     @Test
     void digestDomainNonConfigEntity() {
         assertEquals(sha512_256Hex("{\"hello\":\"world\"}"), hashes.digestDomainNonConfigEntity(Map.of("hello", "world")));
+    }
+
+    @Test
+    void digestDomainConfigEntity_ArtifactConfigVariesByContent() {
+        assertEquals(hashes.digestDomainConfigEntity(artifactConfig("dir", 10.0, 20.0)), hashes.digestDomainConfigEntity(artifactConfig("dir", 10.0, 20.0)));
+        assertEquals(5, Stream.of(
+            new ArtifactConfig(),
+            artifactConfig("dir", 10.0, 20.0),
+            artifactConfig("other", 10.0, 20.0),
+            artifactConfig("dir", 11.0, 20.0),
+            artifactConfig("dir", 10.0, 21.0)
+        ).map(hashes::digestDomainConfigEntity).distinct().count());
+    }
+
+    private static ArtifactConfig artifactConfig(String directory, Double purgeStart, Double purgeUpto) {
+        return new ArtifactConfig()
+            .setArtifactsDir(new ArtifactDirectory(directory))
+            .setPurgeSettings(new PurgeSettings().setPurgeStart(new PurgeStart(purgeStart)).setPurgeUpto(new PurgeUpto(purgeUpto)));
     }
 
     @Nested

@@ -163,10 +163,26 @@ class InternalMaterialsControllerV1Test implements SecurityServiceTrait, Control
       when(materialConfigService.getMaterialConfigs(anyString())).thenReturn(new MaterialConfigs())
       when(materialService.getLatestModificationForEachMaterial()).thenReturn(emptyMap())
 
-      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': 'f329a259ce39701e259956818e1b15eecee59460159d9158a55a885feb612110'])
+      getWithApiHeader(controller.controllerBasePath())
+      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
 
       assertThatResponse()
         .isNotModified()
+    }
+
+    @Test
+    void 'should return 200 when only the auto update setting of a material has changed'() {
+      def git = MaterialConfigsMother.git("http://example.com")
+      when(materialConfigService.getMaterialConfigsToOperatePermissions(anyString())).thenReturn([(git): true])
+      when(materialService.getLatestModificationForEachMaterial()).thenReturn(emptyMap())
+
+      getWithApiHeader(controller.controllerBasePath())
+      git.setAutoUpdate(!git.isAutoUpdate())
+      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
+
+      assertThatResponse()
+        .isOk()
+        .hasBodyWithJsonObject(MaterialWithModificationsRepresenter.class, [(git): new MaterialInfo(null, true, false, null, [])])
     }
 
     @Test
@@ -178,7 +194,6 @@ class InternalMaterialsControllerV1Test implements SecurityServiceTrait, Control
 
       assertThatResponse()
         .isOk()
-        .hasEtag("\"f329a259ce39701e259956818e1b15eecee59460159d9158a55a885feb612110\"")
         .hasBodyWithJsonObject(MaterialWithModificationsRepresenter.class, emptyMap())
     }
 

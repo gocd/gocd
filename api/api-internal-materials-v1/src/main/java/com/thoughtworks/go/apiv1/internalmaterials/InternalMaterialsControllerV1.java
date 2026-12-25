@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.internalmaterials;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.api.util.MessageJson;
 import com.thoughtworks.go.apiv1.internalmaterials.models.MaterialInfo;
@@ -50,9 +51,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import static com.thoughtworks.go.serverhealth.HealthStateScope.*;
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.net.HttpURLConnection.HTTP_CONFLICT;
 import static java.net.HttpURLConnection.HTTP_CREATED;
 import static java.util.stream.Collectors.toList;
@@ -106,14 +107,17 @@ public class InternalMaterialsControllerV1 extends ApiController implements Spar
         ServerHealthStates logs = serverHealthService.logsSorted();
         Map<MaterialConfig, MaterialInfo> mergedMap = createMergedMap(materialConfigToOperatePermission, modifications, runningMDUs, logs);
 
-        final String etag = etagFor(mergedMap);
+        Consumer<OutputWriter> json = writer -> MaterialWithModificationsRepresenter.toJSON(writer, mergedMap);
+
+        // EntityHashingService does not cover everything in this response, so hash the JSON before sending it
+        final String etag = etagFor(jsonizeAsTopLevelObject(request, json));
 
         if (fresh(request, etag)) {
             return notModified(response);
         }
 
         setEtagHeader(response, etag);
-        return writerForTopLevelObject(request, response, writer -> MaterialWithModificationsRepresenter.toJSON(writer, mergedMap));
+        return writerForTopLevelObject(request, response, json);
     }
 
     public String usages(Request request, Response response) throws IOException {
@@ -156,9 +160,5 @@ public class InternalMaterialsControllerV1 extends ApiController implements Spar
             }
         });
         return map;
-    }
-
-    private String etagFor(Object entity) {
-        return sha512_256Hex(Integer.toString(entity.hashCode()));
     }
 }

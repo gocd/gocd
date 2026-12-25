@@ -22,6 +22,7 @@ import com.thoughtworks.go.config.merge.MergeEnvironmentConfig;
 import com.thoughtworks.go.config.merge.MergePipelineConfigs;
 import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.remote.ConfigReposConfig;
+import com.thoughtworks.go.config.remote.PartialConfig;
 import com.thoughtworks.go.domain.NotificationFilter;
 import com.thoughtworks.go.domain.PipelineGroups;
 import com.thoughtworks.go.domain.packagerepository.PackageDefinition;
@@ -39,7 +40,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -372,7 +372,11 @@ public class EntityHashingService implements ConfigChangedListener, Initializer 
 
     public String hashForEntity(ArtifactConfig artifactConfig) {
         String cacheKey = cacheKey(artifactConfig, "cacheKey");
-        return getFromCache(cacheKey, () -> String.valueOf(Objects.hash(artifactConfig)));
+        return getConfigEntityDigestFromCache(cacheKey, artifactConfig);
+    }
+
+    public String hashForEntity(PartialConfig partialConfig) {
+        return partials.hash(partialConfig);
     }
 
     /**

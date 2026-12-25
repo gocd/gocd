@@ -4870,7 +4870,7 @@ __metadata:
     normalize-scss: "npm:^8.0.0"
     opensans: "file:node-vendor/opensans#node-vendor/opensans::hash=930bae&locator=gocd-server-ui%40workspace%3A."
     prismjs: "npm:^1.30.0"
-    sass-embedded: "npm:^2.2.0"
+    sass-embedded: "npm:^2.3.0"
     sass-loader: "npm:^17.2.0"
     shell-quote: "npm:^1.12.0"
     shellwords-ts: "npm:^3.0.1"
@@ -6989,162 +6989,162 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass-embedded-all-unknown@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-all-unknown@npm:2.2.0"
+"sass-embedded-all-unknown@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-all-unknown@npm:2.3.0"
   dependencies:
-    sass: "npm:2.2.0"
+    sass: "npm:2.3.0"
   conditions: (!cpu=arm | !cpu=arm64 | !cpu=riscv64 | !cpu=x64)
   languageName: node
   linkType: hard
 
-"sass-embedded-android-arm64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-android-arm64@npm:2.2.0"
+"sass-embedded-android-arm64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-android-arm64@npm:2.3.0"
   conditions: os=android & cpu=arm64
   languageName: node
   linkType: hard
 
-"sass-embedded-android-arm@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-android-arm@npm:2.2.0"
+"sass-embedded-android-arm@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-android-arm@npm:2.3.0"
   conditions: os=android & cpu=arm
   languageName: node
   linkType: hard
 
-"sass-embedded-android-riscv64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-android-riscv64@npm:2.2.0"
+"sass-embedded-android-riscv64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-android-riscv64@npm:2.3.0"
   conditions: os=android & cpu=riscv64
   languageName: node
   linkType: hard
 
-"sass-embedded-android-x64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-android-x64@npm:2.2.0"
+"sass-embedded-android-x64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-android-x64@npm:2.3.0"
   conditions: os=android & cpu=x64
   languageName: node
   linkType: hard
 
-"sass-embedded-darwin-arm64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-darwin-arm64@npm:2.2.0"
+"sass-embedded-darwin-arm64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-darwin-arm64@npm:2.3.0"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"sass-embedded-darwin-x64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-darwin-x64@npm:2.2.0"
+"sass-embedded-darwin-x64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-darwin-x64@npm:2.3.0"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-arm64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-arm64@npm:2.2.0"
+"sass-embedded-linux-arm64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-arm64@npm:2.3.0"
   conditions: os=linux & cpu=arm64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-arm@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-arm@npm:2.2.0"
+"sass-embedded-linux-arm@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-arm@npm:2.3.0"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-musl-arm64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-musl-arm64@npm:2.2.0"
+"sass-embedded-linux-musl-arm64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-musl-arm64@npm:2.3.0"
   conditions: os=linux & cpu=arm64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-musl-arm@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-musl-arm@npm:2.2.0"
+"sass-embedded-linux-musl-arm@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-musl-arm@npm:2.3.0"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-musl-riscv64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-musl-riscv64@npm:2.2.0"
+"sass-embedded-linux-musl-riscv64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-musl-riscv64@npm:2.3.0"
   conditions: os=linux & cpu=riscv64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-musl-x64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-musl-x64@npm:2.2.0"
+"sass-embedded-linux-musl-x64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-musl-x64@npm:2.3.0"
   conditions: os=linux & cpu=x64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-riscv64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-riscv64@npm:2.2.0"
+"sass-embedded-linux-riscv64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-riscv64@npm:2.3.0"
   conditions: os=linux & cpu=riscv64
   languageName: node
   linkType: hard
 
-"sass-embedded-linux-x64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-linux-x64@npm:2.2.0"
+"sass-embedded-linux-x64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-linux-x64@npm:2.3.0"
   conditions: os=linux & cpu=x64
   languageName: node
   linkType: hard
 
-"sass-embedded-unknown-all@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-unknown-all@npm:2.2.0"
+"sass-embedded-unknown-all@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-unknown-all@npm:2.3.0"
   dependencies:
-    sass: "npm:2.2.0"
+    sass: "npm:2.3.0"
   conditions: (!os=android | !os=darwin | !os=linux | !os=win32)
   languageName: node
   linkType: hard
 
-"sass-embedded-win32-arm64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-win32-arm64@npm:2.2.0"
+"sass-embedded-win32-arm64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-win32-arm64@npm:2.3.0"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"sass-embedded-win32-x64@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded-win32-x64@npm:2.2.0"
+"sass-embedded-win32-x64@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded-win32-x64@npm:2.3.0"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"sass-embedded@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "sass-embedded@npm:2.2.0"
+"sass-embedded@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "sass-embedded@npm:2.3.0"
   dependencies:
     "@bufbuild/protobuf": "npm:^2.5.0"
     colorjs.io: "npm:^0.7.0"
     immutable: "npm:^5.1.5"
     rxjs: "npm:^7.4.0"
-    sass-embedded-all-unknown: "npm:2.2.0"
-    sass-embedded-android-arm: "npm:2.2.0"
-    sass-embedded-android-arm64: "npm:2.2.0"
-    sass-embedded-android-riscv64: "npm:2.2.0"
-    sass-embedded-android-x64: "npm:2.2.0"
-    sass-embedded-darwin-arm64: "npm:2.2.0"
-    sass-embedded-darwin-x64: "npm:2.2.0"
-    sass-embedded-linux-arm: "npm:2.2.0"
-    sass-embedded-linux-arm64: "npm:2.2.0"
-    sass-embedded-linux-musl-arm: "npm:2.2.0"
-    sass-embedded-linux-musl-arm64: "npm:2.2.0"
-    sass-embedded-linux-musl-riscv64: "npm:2.2.0"
-    sass-embedded-linux-musl-x64: "npm:2.2.0"
-    sass-embedded-linux-riscv64: "npm:2.2.0"
-    sass-embedded-linux-x64: "npm:2.2.0"
-    sass-embedded-unknown-all: "npm:2.2.0"
-    sass-embedded-win32-arm64: "npm:2.2.0"
-    sass-embedded-win32-x64: "npm:2.2.0"
+    sass-embedded-all-unknown: "npm:2.3.0"
+    sass-embedded-android-arm: "npm:2.3.0"
+    sass-embedded-android-arm64: "npm:2.3.0"
+    sass-embedded-android-riscv64: "npm:2.3.0"
+    sass-embedded-android-x64: "npm:2.3.0"
+    sass-embedded-darwin-arm64: "npm:2.3.0"
+    sass-embedded-darwin-x64: "npm:2.3.0"
+    sass-embedded-linux-arm: "npm:2.3.0"
+    sass-embedded-linux-arm64: "npm:2.3.0"
+    sass-embedded-linux-musl-arm: "npm:2.3.0"
+    sass-embedded-linux-musl-arm64: "npm:2.3.0"
+    sass-embedded-linux-musl-riscv64: "npm:2.3.0"
+    sass-embedded-linux-musl-x64: "npm:2.3.0"
+    sass-embedded-linux-riscv64: "npm:2.3.0"
+    sass-embedded-linux-x64: "npm:2.3.0"
+    sass-embedded-unknown-all: "npm:2.3.0"
+    sass-embedded-win32-arm64: "npm:2.3.0"
+    sass-embedded-win32-x64: "npm:2.3.0"
     source-map-js: "npm:^1.0.2"
     supports-color: "npm:^8.1.1"
     sync-child-process: "npm:^1.0.2"
@@ -7188,7 +7188,7 @@ __metadata:
       optional: true
   bin:
     sass: dist/bin/sass.js
-  checksum: 10c0/6e1f6e767488f8ed7e59662f4144f1c55f4a4d2c971c1b0fd2b9074c3c259b70f890ca411d18c467864c4fed83c5ee09d933de0a7463fdf823ee26df82621f2f
+  checksum: 10c0/b8c9a19c72501765b2d8481e81c456e0fec1944c224517a30da1c49e31a36962d41a6d755913c67e7d729a03383e46b30647a0cda478c0ff4538a9dbedba1898
   languageName: node
   linkType: hard
 
@@ -7213,9 +7213,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass@npm:2.2.0":
-  version: 2.2.0
-  resolution: "sass@npm:2.2.0"
+"sass@npm:2.3.0":
+  version: 2.3.0
+  resolution: "sass@npm:2.3.0"
   dependencies:
     "@parcel/watcher": "npm:^2.4.1"
     chokidar: "npm:^5.0.0"
@@ -7226,7 +7226,7 @@ __metadata:
       optional: true
   bin:
     sass: sass.js
-  checksum: 10c0/9dadb5584bf253da46ef358ead1ca9bdf7504dc01bb84d310c1091796a126908a44bf6e13a4fb0dc35a9cd520b786d30371a5b58c0a61ca4b53ef76a3bdd8403
+  checksum: 10c0/c3422d19d67ce44457f78d447692dd90bcdaad4892dda5bdc40897e068a02fe198903c82b8024598b95ba934bd87a651eeb27b23821f4b85cf78a7ba27638285
   languageName: node
   linkType: hard
 

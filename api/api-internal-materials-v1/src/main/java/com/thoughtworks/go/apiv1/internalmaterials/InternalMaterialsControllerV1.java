@@ -110,7 +110,7 @@ public class InternalMaterialsControllerV1 extends ApiController implements Spar
         Consumer<OutputWriter> json = writer -> MaterialWithModificationsRepresenter.toJSON(writer, mergedMap);
 
         // EntityHashingService does not cover everything in this response, so hash the JSON before sending it
-        final String etag = etagFor(jsonizeAsTopLevelObject(request, json));
+        final String etag = etagFor(request, json);
 
         if (fresh(request, etag)) {
             return notModified(response);

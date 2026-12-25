@@ -27,7 +27,9 @@ import spark.Request;
 import spark.Response;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
 public interface ControllerMethods {
@@ -74,6 +76,11 @@ public interface ControllerMethods {
 
     default String etagFor(String str) {
         return DigestUtils.sha256Hex(str);
+    }
+
+    default String etagFor(Request request, Consumer<OutputWriter> consumer) throws IOException {
+        return DigestUtils.sha256HexWhileWriting(stream ->
+            new JsonOutputWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8), RequestContext.requestContext(request)).forTopLevelObject(consumer));
     }
 
     default String renderHTTPOperationResult(HttpLocalizedOperationResult result, Request request, Response response) throws IOException {

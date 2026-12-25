@@ -50,7 +50,7 @@ class UpdatePipelineConfigCommandTest {
     private GoConfigService goConfigService;
     private SecurityService securityService;
     private Username username;
-    private LocalizedOperationResult localizedOperationResult;
+    private HttpLocalizedOperationResult localizedOperationResult;
     private PipelineConfig pipelineConfig;
     private ExternalArtifactsService externalArtifactsService;
 
@@ -244,6 +244,37 @@ class UpdatePipelineConfigCommandTest {
         expectedResult.forbidden("User 'Bob' does not have permission to edit pipeline group with name 'group2'", HealthStateType.forbidden());
 
         assertThat(localizedOperationResult).isEqualTo(expectedResult);
+    }
+
+    @Test
+    void shouldNotAllowGroupAdminToMovePipelineToGroupWhichDoesNotExist() {
+        moveToGroupWhichDoesNotExist();
+        when(securityService.deniedAdminForGroup(username, "new-group")).thenReturn(Optional.of(SecurityService.Denial.FORBIDDEN));
+
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService,
+            pipelineConfig, "new-group", username, "digest", localizedOperationResult, externalArtifactsService);
+
+        assertThat(command.canContinue(new BasicCruiseConfig(new BasicPipelineConfigs(pipelineConfig)))).isFalse();
+        assertThat(localizedOperationResult.httpCode()).isEqualTo(403);
+        assertThat(localizedOperationResult.message()).isEqualTo("User 'Bob' does not have permission to edit pipeline group with name 'new-group'");
+    }
+
+    @Test
+    void shouldAllowSystemAdminToMovePipelineToGroupWhichDoesNotExist() {
+        moveToGroupWhichDoesNotExist();
+        when(securityService.hasAdminPermission(username)).thenReturn(true);
+
+        UpdatePipelineConfigCommand command = new UpdatePipelineConfigCommand(goConfigService, securityService, entityHashingService,
+            pipelineConfig, "new-group", username, "digest", localizedOperationResult, externalArtifactsService);
+
+        assertThat(command.canContinue(new BasicCruiseConfig(new BasicPipelineConfigs(pipelineConfig)))).isTrue();
+    }
+
+    private void moveToGroupWhichDoesNotExist() {
+        when(goConfigService.findGroupNameByPipeline(pipelineConfig.name())).thenReturn("group1");
+        when(goConfigService.groups()).thenReturn(new PipelineGroups(new BasicPipelineConfigs("group1", new Authorization(), pipelineConfig)));
+        when(securityService.deniedAdminForGroup(username, "group1")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfig, "group1")).thenReturn("digest");
     }
 
     @Test

@@ -15,25 +15,20 @@
  */
 package com.thoughtworks.go.domain;
 
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.ExceptionUtils;
+import com.thoughtworks.go.util.FileUtil;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.work.GoPublisher;
-import org.apache.commons.codec.binary.Hex;
-import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.net.HttpURLConnection;
-import java.security.DigestInputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.Base64;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.Objects;
 
-import static com.thoughtworks.go.util.UriEncodingUtil.encodePartParanoid;
 import static java.lang.String.format;
 
 public class FileHandler implements FetchHandler {
@@ -57,32 +52,27 @@ public class FileHandler implements FetchHandler {
             LOG.debug("Requesting the file [{}], exist? [{}]", artifact.getAbsolutePath(), fileExist);
         }
         if (fileExist && artifact.isFile()) {
-            String sha1 = sha1Digest(artifact);
-            return format("%s/remoting/files/%s?sha1=%s", SystemEnvironment.getNormalizedServiceUrl(), uriPathFromContext, encodePartParanoid(sha1));
+            try {
+                return format("%s/remoting/files/%s?sha1=%s", SystemEnvironment.getNormalizedServiceUrl(), uriPathFromContext, DigestUtils.sha1Base64Url(artifact));
+            } catch (IOException e) {
+                throw ExceptionUtils.bomb(e);
+            }
         } else {
             return format("%s/remoting/files/%s", SystemEnvironment.getNormalizedServiceUrl(), uriPathFromContext);
         }
     }
 
     @Override
-    public void handle(InputStream stream) throws IOException {
-        MessageDigest digest = getMd5();
-        try (DigestInputStream digestInputStream = new DigestInputStream(stream, digest)) {
+    public void handle(InputStream inputStream) throws IOException {
+        String artifactMD5;
+        FileUtil.mkdirsParentQuietly(artifact);
+        try (inputStream; OutputStream fileOutputStream = Files.newOutputStream(artifact.toPath())) {
             LOG.info("[Artifact File Download] [{}] Download of artifact {} started", new Date(), artifact.getName());
-            FileUtils.copyInputStreamToFile(digestInputStream, artifact);
+            artifactMD5 = DigestUtils.md5HexWhileCopying(inputStream, fileOutputStream);
             LOG.info("[Artifact File Download] [{}] Download of artifact {} ended", new Date(), artifact.getName());
         }
 
-        String artifactMD5 = Hex.encodeHexString(digest.digest());
         new ChecksumValidator(artifactMd5Checksums).validate(srcFile, artifactMD5, checksumValidationPublisher);
-    }
-
-    private MessageDigest getMd5() {
-        try {
-            return MessageDigest.getInstance("MD5");
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @Override
@@ -109,13 +99,5 @@ public class FileHandler implements FetchHandler {
     @Override
     public int hashCode() {
         return artifact != null ? artifact.hashCode() : 0;
-    }
-
-    public static String sha1Digest(File file) {
-        try (InputStream is = new BufferedInputStream(new FileInputStream(file))) {
-            return Base64.getEncoder().encodeToString(DigestUtils.sha1(is));
-        } catch (IOException e) {
-            throw ExceptionUtils.bomb(e);
-        }
     }
 }

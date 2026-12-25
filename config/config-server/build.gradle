@@ -25,6 +25,7 @@ dependencies {
     exclude(group: 'org.apache.httpcomponents')
     exclude(module: 'jsch')
     exclude(module: 'jzlib')
+    exclude(module: 'commons-codec') // only used for changed path filters within commit graphs, which are not enabled
   }
   implementation rootProject.deps.springContext
   implementation rootProject.deps.slf4jApi

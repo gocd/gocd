@@ -19,9 +19,9 @@ import com.thoughtworks.go.plugin.access.analytics.AnalyticsExtension;
 import com.thoughtworks.go.plugin.access.analytics.AnalyticsMetadataLoader;
 import com.thoughtworks.go.plugin.access.analytics.AnalyticsMetadataStore;
 import com.thoughtworks.go.plugin.access.common.PluginMetadataChangeListener;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.ZipUtil;
-import org.apache.commons.codec.binary.Hex;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +36,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +49,6 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
 @Service
 public class AnalyticsPluginAssetsService implements ServletContextAware, PluginMetadataChangeListener {
-    private static final String HASH_ALGORITHM = "SHA-256";
     private static final Logger LOGGER = LoggerFactory.getLogger(AnalyticsPluginAssetsService.class);
     private static final String PLUGIN_ENDPOINT_JS = "plugin-endpoint.js";
 
@@ -127,7 +125,7 @@ public class AnalyticsPluginAssetsService implements ServletContextAware, Plugin
                  ZipInputStream zipInputStream = new ZipInputStream(new ByteArrayInputStream(payload))) {
                 byte[] pluginEndpointJsContent = pluginJsStream.readAllBytes();
 
-                String assetsHash = calculateHash(payload, pluginEndpointJsContent);
+                String assetsHash = DigestUtils.sha256Hex(payload, pluginEndpointJsContent);
                 String pluginAssetsRoot = currentAssetPath(pluginId, assetsHash);
 
                 zipUtil.unzip(zipInputStream, new File(pluginAssetsRoot));
@@ -163,27 +161,6 @@ public class AnalyticsPluginAssetsService implements ServletContextAware, Plugin
             LOGGER.error("Unable to list files in analytics plugin external assets location ({}).", externalAssetsPath, e);
             throw new RuntimeException(e);
         }
-    }
-
-    private String calculateHash(byte[]... data) {
-        return sha2Digest(data);
-    }
-
-    private String sha2Digest(byte[]... bytes) {
-        try {
-            MessageDigest md = MessageDigest.getInstance(HASH_ALGORITHM);
-
-            for (byte[] data : bytes) {
-                md.update(data);
-            }
-
-            return Hex.encodeHexString(md.digest());
-        } catch (Exception e) {
-            LOGGER.error("Error generating {} hash", HASH_ALGORITHM, e);
-            bomb(e);
-        }
-
-        return null;
     }
 
     private void deleteExistingAssets(String pluginId) {

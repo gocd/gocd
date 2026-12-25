@@ -53,7 +53,6 @@ dependencies {
   implementation project(':plugin-infra:go-plugin-infra')
   implementation project(':config:config-api')
   implementation rootProject.deps.jakartaAnnotation
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.commonsCollections4
   implementation rootProject.deps.commonsConfiguration
   implementation rootProject.deps.commonsIO
@@ -61,9 +60,7 @@ dependencies {
   implementation rootProject.deps.oshi
   compileOnly rootProject.deps.jetBrainsAnnotations
 
-  implementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  implementation rootProject.deps.apacheHttpComponents
   implementation rootProject.deps.apacheHttpMime
   if (rootProject.deps.apacheHttpComponents) {
     runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
@@ -140,7 +137,6 @@ tasks.register('verifyJar', VerifyJarTask) {
       "cloning-${rootProject.versions.cloning}.jar",
       "commandline-${project.version}.jar",
       "common-${project.version}.jar",
-      "commons-codec-${rootProject.versions.commonsCodec}.jar",
       "commons-collections4-${rootProject.versions.commonsCollections4}.jar",
       "commons-configuration2-${rootProject.versions.commonsConfiguration}.jar",
       "commons-io-${rootProject.versions.commonsIO}.jar",

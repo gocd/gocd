@@ -77,6 +77,17 @@ class WebhookValidationTest implements WithMockRequests {
         }
 
         @Test
+        void failsWhenEncodedPayloadHasNoValue() {
+            final NotAuthorizedException e = assertThrows(NotAuthorizedException.class, () ->
+                    validator.validate(
+                            github().event("push").auth("sha1=wrong").encoded().body("payload").build(),
+                            GitHub.PUSH
+                    )
+            );
+            assertEquals("HMAC signature specified via 'X-Hub-Signature' did not match!", e.getMessage());
+        }
+
+        @Test
         void succeedsWhenTokenMatches() {
             assertDoesNotThrow(() -> validator.validate(
                     github().event("push").auth(AUTH).build(),

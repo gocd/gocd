@@ -15,17 +15,15 @@
  */
 package com.thoughtworks.go.domain;
 
-import org.apache.commons.codec.digest.DigestUtils;
+import com.thoughtworks.go.util.DigestUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,9 +31,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
 public class FileHandlerTest {
-
-    @TempDir
-    File tempDir;
 
     private File artifact;
     private ArtifactMd5Checksums checksums;
@@ -127,13 +122,6 @@ public class FileHandlerTest {
                 assertThat(goPublisher.getMessage()).contains("[ERROR] Verification of the integrity of the artifact [src/file/path] failed. The artifact file on the server may have changed since its original upload.");
             }
         }
-    }
-
-    @Test
-    void shouldCalculateSha1Digest() throws IOException {
-        Path tempFile = tempDir.toPath().resolve("testFile.txt");
-        Files.writeString(tempFile, "12345", UTF_8);
-        assertThat(FileHandler.sha1Digest(tempFile.toFile())).isEqualTo("jLIjfQZ5yojbZGTqxg2pY0VROWQ=");
     }
 
 }

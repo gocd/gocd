@@ -18,7 +18,8 @@ package com.thoughtworks.go.security;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.apache.commons.codec.binary.Hex.decodeHex;
+import java.util.HexFormat;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
@@ -32,7 +33,7 @@ public class DESEncrypterTest {
     @BeforeEach
     public void setUp() throws Exception {
         DESCipherProvider cipherProvider = mock(DESCipherProvider.class);
-        when(cipherProvider.getKey()).thenReturn(decodeHex("269298bc31c44620"));
+        when(cipherProvider.getKey()).thenReturn(HexFormat.of().parseHex("269298bc31c44620"));
         desEncrypter = new DESEncrypter(cipherProvider);
     }
 

@@ -19,6 +19,7 @@ import com.thoughtworks.go.plugin.FileHelper;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.apache.commons.collections4.EnumerationUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +27,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
@@ -125,10 +128,11 @@ class PluginsZipTest {
     }
 
     @Test
-    void shouldGetChecksumIfFileWasCreated() {
+    void shouldGetChecksumOfCreatedFile() throws Exception {
         pluginsZip.create();
-        String md5 = pluginsZip.md5();
-        assertThat(md5).isNotNull();
+        try (InputStream zip = new FileInputStream(expectedZipPath)) {
+            assertThat(pluginsZip.md5()).isEqualTo(DigestUtils.md5Hex(zip));
+        }
     }
 
     @Test

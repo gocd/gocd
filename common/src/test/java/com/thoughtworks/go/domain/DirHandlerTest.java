@@ -15,9 +15,9 @@
  */
 package com.thoughtworks.go.domain;
 
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.ZipUtil;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

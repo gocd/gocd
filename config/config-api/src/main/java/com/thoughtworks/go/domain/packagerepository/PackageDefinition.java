@@ -28,7 +28,7 @@ import com.thoughtworks.go.domain.config.ConfigurationProperty;
 import com.thoughtworks.go.domain.config.SecureKeyInfoProvider;
 import com.thoughtworks.go.plugin.access.packagematerial.*;
 import com.thoughtworks.go.plugin.api.config.Property;
-import org.apache.commons.codec.digest.DigestUtils;
+import com.thoughtworks.go.util.DigestUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.PostConstruct;

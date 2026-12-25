@@ -15,8 +15,8 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

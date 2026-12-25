@@ -17,8 +17,8 @@ package com.thoughtworks.go.server.service;
 
 import com.thoughtworks.go.domain.cctray.CcTrayCache;
 import com.thoughtworks.go.domain.cctray.ProjectStatus;
+import com.thoughtworks.go.util.DigestUtils;
 import lombok.SneakyThrows;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -92,7 +92,6 @@ def libraries = [
   bucket4j            : 'com.bucket4j:bucket4j_jdk17-core:8.23.0',
   caffeine            : 'com.github.ben-manes.caffeine:caffeine:3.3.1',
   cloning             : 'io.github.kostaskougios:cloning:1.13.0',
-  commonsCodec        : 'commons-codec:commons-codec:1.23.0',
   commonsCollections  : 'commons-collections:commons-collections:3.2.2',
   commonsCollections4 : 'org.apache.commons:commons-collections4:4.6.0',
   commonsConfiguration: 'org.apache.commons:commons-configuration2:2.15.1',
@@ -364,6 +363,12 @@ subprojects {
     withModule('com.google.code.gson:gson', { details ->
       details.allVariants {
         withDependencies { removeAll { it.name in ["error_prone_annotations"] } }
+      }
+    })
+    // only used for Basic, NTLM and Negotiate authentication, which are not supported for agent to server communication
+    withModule('org.apache.httpcomponents:httpclient', { details ->
+      details.allVariants {
+        withDependencies { removeAll { it.name == 'commons-codec' } }
       }
     })
     withModule('org.eclipse.jetty.ee8.websocket:jetty-ee8-websocket-jetty-server', { details ->

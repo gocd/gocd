@@ -17,20 +17,16 @@ package com.thoughtworks.go.server.domain.user;
 
 import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.domain.PersistentObject;
-import org.apache.commons.codec.binary.Hex;
+import com.thoughtworks.go.util.DigestUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.io.Serializable;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 
 public class PipelineSelections extends PersistentObject implements Serializable {
     public static final int CURRENT_SCHEMA_VERSION = 2;
 
     public static final PipelineSelections ALL = new PipelineSelections(Filters.defaults(), null, null);
-
-    private static final String HASH_ALGORITHM = "SHA-256";
 
     private Long userId;
     private Date lastUpdate;
@@ -76,7 +72,7 @@ public class PipelineSelections extends PersistentObject implements Serializable
     }
 
     private void updateEtag() {
-        this.etag = sha256(this.getFilters().getBytes());
+        this.etag = DigestUtils.sha256Hex(this.getFilters().getBytes());
     }
 
     public String etag() {
@@ -111,18 +107,5 @@ public class PipelineSelections extends PersistentObject implements Serializable
         }
 
         return modified;
-    }
-
-    private String sha256(byte[] bytes) {
-        MessageDigest md;
-
-        try {
-            md = MessageDigest.getInstance(HASH_ALGORITHM);
-        } catch (NoSuchAlgorithmException ignored) {
-            return null; // Using standard algorithm that is required to exist
-        }
-
-        md.update(bytes);
-        return Hex.encodeHexString(md.digest());
     }
 }

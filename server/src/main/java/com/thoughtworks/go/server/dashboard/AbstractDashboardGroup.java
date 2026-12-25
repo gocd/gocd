@@ -16,15 +16,11 @@
 package com.thoughtworks.go.server.dashboard;
 
 import com.thoughtworks.go.server.domain.Username;
-import org.apache.commons.codec.binary.Hex;
-import org.apache.commons.codec.digest.DigestUtils;
+import com.thoughtworks.go.util.DigestUtils;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.UncheckedIOException;
-import java.security.DigestOutputStream;
-import java.security.MessageDigest;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -88,24 +84,23 @@ public abstract class AbstractDashboardGroup implements DashboardGroup {
 
     protected String digest(String permissionsSegment) {
         try {
-            MessageDigest digest = DigestUtils.getSha256Digest();
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new DigestOutputStream(OutputStream.nullOutputStream(), digest));
-            outputStreamWriter.write(getClass().getSimpleName());
-            outputStreamWriter.write('$');
-            outputStreamWriter.write(name());
-            outputStreamWriter.write('/');
-            outputStreamWriter.write(permissionsSegment);
-            outputStreamWriter.write('[');
+            return DigestUtils.sha256HexWhileWriting(stream -> {
+                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(stream);
+                outputStreamWriter.write(getClass().getSimpleName());
+                outputStreamWriter.write('$');
+                outputStreamWriter.write(name());
+                outputStreamWriter.write('/');
+                outputStreamWriter.write(permissionsSegment);
+                outputStreamWriter.write('[');
 
-            for (GoDashboardPipeline pipeline : allPipelines()) {
-                outputStreamWriter.write(pipeline.cacheSegment());
-                outputStreamWriter.write(',');
-            }
+                for (GoDashboardPipeline pipeline : allPipelines()) {
+                    outputStreamWriter.write(pipeline.cacheSegment());
+                    outputStreamWriter.write(',');
+                }
 
-            outputStreamWriter.write(']');
-            outputStreamWriter.flush();
-
-            return Hex.encodeHexString(digest.digest());
+                outputStreamWriter.write(']');
+                outputStreamWriter.flush();
+            });
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

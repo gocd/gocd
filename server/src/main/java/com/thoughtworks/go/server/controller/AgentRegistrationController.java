@@ -21,11 +21,9 @@ import com.thoughtworks.go.domain.*;
 import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.SystemUtil;
-import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
+import javax.crypto.Mac;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -65,7 +64,7 @@ public class AgentRegistrationController {
     private volatile String agentLauncherChecksum;
     private volatile String tfsSdkChecksum;
     private volatile String agentExtraProperties;
-    private HmacUtils hmacUtil;
+    private Mac hmac;
 
     private final InputStreamSrc agentJarSrc;
     private final InputStreamSrc agentLauncherSrc;
@@ -363,9 +362,9 @@ public class AgentRegistrationController {
     }
 
     synchronized String hmacOf(String uuid) {
-        if (hmacUtil == null) {
-            hmacUtil = new HmacUtils(HmacAlgorithms.HMAC_SHA_256, goConfigService.serverConfig().getTokenGenerationKey().getBytes());
+        if (hmac == null) {
+            hmac = DigestUtils.hmacSha256(goConfigService.serverConfig().getTokenGenerationKey().getBytes());
         }
-        return Base64.getEncoder().encodeToString(hmacUtil.hmac(uuid.getBytes()));
+        return Base64.getEncoder().encodeToString(hmac.doFinal(uuid.getBytes()));
     }
 }

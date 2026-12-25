@@ -16,7 +16,6 @@
 package com.thoughtworks.go.security;
 
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.DecoderException;
 import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,9 +24,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
 import java.nio.file.Files;
+import java.util.HexFormat;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.apache.commons.codec.binary.Hex.decodeHex;
 
 @Deprecated
 public class DESCipherProvider implements Serializable {
@@ -54,12 +53,12 @@ public class DESCipherProvider implements Serializable {
                 if (cachedKey == null) {
                     try {
                         if (cipherFile.exists()) {
-                            cachedKey = decodeHex(Files.readString(cipherFile.toPath(), UTF_8).trim());
+                            cachedKey = HexFormat.of().parseHex(Files.readString(cipherFile.toPath(), UTF_8).trim());
                         } else {
                             cachedKey = new byte[]{}; // Cache an empty key
                             LOGGER.info("DES cipher not found. Ignoring... we do not support generating new DES keys.");
                         }
-                    } catch (DecoderException | IOException e) {
+                    } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 }

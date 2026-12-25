@@ -18,13 +18,15 @@ package com.thoughtworks.go.apiv1.webhook.controller.validation;
 
 import com.thoughtworks.go.apiv1.webhook.request.WebhookRequest;
 import com.thoughtworks.go.config.exceptions.HttpException;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemUtil;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 
+import java.util.HexFormat;
 import java.util.Set;
 import java.util.function.Function;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class HostedBitbucket implements ValidateAuth.Provider {
@@ -33,7 +35,7 @@ public class HostedBitbucket implements ValidateAuth.Provider {
     public static final Set<String> PING = Set.of("diagnostics:ping");
 
     public static String calculateSignature(String secret, String content) {
-        return "sha256=" + new HmacUtils(HmacAlgorithms.HMAC_SHA_256, secret).hmacHex(content);
+        return "sha256=" + HexFormat.of().formatHex(DigestUtils.hmacSha256(secret.getBytes(UTF_8)).doFinal(requireNonNullElse(content, "").getBytes(UTF_8)));
     }
 
     @Override

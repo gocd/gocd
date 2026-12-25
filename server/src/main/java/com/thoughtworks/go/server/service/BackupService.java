@@ -54,7 +54,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.apache.commons.codec.binary.Hex.encodeHexString;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 import static org.apache.commons.lang3.StringUtils.stripToNull;
 
@@ -330,11 +329,11 @@ public class BackupService implements BackupStatusProvider {
 
             if (desCipherFile.exists()) {
                 configZip.putNextEntry(new ZipEntry(desCipherFile.getName()));
-                configZip.write(encodeHexString(new DESCipherProvider(systemEnvironment).getKey()).getBytes(UTF_8));
+                configZip.write(HexFormat.of().formatHex(new DESCipherProvider(systemEnvironment).getKey()).getBytes(UTF_8));
             }
 
             configZip.putNextEntry(new ZipEntry(aesCipherFile.getName()));
-            configZip.write(encodeHexString(new AESCipherProvider(systemEnvironment).getKey()).getBytes(UTF_8));
+            configZip.write(HexFormat.of().formatHex(new AESCipherProvider(systemEnvironment).getKey()).getBytes(UTF_8));
         }
     }
 
@@ -381,7 +380,6 @@ public class BackupService implements BackupStatusProvider {
         return FileUtils.byteCountToDisplaySize(artifactsDir.getUsableSpace());
     }
 }
-
 
 class DirectoryStructureWalker extends DirectoryWalker<Void> {
     private final String configDirectory;

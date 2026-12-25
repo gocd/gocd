@@ -31,7 +31,6 @@ import com.thoughtworks.go.config.rules.Allow;
 import com.thoughtworks.go.helper.*;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.util.*;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.jdom2.input.JDOMParseException;
 import org.junit.jupiter.api.AfterEach;

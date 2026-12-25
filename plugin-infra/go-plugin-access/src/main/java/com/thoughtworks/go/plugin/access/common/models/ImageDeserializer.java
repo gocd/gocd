@@ -15,12 +15,12 @@
  */
 package com.thoughtworks.go.plugin.access.common.models;
 
+import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
+
 import com.google.gson.reflect.TypeToken;
 import com.thoughtworks.go.util.json.JsonHelper;
 
 import java.util.Map;
-
-import static org.apache.commons.codec.digest.DigestUtils.sha256Hex;
 
 public class ImageDeserializer {
 

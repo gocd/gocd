@@ -17,16 +17,12 @@ package com.thoughtworks.go.agent.launcher;
 
 import com.thoughtworks.go.agent.ServerUrlGenerator;
 import com.thoughtworks.go.agent.common.util.Downloader;
+import com.thoughtworks.go.util.DigestUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.math.BigInteger;
 import java.net.URI;
-import java.security.DigestInputStream;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 
 public enum DownloadableFile {
     AGENT("admin/agent", Downloader.AGENT_BINARY),
@@ -65,18 +61,10 @@ public enum DownloadableFile {
 
     static boolean matchChecksum(File localFile, String expectedSignature) {
         try (FileInputStream input = new FileInputStream(localFile)) {
-            MessageDigest digester = MessageDigest.getInstance("MD5");
-            try (DigestInputStream digest = new DigestInputStream(input, digester)) {
-                digest.transferTo(OutputStream.nullOutputStream());
-            }
-            return expectedSignature.equalsIgnoreCase(encodeHexString(digester.digest()));
-        } catch (IOException | NoSuchAlgorithmException e) {
+            return expectedSignature.equalsIgnoreCase(DigestUtils.md5Hex(input));
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    private static String encodeHexString(byte[] bytes) {
-        return String.format("%0" + (bytes.length << 1) + "x", new BigInteger(1, bytes));
     }
 
     public boolean isChecksumEquals(String expectedSignature) {

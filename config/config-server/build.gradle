@@ -21,7 +21,7 @@ dependencies {
   implementation project(':common')
   implementation project(':domain')
   implementation project(':util')
-  implementation(rootProject.deps.jgit) {
+  api(rootProject.deps.jgit) {
     exclude(group: 'org.apache.httpcomponents')
     exclude(module: 'jsch')
     exclude(module: 'jzlib')

@@ -37,7 +37,6 @@ import com.thoughtworks.go.domain.packagerepository.*;
 import com.thoughtworks.go.domain.scm.SCM;
 import com.thoughtworks.go.domain.scm.SCMMother;
 import com.thoughtworks.go.helper.*;
-import com.thoughtworks.go.util.FunctionalUtils;
 import com.thoughtworks.go.util.command.UrlArgument;
 import org.junit.jupiter.api.Test;
 
@@ -51,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.*;
 
-public abstract class CruiseConfigTestBase implements FunctionalUtils {
+public abstract class CruiseConfigTestBase {
     public GoConfigMother goConfigMother;
     protected BasicPipelineConfigs pipelines;
     protected CruiseConfig cruiseConfig;
@@ -628,7 +627,8 @@ public abstract class CruiseConfigTestBase implements FunctionalUtils {
         cruiseConfig = new BasicCruiseConfig(defaultGroup);
         ConfigReposConfig reposConfig = new ConfigReposConfig();
         GitMaterialConfig configRepoMaterialAutoUpdate = git("http://git");
-        GitMaterialConfig configRepoMaterialManual = tap(git("http://git2"), g -> g.setAutoUpdate(false));
+        GitMaterialConfig configRepoMaterialManual = git("http://git2");
+        configRepoMaterialManual.setAutoUpdate(false);
         reposConfig.add(ConfigRepoConfig.createConfigRepoConfig(configRepoMaterialAutoUpdate, "myplug", "exclude"));
         reposConfig.add(ConfigRepoConfig.createConfigRepoConfig(configRepoMaterialManual, "myplug", "include"));
         cruiseConfig.setConfigRepos(reposConfig);

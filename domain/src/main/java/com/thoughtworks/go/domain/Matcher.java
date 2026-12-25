@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.SupplierUtils.memoize;
+import static com.thoughtworks.go.util.FunctionalUtils.memoize;
 import static org.apache.commons.lang3.StringUtils.split;
 
 public class Matcher {

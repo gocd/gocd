@@ -26,12 +26,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class SupplierUtilsTest {
+class FunctionalUtilsTest {
 
     @Test
     void memoizeSupplierShouldCacheResults() {
         AtomicInteger counter = new AtomicInteger(0);
-        Supplier<Integer> supplier = SupplierUtils.memoize(counter::incrementAndGet);
+        Supplier<Integer> supplier = FunctionalUtils.memoize(counter::incrementAndGet);
 
         assertEquals(1, supplier.get());
         assertEquals(1, supplier.get());
@@ -41,13 +41,13 @@ class SupplierUtilsTest {
 
     @Test
     void rethrowSupplierShouldReturnNormally() {
-        Supplier<String> supplier = SupplierUtils.rethrow(() -> "result");
+        Supplier<String> supplier = FunctionalUtils.rethrow(() -> "result");
         assertThat(supplier).returns("result", Supplier::get);
     }
 
     @Test
     void rethrowSupplierShouldCatchExceptions() {
-        Supplier<String> supplier = SupplierUtils.rethrow(() -> {
+        Supplier<String> supplier = FunctionalUtils.rethrow(() -> {
             throw new IOException("IO error");
         });
         assertThatThrownBy(supplier::get)
@@ -57,7 +57,7 @@ class SupplierUtilsTest {
 
     @Test
     void rethrowSupplierShouldRethrowRuntimeExceptionsAsIs() {
-        Supplier<String> supplier = SupplierUtils.rethrow(() -> {
+        Supplier<String> supplier = FunctionalUtils.rethrow(() -> {
             throw new IllegalArgumentException("bad argument");
         });
         assertThatThrownBy(supplier::get)

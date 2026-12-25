@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.domain;
 
-import com.thoughtworks.go.util.SupplierUtils;
+import com.thoughtworks.go.util.FunctionalUtils;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +37,7 @@ public class DefaultCommentRenderer implements CommentRenderer {
 
     public DefaultCommentRenderer(String link, String regex) {
         this.link = link;
-        this.regexPattern = regex == null ? null : SupplierUtils.memoize(() -> {
+        this.regexPattern = regex == null ? null : FunctionalUtils.memoize(() -> {
             try {
                 return Optional.of(Pattern.compile(regex));
             } catch (PatternSyntaxException e) {

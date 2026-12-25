@@ -30,14 +30,14 @@ import java.util.function.Supplier;
 public class SystemUtil {
     private static final Logger LOG = LoggerFactory.getLogger(SystemUtil.class);
 
-    private static final Supplier<List<InetAddress>> localAddresses = SupplierUtils.memoize(() -> {
+    private static final Supplier<List<InetAddress>> localAddresses = FunctionalUtils.memoize(() -> {
         try {
             return NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses).toList();
         } catch (SocketException e) {
             throw new RuntimeException("Could not retrieve local network interfaces", e);
         }
     });
-    private static final Supplier<Optional<String>> resolvedHostName = SupplierUtils.memoize(() -> {
+    private static final Supplier<Optional<String>> resolvedHostName = FunctionalUtils.memoize(() -> {
         try {
             return Optional.of(InetAddress.getLocalHost().getHostName());
         } catch (UnknownHostException e) {
@@ -45,7 +45,7 @@ public class SystemUtil {
             return Optional.empty();
         }
     });
-    private static final Supplier<String> hostNameOrRandom = SupplierUtils.memoize(() -> resolvedHostName.get()
+    private static final Supplier<String> hostNameOrRandom = FunctionalUtils.memoize(() -> resolvedHostName.get()
         .orElseGet(() -> "unknown-host-" + Math.abs(new Random(System.currentTimeMillis()).nextInt()) % 1000));
 
     public static String getLocalhostName() {

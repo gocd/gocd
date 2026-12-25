@@ -70,6 +70,7 @@ class SecretConfigsRepresenterTest {
                 "value": "value1"
               ],
               [
+                "secure"         : true,
                 "encrypted_value": "AES:lzcCuNSe4vUx+CsWgN11Uw==:YotExzWbFv5w/7/HmpYp3g==",
                 "key"            : "key2"
               ]

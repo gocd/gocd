@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.internalsecretconfig;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.apiv1.internalsecretconfig.models.SecretConfigsViewModel;
 import com.thoughtworks.go.apiv1.internalsecretconfig.representers.SecretConfigsViewModelRepresenter;
@@ -78,6 +79,12 @@ public class InternalSecretConfigControllerV1 extends ApiController implements S
     @Override
     public String controllerBasePath() {
         return Routes.SecretConfigsAPI.INTERNAL_BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

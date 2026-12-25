@@ -59,6 +59,7 @@ class ClusterProfilesRepresenterTest {
           "properties": [
             [
               "key"            : "ACCESS_KEY",
+              "secure"         : true,
               "encrypted_value": new GoCipher().encrypt('encrypted-key')
             ]
           ],

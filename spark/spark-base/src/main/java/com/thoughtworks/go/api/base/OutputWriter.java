@@ -60,19 +60,29 @@ public interface OutputWriter extends Closeable {
 
     OutputWriter addInMillisIfNotNull(String key, Date value);
 
-    OutputWriter addChild(String key, Consumer<OutputWriter> consumer);
+    OutputWriter addChild(String key, Consumer<OutputWriter> representer);
 
-    OutputWriter addChildList(String key, Consumer<OutputListWriter> consumer);
+    OutputWriter addChildList(String key, Consumer<OutputListWriter> representer);
 
     OutputWriter addChildList(String key, Collection<String> values);
 
-    OutputWriter addLinks(Consumer<OutputLinkWriter> consumer);
+    OutputWriter addLinks(Consumer<OutputLinkWriter> representer);
 
-    OutputWriter addEmbedded(Consumer<OutputWriter> consumer);
+    OutputWriter addEmbedded(Consumer<OutputWriter> representer);
 
     OutputWriter add(String key, JsonNode jsonNode);
 
     void renderNull(String key);
 
     OutputWriter addIfNotNull(String key, Double value);
+
+    /**
+     * Adds a value encrypted with the server's key, unless they are being hidden from the current user.
+     */
+    OutputWriter addEncrypted(String key, String encryptedValue);
+
+    /**
+     * @see #addEncrypted(String, String)
+     */
+    OutputWriter addEncryptedIfNotNull(String key, String encryptedValue);
 }

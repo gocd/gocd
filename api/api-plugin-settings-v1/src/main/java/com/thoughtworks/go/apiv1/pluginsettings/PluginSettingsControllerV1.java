@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.pluginsettings;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -67,6 +68,12 @@ public class PluginSettingsControllerV1 extends ApiController implements SparkSp
     }
 
     @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
+    }
+
+    @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
             before("", mimeType, apiAuthorizationHelper::checkAdminUserAnd403);
@@ -89,7 +96,7 @@ public class PluginSettingsControllerV1 extends ApiController implements SparkSp
         if (isGetOrHeadRequestFresh(req, pluginSettings)) {
             return notModified(res);
         } else {
-            setEtagHeader(pluginSettings, res);
+            setEtagHeaderFor(res, pluginSettings);
             return writerForTopLevelObject(req, res, jsonWriter(pluginSettings));
         }
     }

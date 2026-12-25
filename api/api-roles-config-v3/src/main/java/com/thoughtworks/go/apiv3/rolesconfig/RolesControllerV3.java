@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv3.rolesconfig;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -83,6 +84,12 @@ public class RolesControllerV3 extends ApiController implements SparkSpringContr
         return Routes.Roles.BASE;
     }
 
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Only accessible to system administrators, who can edit all configuration
+        return EncryptedValues.INCLUDED;
+    }
+
     public String index(Request req, Response res) throws IOException {
         String pluginType = req.queryParams("type");
         RolesConfig roles = roleConfigService.getRoles().ofType(pluginType);
@@ -102,7 +109,7 @@ public class RolesControllerV3 extends ApiController implements SparkSpringContr
         if (isGetOrHeadRequestFresh(req, role)) {
             return notModified(res);
         } else {
-            setEtagHeader(role, res);
+            setEtagHeaderFor(res, role);
             return writerForTopLevelObject(req, res, writer -> RoleRepresenter.toJSON(writer, role));
         }
     }

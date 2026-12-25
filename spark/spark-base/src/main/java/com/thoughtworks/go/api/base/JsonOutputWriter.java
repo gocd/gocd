@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
 import java.util.Date;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class JsonOutputWriter {
@@ -43,15 +44,21 @@ public class JsonOutputWriter {
 
     protected final Writer writer;
     private final RequestContext requestContext;
+    private final EncryptedValues encryptedValues;
 
     public JsonOutputWriter(Writer writer, RequestContext requestContext) {
+        this(writer, requestContext, EncryptedValues.UNSPECIFIED);
+    }
+
+    public JsonOutputWriter(Writer writer, RequestContext requestContext, EncryptedValues encryptedValues) {
         this.writer = writer;
         this.requestContext = requestContext;
+        this.encryptedValues = encryptedValues;
     }
 
     public JsonOutputWriter forTopLevelObject(Consumer<OutputWriter> consumer) {
         bufferWriterAndFlushWhenDone(writer, bufferedWriter -> {
-            try (JsonOutputWriterUsingJackson jacksonOutputWriter = new JsonOutputWriterUsingJackson(bufferedWriter, requestContext)) {
+            try (JsonOutputWriterUsingJackson jacksonOutputWriter = new JsonOutputWriterUsingJackson(bufferedWriter, requestContext, encryptedValues)) {
                 jacksonOutputWriter.forTopLevelObject(consumer);
             }
         });
@@ -61,7 +68,7 @@ public class JsonOutputWriter {
 
     public JsonOutputWriter forTopLevelArray(Consumer<OutputListWriter> consumer) {
         bufferWriterAndFlushWhenDone(writer, bufferedWriter -> {
-            try (JsonOutputWriterUsingJackson jacksonOutputWriter = new JsonOutputWriterUsingJackson(bufferedWriter, requestContext)) {
+            try (JsonOutputWriterUsingJackson jacksonOutputWriter = new JsonOutputWriterUsingJackson(bufferedWriter, requestContext, encryptedValues)) {
                 jacksonOutputWriter.forTopLevelArray(consumer);
             }
         });
@@ -88,9 +95,11 @@ public class JsonOutputWriter {
 
         private final RequestContext requestContext;
         private final JsonGenerator jacksonWriter;
+        private final EncryptedValues encryptedValues;
 
-        private JsonOutputWriterUsingJackson(Writer writer, RequestContext requestContext) {
+        private JsonOutputWriterUsingJackson(Writer writer, RequestContext requestContext, EncryptedValues encryptedValues) {
             this.requestContext = requestContext;
+            this.encryptedValues = encryptedValues;
             try {
                 jacksonWriter = JSON_FACTORY.createGenerator(writer);
                 jacksonWriter.useDefaultPrettyPrinter();
@@ -99,8 +108,21 @@ public class JsonOutputWriter {
             }
         }
 
+        private JsonOutputWriterUsingJackson(JsonOutputWriterUsingJackson parent, EncryptedValues encryptedValues) {
+            this.requestContext = parent.requestContext;
+            this.jacksonWriter = parent.jacksonWriter;
+            this.encryptedValues = encryptedValues;
+        }
+
         @Override
         public JsonOutputWriterUsingJackson add(String key, String value) {
+            if (key.startsWith("encrypted_")) {
+                throw new IllegalArgumentException("Use addEncrypted to add '" + key + "'.");
+            }
+            return addString(key, value);
+        }
+
+        private JsonOutputWriterUsingJackson addString(String key, String value) {
             return withExceptionHandling(jacksonWriter -> jacksonWriter.writeStringField(key, value));
         }
 
@@ -180,6 +202,16 @@ public class JsonOutputWriter {
         }
 
         @Override
+        public OutputWriter addEncrypted(String key, String encryptedValue) {
+            return encryptedValues.included() ? addString(key, encryptedValue) : this;
+        }
+
+        @Override
+        public OutputWriter addEncryptedIfNotNull(String key, String encryptedValue) {
+            return encryptedValues.included() && encryptedValue != null ? addString(key, encryptedValue) : this;
+        }
+
+        @Override
         public JsonOutputWriterUsingJackson addWithDefaultIfBlank(String key, String value, String defaultValue) {
             return withExceptionHandling(jacksonWriter -> {
                 if (value != null && !value.isBlank()) {
@@ -234,13 +266,13 @@ public class JsonOutputWriter {
         }
 
         @Override
-        public OutputWriter addChild(String key, Consumer<OutputWriter> consumer) {
-            return new JsonOutputChildWriter(key, this).body(consumer);
+        public OutputWriter addChild(String key, Consumer<OutputWriter> representer) {
+            return new JsonOutputChildWriter(key, this).body(representer);
         }
 
         @Override
-        public OutputWriter addChildList(String key, Consumer<OutputListWriter> consumer) {
-            return new JsonOutputListWriter(this).body(key, consumer);
+        public OutputWriter addChildList(String key, Consumer<OutputListWriter> representer) {
+            return new JsonOutputListWriter(this).body(key, representer);
         }
 
         @Override
@@ -249,17 +281,17 @@ public class JsonOutputWriter {
         }
 
         @Override
-        public OutputWriter addLinks(Consumer<OutputLinkWriter> consumer) {
+        public OutputWriter addLinks(Consumer<OutputLinkWriter> representer) {
             if (null == requestContext) {
                 return this;
             }
 
-            return withExceptionHandling(jacksonWriter -> addChild("_links", childWriter -> consumer.accept(new JsonOutputLinkWriter(childWriter))));
+            return withExceptionHandling(jacksonWriter -> addChild("_links", childWriter -> representer.accept(new JsonOutputLinkWriter(childWriter))));
         }
 
         @Override
-        public OutputWriter addEmbedded(Consumer<OutputWriter> consumer) {
-            return new JsonOutputChildWriter("_embedded", this).body(consumer);
+        public OutputWriter addEmbedded(Consumer<OutputWriter> representer) {
+            return new JsonOutputChildWriter("_embedded", this).body(representer);
         }
 
         @Override
@@ -387,13 +419,19 @@ public class JsonOutputWriter {
             }
 
             @Override
-            public JsonOutputListWriter addChild(Consumer<OutputWriter> consumer) {
+            public JsonOutputListWriter addChild(Consumer<OutputWriter> representer) {
                 parentWriter.withExceptionHandling(jacksonWriter -> {
                     jacksonWriter.writeStartObject();
-                    consumer.accept(parentWriter);
+                    representer.accept(parentWriter);
                     jacksonWriter.writeEndObject();
                 });
                 return this;
+            }
+
+            @Override
+            public <T> JsonOutputListWriter addChild(T item, BiConsumer<OutputWriter, T> consumer) {
+                JsonOutputWriterUsingJackson itemWriter = new JsonOutputWriterUsingJackson(parentWriter, EncryptedValues.includedIf(parentWriter.encryptedValues.includedFor(item)));
+                return addChild(writer -> consumer.accept(itemWriter, item));
             }
         }
 

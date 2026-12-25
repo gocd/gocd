@@ -30,6 +30,8 @@ export interface ErrorIndex {
 /** Represents a property datum from server to client. */
 export interface PropertyJSON extends ErrorIndex {
   value?: string | null | undefined;
+  /** Secure properties have no encrypted value if the user is not permitted to change them. */
+  secure?: boolean;
   encrypted_value?: string | null | undefined;
 }
 
@@ -111,8 +113,8 @@ export class Configuration {
     }
 
     let value;
-    if (config.encrypted_value) {
-      value = new EncryptedValue(config.encrypted_value);
+    if (config.encrypted_value || config.secure) {
+      value = new EncryptedValue(config.encrypted_value || "");
     } else {
       value = new PlainTextValue(config.value || "");
     }
@@ -153,7 +155,7 @@ export class Configuration {
   }
 
   public toJSON(): object {
-    if (this.isEncrypted()) {
+    if (this.isEncrypted() && this.getValue()) {
       return {key: this.key, encrypted_value: this.getValue()};
     }
 

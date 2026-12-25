@@ -81,7 +81,7 @@ public class EnvironmentVariableRepresenter {
 
     private static void addValue(OutputWriter outputWriter, EnvironmentVariableConfig environmentVariableConfig) {
         if (environmentVariableConfig.isSecure()) {
-            outputWriter.add("encrypted_value", environmentVariableConfig.getEncryptedValue());
+            outputWriter.addEncrypted("encrypted_value", environmentVariableConfig.getEncryptedValue());
         } else {
             outputWriter.add("value", environmentVariableConfig.getValue());
         }

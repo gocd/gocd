@@ -29,7 +29,6 @@ public class ElasticProfilesRepresenter {
                     .addChild("_embedded",
                             embeddedWriter -> embeddedWriter.addChildList("profiles",
                                     elasticProfilesWriter -> elasticProfiles.forEach(
-                                            store -> elasticProfilesWriter.addChild(
-                                                    elasticProfileWriter -> ElasticProfileRepresenter.toJSON(elasticProfileWriter, store)))));
+                                            profile -> elasticProfilesWriter.addChild(profile, ElasticProfileRepresenter::toJSON))));
     }
 }

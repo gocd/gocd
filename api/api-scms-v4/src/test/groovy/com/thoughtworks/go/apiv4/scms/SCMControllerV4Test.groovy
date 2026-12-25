@@ -381,6 +381,7 @@ class SCMControllerV4Test implements SecurityServiceTrait, ControllerTrait<SCMCo
               ],
               [
                 "key"            : "key2",
+                "secure"         : true,
                 "encrypted_value": new GoCipher().encrypt("secret")
               ]
             ],
@@ -447,6 +448,7 @@ class SCMControllerV4Test implements SecurityServiceTrait, ControllerTrait<SCMCo
                 "value": "value1"
               ], [
                 "key"            : "key2",
+                "secure"         : true,
                 "encrypted_value": new GoCipher().encrypt("secret")
               ]
             ],
@@ -681,6 +683,7 @@ class SCMControllerV4Test implements SecurityServiceTrait, ControllerTrait<SCMCo
                 "value": "value1"
               ], [
                 "key"            : "key2",
+                "secure"         : true,
                 "encrypted_value": new GoCipher().encrypt("secret")
               ]
             ],

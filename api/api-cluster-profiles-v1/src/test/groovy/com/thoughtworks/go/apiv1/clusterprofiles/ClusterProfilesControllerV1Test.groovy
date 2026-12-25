@@ -19,8 +19,14 @@ import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv1.clusterprofiles.representers.ClusterProfileRepresenter
 import com.thoughtworks.go.apiv1.clusterprofiles.representers.ClusterProfilesRepresenter
+import com.thoughtworks.go.config.CaseInsensitiveString
+import com.thoughtworks.go.config.RoleConfig
+import com.thoughtworks.go.config.Users
 import com.thoughtworks.go.config.elastic.ClusterProfile
 import com.thoughtworks.go.config.elastic.ClusterProfiles
+import com.thoughtworks.go.config.policy.Allow
+import com.thoughtworks.go.config.policy.Policy
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.service.ClusterProfilesService
 import com.thoughtworks.go.server.service.EntityHashingService
@@ -40,7 +46,10 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.api.util.HaltApiMessages.etagDoesNotMatch
 import static com.thoughtworks.go.api.util.HaltApiMessages.renameOfEntityIsNotSupportedMessage
+import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.domain.packagerepository.ConfigurationPropertyMother.create
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.Mockito.when
 
@@ -160,6 +169,53 @@ class ClusterProfilesControllerV1Test implements SecurityServiceTrait, Controlle
           .isNotFound()
       }
 
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "cluster_profile", "editable"), new Allow("view", "cluster_profile", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def profiles = ["editable", "viewable"].collect { new ClusterProfile(it, "cd.go.docker", create("password", true, "secret-of-$it")) }
+      when(clusterProfilesService.getPluginProfiles()).thenReturn(new ClusterProfiles(*profiles))
+      profiles.each { when(clusterProfilesService.findProfile(it.id)).thenReturn(it) }
+      when(entityHashingService.hashForEntity(any(ClusterProfile) as ClusterProfile)).thenReturn("digest")
+    }
+
+    @Test
+    void 'should only include encrypted values in list for profiles which user can administer'() {
+      getWithApiHeader(controller.controllerBasePath())
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.cluster_profiles[0].properties")
+        .isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("_embedded.cluster_profiles[1].properties")
+        .isEqualTo([[key: "password", secure: true]])
+    }
+
+    @Test
+    void 'should include encrypted values when user can administer'() {
+      getWithApiHeader(controller.controllerPath("/editable"))
+
+      assertThatResponse().isOk().hasEtag('"digest"')
+      assertThatJson(response.contentAsString).node("properties").isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+    }
+
+    @Test
+    void 'should hide encrypted values with a different etag when user can only view'() {
+      getWithApiHeader(controller.controllerPath("/viewable"))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("properties").isEqualTo([[key: "password", secure: true]])
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

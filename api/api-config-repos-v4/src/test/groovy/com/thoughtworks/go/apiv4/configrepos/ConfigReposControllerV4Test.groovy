@@ -28,6 +28,7 @@ import com.thoughtworks.go.config.remote.PartialConfig
 import com.thoughtworks.go.domain.PipelineGroups
 import com.thoughtworks.go.domain.materials.Material
 import com.thoughtworks.go.domain.materials.MaterialConfig
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.materials.MaterialUpdateService
 import com.thoughtworks.go.server.service.ConfigRepoService
@@ -48,7 +49,10 @@ import org.mockito.quality.Strictness
 import java.util.stream.Collectors
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
+import static com.thoughtworks.go.domain.packagerepository.ConfigurationPropertyMother.create
 import static com.thoughtworks.go.helper.MaterialConfigsMother.hg
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.*
@@ -352,6 +356,71 @@ class ConfigReposControllerV4Test implements SecurityServiceTrait, ControllerTra
       getWithApiHeader(controller.controllerPath(ID_1))
 
       assertThatResponse().isNotFound()
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "config_repo", "editable"), new Allow("view", "config_repo", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def repos = ["editable", "viewable"].collect { id ->
+        def config = repo(id)
+        config.repo.setPassword("secret-of-$id")
+        config.addConfigurations([create("password", true, "secret-of-$id")])
+        config
+      }
+      when(service.getConfigRepos()).thenReturn(new ConfigReposConfig(*repos))
+      repos.each { when(service.getConfigRepo(it.id)).thenReturn(it) }
+      when(entityHashingService.hashForEntity(any(ConfigRepoConfig) as ConfigRepoConfig)).thenReturn("digest")
+      when(entityHashingService.hashForEntity(any(ConfigReposConfig) as ConfigReposConfig)).thenReturn("digest")
+    }
+
+    @Test
+    void 'should only include encrypted values in list for config repos which user can administer'() {
+      getWithApiHeader(controller.controllerBasePath())
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[0].configuration")
+        .isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[1].configuration")
+        .isEqualTo([[key: "password", secure: true]])
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[0].material.attributes.encrypted_password").isEqualTo(encrypted("editable"))
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[1].material.attributes.encrypted_password").isAbsent()
+    }
+
+    @Test
+    void 'should not treat list as fresh when config repos were previously administered'() {
+      getWithApiHeader(controller.controllerBasePath(), ['if-none-match': 'digest'])
+
+      assertThatResponse().isOk()
+      assertThat(response.getHeader("ETag")).isNotEqualTo('"digest"')
+    }
+
+    @Test
+    void 'should include encrypted values when user can administer'() {
+      getWithApiHeader(controller.controllerPath("/editable"))
+
+      assertThatResponse().isOk().hasEtag('"digest"')
+      assertThatJson(response.contentAsString).node("configuration").isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("material.attributes.encrypted_password").isEqualTo(encrypted("editable"))
+    }
+
+    @Test
+    void 'should hide encrypted values with a different etag when user can only view'() {
+      getWithApiHeader(controller.controllerPath("/viewable"))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("configuration").isEqualTo([[key: "password", secure: true]])
+      assertThatJson(response.contentAsString).node("material.attributes.encrypted_password").isAbsent()
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

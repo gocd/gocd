@@ -28,7 +28,7 @@ class HgMaterialRepresenter implements MaterialRepresenter<HgMaterialConfig> {
         json.add("auto_update", material.getAutoUpdate());
         json.add("url", material.getUriForDisplay());
         json.addIfNotNull("username", material.getUserName());
-        json.addIfNotNull("encrypted_password", material.getEncryptedPassword());
+        json.addEncryptedIfNotNull("encrypted_password", material.getEncryptedPassword());
         json.addIfNotNull("branch", material.getBranchAttribute());
     }
 

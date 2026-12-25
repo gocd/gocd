@@ -17,6 +17,7 @@ package com.thoughtworks.go.apiv1.internalenvironments;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.JsonOutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -94,7 +95,11 @@ public class InternalEnvironmentsControllerV1 extends ApiController implements S
             }
         }
 
-        return writerForTopLevelObject(request, response, outputWriter -> MergedEnvironmentsRepresenter.toJSON(outputWriter, userSpecificEnvironments));
+        return writerForTopLevelObject(request, response, EncryptedValues.includedIf(this::canAdminister, userSpecificEnvironments), outputWriter -> MergedEnvironmentsRepresenter.toJSON(outputWriter, userSpecificEnvironments));
+    }
+
+    private boolean canAdminister(EnvironmentConfig environmentConfig) {
+        return apiAuthorizationHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, SupportedEntity.ENVIRONMENT, environmentConfig.name().toString());
     }
 
     String updateAgentAssociation(Request request, Response response) {

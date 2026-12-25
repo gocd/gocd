@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv1.internalscms;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.api.util.GsonTransformer;
@@ -55,6 +56,12 @@ public class InternalSCMsControllerV1 extends ApiController implements SparkSpri
     @Override
     public String controllerBasePath() {
         return Routes.SCM.INTERNAL_BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Verifying a connection only returns encrypted values which were submitted in the request
+        return EncryptedValues.INCLUDED;
     }
 
     @Override

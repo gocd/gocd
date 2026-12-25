@@ -25,7 +25,6 @@ public class TfsMaterialRepresenter {
         jsonWriter.add("url", tfsMaterialConfig.getUriForDisplay());
         jsonWriter.add("domain", tfsMaterialConfig.getDomain());
         jsonWriter.add("username", tfsMaterialConfig.getUserName());
-        jsonWriter.addIfNotNull("encrypted_password", tfsMaterialConfig.getEncryptedPassword());
         jsonWriter.add("project_path", tfsMaterialConfig.getProjectPath());
     }
 }

@@ -89,6 +89,7 @@ class PluginSettingsRepresenterTest {
       ],
       [
         key            : "k2",
+        secure         : true,
         encrypted_value: pluginSettings().getPluginSettingsProperties().get(1).encryptedValue
       ]
     ]

@@ -28,6 +28,7 @@ import com.thoughtworks.go.config.elastic.ElasticProfiles
 import com.thoughtworks.go.config.policy.Allow
 import com.thoughtworks.go.config.policy.Policy
 import com.thoughtworks.go.i18n.LocalizedMessage
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.service.ClusterProfilesService
 import com.thoughtworks.go.server.service.ElasticProfileService
@@ -48,7 +49,10 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.api.util.HaltApiMessages.etagDoesNotMatch
 import static com.thoughtworks.go.api.util.HaltApiMessages.renameOfEntityIsNotSupportedMessage
+import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.domain.packagerepository.ConfigurationPropertyMother.create
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.eq
 import static org.mockito.Mockito.doAnswer
@@ -205,6 +209,53 @@ class ElasticProfileControllerV2Test implements SecurityServiceTrait, Controller
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(ElasticProfileRepresenter, dockerElasticProfile)
       }
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "elastic_agent_profile", "editable"), new Allow("view", "elastic_agent_profile", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def profiles = ["editable", "viewable"].collect { new ElasticProfile(it, "prod-cluster", create("password", true, "secret-of-$it")) }
+      when(elasticProfileService.getPluginProfiles()).thenReturn(new ElasticProfiles(*profiles))
+      profiles.each { when(elasticProfileService.findProfile(it.id)).thenReturn(it) }
+      when(entityHashingService.hashForEntity(any(ElasticProfile) as ElasticProfile)).thenReturn("digest")
+    }
+
+    @Test
+    void 'should only include encrypted values in list for profiles which user can administer'() {
+      getWithApiHeader(controller.controllerPath())
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.profiles[0].properties")
+        .isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("_embedded.profiles[1].properties")
+        .isEqualTo([[key: "password", secure: true]])
+    }
+
+    @Test
+    void 'should include encrypted values when user can administer'() {
+      getWithApiHeader(controller.controllerPath("/editable"))
+
+      assertThatResponse().isOk().hasEtag('"digest"')
+      assertThatJson(response.contentAsString).node("properties").isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+    }
+
+    @Test
+    void 'should hide encrypted values with a different etag when user can only view'() {
+      getWithApiHeader(controller.controllerPath("/viewable"))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("properties").isEqualTo([[key: "password", secure: true]])
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

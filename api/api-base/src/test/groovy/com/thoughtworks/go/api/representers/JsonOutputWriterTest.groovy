@@ -19,8 +19,10 @@ import com.fasterxml.jackson.core.JsonParseException
 import com.fasterxml.jackson.core.StreamReadFeature
 import com.fasterxml.jackson.databind.JsonMappingException
 import com.fasterxml.jackson.databind.json.JsonMapper
+import com.thoughtworks.go.api.base.EncryptedValues
 import com.thoughtworks.go.api.base.JsonOutputWriter
 import com.thoughtworks.go.spark.mocks.TestRequestContext
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 import java.time.ZoneOffset
@@ -271,6 +273,111 @@ class JsonOutputWriterTest {
     assertThat(fromJSON(result.toString())).isEqualTo([
       timestamp: date.getTime()
     ])
+  }
+
+  @Nested
+  class Encrypted {
+    @Test
+    void 'should include values if requested'() {
+      def json = write(EncryptedValues.INCLUDED) { it.addEncrypted("encrypted_value", "AES:foo") }
+
+      assertThat(json).isEqualTo([encrypted_value: "AES:foo"])
+    }
+
+    @Test
+    void 'should fail if not specified whether to include values'() {
+      assertThatThrownBy { write(EncryptedValues.UNSPECIFIED) { it.addEncrypted("encrypted_value", "AES:foo") } }
+        .hasMessageContaining("Specify whether to include encrypted values")
+    }
+
+    @Test
+    void 'should fail if not specified whether to include values even if null'() {
+      assertThatThrownBy { write(EncryptedValues.UNSPECIFIED) { it.addEncryptedIfNotNull("encrypted_value", null) } }
+        .hasMessageContaining("Specify whether to include encrypted values")
+    }
+
+    @Test
+    void 'should fail if added as a plain value'() {
+      assertThatThrownBy { write(EncryptedValues.INCLUDED) { it.addIfNotNull("encrypted_value", "AES:foo") } }
+        .hasMessageContaining("Use addEncrypted to add 'encrypted_value'")
+    }
+
+    @Test
+    void 'should omit null values if requested'() {
+      def json = write(EncryptedValues.INCLUDED) {
+        it.add("key", "foo").addEncryptedIfNotNull("encrypted_value", null)
+      }
+
+      assertThat(json).isEqualTo([key: "foo"])
+    }
+
+    @Test
+    void 'should omit values if requested'() {
+      def json = write(EncryptedValues.OMITTED) {
+        it.add("key", "foo").addEncrypted("encrypted_value", "AES:foo").addEncryptedIfNotNull("encrypted_password", "AES:foo")
+      }
+
+      assertThat(json).isEqualTo([key: "foo"])
+    }
+
+    @Test
+    void 'should only include values within included items of a list'() {
+      def json = write(onlyIncludedFor("editable")) { writer ->
+        writer.addChildList("items") { list ->
+          ["editable", "viewable"].each { name ->
+            list.addChild(name) { itemWriter, item -> itemWriter.add("name", item).addEncrypted("encrypted_value", "AES:foo") }
+          }
+        }
+      }
+
+      assertThat(json).isEqualTo([
+        items: [
+          [name: "editable", encrypted_value: "AES:foo"],
+          [name: "viewable"]
+        ]
+      ])
+    }
+
+    @Test
+    void 'should include values nested within included items of a list'() {
+      def json = write(onlyIncludedFor("editable")) { writer ->
+        writer.addChildList("items") { list ->
+          ["editable", "viewable"].each { name ->
+            list.addChild(name) { itemWriter, item ->
+              itemWriter.add("name", item).addChildList("variables") { variables ->
+                variables.addChild { it.add("name", "foo").addEncrypted("encrypted_value", "AES:foo") }
+              }
+            }
+          }
+        }
+      }
+
+      assertThat(json).isEqualTo([
+        items: [
+          [name: "editable", variables: [[name: "foo", encrypted_value: "AES:foo"]]],
+          [name: "viewable", variables: [[name: "foo"]]]
+        ]
+      ])
+    }
+
+    @Test
+    void 'should omit values outside items when only included for some items'() {
+      def json = write(onlyIncludedFor("editable")) {
+        it.add("key", "foo").addEncrypted("encrypted_value", "AES:foo")
+      }
+
+      assertThat(json).isEqualTo([key: "foo"])
+    }
+
+    private static EncryptedValues onlyIncludedFor(String item) {
+      EncryptedValues.includedIf({ true }, [item])
+    }
+
+    private write(EncryptedValues encryptedValues, Closure closure) {
+      def result = new StringWriter()
+      new JsonOutputWriter(result, null, encryptedValues).forTopLevelObject(closure)
+      fromJSON(result.toString())
+    }
   }
 
   def assertInvalidJSONOutput(Closure closure) {

@@ -25,6 +25,5 @@ public class SvnMaterialRepresenter {
         jsonWriter.add("url", svnMaterialConfig.getUriForDisplay());
         jsonWriter.add("check_externals", svnMaterialConfig.isCheckExternals());
         jsonWriter.add("username", svnMaterialConfig.getUserName());
-        jsonWriter.addIfNotNull("encrypted_password", svnMaterialConfig.getEncryptedPassword());
     }
 }

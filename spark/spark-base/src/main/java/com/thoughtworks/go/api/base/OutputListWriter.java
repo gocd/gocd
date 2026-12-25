@@ -15,10 +15,13 @@
  */
 package com.thoughtworks.go.api.base;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public interface OutputListWriter {
     OutputListWriter value(String value);
 
-    OutputListWriter addChild(Consumer<OutputWriter> consumer);
+    OutputListWriter addChild(Consumer<OutputWriter> representer);
+
+    <T> OutputListWriter addChild(T item, BiConsumer<OutputWriter, T> representer);
 }

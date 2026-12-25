@@ -69,6 +69,9 @@ function resolveKeyValueForAttribute(accumulator: Map<string, string>, value: an
   // test for value being an EncryptedPassword
   if (value && value.valueForDisplay) {
     renderedValue = value.valueForDisplay();
+    if (!renderedValue) {
+      return accumulator;
+    }
   }
   accumulator.set(renderedKey, _.isFunction(renderedValue) ? renderedValue() : renderedValue);
   return accumulator;

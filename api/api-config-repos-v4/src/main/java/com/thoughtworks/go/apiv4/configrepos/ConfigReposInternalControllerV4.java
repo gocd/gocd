@@ -17,6 +17,7 @@ package com.thoughtworks.go.apiv4.configrepos;
 
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.abstractmaterialtest.AbstractMaterialTestController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.apiv4.configrepos.representers.ConfigRepoWithResultListRepresenter;
 import com.thoughtworks.go.config.GoConfigRepoConfigDataSource;
@@ -24,6 +25,7 @@ import com.thoughtworks.go.config.PartialConfigParseResult;
 import com.thoughtworks.go.config.PipelineConfigs;
 import com.thoughtworks.go.config.materials.PasswordDeserializer;
 import com.thoughtworks.go.config.materials.ScmMaterialConfig;
+import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.server.materials.MaterialUpdateService;
@@ -43,6 +45,7 @@ import java.util.*;
 
 import static com.thoughtworks.go.config.policy.SupportedEntity.CONFIG_REPO;
 import static com.thoughtworks.go.server.util.DigestMixin.digestMany;
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.toList;
 import static spark.Spark.*;
 
@@ -94,7 +97,8 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
                 .filter(repo -> authHelper.hasPolicyPermission(currentUsername(), getAction(req), CONFIG_REPO, repo.repo().getId()))
                 .collect(toList());
 
-        final String etag = etagFor(userSpecificRepos);
+        final EncryptedValues encryptedValues = EncryptedValues.includedIf(repo -> canAdminister(repo.repo()), userSpecificRepos);
+        final String etag = etagFor(userSpecificRepos, encryptedValues);
 
         setEtagHeader(res, etag);
 
@@ -116,11 +120,13 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
         autoSuggestions.put("pipeline_group", pipelineGroupNames);
         autoSuggestions.put("pipeline", pipelineNames);
 
-        return writerForTopLevelObject(req, res, w -> ConfigRepoWithResultListRepresenter.toJSON(w, userSpecificRepos, autoSuggestions));
+        return writerForTopLevelObject(req, res, encryptedValues, w -> ConfigRepoWithResultListRepresenter.toJSON(w, userSpecificRepos, autoSuggestions));
     }
 
-    private String etagFor(List<ConfigRepoWithResult> entity) {
-        return digestMany(entity.stream().map(this::etagFor));
+    private String etagFor(List<ConfigRepoWithResult> repos, EncryptedValues encryptedValues) {
+        return varyEtag(
+                digestMany(repos.stream().map(this::etagFor)),
+                repos.stream().filter(not(encryptedValues::includedFor)).map(repo -> repo.repo().getId()).toList());
     }
 
     private String etagFor(ConfigRepoWithResult entity) {
@@ -140,6 +146,10 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
 
     private boolean isMaterialUpdateInProgress(ConfigRepoConfig configRepoConfig) {
         return mus.isInProgress(converter.toMaterial(configRepoConfig.getRepo()));
+    }
+
+    private boolean canAdminister(ConfigRepoConfig repo) {
+        return authHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, CONFIG_REPO, repo.getId());
     }
 
     private void authorize(Request request, Response response) {

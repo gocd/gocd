@@ -18,6 +18,7 @@ package com.thoughtworks.go.apiv3.environments;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -28,6 +29,7 @@ import com.thoughtworks.go.apiv3.environments.representers.EnvironmentRepresente
 import com.thoughtworks.go.apiv3.environments.representers.PatchEnvironmentRequestRepresenter;
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.exceptions.EntityType;
+import com.thoughtworks.go.config.policy.SupportedAction;
 import com.thoughtworks.go.config.policy.SupportedEntity;
 import com.thoughtworks.go.domain.ConfigElementForEdit;
 import com.thoughtworks.go.server.service.EntityHashingService;
@@ -53,6 +55,7 @@ import static com.thoughtworks.go.api.util.HaltApiResponses.*;
 import static com.thoughtworks.go.apiv3.environments.representers.EnvironmentsRepresenter.toJSON;
 import static java.lang.String.format;
 import static java.util.Comparator.comparing;
+import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.toCollection;
 import static spark.Spark.*;
 
@@ -113,8 +116,9 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
         }
 
         EnvironmentsConfig envViewModelList = sortEnvConfigs(userSpecificEnvironments);
-        setEtagHeader(response, calculateEtag(envViewModelList));
-        return writerForTopLevelObject(request, response, outputWriter -> toJSON(outputWriter, envViewModelList));
+        EncryptedValues encryptedValues = EncryptedValues.includedIf(this::canAdminister, envViewModelList);
+        setEtagHeader(response, etagFor(envViewModelList, encryptedValues));
+        return writerForTopLevelObject(request, response, encryptedValues, outputWriter -> toJSON(outputWriter, envViewModelList));
     }
 
     public String show(Request request, Response response) throws IOException {
@@ -122,13 +126,14 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
 
         EnvironmentConfig environmentConfig = fetchEntityFromConfig(environmentName);
 
-        String etag = etagFor(environmentConfig);
+        EncryptedValues encryptedValues = encryptedValuesHandling(environmentConfig);
+        String etag = etagFor(environmentConfig, encryptedValues);
         if (fresh(request, etag)) {
             return notModified(response);
         }
-        setEtagHeader(environmentConfig, response);
+        setEtagHeader(response, etag);
 
-        return writerForTopLevelObject(request, response,
+        return writerForTopLevelObject(request, response, encryptedValues,
                 outputWriter -> EnvironmentRepresenter.toJSON(outputWriter, environmentConfig));
     }
 
@@ -145,7 +150,7 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
 
         environmentConfigService.createEnvironment(environmentConfigToCreate, currentUsername(), operationResult);
 
-        setEtagHeader(environmentConfigToCreate, response);
+        setEtagHeaderFor(response, environmentConfigToCreate);
         return handleCreateOrUpdateResponse(request, response, environmentConfigToCreate, operationResult);
     }
 
@@ -170,7 +175,7 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
 
         environmentConfigService.updateEnvironment(environmentConfig.name().toString(), environmentConfig, currentUsername(), etagFor(oldEnvironmentConfig), operationResult);
 
-        setEtagHeader(environmentConfig, response);
+        setEtagHeaderFor(response, environmentConfig);
         return handleCreateOrUpdateResponse(request, response, environmentConfig, operationResult);
     }
 
@@ -198,7 +203,7 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
 
         EnvironmentConfig updateConfigElement = fetchEntityFromConfig(environmentName);
 
-        setEtagHeader(updateConfigElement, response);
+        setEtagHeaderFor(response, updateConfigElement);
         return handleCreateOrUpdateResponse(request, response, updateConfigElement, result);
     }
 
@@ -214,6 +219,12 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
     @Override
     public String etagFor(EnvironmentConfig entityFromServer) {
         return entityHashingService.hashForEntity(entityFromServer);
+    }
+
+    private String etagFor(EnvironmentsConfig environments, EncryptedValues encryptedValues) {
+        return varyEtag(
+                entityHashingService.hashForEntity(environments),
+                environments.stream().filter(not(encryptedValues::includedFor)).map(env -> env.name().toString()).toList());
     }
 
     @Override
@@ -254,7 +265,12 @@ public class EnvironmentsControllerV3 extends ApiController implements SparkSpri
         throw haltBecauseEntityAlreadyExists(jsonWriter(environmentConfig), "environment", environmentConfig.name().toString());
     }
 
-    private String calculateEtag(EnvironmentsConfig envConfigs) {
-        return entityHashingService.hashForEntity(envConfigs);
+    @Override
+    public EncryptedValues encryptedValuesHandling(EnvironmentConfig environmentConfig) {
+        return EncryptedValues.includedIf(canAdminister(environmentConfig));
+    }
+
+    private boolean canAdminister(EnvironmentConfig environmentConfig) {
+        return apiAuthorizationHelper.hasPolicyPermission(currentUsername(), SupportedAction.ADMINISTER, SupportedEntity.ENVIRONMENT, environmentConfig.name().toString());
     }
 }

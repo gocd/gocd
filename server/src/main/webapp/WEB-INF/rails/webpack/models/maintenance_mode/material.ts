@@ -21,7 +21,6 @@ import {BranchOrRefspecValidator} from "models/materials/types";
 import {ErrorMessages} from "models/mixins/error_messages";
 import {Errors, ErrorsJSON} from "models/mixins/errors";
 import {ValidatableMixin} from "models/mixins/new_validatable_mixin";
-import {EncryptedValue, plainOrCipherValue} from "views/components/forms/encrypted_value";
 import {MaterialType} from "../materials/materials";
 
 export interface MaterialJSON {
@@ -56,25 +55,23 @@ export interface GitMaterialAttributesJSON extends ScmAttributesJSON {
   branch: string;
 }
 
-export interface UsernamePasswordJSON {
+export interface UsernameJSON {
   username: string;
-  password: string;
-  encrypted_password: string;
 }
 
-export interface SvnMaterialAttributesJSON extends ScmAttributesJSON, UsernamePasswordJSON {
+export interface SvnMaterialAttributesJSON extends ScmAttributesJSON, UsernameJSON {
   check_externals: boolean;
 }
 
 type  HgMaterialAttributesJSON = ScmAttributesJSON;
 
-export interface P4MaterialAttributesJSON extends ScmAttributesJSON, UsernamePasswordJSON {
+export interface P4MaterialAttributesJSON extends ScmAttributesJSON, UsernameJSON {
   port: string;
   use_tickets: boolean;
   view: string;
 }
 
-export interface TfsMaterialAttributesJSON extends ScmAttributesJSON, UsernamePasswordJSON {
+export interface TfsMaterialAttributesJSON extends ScmAttributesJSON, UsernameJSON {
   domain: string;
   project_path: string;
 }
@@ -207,7 +204,6 @@ export class GitMaterialAttributes extends ScmMaterialAttributes {
 export class SvnMaterialAttributes extends ScmMaterialAttributes {
   checkExternals: Stream<boolean>;
   username: Stream<string>;
-  password: Stream<EncryptedValue>;
 
   constructor(url: string,
               autoUpdate: boolean,
@@ -215,15 +211,12 @@ export class SvnMaterialAttributes extends ScmMaterialAttributes {
               destination: string,
               checkExternals: boolean,
               username: string,
-              password: string,
-              encryptedPassword: string,
               filter: Filter,
               invertFilter: boolean,
               errors: { [key: string]: string[] } = {}) {
     super(url, autoUpdate, name, destination, filter, invertFilter, errors);
     this.checkExternals = Stream(checkExternals);
     this.username       = Stream(username);
-    this.password       = Stream(plainOrCipherValue({plainText: password, cipherText: encryptedPassword}));
   }
 
   static deserialize(json: SvnMaterialAttributesJSON) {
@@ -234,8 +227,6 @@ export class SvnMaterialAttributes extends ScmMaterialAttributes {
       json.destination,
       json.check_externals,
       json.username,
-      json.password,
-      json.encrypted_password,
       Filter.fromJSON(json.filter),
       json.invert_filter,
       json.errors);
@@ -287,7 +278,6 @@ export class P4MaterialAttributes extends ScmMaterialAttributes {
   useTickets: Stream<boolean>;
   view: Stream<string>;
   username: Stream<string>;
-  password: Stream<EncryptedValue>;
 
   constructor(url: string,
               autoUpdate: boolean,
@@ -297,8 +287,6 @@ export class P4MaterialAttributes extends ScmMaterialAttributes {
               useTickets: boolean,
               view: string,
               username: string,
-              password: string,
-              encryptedPassword: string,
               filter: Filter,
               invertFilter: boolean,
               errors: { [key: string]: string[] } = {}) {
@@ -307,7 +295,6 @@ export class P4MaterialAttributes extends ScmMaterialAttributes {
     this.useTickets = Stream(useTickets);
     this.view       = Stream(view);
     this.username   = Stream(username);
-    this.password   = Stream(plainOrCipherValue({plainText: password, cipherText: encryptedPassword}));
     this.validatePresenceOf("view");
     this.validatePresenceOf("port", {message: ErrorMessages.mustBePresent("Host and Port")});
   }
@@ -322,8 +309,6 @@ export class P4MaterialAttributes extends ScmMaterialAttributes {
       json.use_tickets,
       json.view,
       json.username,
-      json.password,
-      json.encrypted_password,
       Filter.fromJSON(json.filter),
       json.invert_filter,
       json.errors
@@ -335,7 +320,6 @@ export class TfsMaterialAttributes extends ScmMaterialAttributes {
   domain: Stream<string>;
   projectPath: Stream<string>;
   username: Stream<string>;
-  password: Stream<EncryptedValue>;
 
   constructor(url: string,
               autoUpdate: boolean,
@@ -344,8 +328,6 @@ export class TfsMaterialAttributes extends ScmMaterialAttributes {
               domain: string,
               projectPath: string,
               username: string,
-              password: string,
-              encryptedPassword: string,
               filter: Filter,
               invertFilter: boolean,
               errors: { [key: string]: string[] } = {}) {
@@ -353,10 +335,8 @@ export class TfsMaterialAttributes extends ScmMaterialAttributes {
     this.domain      = Stream(domain);
     this.projectPath = Stream(projectPath);
     this.username    = Stream(username);
-    this.password    = Stream(plainOrCipherValue({plainText: password, cipherText: encryptedPassword}));
     this.validatePresenceOf("projectPath");
     this.validatePresenceOf("username");
-    this.validatePresenceOfPassword("password");
   }
 
   static deserialize(json: TfsMaterialAttributesJSON) {
@@ -368,8 +348,6 @@ export class TfsMaterialAttributes extends ScmMaterialAttributes {
       json.domain,
       json.project_path,
       json.username,
-      json.password,
-      json.encrypted_password,
       Filter.fromJSON(json.filter),
       json.invert_filter,
       json.errors
@@ -398,9 +376,7 @@ export class Material {
     const map = new Map();
     _.forEach(this.attributes(), (value, key) => {
       if (!key.startsWith("__")) {
-        if (value instanceof EncryptedValue) {
-          map.set(key, value.valueForDisplay());
-        } else if (_.isObject(value)) {
+        if (_.isObject(value)) {
           map.set(key, JSON.stringify(value));
         } else {
           const stringValue: string = value;

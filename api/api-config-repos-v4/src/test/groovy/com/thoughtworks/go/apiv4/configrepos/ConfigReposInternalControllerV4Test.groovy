@@ -30,6 +30,7 @@ import com.thoughtworks.go.domain.materials.MaterialConfig
 import com.thoughtworks.go.domain.materials.Modification
 import com.thoughtworks.go.domain.materials.ValidationBean
 import com.thoughtworks.go.helper.PipelineConfigMother
+import com.thoughtworks.go.security.GoCipher
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.materials.MaterialUpdateService
 import com.thoughtworks.go.server.service.*
@@ -47,7 +48,10 @@ import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
+import static com.thoughtworks.go.domain.packagerepository.ConfigurationPropertyMother.create
 import static com.thoughtworks.go.helper.MaterialConfigsMother.hg
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.anyString
 import static org.mockito.Mockito.mock
@@ -280,6 +284,51 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
       assertThatResponse()
         .isOk()
         .hasJsonBody(expectedJson)
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "config_repo", "editable"), new Allow("view", "config_repo", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def repos = ["editable", "viewable"].collect { id ->
+        def config = repo(id)
+        config.repo.setPassword("secret-of-$id")
+        config.addConfigurations([create("password", true, "secret-of-$id")])
+        config
+      }
+      when(service.getConfigRepos()).thenReturn(new ConfigReposConfig(*repos))
+    }
+
+    @Test
+    void 'should only include encrypted values in list for config repos which user can administer'() {
+      getWithApiHeader(controller.controllerBasePath())
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[0].configuration")
+        .isEqualTo([[key: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[1].configuration")
+        .isEqualTo([[key: "password", secure: true]])
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[0].material.attributes.encrypted_password").isEqualTo(encrypted("editable"))
+      assertThatJson(response.contentAsString).node("_embedded.config_repos[1].material.attributes.encrypted_password").isAbsent()
+    }
+
+    @Test
+    void 'should have a different etag for list when user can only view some config repos'() {
+      getWithApiHeader(controller.controllerBasePath())
+      def etag = response.getHeader("ETag")
+
+      loginAsAdmin()
+      getWithApiHeader(controller.controllerBasePath())
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo(etag)
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

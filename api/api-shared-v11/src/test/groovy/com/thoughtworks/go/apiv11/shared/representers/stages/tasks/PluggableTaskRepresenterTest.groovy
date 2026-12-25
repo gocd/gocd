@@ -65,6 +65,7 @@ class PluggableTaskRepresenterTest implements TaskRepresenterTrait {
           ],
           [
             key:             'secure_key',
+            secure         : true,
             encrypted_value: new GoCipher().encrypt('value')
           ]
         ],
@@ -87,6 +88,7 @@ class PluggableTaskRepresenterTest implements TaskRepresenterTrait {
           ],
           [
             key:             'secure_key',
+            secure         : true,
             encrypted_value: new GoCipher().encrypt('value')
           ]
         ],
@@ -109,6 +111,7 @@ class PluggableTaskRepresenterTest implements TaskRepresenterTrait {
           ],
           [
             key:             'secure_key',
+            secure         : true,
             encrypted_value: new GoCipher().encrypt('value')
           ]
         ],

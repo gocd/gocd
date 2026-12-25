@@ -19,6 +19,7 @@ package com.thoughtworks.go.apiv7.admin.templateconfig;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.CrudController;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.api.representers.JsonReader;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -166,11 +167,13 @@ public class TemplateConfigControllerV7 extends ApiController implements SparkSp
 
     public String show(Request req, Response res) throws IOException {
         PipelineTemplateConfig templateConfig = fetchEntityFromConfig(req.params("template_name"));
-        if (isGetOrHeadRequestFresh(req, templateConfig)) {
+        EncryptedValues encryptedValues = encryptedValuesHandling(templateConfig);
+        String etag = etagFor(templateConfig, encryptedValues);
+        if (fresh(req, etag)) {
             return notModified(res);
         } else {
-            setEtagHeader(templateConfig, res);
-            return writerForTopLevelObject(req, res, writer -> TemplateConfigRepresenter.toJSON(writer, templateConfig));
+            setEtagHeader(res, etag);
+            return writerForTopLevelObject(req, res, encryptedValues, writer -> TemplateConfigRepresenter.toJSON(writer, templateConfig));
         }
     }
 
@@ -184,6 +187,11 @@ public class TemplateConfigControllerV7 extends ApiController implements SparkSp
             setEtagHeader(res, etagFromServer);
             return writerForTopLevelObject(req, res, writer -> ParametersRepresenter.toJSON(writer, templateConfig.name().toString(), paramConfigs));
         }
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling(PipelineTemplateConfig templateConfig) {
+        return EncryptedValues.includedIf(apiAuthorizationHelper.hasAdminPermissionForTemplate(templateConfig.name()));
     }
 
     private boolean isRenameAttempt(PipelineTemplateConfig existingTemplateConfig, PipelineTemplateConfig templateConfigFromRequest) {

@@ -26,15 +26,15 @@ import java.util.function.Consumer;
 public abstract class JsonUtils {
 
     public static String toArrayString(Consumer<OutputListWriter> consumer) {
-        return new JsonOutputWriter(new StringWriter(1024), new TestRequestContext()).forTopLevelArray(consumer).writer.toString();
+        return new JsonOutputWriter(new StringWriter(1024), new TestRequestContext(), EncryptedValues.INCLUDED).forTopLevelArray(consumer).writer.toString();
     }
 
     public static String toObjectString(Consumer<OutputWriter> consumer) {
-        return new JsonOutputWriter(new StringWriter(1024), new TestRequestContext()).forTopLevelObject(consumer).writer.toString();
+        return new JsonOutputWriter(new StringWriter(1024), new TestRequestContext(), EncryptedValues.INCLUDED).forTopLevelObject(consumer).writer.toString();
     }
 
     public static String toObjectStringWithoutLinks(Consumer<OutputWriter> consumer) {
-        return new JsonOutputWriter(new StringWriter(1024), null).forTopLevelObject(consumer).writer.toString();
+        return new JsonOutputWriter(new StringWriter(1024), null, EncryptedValues.INCLUDED).forTopLevelObject(consumer).writer.toString();
     }
 
     @SuppressWarnings("unchecked")

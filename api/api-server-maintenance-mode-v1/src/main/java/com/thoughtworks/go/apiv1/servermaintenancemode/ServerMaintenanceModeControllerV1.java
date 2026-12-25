@@ -17,6 +17,7 @@ package com.thoughtworks.go.apiv1.servermaintenancemode;
 
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
+import com.thoughtworks.go.api.base.EncryptedValues;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
 import com.thoughtworks.go.apiv1.servermaintenancemode.representers.MaintenanceModeInfoRepresenter;
 import com.thoughtworks.go.domain.AgentInstance;
@@ -74,6 +75,12 @@ public class ServerMaintenanceModeControllerV1 extends ApiController implements 
     @Override
     public String controllerBasePath() {
         return Routes.MaintenanceMode.BASE;
+    }
+
+    @Override
+    public EncryptedValues encryptedValuesHandling() {
+        // Materials are only listed for information, and cannot be edited via this API
+        return EncryptedValues.OMITTED;
     }
 
     @Override

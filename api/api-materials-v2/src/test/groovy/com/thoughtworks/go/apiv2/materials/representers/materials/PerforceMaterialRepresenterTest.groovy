@@ -21,7 +21,6 @@ import com.thoughtworks.go.config.PipelineConfigSaveValidationContext
 import com.thoughtworks.go.config.materials.MaterialConfigs
 import com.thoughtworks.go.config.materials.perforce.P4MaterialConfig
 import com.thoughtworks.go.helper.MaterialConfigsMother
-import com.thoughtworks.go.security.GoCipher
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.helper.MaterialConfigsMother.p4
@@ -51,7 +50,6 @@ class PerforceMaterialRepresenterTest implements MaterialRepresenterTrait<P4Mate
         invert_filter     : false,
         port              : "host:9876",
         username          : "user",
-        encrypted_password: new GoCipher().encrypt("password"),
         use_tickets       : true,
         view              : "view",
         name              : "p4-material",

@@ -138,7 +138,7 @@ public class TemplateAuthorizationControllerV1 extends ApiController implements 
     private String handleCreateOrUpdateResponse(Request req, Response res, Authorization authorization, HttpLocalizedOperationResult result) {
         if (result.isSuccessful()) {
             PipelineTemplateConfig templateConfig = fetchEntityFromConfig(req.params("template_name"));
-            setEtagHeader(templateConfig, res);
+            setEtagHeaderFor(res, templateConfig);
             return jsonize(req, templateConfig);
         } else {
             res.status(result.httpCode());

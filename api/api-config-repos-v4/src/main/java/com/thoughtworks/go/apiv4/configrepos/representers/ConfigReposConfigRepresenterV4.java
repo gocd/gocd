@@ -25,7 +25,7 @@ public class ConfigReposConfigRepresenterV4 {
         attachLinks(json);
         json.addChild("_embedded", w -> w.addChildList(
                 "config_repos", all -> repos.forEach(
-                        repo -> all.addChild(el -> ConfigRepoConfigRepresenterV4.toJSON(el, repo))
+                        repo -> all.addChild(repo, ConfigRepoConfigRepresenterV4::toJSON)
                 )
         ));
     }

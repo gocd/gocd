@@ -41,6 +41,8 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
+import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
+import static org.assertj.core.api.Assertions.assertThat
 import static org.mockito.ArgumentMatchers.*
 import static org.mockito.Mockito.when
 
@@ -286,6 +288,68 @@ class EnvironmentsControllerV3Test implements SecurityServiceTrait, ControllerTr
           .hasEtag('"digest-hash"')
           .hasBodyWithJsonObject(EnvironmentRepresenter, env1)
       }
+    }
+  }
+
+  @Nested
+  class AsUserWithMixedPermissions {
+    @BeforeEach
+    void setUp() {
+      loginAsUser()
+      def policy = new Policy(new Allow("administer", "environment", "editable"), new Allow("view", "environment", "*"))
+      when(goConfigService.rolesForUser(any(CaseInsensitiveString))).thenReturn([new RoleConfig(cis("role"), new Users(), policy)])
+
+      def environments = ["editable", "viewable"].collect { name ->
+        def environment = new BasicEnvironmentConfig(cis(name))
+        environment.addEnvironmentVariable(new EnvironmentVariableConfig(new GoCipher(), "password", "secret-of-$name", true))
+        environment
+      }
+      when(environmentConfigService.getEnvironments()).thenReturn(new LinkedHashSet(environments))
+      environments.each { when(environmentConfigService.getEnvironmentConfig(it.name().toString())).thenReturn(it) }
+      when(entityHashingService.hashForEntity(any(EnvironmentConfig) as EnvironmentConfig)).thenReturn("digest")
+      when(entityHashingService.hashForEntity(any(EnvironmentsConfig) as EnvironmentsConfig)).thenReturn("digest")
+    }
+
+    @Test
+    void 'should only include encrypted values in list for environments which user can administer'() {
+      getWithApiHeader(controller.controllerBasePath())
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("_embedded.environments[0].environment_variables")
+        .isEqualTo([[name: "password", secure: true, encrypted_value: encrypted("editable")]])
+      assertThatJson(response.contentAsString).node("_embedded.environments[1].environment_variables")
+        .isEqualTo([[name: "password", secure: true]])
+    }
+
+    @Test
+    void 'should include encrypted values when user can administer'() {
+      getWithApiHeader(controller.controllerPath("/editable"))
+
+      assertThatResponse().isOk().hasEtag('"digest"')
+      assertThatJson(response.contentAsString).node("environment_variables").isEqualTo([[name: "password", secure: true, encrypted_value: encrypted("editable")]])
+    }
+
+    @Test
+    void 'should hide encrypted values with a different etag when user can only view'() {
+      getWithApiHeader(controller.controllerPath("/viewable"))
+
+      assertThatResponse().isOk()
+      assertThatJson(response.contentAsString).node("environment_variables").isEqualTo([[name: "password", secure: true]])
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+    }
+
+    @Test
+    void 'should have a different etag for list when user can only view some environments'() {
+      getWithApiHeader(controller.controllerBasePath())
+      assertThat(response.getHeader("ETag")).isNotNull().isNotEqualTo('"digest"')
+
+      loginAsAdmin()
+      getWithApiHeader(controller.controllerBasePath())
+      assertThatResponse().hasEtag('"digest"')
+    }
+
+    private static String encrypted(String id) {
+      new GoCipher().encrypt("secret-of-$id")
     }
   }
 

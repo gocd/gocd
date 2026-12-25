@@ -75,7 +75,7 @@ public class EntityHashingService implements ConfigChangedListener, Initializer 
         }
     }
 
-    class TemplateConfigChangedListner extends EntityConfigChangedListener<PipelineTemplateConfig> {
+    class TemplateConfigChangedListener extends EntityConfigChangedListener<PipelineTemplateConfig> {
         @Override
         public void onEntityConfigChange(PipelineTemplateConfig pipelineTemplateConfig) {
             removeFromCache(pipelineTemplateConfig, pipelineTemplateConfig.name());
@@ -194,7 +194,7 @@ public class EntityHashingService implements ConfigChangedListener, Initializer 
         goConfigService.register(new BasicPipelineConfigsChangedListener());
         goConfigService.register(new MergePipelineConfigsChangedListener());
         goConfigService.register(new SCMConfigChangedListener());
-        goConfigService.register(new TemplateConfigChangedListner());
+        goConfigService.register(new TemplateConfigChangedListener());
         goConfigService.register(new EnvironmentConfigListener());
         goConfigService.register(new PackageRepositoryChangeListener());
         goConfigService.register(new ElasticAgentProfileConfigListener());

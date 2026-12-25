@@ -16,7 +16,7 @@
 package com.thoughtworks.go.server.messaging;
 
 import com.thoughtworks.go.server.messaging.activemq.JMSMessageListenerAdapter;
-import com.thoughtworks.go.util.SupplierUtils;
+import com.thoughtworks.go.util.FunctionalUtils;
 
 import java.util.function.Supplier;
 
@@ -29,7 +29,7 @@ public class GoMessageQueue<T extends GoMessage> implements GoMessageChannel<T> 
     public GoMessageQueue(MessagingService<GoMessage> messaging, String queueName) {
         this.messaging = (MessagingService<T>) messaging;
         this.queueName = queueName;
-        this.queueSender = SupplierUtils.memoize(() -> messaging.createQueueSender(queueName));
+        this.queueSender = FunctionalUtils.memoize(() -> messaging.createQueueSender(queueName));
     }
 
     @Override

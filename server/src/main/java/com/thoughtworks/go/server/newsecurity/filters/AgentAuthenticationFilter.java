@@ -21,10 +21,8 @@ import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.AgentService;
-import com.thoughtworks.go.server.service.GoConfigService;
+import com.thoughtworks.go.server.service.AgentTokenService;
 import com.thoughtworks.go.util.Clock;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +34,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Base64;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
@@ -44,15 +41,13 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 public class AgentAuthenticationFilter extends OncePerRequestFilter {
     private static final Logger LOGGER = LoggerFactory.getLogger(AgentAuthenticationFilter.class);
 
-    private final GoConfigService goConfigService;
+    private final AgentTokenService agentTokenService;
     private final AgentService agentService;
     private final Clock clock;
 
-    private HmacUtils hmacUtil;
-
     @Autowired
-    public AgentAuthenticationFilter(GoConfigService goConfigService, Clock clock, AgentService agentService) {
-        this.goConfigService = goConfigService;
+    public AgentAuthenticationFilter(AgentTokenService agentTokenService, Clock clock, AgentService agentService) {
+        this.agentTokenService = agentTokenService;
         this.clock = clock;
         this.agentService = agentService;
     }
@@ -86,7 +81,7 @@ public class AgentAuthenticationFilter extends OncePerRequestFilter {
         if (isAuthenticated(agentToken, authenticationToken)) {
             LOGGER.debug("Agent is already authenticated");
         } else {
-            if (!hmacOf(uuid).equals(token)) {
+            if (!agentTokenService.isValid(uuid, token)) {
                 LOGGER.debug("Denying access, agent with uuid '{}' submitted bad token.", uuid);
                 response.setStatus(403);
                 return;
@@ -100,15 +95,6 @@ public class AgentAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-    }
-
-    /*Fixes:#8427 HMAC generation is not thread safe, if multiple agents try to authenticate at the same time the hmac
-    generated using the Agent UUID would not match the actual token.*/
-    synchronized String hmacOf(String uuid) {
-        if (hmacUtil == null) {
-            hmacUtil = new HmacUtils(HmacAlgorithms.HMAC_SHA_256, goConfigService.serverConfig().getTokenGenerationKey().getBytes());
-        }
-        return Base64.getEncoder().encodeToString(hmacUtil.hmac(uuid.getBytes()));
     }
 
     private boolean isAuthenticated(AgentToken agentToken, AuthenticationToken<?> authenticationToken) {

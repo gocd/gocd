@@ -101,7 +101,6 @@ dependencies {
   copyOnly project(path: ':agent-launcher', configuration: 'fatJarConfig')
   copyOnlyTestData(testFixtures(project(':test:test-agent')))
 
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.commonsCollections4
   implementation rootProject.deps.commonsDbcp
   implementation rootProject.deps.commonsIO
@@ -159,6 +158,7 @@ dependencies {
   implementation(rootProject.deps.jgit) {
     exclude(module: 'jsch')
     exclude(module: 'jzlib')
+    exclude(module: 'commons-codec') // only used for changed path filters within commit graphs, which are not enabled
   }
   compileOnly project(':app-server')
   annotationProcessor rootProject.deps.lombok
@@ -599,7 +599,6 @@ def expectedWarJars = { ->
         "cloning-${rootProject.versions.cloning}.jar",
         "commandline-${project.version}.jar",
         "common-${project.version}.jar",
-        "commons-codec-${rootProject.versions.commonsCodec}.jar",
         "commons-collections-${rootProject.versions.commonsCollections}.jar",
         "commons-collections4-${rootProject.versions.commonsCollections4}.jar",
         "commons-dbcp2-${rootProject.versions.commonsDbcp}.jar",

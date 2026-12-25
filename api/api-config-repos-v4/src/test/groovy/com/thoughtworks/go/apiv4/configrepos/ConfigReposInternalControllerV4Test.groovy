@@ -48,7 +48,6 @@ import org.mockito.quality.Strictness
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis
 import static com.thoughtworks.go.helper.MaterialConfigsMother.hg
-import static com.thoughtworks.go.server.util.DigestMixin.digestMany
 import static org.mockito.ArgumentMatchers.any
 import static org.mockito.ArgumentMatchers.anyString
 import static org.mockito.Mockito.mock
@@ -198,7 +197,7 @@ class ConfigReposInternalControllerV4Test implements SecurityServiceTrait, Contr
       ]
       assertThatResponse()
         .isOk()
-        .hasEtag("\"${digestMany([] as String[])}\"")
+        .hasEtag('"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"')
         .hasJsonBody(expectedJson)
     }
 

@@ -19,9 +19,8 @@ import com.thoughtworks.go.plugin.infra.PluginChangeListener;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.binary.Hex;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,14 +29,13 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
-import java.security.DigestOutputStream;
-import java.security.MessageDigest;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -49,9 +47,8 @@ public class PluginsZip implements PluginChangeListener {
     private static final Function<GoPluginDescriptor, Boolean> IS_BUNDLED_PLUGIN_COMPARATOR = GoPluginDescriptor::isBundledPlugin;
     private final Comparator<GoPluginDescriptor> PLUGIN_COMPARATOR = Comparator.comparing(IS_BUNDLED_PLUGIN_COMPARATOR).thenComparing(PLUGIN_ID_COMPARATOR);
 
-    private final Predicate<GoPluginDescriptor> predicate;
-    private String md5DigestOfPlugins;
-    private List<GoPluginBundleDescriptor> agentPlugins = new CopyOnWriteArrayList<>();
+    private volatile String md5DigestOfPlugins;
+    private final List<GoPluginBundleDescriptor> agentPlugins = new CopyOnWriteArrayList<>();
     private final File destZipFile;
     private final File bundledPlugins;
     private final File externalPlugins;
@@ -64,15 +61,21 @@ public class PluginsZip implements PluginChangeListener {
         externalPlugins = new File(systemEnvironment.get(SystemEnvironment.PLUGIN_EXTERNAL_PROVIDED_PATH));
         this.pluginManager = pluginManager;
         this.pluginManager.addPluginChangeListener(this);
-        predicate = goPluginDescriptor -> Stream.of("task", "scm", "package-repository", "artifact").anyMatch(s -> PluginsZip.this.pluginManager.isPluginOfType(s, goPluginDescriptor.id()));
     }
 
     public void create() {
         checkFilesAccessibility(bundledPlugins, externalPlugins);
         reset();
 
-        MessageDigest md5Digest = DigestUtils.getMd5Digest();
-        try (ZipOutputStream zos = new ZipOutputStream(new DigestOutputStream(new BufferedOutputStream(new FileOutputStream(destZipFile)), md5Digest))) {
+        try (OutputStream target = new BufferedOutputStream(new FileOutputStream(destZipFile))) {
+            md5DigestOfPlugins = DigestUtils.md5HexWhileWriting(target, this::writeZipTo);
+        } catch (Exception e) {
+            LOG.error("Could not create zip of plugins for agent to download.", e);
+        }
+    }
+
+    private void writeZipTo(OutputStream stream) throws IOException {
+        try (ZipOutputStream zos = new ZipOutputStream(stream)) {
             for (GoPluginBundleDescriptor agentPlugins : agentPlugins()) {
                 String zipEntryPrefix = "external/";
 
@@ -84,11 +87,7 @@ public class PluginsZip implements PluginChangeListener {
                 Files.copy(new File(agentPlugins.bundleJARFileLocation()).toPath(), zos);
                 zos.closeEntry();
             }
-        } catch (Exception e) {
-            LOG.error("Could not create zip of plugins for agent to download.", e);
         }
-
-        md5DigestOfPlugins = Hex.encodeHexString(md5Digest.digest());
     }
 
     private void reset() {
@@ -104,7 +103,7 @@ public class PluginsZip implements PluginChangeListener {
         if (agentPlugins.isEmpty()) {
             List<GoPluginBundleDescriptor> agentPlugins = pluginManager.plugins()
                 .stream()
-                .filter(predicate)
+                .filter(this::isAgentRequiredPlugin)
                 .sorted(PLUGIN_COMPARATOR)
                 .map(GoPluginDescriptor::bundleDescriptor)
                 .distinct()
@@ -138,8 +137,13 @@ public class PluginsZip implements PluginChangeListener {
     }
 
     private void maybeUpdatePluginsZip(GoPluginDescriptor pluginDescriptor) {
-        if (predicate.test(pluginDescriptor)) {
+        if (isAgentRequiredPlugin(pluginDescriptor)) {
             create();
         }
+    }
+
+    private boolean isAgentRequiredPlugin(GoPluginDescriptor pluginDescriptor) {
+        return Stream.of("task", "scm", "package-repository", "artifact")
+            .anyMatch(extensionType -> pluginManager.isPluginOfType(extensionType, pluginDescriptor.id()));
     }
 }

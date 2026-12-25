@@ -16,9 +16,9 @@
 package com.thoughtworks.go.domain;
 
 import com.thoughtworks.go.util.TestingClock;
-import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
 
+import java.util.HexFormat;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -63,7 +63,7 @@ class AccessTokenTest {
         SecretKey key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
                 .generateSecret(new PBEKeySpec(token.getDisplayValue().substring(8).toCharArray(), token.getSaltValue().getBytes(StandardCharsets.UTF_8), 4096, 256));
 
-        assertThat(token.getValue()).isEqualTo(Hex.encodeHexString(key.getEncoded()));
+        assertThat(token.getValue()).isEqualTo(HexFormat.of().formatHex(key.getEncoded()));
     }
 
     @Test

@@ -17,7 +17,7 @@ package com.thoughtworks.go.domain.materials;
 
 import com.thoughtworks.go.config.materials.SubprocessExecutionContext;
 import com.thoughtworks.go.remote.AgentIdentifier;
-import org.apache.commons.codec.digest.DigestUtils;
+import com.thoughtworks.go.util.DigestUtils;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -21,7 +21,6 @@ plugins {
 dependencies {
   implementation project(':api:api-base')
   implementation rootProject.deps.commonsLang3
-  implementation rootProject.deps.commonsCodec
 
   testImplementation(testFixtures(project(":api:api-base")))
   testImplementation rootProject.deps.junit5Api

@@ -17,7 +17,6 @@
 package com.thoughtworks.go.security;
 
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HexFormat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,7 +41,7 @@ class AESCipherProviderTest {
     @Test
     public void shouldGenerateKeyIfNotFound() throws Exception {
         byte[] key = new AESCipherProvider(env).getKey();
-        assertThat(key).hasSize(16).isNotEqualTo(Hex.decodeHex(ResetCipher.AES_CIPHER_HEX));
+        assertThat(key).hasSize(16).isNotEqualTo(HexFormat.of().parseHex(ResetCipher.AES_CIPHER_HEX));
         assertThat(new AESCipherProvider(env).getKey()).isSameAs(key);
     }
 
@@ -49,7 +49,7 @@ class AESCipherProviderTest {
     public void shouldBeAbleToLoadExistingCipher(ResetCipher resetCipher) throws Exception {
         resetCipher.setupAESCipherFile();
         byte[] key = new AESCipherProvider(env).getKey();
-        assertThat(key).isEqualTo(Hex.decodeHex(ResetCipher.AES_CIPHER_HEX));
+        assertThat(key).isEqualTo(HexFormat.of().parseHex(ResetCipher.AES_CIPHER_HEX));
         assertThat(new AESCipherProvider(env).getKey()).isSameAs(key);
     }
 
@@ -68,6 +68,6 @@ class AESCipherProviderTest {
         new SystemEnvironment().setProperty(SystemEnvironment.CONFIG_DIR_PROPERTY, symlinkedConfig.toString());
 
         assertThat(new AESCipherProvider(env).getKey())
-            .hasSize(16).isNotEqualTo(Hex.decodeHex(ResetCipher.AES_CIPHER_HEX));
+            .hasSize(16).isNotEqualTo(HexFormat.of().parseHex(ResetCipher.AES_CIPHER_HEX));
     }
 }

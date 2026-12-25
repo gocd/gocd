@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.BeanFactory
 
-import static com.thoughtworks.go.api.base.JsonUtils.toArrayString
 import static org.mockito.Mockito.mock
 
 class ServerHealthMessagesControllerTest implements SecurityServiceTrait, ControllerTrait<ServerHealthMessagesController> {
@@ -85,11 +84,8 @@ class ServerHealthMessagesControllerTest implements SecurityServiceTrait, Contro
         def state = ServerHealthState.error("not enough disk space, halting scheduling", "There is not enough disk space on the artifact filesystem", HealthStateType.artifactsDiskFull())
         serverHealthService.update(state)
 
-        def etag = '"' + controller.etagFor(toArrayString({
-          ServerHealthMessagesRepresenter.toJSON(it, [state])
-        })) + '"'
-
-        getWithApiHeader(Routes.ServerHealthMessages.BASE, ['if-none-match': etag])
+        getWithApiHeader(Routes.ServerHealthMessages.BASE)
+        getWithApiHeader(Routes.ServerHealthMessages.BASE, ['if-none-match': response.getHeader('ETag')])
 
         assertThatResponse()
           .isNotModified()

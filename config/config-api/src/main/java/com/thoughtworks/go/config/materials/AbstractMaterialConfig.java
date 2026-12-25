@@ -20,7 +20,7 @@ import com.thoughtworks.go.config.preprocessor.SkipParameterResolution;
 import com.thoughtworks.go.config.validation.NameTypeValidator;
 import com.thoughtworks.go.domain.ConfigErrors;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
-import org.apache.commons.codec.digest.DigestUtils;
+import com.thoughtworks.go.util.DigestUtils;
 import org.apache.commons.lang3.Strings;
 
 import java.util.Collections;

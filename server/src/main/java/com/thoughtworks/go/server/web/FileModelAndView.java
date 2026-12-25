@@ -15,9 +15,9 @@
  */
 package com.thoughtworks.go.server.web;
 
-import com.thoughtworks.go.domain.FileHandler;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.util.ArtifactUtil;
+import com.thoughtworks.go.util.DigestUtils;
 import lombok.experimental.UtilityClass;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.AbstractView;
@@ -52,7 +52,7 @@ public class FileModelAndView {
 
     private static boolean isFileChanged(File file, String sha) {
         try {
-            String currentHash = FileHandler.sha1Digest(file);
+            String currentHash = DigestUtils.sha1Base64Url(file);
             return !currentHash.equals(sha);
         } catch (Exception e) {
             return true;

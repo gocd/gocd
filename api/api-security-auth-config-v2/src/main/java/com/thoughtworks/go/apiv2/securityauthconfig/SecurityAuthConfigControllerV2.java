@@ -41,10 +41,9 @@ import spark.Response;
 
 import java.io.IOException;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import static com.thoughtworks.go.api.util.HaltApiResponses.*;
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import static com.thoughtworks.go.server.util.DigestMixin.digestMany;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static spark.Spark.*;
 
@@ -149,9 +148,7 @@ public class SecurityAuthConfigControllerV2 extends ApiController implements Spa
     }
 
     private String etagFor(SecurityAuthConfigs securityAuthConfigs) {
-        return sha512_256Hex(securityAuthConfigs.stream()
-                .map(this::etagFor)
-                .collect(Collectors.joining("/")));
+        return digestMany(securityAuthConfigs.stream().map(this::etagFor));
     }
 
     @Override

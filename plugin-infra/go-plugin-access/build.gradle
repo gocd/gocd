@@ -40,7 +40,6 @@ dependencies {
   serverOnlyImplementation rootProject.deps.joltJsonUtils
 
   implementation rootProject.deps.commonsCollections4
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.commonsLang3
   implementation rootProject.deps.gson
   implementation rootProject.deps.springContext

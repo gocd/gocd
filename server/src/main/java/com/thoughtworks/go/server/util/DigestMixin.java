@@ -16,18 +16,25 @@
 
 package com.thoughtworks.go.server.util;
 
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import java.util.stream.Stream;
+
+import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
+import static java.util.stream.Collectors.joining;
 import static org.apache.commons.lang3.StringUtils.join;
 
 public interface DigestMixin {
-    String SEP_CHAR = "/";
+    String SEP_CHAR = "\u001F"; // ASCII unit separator; unlikely to be within values, and not allowed within XML
 
     static String digestHex(String datum) {
-        return sha512_256Hex(datum);
+        return sha256Hex(datum);
     }
 
     static String digestMany(String... data) {
         return digestHex(join(data, SEP_CHAR));
+    }
+
+    static String digestMany(Stream<String> data) {
+        return digestHex(data.collect(joining(SEP_CHAR)));
     }
 
     default String digest(String datum) {

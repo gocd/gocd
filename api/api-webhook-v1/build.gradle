@@ -21,11 +21,8 @@ plugins {
 dependencies {
   implementation project(':api:api-base')
   implementation rootProject.deps.commonsLang3
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.springWeb
-  implementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  implementation rootProject.deps.apacheHttpComponents
   if (rootProject.deps.apacheHttpComponents) {
     runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
   }

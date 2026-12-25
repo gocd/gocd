@@ -34,7 +34,7 @@ class WebhookValidationTest implements WithMockRequests {
 
     @Nested
     class GitHubHooks {
-        private static final String AUTH = "sha1=c678873db7ba38d8b6b69dd07a1ac8fdce8166fb";
+        private static final String AUTH = "sha256=462c740e6257160ade468267ae5e71705ef2185a7908859a26383595468b0882";
         private WebhookValidation validator;
 
         @BeforeEach
@@ -62,7 +62,7 @@ class WebhookValidationTest implements WithMockRequests {
                             GitHub.PUSH
                     )
             );
-            assertEquals("No HMAC signature specified via 'X-Hub-Signature' header!", e.getMessage());
+            assertEquals("No HMAC signature specified via 'X-Hub-Signature-256' header!", e.getMessage());
         }
 
         @Test
@@ -73,7 +73,18 @@ class WebhookValidationTest implements WithMockRequests {
                             GitHub.PUSH
                     )
             );
-            assertEquals("HMAC signature specified via 'X-Hub-Signature' did not match!", e.getMessage());
+            assertEquals("HMAC signature specified via 'X-Hub-Signature-256' did not match!", e.getMessage());
+        }
+
+        @Test
+        void failsWhenEncodedPayloadHasNoValue() {
+            final NotAuthorizedException e = assertThrows(NotAuthorizedException.class, () ->
+                    validator.validate(
+                            github().event("push").auth("sha256=wrong").encoded().body("payload").build(),
+                            GitHub.PUSH
+                    )
+            );
+            assertEquals("HMAC signature specified via 'X-Hub-Signature-256' did not match!", e.getMessage());
         }
 
         @Test
@@ -126,7 +137,7 @@ class WebhookValidationTest implements WithMockRequests {
                             GitLab.PUSH
                     )
             );
-            assertEquals("HMAC signature specified via 'X-Hub-Signature' did not match!", e.getMessage());
+            assertEquals("HMAC signature specified via 'X-Hub-Signature-256' did not match!", e.getMessage());
         }
 
         @Test

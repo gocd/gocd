@@ -38,9 +38,7 @@ dependencies {
   agentClientImplementation rootProject.deps.bouncyCastleProv
   agentClientImplementation rootProject.deps.bouncyCastlePkix
 
-  agentClientImplementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  agentClientImplementation rootProject.deps.apacheHttpComponents
   if (rootProject.deps.apacheHttpComponents) {
     agentClientRuntimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
   }

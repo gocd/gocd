@@ -16,8 +16,7 @@
 
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.config.AdminUser;
-import com.thoughtworks.go.config.MagicalGoConfigXmlWriter;
+import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.util.ConfigElementImplementationRegistryMother;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,8 +26,9 @@ import org.mockito.stubbing.Answer;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
 import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -45,12 +45,30 @@ class EntityHashesTest {
 
     @Test
     void digest_Strings() {
-        assertEquals(sha512_256Hex("a/b/c"), hashes.digest("a", "b", "c"));
+        assertEquals(sha256Hex("a\u001Fb\u001Fc"), hashes.digest("a", "b", "c"));
     }
 
     @Test
     void digestDomainNonConfigEntity() {
-        assertEquals(sha512_256Hex("{\"hello\":\"world\"}"), hashes.digestDomainNonConfigEntity(Map.of("hello", "world")));
+        assertEquals(sha256Hex("{\"hello\":\"world\"}"), hashes.digestDomainNonConfigEntity(Map.of("hello", "world")));
+    }
+
+    @Test
+    void digestDomainConfigEntity_ArtifactConfigVariesByContent() {
+        assertEquals(hashes.digestDomainConfigEntity(artifactConfig("dir", 10.0, 20.0)), hashes.digestDomainConfigEntity(artifactConfig("dir", 10.0, 20.0)));
+        assertEquals(5, Stream.of(
+            new ArtifactConfig(),
+            artifactConfig("dir", 10.0, 20.0),
+            artifactConfig("other", 10.0, 20.0),
+            artifactConfig("dir", 11.0, 20.0),
+            artifactConfig("dir", 10.0, 21.0)
+        ).map(hashes::digestDomainConfigEntity).distinct().count());
+    }
+
+    private static ArtifactConfig artifactConfig(String directory, Double purgeStart, Double purgeUpto) {
+        return new ArtifactConfig()
+            .setArtifactsDir(new ArtifactDirectory(directory))
+            .setPurgeSettings(new PurgeSettings().setPurgeStart(new PurgeStart(purgeStart)).setPurgeUpto(new PurgeUpto(purgeUpto)));
     }
 
     @Nested
@@ -75,9 +93,9 @@ class EntityHashesTest {
 
         @Test
         void digest_Entities() {
-            final String expected = sha512_256Hex(format("%s/%s",
-                    sha512_256Hex("bilbo"),
-                    sha512_256Hex("baggins")
+            final String expected = sha256Hex(format("%s\u001F%s",
+                    sha256Hex("bilbo"),
+                    sha256Hex("baggins")
             ));
 
             assertEquals(expected, hashes.digest(
@@ -90,7 +108,7 @@ class EntityHashesTest {
 
         @Test
         void digestDomainConfigEntity() {
-            assertEquals(sha512_256Hex("bilbo"), hashes.digestDomainConfigEntity(new AdminUser("bilbo")));
+            assertEquals(sha256Hex("bilbo"), hashes.digestDomainConfigEntity(new AdminUser("bilbo")));
         }
     }
 }

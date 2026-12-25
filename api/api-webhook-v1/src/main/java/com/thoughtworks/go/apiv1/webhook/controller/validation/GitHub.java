@@ -18,13 +18,13 @@ package com.thoughtworks.go.apiv1.webhook.controller.validation;
 
 import com.thoughtworks.go.apiv1.webhook.request.WebhookRequest;
 import com.thoughtworks.go.config.exceptions.HttpException;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemUtil;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 
 import java.util.Set;
 import java.util.function.Function;
 
+import static java.util.Objects.requireNonNullElse;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class GitHub implements ValidateAuth.Provider {
@@ -33,7 +33,7 @@ public class GitHub implements ValidateAuth.Provider {
     public static final Set<String> PING = Set.of("ping");
 
     public static String calculateSignature(String secret, String content) {
-        return "sha1=" + new HmacUtils(HmacAlgorithms.HMAC_SHA_1, secret).hmacHex(content);
+        return "sha256=" + DigestUtils.hmacSha256Hex(secret, requireNonNullElse(content, ""));
     }
 
     @Override
@@ -41,13 +41,13 @@ public class GitHub implements ValidateAuth.Provider {
         final String signature = request.authToken();
 
         if (isBlank(signature)) {
-            throw fail.apply("No HMAC signature specified via 'X-Hub-Signature' header!");
+            throw fail.apply("No HMAC signature specified via 'X-Hub-Signature-256' header!");
         }
 
         final String expectedSignature = calculateSignature(webhookSecret, request.contents());
 
         if (!SystemUtil.equalsSecure(expectedSignature, signature)) {
-            throw fail.apply("HMAC signature specified via 'X-Hub-Signature' did not match!");
+            throw fail.apply("HMAC signature specified via 'X-Hub-Signature-256' did not match!");
         }
     }
 

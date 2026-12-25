@@ -16,10 +16,10 @@
 package com.thoughtworks.go.security;
 
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.binary.Hex;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.HexFormat;
 import javax.crypto.spec.DESKeySpec;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +43,7 @@ public class DESCipherProviderTest {
     public void shouldBeAbleToLoadExistingCipher(ResetCipher resetCipher) throws Exception {
         resetCipher.setupDESCipherFile();
         byte[] key = new DESCipherProvider(env).getKey();
-        assertThat(key).hasSize(8).isEqualTo(Hex.decodeHex(ResetCipher.DES_CIPHER_HEX));
+        assertThat(key).hasSize(8).isEqualTo(HexFormat.of().parseHex(ResetCipher.DES_CIPHER_HEX));
         assertThat(DESKeySpec.isWeak(key, 0)).isFalse();
 
         assertThat(new DESCipherProvider(env).getKey()).isSameAs(key);

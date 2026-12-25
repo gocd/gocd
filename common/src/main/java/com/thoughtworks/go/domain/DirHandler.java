@@ -15,10 +15,10 @@
  */
 package com.thoughtworks.go.domain;
 
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.ZipUtil;
 import com.thoughtworks.go.work.GoPublisher;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

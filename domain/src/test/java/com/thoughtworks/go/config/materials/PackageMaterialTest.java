@@ -33,8 +33,8 @@ import com.thoughtworks.go.plugin.access.packagematerial.RepositoryMetadataStore
 import com.thoughtworks.go.security.CryptoException;
 import com.thoughtworks.go.security.GoCipher;
 import com.thoughtworks.go.util.command.EnvironmentVariableContext;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.json.JsonHelper;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

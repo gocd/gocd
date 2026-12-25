@@ -21,14 +21,14 @@ dependencies {
   implementation project(':common')
   implementation project(':domain')
   implementation project(':util')
-  implementation(rootProject.deps.jgit) {
+  api(rootProject.deps.jgit) {
     exclude(group: 'org.apache.httpcomponents')
     exclude(module: 'jsch')
     exclude(module: 'jzlib')
+    exclude(module: 'commons-codec') // only used for changed path filters within commit graphs, which are not enabled
   }
   implementation rootProject.deps.springContext
   implementation rootProject.deps.slf4jApi
-  implementation rootProject.deps.caffeine
   implementation rootProject.deps.commonsIO
   implementation rootProject.deps.commonsLang3
   implementation rootProject.deps.commonsText

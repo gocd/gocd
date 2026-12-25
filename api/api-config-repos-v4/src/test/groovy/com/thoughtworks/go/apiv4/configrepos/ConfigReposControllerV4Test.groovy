@@ -684,12 +684,15 @@ class ConfigReposControllerV4Test implements SecurityServiceTrait, ControllerTra
       groups.add(groupWithPipelines("group-2", "pip-7", "pip-8"))
 
       when(service.getConfigRepo(ID_1)).thenReturn(config)
-      when(service.partialConfigDefinedBy(config)).thenReturn(new PartialConfig(envs, groups))
+      def partialConfig = new PartialConfig(envs, groups)
+      when(service.partialConfigDefinedBy(config)).thenReturn(partialConfig)
+      when(entityHashingService.hashForEntity(partialConfig)).thenReturn("digest")
 
       getWithApiHeader(controller.controllerPath(ID_1, "definitions"), [:])
 
       assertThatResponse().
         isOk().
+        hasEtag('"digest"').
         hasJsonBody([
           environments: [[name: "env-1"], [name: "env-2"]],
           groups      : [

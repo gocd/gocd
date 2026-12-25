@@ -22,7 +22,7 @@ import com.thoughtworks.go.config.update.UpdateArtifactConfigCommand;
 import com.thoughtworks.go.domain.materials.ValidationBean;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
-import com.thoughtworks.go.util.SupplierUtils;
+import com.thoughtworks.go.util.FunctionalUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.SystemUtil;
 import com.thoughtworks.go.validators.HostNameValidator;
@@ -109,7 +109,7 @@ public class ServerConfigService {
         return serverConfig()
             .getSiteUrlPreferablySecured()
             .withPath(WEBAPP_CONTEXT_PATH + pathQueryFragmentAfterContext)
-            .orElseGet(SupplierUtils.rethrow(() -> new URIBuilder()
+            .orElseGet(FunctionalUtils.rethrow(() -> new URIBuilder()
                 .setScheme("http")
                 .setHost(SystemUtil.getLocalhostName())
                 .setPort(new SystemEnvironment().getServerPort())

@@ -31,6 +31,7 @@ import com.thoughtworks.go.domain.scm.SCMMother
 import com.thoughtworks.go.domain.scm.SCMs
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.service.ClusterProfilesService
+import com.thoughtworks.go.server.service.EntityHashingService
 import com.thoughtworks.go.server.service.EnvironmentConfigService
 import com.thoughtworks.go.server.service.PipelineConfigService
 import com.thoughtworks.go.server.service.SecretConfigService
@@ -65,12 +66,14 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
   private PackageRepositoryService packageRepositoryService
   @Mock
   private ClusterProfilesService clusterProfilesService
+  @Mock
+  private EntityHashingService entityHashingService
 
 
   @Override
   InternalSecretConfigControllerV1 createControllerInstance() {
     new InternalSecretConfigControllerV1(new ApiAuthorizationHelper(securityService, goConfigService), secretConfigService,
-      pipelineConfigService, environmentConfigService, pluggableScmService, packageRepositoryService, clusterProfilesService)
+      pipelineConfigService, environmentConfigService, pluggableScmService, packageRepositoryService, clusterProfilesService, entityHashingService)
   }
 
   @Nested
@@ -126,25 +129,29 @@ class InternalSecretConfigControllerV1Test implements SecurityServiceTrait, Cont
         model.setSecretConfigs(expectedConfigs)
 
         when(secretConfigService.getAllSecretConfigs()).thenReturn(expectedConfigs)
+        when(entityHashingService.hashForEntity(expectedConfigs)).thenReturn("digest")
 
         getWithApiHeader(controller.controllerPath())
 
         assertThatResponse()
           .isOk()
+          .hasEtag('"1fde9781309847da7303b7d3e3dc95208562ac1aeadfe50e8ac302f8e150ffef"')
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(SecretConfigsViewModelRepresenter.class, model)
       }
 
       @Test
       void 'should return 304 if secret configs are not modified since last request'() {
-        when(secretConfigService.getAllSecretConfigs()).thenReturn(new SecretConfigs())
+        def secretConfigs = new SecretConfigs()
+        when(secretConfigService.getAllSecretConfigs()).thenReturn(secretConfigs)
+        when(entityHashingService.hashForEntity(secretConfigs)).thenReturn("digest")
         when(pipelineConfigService.viewableGroupsFor(any(Username.class))).thenReturn(new PipelineGroups())
         when(environmentConfigService.getEnvironmentNames()).thenReturn([])
         when(pluggableScmService.listAllScms()).thenReturn(new SCMs())
         when(packageRepositoryService.getPackageRepositories()).thenReturn(new PackageRepositories())
         when(clusterProfilesService.getPluginProfiles()).thenReturn(new ClusterProfiles())
 
-        getWithApiHeader(controller.controllerPath(), ['if-none-match': '"10e16149a06f90e170a8f423969ad9c995cf075b260de12df0814c651d8a2da3"'])
+        getWithApiHeader(controller.controllerPath(), ['if-none-match': '"70dae4815e8670282dc4b2f006db311f13286ed76c32d9610748891e76669c6d"'])
 
         assertThatResponse()
           .isNotModified()

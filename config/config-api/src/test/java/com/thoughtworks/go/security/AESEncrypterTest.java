@@ -18,10 +18,10 @@ package com.thoughtworks.go.security;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.HexFormat;
 import javax.crypto.BadPaddingException;
 import java.security.InvalidAlgorithmParameterException;
 
-import static org.apache.commons.codec.binary.Hex.decodeHex;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
@@ -34,7 +34,7 @@ public class AESEncrypterTest {
     @BeforeEach
     public void setUp() throws Exception {
         AESCipherProvider cipherProvider = mock(AESCipherProvider.class);
-        when(cipherProvider.getKey()).thenReturn(decodeHex("fdf500c4ec6e51172477145db6be63c5"));
+        when(cipherProvider.getKey()).thenReturn(HexFormat.of().parseHex("fdf500c4ec6e51172477145db6be63c5"));
         aesEncrypter = new AESEncrypter(cipherProvider);
     }
 

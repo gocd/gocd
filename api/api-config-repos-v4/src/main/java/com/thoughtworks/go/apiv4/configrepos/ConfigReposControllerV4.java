@@ -51,7 +51,6 @@ import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEntityAlr
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseEtagDoesNotMatch;
 import static com.thoughtworks.go.api.util.HaltApiResponses.haltBecauseRenameOfEntityIsNotSupported;
 import static com.thoughtworks.go.config.policy.SupportedEntity.CONFIG_REPO;
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
 import static java.net.HttpURLConnection.HTTP_CONFLICT;
 import static java.net.HttpURLConnection.HTTP_CREATED;
 import static java.util.stream.Collectors.toCollection;
@@ -205,7 +204,7 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
         ConfigRepoConfig repo = repoFromRequest(req);
         PartialConfig def = service.partialConfigDefinedBy(repo);
 
-        final String etag = etagFor(def);
+        final String etag = entityHashingService.hashForEntity(def);
 
         setEtagHeader(res, etag);
 
@@ -230,10 +229,6 @@ public class ConfigReposControllerV4 extends ApiController implements SparkSprin
     @Override
     public String etagFor(ConfigRepoConfig repo) {
         return entityHashingService.hashForEntity(repo);
-    }
-
-    private String etagFor(PartialConfig entity) {
-        return sha512_256Hex(Integer.toString(entity.hashCode()));
     }
 
     @Override

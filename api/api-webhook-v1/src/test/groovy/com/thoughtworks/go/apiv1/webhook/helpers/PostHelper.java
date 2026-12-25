@@ -103,7 +103,7 @@ public interface PostHelper {
         @Override
         public Map<String, Object> header(String event, String auth) {
             final Map<String, Object> map = new HashMap<>();
-            map.put("X-Hub-Signature", auth);
+            map.put("X-Hub-Signature-256", auth);
             map.put("X-GitHub-Event", event);
             return map;
         }

@@ -24,8 +24,8 @@ import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,6 +56,7 @@ public class AgentRegistrationControllerTest {
     private final MockHttpServletResponse response = new MockHttpServletResponse();
     private AgentService agentService;
     private GoConfigService goConfigService;
+    private AgentTokenService agentTokenService;
     private AgentRegistrationController controller;
     private SystemEnvironment systemEnvironment;
     private PluginsZip pluginsZip;
@@ -66,6 +67,7 @@ public class AgentRegistrationControllerTest {
         agentService = mock(AgentService.class);
         systemEnvironment = mock(SystemEnvironment.class);
         goConfigService = mock(GoConfigService.class);
+        agentTokenService = new AgentTokenService(goConfigService);
         ephemeralAutoRegisterKeyService = mock(EphemeralAutoRegisterKeyService.class);
         File pluginZipFile = Files.createFile(temporaryFolder.resolve("plugins.zip")).toFile();
         Files.writeString(pluginZipFile.toPath(), "content", UTF_8);
@@ -73,7 +75,7 @@ public class AgentRegistrationControllerTest {
         when(systemEnvironment.get(AGENT_EXTRA_PROPERTIES)).thenReturn("");
         when(systemEnvironment.isDevMode()).thenReturn(true);
         pluginsZip = mock(PluginsZip.class);
-        controller = new AgentRegistrationController(agentService, goConfigService, systemEnvironment, pluginsZip, ephemeralAutoRegisterKeyService);
+        controller = new AgentRegistrationController(agentService, agentTokenService, goConfigService, systemEnvironment, pluginsZip, ephemeralAutoRegisterKeyService);
         controller.populateAgentChecksum();
         controller.populateLauncherChecksum();
         controller.populateTFSSDKChecksum();
@@ -85,7 +87,7 @@ public class AgentRegistrationControllerTest {
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-        controller.agentRequest("blahAgent-host", "blahAgent-uuid", "blah-location", "34567", "osx", "", "", "", "", "", "", controller.hmacOf("blahAgent-uuid"), request);
+        controller.agentRequest("blahAgent-host", "blahAgent-uuid", "blah-location", "34567", "osx", "", "", "", "", "", "", agentTokenService.tokenFor("blahAgent-uuid"), request);
 
         verify(agentService).requestRegistration(AgentRuntimeInfo.fromServer(new Agent("blahAgent-uuid", "blahAgent-host", request.getRemoteAddr()), false, "blah-location", 34567L, "osx"));
     }
@@ -95,7 +97,7 @@ public class AgentRegistrationControllerTest {
         String uuid = "uuid";
         final ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        final String token = controller.hmacOf(uuid);
+        final String token = agentTokenService.tokenFor(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
 
@@ -112,7 +114,7 @@ public class AgentRegistrationControllerTest {
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-        controller.agentRequest("host", uuid, "location", "233232", "osx", "someKey", "", "", "autoregister-hostname", "", "", controller.hmacOf(uuid), request);
+        controller.agentRequest("host", uuid, "location", "233232", "osx", "someKey", "", "", "autoregister-hostname", "", "", agentTokenService.tokenFor(uuid), request);
 
         verify(agentService).requestRegistration(AgentRuntimeInfo.fromServer(
                 new Agent(uuid, "autoregister-hostname", request.getRemoteAddr()), false, "location", 233232L, "osx"));
@@ -126,7 +128,7 @@ public class AgentRegistrationControllerTest {
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-        controller.agentRequest("host", uuid, "location", "233232", "osx", "", "", "", "", "", "", controller.hmacOf(uuid), request);
+        controller.agentRequest("host", uuid, "location", "233232", "osx", "", "", "", "", "", "", agentTokenService.tokenFor(uuid), request);
 
         verify(agentService).requestRegistration(AgentRuntimeInfo.fromServer(new Agent(uuid, "host", request.getRemoteAddr()), false, "location", 233232L, "osx"));
         verify(goConfigService, never()).updateConfig(any());
@@ -184,7 +186,7 @@ public class AgentRegistrationControllerTest {
         ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
 
-        controller.agentRequest("host", uuid, "location", "233232", "osx", "", "linux", "prod", "autoregister-hostname", "", "", controller.hmacOf(uuid), request);
+        controller.agentRequest("host", uuid, "location", "233232", "osx", "", "linux", "prod", "autoregister-hostname", "", "", agentTokenService.tokenFor(uuid), request);
     }
 
     @Test
@@ -399,7 +401,7 @@ public class AgentRegistrationControllerTest {
         String uuid = "elastic-uuid";
         final ServerConfig serverConfig = mockedServerConfig("token-generation-key", "auto_register_key");
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        final String token = controller.hmacOf(uuid);
+        final String token = agentTokenService.tokenFor(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
         when(ephemeralAutoRegisterKeyService.validateAndRevoke("someKey")).thenReturn(true);
@@ -423,7 +425,7 @@ public class AgentRegistrationControllerTest {
 
         final ServerConfig serverConfig = mockedServerConfig("token-generation-key", autoRegisterKey);
         when(goConfigService.serverConfig()).thenReturn(serverConfig);
-        final String token = controller.hmacOf(uuid);
+        final String token = agentTokenService.tokenFor(uuid);
 
         when(agentService.isRegistered(uuid)).thenReturn(false);
         when(ephemeralAutoRegisterKeyService.validateAndRevoke(any())).thenReturn(false);

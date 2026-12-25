@@ -28,16 +28,13 @@ dependencies {
 
   implementation rootProject.deps.jakartaAnnotation
   implementation rootProject.deps.gson
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.commonsIO
   implementation rootProject.deps.commonsText
   implementation rootProject.deps.commonsLang3
   implementation rootProject.deps.cloning
   implementation rootProject.deps.springContext
   implementation rootProject.deps.springTx
-  implementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  implementation rootProject.deps.apacheHttpComponents
   if (rootProject.deps.springTx || rootProject.deps.apacheHttpComponents) {
     runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
   }

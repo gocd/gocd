@@ -41,7 +41,7 @@ import static com.thoughtworks.go.config.materials.git.GitMaterial.UNSHALLOW_TRY
 import static com.thoughtworks.go.config.materials.git.RefSpecHelper.REFS_HEADS;
 import static com.thoughtworks.go.domain.materials.ModifiedAction.parseGitAction;
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
-import static com.thoughtworks.go.util.SupplierUtils.memoize;
+import static com.thoughtworks.go.util.FunctionalUtils.memoize;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.lang.String.format;
 import static java.nio.charset.StandardCharsets.UTF_8;

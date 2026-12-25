@@ -21,11 +21,9 @@ import com.thoughtworks.go.domain.*;
 import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
+import com.thoughtworks.go.util.DigestUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.SystemUtil;
-import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.commons.codec.digest.HmacAlgorithms;
-import org.apache.commons.codec.digest.HmacUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +56,7 @@ public class AgentRegistrationController {
     private static final Logger LOG = LoggerFactory.getLogger(AgentRegistrationController.class);
     static final int MAX_HEADER_LENGTH = 4096;
     private final AgentService agentService;
+    private final AgentTokenService agentTokenService;
     private final GoConfigService goConfigService;
     private final SystemEnvironment systemEnvironment;
     private final PluginsZip pluginsZip;
@@ -65,7 +64,6 @@ public class AgentRegistrationController {
     private volatile String agentLauncherChecksum;
     private volatile String tfsSdkChecksum;
     private volatile String agentExtraProperties;
-    private HmacUtils hmacUtil;
 
     private final InputStreamSrc agentJarSrc;
     private final InputStreamSrc agentLauncherSrc;
@@ -74,9 +72,10 @@ public class AgentRegistrationController {
     private final InputStreamSrc agentPluginsZipSrc;
 
     @Autowired
-    public AgentRegistrationController(AgentService agentService, GoConfigService goConfigService, SystemEnvironment systemEnvironment,
+    public AgentRegistrationController(AgentService agentService, AgentTokenService agentTokenService, GoConfigService goConfigService, SystemEnvironment systemEnvironment,
                                        PluginsZip pluginsZip, EphemeralAutoRegisterKeyService ephemeralAutoRegisterKeyService) throws IOException {
         this.agentService = agentService;
+        this.agentTokenService = agentTokenService;
         this.goConfigService = goConfigService;
         this.systemEnvironment = systemEnvironment;
         this.pluginsZip = pluginsZip;
@@ -199,7 +198,7 @@ public class AgentRegistrationController {
         boolean isElasticAgent = elasticAgentAutoregistrationInfoPresent(elasticAgentId, elasticPluginId);
 
         try {
-            if (!hmacOf(uuid).equals(token)) {
+            if (!agentTokenService.isValid(uuid, token)) {
                 String message = "Not a valid token.";
                 LOG.error("Rejecting request for registration. Error: HttpCode=[{}] Message=[{}] UUID=[{}] Hostname=[{}]" +
                         "ElasticAgentID=[{}] PluginID=[{}]", FORBIDDEN, message, uuid, hostname, elasticAgentId, elasticPluginId);
@@ -320,7 +319,7 @@ public class AgentRegistrationController {
             return new ResponseEntity<>(message, CONFLICT);
         }
 
-        return new ResponseEntity<>(hmacOf(uuid), OK);
+        return new ResponseEntity<>(agentTokenService.tokenFor(uuid), OK);
     }
 
     private Agent createAgentFromRequest(String uuid, String hostname, String ip, String elasticAgentId, String elasticPluginId) {
@@ -360,12 +359,5 @@ public class AgentRegistrationController {
 
     private String getPreferredHostname(String agentAutoRegisterHostname, String hostname) {
         return isNotBlank(agentAutoRegisterHostname) ? agentAutoRegisterHostname : hostname;
-    }
-
-    synchronized String hmacOf(String uuid) {
-        if (hmacUtil == null) {
-            hmacUtil = new HmacUtils(HmacAlgorithms.HMAC_SHA_256, goConfigService.serverConfig().getTokenGenerationKey().getBytes());
-        }
-        return Base64.getEncoder().encodeToString(hmacUtil.hmac(uuid.getBytes()));
     }
 }

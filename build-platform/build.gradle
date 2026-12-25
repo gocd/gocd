@@ -35,7 +35,6 @@ dependencies {
   api platform(rootProject.deps.asmBom)
 
   constraints {
-    api rootProject.deps.commonsCodec
     api rootProject.deps.commonsCollections
     api rootProject.deps.commonsIO
     api rootProject.deps.commonsLang3

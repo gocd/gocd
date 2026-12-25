@@ -27,6 +27,7 @@ import com.thoughtworks.go.config.SecretConfigs;
 import com.thoughtworks.go.domain.packagerepository.PackageRepository;
 import com.thoughtworks.go.domain.scm.SCM;
 import com.thoughtworks.go.server.service.ClusterProfilesService;
+import com.thoughtworks.go.server.service.EntityHashingService;
 import com.thoughtworks.go.server.service.EnvironmentConfigService;
 import com.thoughtworks.go.server.service.PipelineConfigService;
 import com.thoughtworks.go.server.service.SecretConfigService;
@@ -43,7 +44,7 @@ import spark.Response;
 import java.io.IOException;
 import java.util.List;
 
-import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import static com.thoughtworks.go.server.util.DigestMixin.digestMany;
 import static java.util.stream.Collectors.toList;
 import static spark.Spark.*;
 
@@ -56,12 +57,13 @@ public class InternalSecretConfigControllerV1 extends ApiController implements S
     private final PluggableScmService pluggableScmService;
     private final PackageRepositoryService packageRepositoryService;
     private final ClusterProfilesService clusterProfilesService;
+    private final EntityHashingService entityHashingService;
 
     @Autowired
     public InternalSecretConfigControllerV1(ApiAuthorizationHelper apiAuthorizationHelper, SecretConfigService secretConfigService,
                                             PipelineConfigService pipelineConfigService, EnvironmentConfigService environmentConfigService,
                                             PluggableScmService pluggableScmService, PackageRepositoryService packageRepositoryService,
-                                            ClusterProfilesService clusterProfilesService) {
+                                            ClusterProfilesService clusterProfilesService, EntityHashingService entityHashingService) {
         super(ApiVersion.v1);
         this.apiAuthorizationHelper = apiAuthorizationHelper;
         this.secretConfigService = secretConfigService;
@@ -70,6 +72,7 @@ public class InternalSecretConfigControllerV1 extends ApiController implements S
         this.pluggableScmService = pluggableScmService;
         this.packageRepositoryService = packageRepositoryService;
         this.clusterProfilesService = clusterProfilesService;
+        this.entityHashingService = entityHashingService;
     }
 
     @Override
@@ -111,10 +114,12 @@ public class InternalSecretConfigControllerV1 extends ApiController implements S
 
         setEtagHeader(response, etag);
         return writerForTopLevelObject(request, response, writer -> SecretConfigsViewModelRepresenter.toJSON(writer, configsViewModel));
-
     }
 
-    private String etagFor(Object entity) {
-        return sha512_256Hex(Integer.toString(entity.hashCode()));
+    private String etagFor(SecretConfigsViewModel configsViewModel) {
+        return digestMany(
+            entityHashingService.hashForEntity(configsViewModel.getSecretConfigs()),
+            configsViewModel.getAutoSuggestions().toString()
+        );
     }
 }

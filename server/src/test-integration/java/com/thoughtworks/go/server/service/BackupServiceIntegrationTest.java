@@ -55,6 +55,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
@@ -64,7 +65,6 @@ import java.util.zip.ZipInputStream;
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.util.TestUtils.doInterruptiblyQuietlyRethrowInterrupt;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.apache.commons.codec.binary.Hex.encodeHexString;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.*;
@@ -161,8 +161,8 @@ public class BackupServiceIntegrationTest {
 
             byte[] realDesCipher = new DESCipherProvider(systemEnvironment).getKey();
             byte[] realAESCipher = new AESCipherProvider(systemEnvironment).getKey();
-            assertThat(fileContents(configZip, "cipher")).isEqualTo(encodeHexString(realDesCipher));
-            assertThat(fileContents(configZip, "cipher.aes")).isEqualTo(encodeHexString(realAESCipher));
+            assertThat(fileContents(configZip, "cipher")).isEqualTo(HexFormat.of().formatHex(realDesCipher));
+            assertThat(fileContents(configZip, "cipher.aes")).isEqualTo(HexFormat.of().formatHex(realAESCipher));
         } finally {
             deleteConfigFileIfExists("foo", "bar", "baz", "hello", "some_dir");
         }

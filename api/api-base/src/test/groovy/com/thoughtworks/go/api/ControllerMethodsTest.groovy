@@ -94,4 +94,12 @@ class ControllerMethodsTest {
       assertThat(controllerMethods.getIfMatch(RequestResponseFactory.create(req))).isEqualTo('foo')
     }
   }
+
+  @Nested
+  class EtagFor {
+    @Test
+    void 'should digest string with SHA-256'() {
+      assertThat(controllerMethods.etagFor('{"key":"value"}')).isEqualTo('e43abcf3375244839c012f9633f95862d232a95b00d5bc7348b3098b9fed7f32')
+    }
+  }
 }

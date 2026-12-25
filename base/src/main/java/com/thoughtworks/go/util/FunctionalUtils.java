@@ -20,8 +20,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
-public class SupplierUtils {
-    private SupplierUtils() {}
+public class FunctionalUtils {
+    private FunctionalUtils() {}
 
     public static <T> Supplier<T> memoize(@NotNull Supplier<T> supplier) {
         return new MemoizingSupplier<>(supplier);
@@ -40,6 +40,11 @@ public class SupplierUtils {
     @FunctionalInterface
     public interface ThrowingSupplier<T> {
         T get() throws Exception;
+    }
+
+    @FunctionalInterface
+    public interface ThrowingConsumer<T, E extends Exception> {
+        void accept(T value) throws E;
     }
 
     public static final class MemoizingSupplier<T> implements Supplier<T> {

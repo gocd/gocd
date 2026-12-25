@@ -34,6 +34,8 @@ import java.util.Date;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 public class P4MaterialTest extends P4MaterialTestBase {
@@ -86,6 +88,13 @@ public class P4MaterialTest extends P4MaterialTestBase {
         File file2 = new File("c:foo\\bar\\baz");
         assertThat(P4Material.filesystemSafeFileHash(file).matches("[0-9a-zA-Z.\\-]*")).isTrue();
         assertThat(P4Material.filesystemSafeFileHash(file2)).isNotEqualTo(P4Material.filesystemSafeFileHash(file));
+    }
+
+    @Test
+    void shouldKeepFolderHashStableSoExistingPerforceClientsAreReused() {
+        File folder = mock(File.class);
+        when(folder.getAbsolutePath()).thenReturn("/var/lib/go-agent/pipelines/pipeline5");
+        assertThat(P4Material.filesystemSafeFileHash(folder)).isEqualTo("2iUjIlBmNojUdh5GAtt11cF8E");
     }
 
     @Test

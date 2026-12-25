@@ -22,16 +22,13 @@ dependencies {
   api project(':config:config-api')
   api project(':spark:spark-base')
   api project(':server')
-  implementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  implementation rootProject.deps.apacheHttpComponents
   if (rootProject.deps.apacheHttpComponents) {
     runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement
   }
 
   api rootProject.deps.gson
   api rootProject.deps.springContext
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.springWeb
 
   testImplementation localGroovy()

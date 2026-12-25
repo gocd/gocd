@@ -35,15 +35,12 @@ dependencies {
 
   implementation rootProject.deps.gson
   api rootProject.deps.jdom
-  implementation rootProject.deps.commonsCodec
   implementation rootProject.deps.commonsIO
   implementation rootProject.deps.commonsText
   implementation rootProject.deps.commonsLang3
   serverOnlyImplementation rootProject.deps.quartz
   api rootProject.deps.cloning
-  implementation(rootProject.deps.apacheHttpComponents) {
-    exclude(module: 'commons-codec')
-  }
+  implementation rootProject.deps.apacheHttpComponents
   implementation rootProject.deps.springWeb
   if (rootProject.deps.springWeb || rootProject.deps.apacheHttpComponents) {
     runtimeOnly rootProject.deps.slf4jJcl // Allow commons-logging replacement

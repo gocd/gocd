@@ -21,10 +21,10 @@ import com.thoughtworks.go.util.Clock;
 import com.thoughtworks.go.util.SystemUtil;
 import lombok.*;
 import lombok.experimental.Accessors;
-import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HexFormat;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -100,7 +100,7 @@ public class AccessToken extends PersistentObject implements Validatable {
     private static String generateSecureRandomString(int byteLength) {
         byte[] randomBytes = new byte[byteLength];
         SECURE_RANDOM.nextBytes(randomBytes);
-        return Hex.encodeHexString(randomBytes);
+        return HexFormat.of().formatHex(randomBytes);
     }
 
     static String digestToHexString(String originalToken, String salt) {
@@ -108,7 +108,7 @@ public class AccessToken extends PersistentObject implements Validatable {
             ACCESS_TOKEN_LOGGER.debug("Generating secret using algorithm: {} with spec: DEFAULT_ITERATIONS: {}, DESIRED_KEY_LENGTH: {}", KEY_ALGORITHM, DEFAULT_ITERATIONS, DESIRED_KEY_LENGTH);
             SecretKeyFactory factory = SecretKeyFactory.getInstance(KEY_ALGORITHM);
             SecretKey key = factory.generateSecret(new PBEKeySpec(originalToken.toCharArray(), salt.getBytes(), DEFAULT_ITERATIONS, DESIRED_KEY_LENGTH));
-            return Hex.encodeHexString(key.getEncoded());
+            return HexFormat.of().formatHex(key.getEncoded());
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw new RuntimeException(e);
         }

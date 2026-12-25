@@ -28,7 +28,6 @@ dependencies {
   }
   implementation rootProject.deps.springContext
   implementation rootProject.deps.slf4jApi
-  implementation rootProject.deps.caffeine
   implementation rootProject.deps.commonsIO
   implementation rootProject.deps.commonsLang3
   implementation rootProject.deps.commonsText

@@ -16,7 +16,10 @@
 
 package com.thoughtworks.go.server.util;
 
+import java.util.stream.Stream;
+
 import static com.thoughtworks.go.util.CachedDigestUtils.sha512_256Hex;
+import static java.util.stream.Collectors.joining;
 import static org.apache.commons.lang3.StringUtils.join;
 
 public interface DigestMixin {
@@ -28,6 +31,10 @@ public interface DigestMixin {
 
     static String digestMany(String... data) {
         return digestHex(join(data, SEP_CHAR));
+    }
+
+    static String digestMany(Stream<String> data) {
+        return digestHex(data.collect(joining(SEP_CHAR)));
     }
 
     default String digest(String datum) {

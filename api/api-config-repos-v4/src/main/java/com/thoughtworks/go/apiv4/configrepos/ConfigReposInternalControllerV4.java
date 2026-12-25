@@ -120,7 +120,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
     }
 
     private String etagFor(List<ConfigRepoWithResult> entity) {
-        return digestMany(entity.stream().map(this::etagFor).toArray(String[]::new));
+        return digestMany(entity.stream().map(this::etagFor));
     }
 
     private String etagFor(ConfigRepoWithResult entity) {

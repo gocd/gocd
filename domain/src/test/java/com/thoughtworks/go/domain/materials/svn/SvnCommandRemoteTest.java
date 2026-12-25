@@ -37,6 +37,7 @@ import java.util.List;
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public class SvnCommandRemoteTest {
@@ -90,6 +91,31 @@ public class SvnCommandRemoteTest {
         SvnCommand commandWithoutPassword = new SvnCommand(null, repository.getUrl(), null, null, true);
         SvnCommand.SvnInfo info = commandWithoutPassword.workingDirInfo(workingDir);
         assertThat(info.getUrl()).isEqualTo(repository.getUrl());
+    }
+
+    @Test
+    public void shouldOnlyUseCredentialsForExternalsOnTheSameServer(@TempDir Path otherTempDir) throws Exception {
+        SvnRemoteRepository otherRepository = new SvnRemoteRepository(otherTempDir);
+        otherRepository.addUser(HARRY, HARRYS_PASSWORD);
+        otherRepository.start();
+        try {
+            command.checkoutTo(outputStreamConsumer, workingDir, SubversionRevision.HEAD);
+            command.propset(workingDir, "svn:externals", repository.getUrl() + "@2 same-server\n" + otherRepository.getUrl() + " other-server");
+            command.commit(outputStreamConsumer, workingDir, "add externals");
+
+            assertThatThrownBy(() -> command.updateTo(outputStreamConsumer, workingDir, SubversionRevision.HEAD))
+                .hasMessageContaining("Failed to run");
+            assertThat(new File(workingDir, "same-server")).isNotEmptyDirectory();
+            assertThat(new File(workingDir, "other-server")).doesNotExist();
+
+            FileUtils.deleteQuietly(workingDir);
+            assertThatThrownBy(() -> command.checkoutTo(outputStreamConsumer, workingDir, SubversionRevision.HEAD))
+                .hasMessageContaining("Failed to run");
+            assertThat(new File(workingDir, "same-server")).isNotEmptyDirectory();
+            assertThat(new File(workingDir, "other-server")).doesNotExist();
+        } finally {
+            otherRepository.stop();
+        }
     }
 
     @Test

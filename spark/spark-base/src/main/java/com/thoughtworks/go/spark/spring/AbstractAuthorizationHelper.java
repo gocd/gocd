@@ -187,7 +187,7 @@ public abstract class AbstractAuthorizationHelper {
         }
 
         JsonElement group = JsonParser.parseString(request.body()).getAsJsonObject().get("group");
-        if (group == null) {
+        if (group == null || group.isJsonNull() || isBlank(group.getAsString())) {
             throw new UnprocessableEntityException("Pipeline group must be specified for creating a pipeline.");
         } else {
             String groupName = group.getAsString();

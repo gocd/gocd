@@ -140,11 +140,9 @@ export class MoveConfirmModal extends BasePipelineModal {
   }
 
   protected performOperation(): Promise<any> {
-    const pipelineToSave = _.cloneDeep(this.originalPipeline());
-    pipelineToSave.group(this.selection());
     const data = {
       name:             this.originalPipeline().name(),
-      pipeline_to_save: pipelineToSave.toPutApiPayload(),
+      pipeline_to_save: {...this.originalPipeline().toPutApiPayload(), group: this.selection()},
       etag:             this.etag()
     };
     return this.apiService.performOperation(
@@ -256,12 +254,10 @@ export class ClonePipelineConfigModal extends BasePipelineModal {
   }
 
   private save() {
-    // deep copy the pipeline, and change the name/group name
-    const pipelineToSave = _.cloneDeep(this.originalPipeline());
-    pipelineToSave.name(this.newPipelineName.name());
-    pipelineToSave.group(this.newPipelineGroupName.name());
-
-    const data = pipelineToSave.toApiPayload();
+    const data = {
+      group:    this.newPipelineGroupName.name(),
+      pipeline: {...this.originalPipeline().toApiPayload().pipeline, name: this.newPipelineName.name()}
+    };
 
     return this.apiService.performOperation(
       () => {

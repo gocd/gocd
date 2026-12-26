@@ -17,6 +17,7 @@
 package com.thoughtworks.go.spark.spring;
 
 import spark.route.HttpMethod;
+import spark.utils.Wrapper;
 
 import java.util.EnumSet;
 
@@ -29,5 +30,13 @@ public record RouteEntry(HttpMethod httpMethod, String path, String acceptedType
         return METHODS.contains(httpMethod)
             && acceptedType != null
             && acceptedType.startsWith("application/vnd.go.cd");
+    }
+
+    public Object unwrappedTarget() {
+        return target instanceof Wrapper wrapper ? wrapper.delegate() : target;
+    }
+
+    public boolean hasSamePathAndTargetType(RouteEntry other) {
+        return path.equals(other.path) && unwrappedTarget().getClass() == other.unwrappedTarget().getClass();
     }
 }

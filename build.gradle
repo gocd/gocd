@@ -229,7 +229,7 @@ allprojects {
   layout.buildDirectory = "${projectDir}/target"
 
   if (project.path.startsWith(':api:') && !project.path.endsWith(':api-base')) {
-    configureApiDependencyAnalysis(extensions.getByType(DependencyAnalysisSubExtension))
+    this.configureApiDependencyAnalysis(extensions.getByType(DependencyAnalysisSubExtension))
   }
 }
 

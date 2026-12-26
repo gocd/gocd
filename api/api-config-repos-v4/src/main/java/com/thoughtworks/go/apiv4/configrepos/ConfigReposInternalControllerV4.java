@@ -158,8 +158,7 @@ public class ConfigReposInternalControllerV4 extends AbstractMaterialTestControl
 
     @Override
     protected Material resolveTestMaterial(Request request, ScmMaterialConfig materialConfig) {
-        // We can resolve secrets; but will current only work if there is not a deny-all rule on the secret, or
-        // there is an allow all rule.
-        return resolveMaterialSecretsFor(materialConfig, Optional.empty());
+        // Config repo id has been authorized for the user (even if repo not yet created) so is safe to use for secret rules.
+        return resolveMaterialSecretsFor(materialConfig, (resolver, material) -> resolver.resolveForConfigRepo(material, request.params(":id")));
     }
 }

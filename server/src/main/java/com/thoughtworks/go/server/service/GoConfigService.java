@@ -23,6 +23,7 @@ import com.thoughtworks.go.config.materials.MaterialConfigs;
 import com.thoughtworks.go.config.materials.dependency.DependencyMaterialConfig;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.config.remote.ConfigOrigin;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.update.FullConfigUpdateCommand;
 import com.thoughtworks.go.config.update.PipelineConfigCommand;
 import com.thoughtworks.go.config.validation.GoConfigValidity;
@@ -339,6 +340,10 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         List<CaseInsensitiveString> pipelineNames = new ArrayList<>();
         getAllPipelineConfigs().forEach(pipeline -> pipeline.materialConfigs().stream().filter(materialConfig -> materialConfig.getFingerprint().equals(fingerprint)).findFirst().ifPresent(expectedMaterialConfig -> pipelineNames.add(pipeline.name())));
         return pipelineNames;
+    }
+
+    public List<ConfigRepoConfig> configReposWithMaterial(String fingerprint) {
+        return cruiseConfig().getConfigRepos().stream().filter(repo -> repo.hasMaterialWithFingerprint(fingerprint)).toList();
     }
 
     public List<PackageDefinition> getPackages() {

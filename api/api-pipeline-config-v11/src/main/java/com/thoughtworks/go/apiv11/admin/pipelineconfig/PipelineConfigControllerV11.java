@@ -234,7 +234,7 @@ public class PipelineConfigControllerV11 extends ApiController implements SparkS
     private String getOrHaltForGroupName(Request req) {
         JsonReader jsonReader = GsonTransformer.getInstance().jsonReaderFrom(req.body());
         if (!jsonReader.hasJsonObject("group") || isBlank(jsonReader.getString("group"))) {
-            throw haltBecauseOfReason("Pipeline group must be specified for creating a pipeline.");
+            throw haltBecauseOfReason("Pipeline group must be specified.");
         }
         return jsonReader.getString("group");
     }

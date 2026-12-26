@@ -86,8 +86,11 @@ public class UpdatePipelineConfigCommand extends PipelineConfigCommand {
     }
 
     private boolean canAccessGroups() {
-        if (existingGroupName.equalsIgnoreCase(newGroupName) || !goConfigService.groups().hasGroup(newGroupName)) {
+        if (existingGroupName.equalsIgnoreCase(newGroupName)) {
             return true;
+        }
+        if (!goConfigService.groups().hasGroup(newGroupName) && securityService.hasAdminPermission(currentUser)) {
+            return true; // will create the group
         }
         return authorizeGroupAdmin(securityService, currentUser, result, newGroupName);
     }

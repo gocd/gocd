@@ -18,6 +18,9 @@ package com.thoughtworks.go.config.update;
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.config.remote.RepoConfigOrigin;
+import com.thoughtworks.go.config.rules.Allow;
+import com.thoughtworks.go.config.rules.Deny;
+import com.thoughtworks.go.config.rules.Rules;
 import com.thoughtworks.go.domain.PipelineGroups;
 import com.thoughtworks.go.helper.GoConfigMother;
 import com.thoughtworks.go.helper.PipelineConfigMother;
@@ -197,6 +200,73 @@ public class UpdatePipelineConfigsCommandTest {
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, newPipelineConfig, result, user, "digest", entityHashingService, securityService);
+
+        assertTrue(command.canContinue(cruiseConfig));
+    }
+
+    @Test
+    public void commandShouldNotContinue_whenGroupAdminRenamesToGainSecretConfigAccess() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getSecretConfigs().add(new SecretConfig("secrets", "plugin", new Rules(new Allow("refer", "pipeline_group", "prod-*"))));
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs("prod-app", new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+        assertFalse(command.canContinue(cruiseConfig));
+        assertThat(result.httpCode()).isEqualTo(HTTP_FORBIDDEN);
+        assertThat(result.message()).isEqualTo("Only system administrators can rename pipeline group 'group' to 'prod-app', as this would change which secret configurations it can use.");
+    }
+
+    @Test
+    public void commandShouldNotContinue_whenGroupAdminRenamesToAvoidSecretConfigDenyRule() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getSecretConfigs().add(new SecretConfig("secrets", "plugin", new Rules(new Deny("refer", "pipeline_group", "group"), new Allow("refer", "*", "*"))));
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs("other", new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+        assertFalse(command.canContinue(cruiseConfig));
+        assertThat(result.httpCode()).isEqualTo(HTTP_FORBIDDEN);
+        assertThat(result.message()).isEqualTo("Only system administrators can rename pipeline group 'group' to 'other', as this would change which secret configurations it can use.");
+    }
+
+    @Test
+    public void commandShouldNotContinue_whenGroupAdminRenamesToLoseSecretConfigAccess() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getSecretConfigs().add(new SecretConfig("secrets", "plugin", new Rules(new Allow("refer", "pipeline_group", "group"))));
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs("other", new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+        assertFalse(command.canContinue(cruiseConfig));
+        assertThat(result.httpCode()).isEqualTo(HTTP_FORBIDDEN);
+        assertThat(result.message()).isEqualTo("Only system administrators can rename pipeline group 'group' to 'other', as this would change which secret configurations it can use.");
+    }
+
+    @Test
+    public void commandShouldContinue_whenGroupAdminRenamesWithSameSecretConfigAccess() {
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getSecretConfigs().add(new SecretConfig("secrets", "plugin", new Rules(new Allow("refer", "pipeline_group", "group*"))));
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs("group-2", new Authorization()), result, user, "digest", entityHashingService, securityService);
+
+        assertTrue(command.canContinue(cruiseConfig));
+    }
+
+    @Test
+    public void commandShouldContinue_whenSystemAdminRenamesToGainSecretConfigAccess() {
+        when(securityService.hasAdminPermission(user)).thenReturn(true);
+        when(securityService.deniedAdminForGroup(user, "group")).thenReturn(Optional.empty());
+        when(entityHashingService.hashForEntity(pipelineConfigs)).thenReturn("digest");
+        cruiseConfig.getSecretConfigs().add(new SecretConfig("secrets", "plugin", new Rules(new Allow("refer", "pipeline_group", "prod-*"))));
+
+        HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
+        UpdatePipelineConfigsCommand command = new UpdatePipelineConfigsCommand(this.pipelineConfigs, new BasicPipelineConfigs("prod-app", new Authorization()), result, user, "digest", entityHashingService, securityService);
 
         assertTrue(command.canContinue(cruiseConfig));
     }

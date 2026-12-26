@@ -24,6 +24,9 @@ import com.thoughtworks.go.server.service.result.LocalizedOperationResult;
 
 import java.util.stream.StreamSupport;
 
+import static com.thoughtworks.go.config.rules.SupportedEntity.PIPELINE_GROUP;
+import static com.thoughtworks.go.serverhealth.HealthStateType.forbidden;
+
 public class UpdatePipelineConfigsCommand extends PipelineConfigsCommand {
     private final PipelineConfigs oldPipelineGroup;
     private final PipelineConfigs newPipelineGroup;
@@ -80,9 +83,16 @@ public class UpdatePipelineConfigsCommand extends PipelineConfigsCommand {
             result.unprocessableEntity(String.format("Can not rename pipeline group '%s' as it contains remote pipelines.", oldPipelineGroup.getGroup()));
         } else if (!isCaseOnlyRenameAttempt() && cruiseConfig.hasPipelineGroup(newPipelineGroup.getGroup())) {
             result.unprocessableEntity(EntityType.PipelineGroup.alreadyExists(newPipelineGroup.getGroup()));
+        } else if (isSecretConfigAccessChanged(cruiseConfig) && !securityService.hasAdminPermission(currentUser)) {
+            result.forbidden(String.format("Only system administrators can rename pipeline group '%s' to '%s', as this would change which secret configurations it can use.", oldPipelineGroup.getGroup(), newPipelineGroup.getGroup()), forbidden());
         }
 
         return result.isSuccessful();
+    }
+
+    private boolean isSecretConfigAccessChanged(CruiseConfig cruiseConfig) {
+        return cruiseConfig.getSecretConfigs().stream().anyMatch(secretConfig ->
+            secretConfig.canRefer(PIPELINE_GROUP, oldPipelineGroup.getGroup()) != secretConfig.canRefer(PIPELINE_GROUP, newPipelineGroup.getGroup()));
     }
 
     private boolean isCaseOnlyRenameAttempt() {

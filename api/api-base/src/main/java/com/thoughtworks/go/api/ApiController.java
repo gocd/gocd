@@ -43,6 +43,11 @@ import static spark.Spark.before;
 import static spark.Spark.path;
 
 public abstract class ApiController implements ControllerMethods, SparkController {
+    /**
+     * A filter registered in the same way by all controllers, so can be replaced by that of another controller sharing the same path
+     */
+    public interface CommonFilter extends Filter {}
+
     protected static final String DEFAULT_PAGE_SIZE = "10";
     protected String BAD_PAGE_SIZE_MSG = "The query parameter 'page_size', if specified must be a number between 10 and 100.";
     protected String BAD_CURSOR_MSG = "The query parameter '%s', if specified, must be a positive integer.";
@@ -83,12 +88,14 @@ public abstract class ApiController implements ControllerMethods, SparkControlle
     @Override
     public void setupCommonFilters() {
         path(controllerBasePath(), () -> {
-            before("", mimeType, this::setDefaultContentType);
-            before("/*", mimeType, this::setDefaultContentType);
+            CommonFilter setContentType = this::setDefaultContentType;
+            before("", mimeType, setContentType);
+            before("/*", mimeType, setContentType);
 
             if (useDefaultCsrfProtection()) {
-                before("", mimeType, this::verifyContentType);
-                before("/*", mimeType, this::verifyContentType);
+                CommonFilter verifyContentType = this::verifyContentType;
+                before("", mimeType, verifyContentType);
+                before("/*", mimeType, verifyContentType);
             }
         });
     }

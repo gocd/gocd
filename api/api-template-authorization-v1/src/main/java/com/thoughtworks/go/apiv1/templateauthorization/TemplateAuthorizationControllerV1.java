@@ -69,9 +69,7 @@ public class TemplateAuthorizationControllerV1 extends ApiController implements 
     @Override
     public void setupRoutes(GlobalExceptionMapper exceptionMapper) {
         path(controllerBasePath(), () -> {
-
-            before("", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
-            before("/*", this.mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
+            before(Routes.PipelineTemplateConfig.AUTHORIZATION, mimeType, this.apiAuthorizationHelper::checkAdminUserAnd403);
 
             get(Routes.PipelineTemplateConfig.AUTHORIZATION, mimeType, this::show);
             put(Routes.PipelineTemplateConfig.AUTHORIZATION, mimeType, this::update);

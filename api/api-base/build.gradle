@@ -17,6 +17,7 @@
 import com.autonomousapps.DependencyAnalysisSubExtension
 import com.autonomousapps.extension.Issue
 import com.autonomousapps.extension.ProjectIssueHandler
+import org.gradle.api.plugins.jvm.JvmTestSuite
 
 plugins {
   id 'groovy'
@@ -51,6 +52,17 @@ dependencies {
   testFixturesApi rootProject.deps.mockitoJunit5
   testFixturesApi rootProject.deps.springTest
 }
+
+def otherApis = project(':api').subprojects - project
+def integrationTest = testing.suites.register('integrationTest', JvmTestSuite) {
+  dependencies {
+    implementation.add(project())
+    implementation.add(testFixtures.modify(project()))
+    otherApis.each { runtimeOnly.add(project(it.path)) }
+  }
+}
+
+check.dependsOn integrationTest
 
 @SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
 private void configureDependencyAnalysis(DependencyAnalysisSubExtension extension) {

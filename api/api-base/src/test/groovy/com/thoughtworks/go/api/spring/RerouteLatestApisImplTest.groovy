@@ -41,6 +41,8 @@ import javax.servlet.FilterConfig
 import java.util.stream.Collectors
 
 import static org.assertj.core.api.Assertions.assertThat
+import static org.assertj.core.api.Assertions.assertThatCode
+import static org.assertj.core.api.Assertions.assertThatThrownBy
 import static org.junit.jupiter.api.Assertions.assertEquals
 import static org.mockito.Mockito.*
 import static spark.Spark.*
@@ -217,6 +219,45 @@ class RerouteLatestApisImplTest {
             // add 5 routes for `/foo/bar`
             // add 3 routes for `/something-else/bar`
             assertThat(routeInformationProvider.routes).hasSize(24)
+        }
+    }
+
+    @Nested
+    class SharedBasePath {
+        @Test
+        void 'fails if a route loses its wildcard filter to a newer api'() {
+            createApplication(controller("v1", "/:name/v1-only"), controller("v2", "/:name"))
+            routeInformationProvider.cacheRouteInformation()
+
+            assertThatThrownBy({ new RerouteLatestApisImpl(routeInformationProvider, features, context).registerLatest() })
+                .isInstanceOf(IllegalStateException)
+                .hasMessageContaining("Filter on [/foo/*] for [application/vnd.go.cd.v1+json] would not apply to [/foo/:name/v1-only]")
+        }
+
+        @Test
+        void 'allows a newer api to replace both the filter and its route'() {
+            createApplication(controller("v1", "/:name"), controller("v2", "/:name"))
+            routeInformationProvider.cacheRouteInformation()
+
+            assertThatCode({ new RerouteLatestApisImpl(routeInformationProvider, features, context).registerLatest() })
+                .doesNotThrowAnyException()
+        }
+
+        private SparkController controller(String version, String routePath) {
+            new SparkController() {
+                @Override
+                String controllerBasePath() {
+                    return "/foo"
+                }
+
+                @Override
+                void setupRoutes(GlobalExceptionMapper exceptionMapper) {
+                    path(controllerBasePath(), { ->
+                        before("/*", "application/vnd.go.cd.${version}+json", mock(Filter))
+                        get(routePath, "application/vnd.go.cd.${version}+json", mock(Route))
+                    })
+                }
+            }
         }
     }
 

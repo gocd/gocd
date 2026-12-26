@@ -600,8 +600,9 @@ tasks.register('sparkTest') { thisTask ->
 tasks.register('sparkTestJunitHtmlReport', TestReport) {
   dependsOn sparkTest
 
-  testResults.from(project(':api').subprojects*.test.binaryResultsDirectory.locationOnly)
-  testResults.from(project(':spark').subprojects*.test.binaryResultsDirectory.locationOnly)
+  (project(':api').subprojects + project(':spark').subprojects).each { Project subPrj ->
+    testResults.from(subPrj.tasks.withType(Test)*.binaryResultsDirectory.locationOnly)
+  }
   destinationDirectory = layout.buildDirectory.dir("reports/tests/sparkTest")
 }
 

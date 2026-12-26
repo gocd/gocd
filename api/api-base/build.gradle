@@ -14,6 +14,10 @@
  * limitations under the License.
  */
 
+import com.autonomousapps.DependencyAnalysisSubExtension
+import com.autonomousapps.extension.Issue
+import com.autonomousapps.extension.ProjectIssueHandler
+
 plugins {
   id 'groovy'
 }
@@ -48,17 +52,20 @@ dependencies {
   testFixturesApi rootProject.deps.springTest
 }
 
-dependencyAnalysis {
-  issues {
-    // We ignore these for now because api-base is essentially used to propagate dependencies to the dozemns
+@SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
+private void configureDependencyAnalysis(DependencyAnalysisSubExtension extension) {
+  extension.issues { ProjectIssueHandler ph ->
+    // We ignore these for now because api-base is essentially used to propagate dependencies to the dozens
     // of individual API projects where it doesn't add value to declare them directly.
-    onIncorrectConfiguration {
-      exclude(rootProject.deps.mockitoJunit5 as String)
+    ph.onIncorrectConfiguration { Issue i ->
+      i.exclude(rootProject.deps.mockitoJunit5 as String)
     }
-    onUnusedDependencies {
-      exclude(dependencies.project(path: ':spark:spark-base', configuration: 'testFixtures') as ProjectDependency)
-      exclude(dependencies.project(path: ':common', configuration: 'testFixtures') as ProjectDependency)
-      exclude(dependencies.project(path: ':domain', configuration: 'testFixtures') as ProjectDependency)
+    ph.onUnusedDependencies { Issue i ->
+      i.exclude(dependencies.project(path: ':spark:spark-base', configuration: 'testFixtures') as ProjectDependency)
+      i.exclude(dependencies.project(path: ':common', configuration: 'testFixtures') as ProjectDependency)
+      i.exclude(dependencies.project(path: ':domain', configuration: 'testFixtures') as ProjectDependency)
     }
   }
 }
+
+configureDependencyAnalysis(extensions.getByType(DependencyAnalysisSubExtension))

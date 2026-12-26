@@ -229,19 +229,7 @@ allprojects {
   layout.buildDirectory = "${projectDir}/target"
 
   if (project.path.startsWith(':api:') && !project.path.endsWith(':api-base')) {
-    extensions.getByType(DependencyAnalysisSubExtension).with {
-      issues { ProjectIssueHandler ph ->
-        ph.onAny { Issue i ->
-          // Ignore issues with dependencies on api-base, we rely on this to make API projects
-          // easier to configure
-          i.exclude(':api:api-base')
-        }
-        ph.onUsedTransitiveDependencies { Issue i ->
-          // API projects use transitives from api-base rather than declaring everything directly
-          i.severity('ignore')
-        }
-      }
-    }
+    configureApiDependencyAnalysis(extensions.getByType(DependencyAnalysisSubExtension))
   }
 }
 
@@ -649,15 +637,32 @@ tasks.register('allTestsJunitHtmlReport', TestReport) { TestReport thisTask ->
   destinationDirectory = layout.buildDirectory.dir("reports/tests/allTests")
 }
 
-extensions.getByType(DependencyAnalysisExtension).with {
+@SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
+private static void configureApiDependencyAnalysis(DependencyAnalysisSubExtension extension) {
+  extension.issues { ProjectIssueHandler ph ->
+    ph.onAny { Issue i ->
+      // Ignore issues with dependencies on api-base, we rely on this to make API projects
+      // easier to configure
+      i.exclude(':api:api-base')
+    }
+    ph.onUsedTransitiveDependencies { Issue i ->
+      // API projects use transitives from api-base rather than declaring everything directly
+      //noinspection GroovyAccessibility
+      i.severity('ignore')
+    }
+  }
+}
+
+@SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
+private void configureDependencyAnalysis(DependencyAnalysisExtension extension) {
    // Temporarily disable dependency analysis until we can configure it to work with our multi-module setup and the fact that we have a lot of "internal" dependencies that are not declared as such in the module metadata of our dependencies, which causes a lot of false positives. See)
-  abi { AbiHandler h ->
+  extension.abi { AbiHandler h ->
     h.exclusions { ExclusionsHandler e ->
       // Disable ABI analysis, as GoCD does not model module visibility correctly.
       e.excludeClasses(/com\.thoughtworks\.go\..*/)
     }
   }
-  issues { IssueHandler h ->
+  extension.issues { IssueHandler h ->
     h.all { ProjectIssueHandler ph ->
       ph.onCompileOnly { Issue i ->
         i.exclude(rootProject.deps.jakartaAnnotation as String) // Spring needs at runtime
@@ -672,6 +677,8 @@ extensions.getByType(DependencyAnalysisExtension).with {
     }
   }
 }
+
+configureDependencyAnalysis(extensions.getByType(DependencyAnalysisExtension))
 
 dependencyCheck {
   autoUpdate = true

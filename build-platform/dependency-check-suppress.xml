@@ -438,24 +438,16 @@
     <cve>CVE-2026-126076</cve>
     <cve>CVE-2026-126077</cve>
     <cve>CVE-2026-126081</cve>
-    <vulnerabilityName>GHSA-wm3x-v3qw-4jh3</vulnerabilityName>
-    <vulnerabilityName>GHSA-rwvh-fw6r-pwvp</vulnerabilityName>
-    <vulnerabilityName>GHSA-r9jg-fmfx-2gv6</vulnerabilityName>
-    <vulnerabilityName>GHSA-2586-8ghr-69fj</vulnerabilityName>
-    <vulnerabilityName>GHSA-gmj8-hvj3-49mw</vulnerabilityName>
-    <vulnerabilityName>GHSA-x6mj-8jx9-qhqv</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[
     GoCD is not vulnerable to these ActionView issues as does not use highlighters
     ]]></notes>
     <packageUrl regex="true">^pkg:gem/actionview@.*$</packageUrl>
+    <cve>CVE-2026-126069</cve>
+    <cve>CVE-2026-126070</cve>
     <cve>CVE-2026-126078</cve>
     <cve>CVE-2026-126079</cve>
-    <vulnerabilityName>GHSA-2p2f-4rq4-gjwc</vulnerabilityName>
-    <vulnerabilityName>GHSA-rq8q-p985-fjq7</vulnerabilityName>
-    <vulnerabilityName>GHSA-v6rj-xm57-3p59</vulnerabilityName>
-    <vulnerabilityName>GHSA-68p9-83h6-5wpj</vulnerabilityName>
   </suppress>
   <suppress>
     <notes><![CDATA[
@@ -464,7 +456,6 @@
     ]]></notes>
     <packageUrl regex="true">^pkg:gem/activesupport@.*$</packageUrl>
     <cve>CVE-2026-126080</cve>
-    <vulnerabilityName>GHSA-8474-xrp6-wh69</vulnerabilityName>
   </suppress>
 
   <suppress>

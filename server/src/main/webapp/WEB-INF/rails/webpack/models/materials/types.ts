@@ -263,7 +263,11 @@ export abstract class MaterialAttributes extends ValidatableMixin {
   }
 
   toJSON() {
-    const serialized  = _.assign({}, this);
+    const serialized: Partial<this> = _.assign({}, this);
+    if (!this.name()) {
+      delete serialized.name;
+    }
+
     const destination = _.get(serialized, "destination") as Stream<string> | undefined;
     if (_.isEmpty(destination) || _.isEmpty(destination())) {
       // @ts-ignore

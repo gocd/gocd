@@ -191,7 +191,7 @@ export class AdminPipelinesPage extends Page<null, State> {
         vnode.state.doEditPipeline(newPipeline);
       };
 
-      new ClonePipelineConfigModal(shallowPipeline, cloneOperation)
+      new ClonePipelineConfigModal(shallowPipeline, headerMeta().isUserAdmin, cloneOperation)
         .render();
     };
 

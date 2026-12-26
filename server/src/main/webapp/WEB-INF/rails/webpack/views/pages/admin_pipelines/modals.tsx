@@ -201,13 +201,16 @@ export class CreatePipelineGroupModal extends Modal {
 export class ClonePipelineConfigModal extends BasePipelineModal {
   private readonly newPipelineName: ModelWithNameIdentifierValidator;
   private readonly newPipelineGroupName: ModelWithNameIdentifierValidator;
+  private readonly canCreateGroup: boolean;
   private readonly successCallback: (newPipelineName: string) => void;
   private apiService: ApiService;
 
   constructor(sourcePipeline: Pipeline,
+              canCreateGroup: boolean,
               successCallback: (newPipelineName: string) => void,
               apiService?: ApiService) {
     super(new PipelineConfig(sourcePipeline.name()));
+    this.canCreateGroup       = canCreateGroup;
     this.successCallback      = successCallback;
     this.apiService           = apiService ? apiService : new ClonePipelineGroupService();
     this.newPipelineName      = new ModelWithNameIdentifierValidator();
@@ -248,7 +251,7 @@ export class ClonePipelineConfigModal extends BasePipelineModal {
           onchange={() => this.newPipelineGroupName.validate("name")}
           required={true}
           label="Pipeline group name"
-          helpText={"A new pipeline group will be created, if it does not already exist."}/>
+          helpText={this.canCreateGroup ? "A new pipeline group will be created, if it does not already exist." : "Must be an existing pipeline group."}/>
       </Form>
     </FormBody>;
   }

@@ -87,7 +87,7 @@ describe("ClonePipelineConfigModal", () => {
         return Promise.resolve();
       }
     }();
-    const modal        = new ClonePipelineConfigModal(new Pipeline("blah"), successCallback, dummyService);
+    const modal        = new ClonePipelineConfigModal(new Pipeline("blah"), true, successCallback, dummyService);
     spyForPipelineGet("blah", modal);
     modal.render();
     m.redraw.sync();
@@ -102,6 +102,20 @@ describe("ClonePipelineConfigModal", () => {
     expect(successCallback).toHaveBeenCalledWith("new-pipeline-name");
   });
 
+  [
+    {canCreateGroup: true, helpText: "A new pipeline group will be created, if it does not already exist."},
+    {canCreateGroup: false, helpText: "Must be an existing pipeline group."}
+  ].forEach(({canCreateGroup, helpText}) => {
+    it(`should show group help text when user ${canCreateGroup ? "can" : "cannot"} create groups`, () => {
+      const modal = new ClonePipelineConfigModal(new Pipeline("blah"), canCreateGroup, successCallback);
+      spyForPipelineGet("blah", modal);
+      modal.render();
+      m.redraw.sync();
+
+      expect(new TestHelper().forModal().text("[id$='-help-text']")).toEqual(helpText);
+    });
+  });
+
   it('should render error message if clone operation fails', () => {
     const dummyService = new class implements ApiService {
       performOperation(onSuccess: (data: SuccessResponse<string>) => void, onError: (message: ErrorResponse) => void): Promise<void> {
@@ -109,7 +123,7 @@ describe("ClonePipelineConfigModal", () => {
         return Promise.resolve();
       }
     }();
-    const modal        = new ClonePipelineConfigModal(new Pipeline("blah"), successCallback, dummyService);
+    const modal        = new ClonePipelineConfigModal(new Pipeline("blah"), true, successCallback, dummyService);
     spyForPipelineGet("blah", modal);
     modal.render();
     m.redraw.sync();

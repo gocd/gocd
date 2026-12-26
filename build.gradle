@@ -106,7 +106,7 @@ def libraries = [
   felix               : 'org.apache.felix:org.apache.felix.framework:8.1.0',
   freemarker          : 'org.freemarker:freemarker:2.3.35',
   gson                : 'com.google.code.gson:gson:2.15.0',
-  h2                  : 'com.h2database:h2:1.4.200',
+  h2                  : 'com.h2database:h2:2.6.260',
   hibernate           : 'org.hibernate:hibernate-ehcache:3.6.10.Final',
   jacksonBom          : 'com.fasterxml.jackson:jackson-bom:2.23.1',
   jakartaAnnotation   : 'jakarta.annotation:jakarta.annotation-api:1.3.5',

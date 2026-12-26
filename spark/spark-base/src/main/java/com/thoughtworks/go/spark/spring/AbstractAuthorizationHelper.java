@@ -193,7 +193,7 @@ public abstract class AbstractAuthorizationHelper {
             String groupName = group.getAsString();
             boolean groupDoesNotExists = !goConfigService.groups().hasGroup(groupName);
             boolean userNotAdminOfTheGrp = !securityService.hasAdminPermissionForGroup(currentUsername(), groupName);
-            if (isNotBlank(groupName) && (groupDoesNotExists || userNotAdminOfTheGrp)) {
+            if (groupDoesNotExists || userNotAdminOfTheGrp) {
                 throw renderForbiddenResponse();
             }
         }

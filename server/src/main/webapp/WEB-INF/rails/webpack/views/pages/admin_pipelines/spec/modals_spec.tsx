@@ -83,6 +83,7 @@ describe("ClonePipelineConfigModal", () => {
         onSuccess({body: "some msg"});
         expect(Object.keys(data!)).toEqual(['group', 'pipeline']);
         expect(data!.group).toEqual('new-pipeline-group');
+        expect(data!.pipeline.name).toEqual('new-pipeline-name');
         return Promise.resolve();
       }
     }();
@@ -122,6 +123,7 @@ describe("ClonePipelineConfigModal", () => {
 
     expect(modalTestHelper.byTestId('flash-message-alert')).toBeInDOM();
     expect(modal).toContainError("some major error");
+    expect(modal).toContainTitle("Clone pipeline - blah");
   });
 });
 

@@ -656,7 +656,6 @@ private static void configureApiDependencyAnalysis(DependencyAnalysisSubExtensio
 
 @SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
 private void configureDependencyAnalysis(DependencyAnalysisExtension extension) {
-   // Temporarily disable dependency analysis until we can configure it to work with our multi-module setup and the fact that we have a lot of "internal" dependencies that are not declared as such in the module metadata of our dependencies, which causes a lot of false positives. See)
   extension.abi { AbiHandler h ->
     h.exclusions { ExclusionsHandler e ->
       // Disable ABI analysis, as GoCD does not model module visibility correctly.

@@ -22,6 +22,7 @@ import com.thoughtworks.go.domain.MaterialInstance;
 import com.thoughtworks.go.domain.MaterialRevision;
 import com.thoughtworks.go.util.command.ConsoleOutputStreamConsumer;
 import com.thoughtworks.go.util.command.EnvironmentVariableContext;
+import org.jetbrains.annotations.TestOnly;
 
 import java.io.File;
 import java.io.Serializable;
@@ -89,6 +90,7 @@ public interface Material extends Serializable {
 
     Map<String, Object> getAttributesForXml();
 
+    @TestOnly
     Boolean isUsedInFetchArtifact(PipelineConfig pipelineConfig);
 
     Class<? extends MaterialInstance> getInstanceType();

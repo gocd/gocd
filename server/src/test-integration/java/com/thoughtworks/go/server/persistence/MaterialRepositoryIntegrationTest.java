@@ -16,10 +16,7 @@
 package com.thoughtworks.go.server.persistence;
 
 import com.thoughtworks.go.config.PipelineConfig;
-import com.thoughtworks.go.config.materials.MaterialConfigs;
-import com.thoughtworks.go.config.materials.PackageMaterial;
-import com.thoughtworks.go.config.materials.PluggableSCMMaterial;
-import com.thoughtworks.go.config.materials.ScmMaterial;
+import com.thoughtworks.go.config.materials.*;
 import com.thoughtworks.go.config.materials.dependency.DependencyMaterial;
 import com.thoughtworks.go.config.materials.dependency.DependencyMaterialConfig;
 import com.thoughtworks.go.config.materials.git.GitMaterial;
@@ -1681,7 +1678,7 @@ public class MaterialRepositoryIntegrationTest {
                 repo.save(materialRevisions);
 
                 PipelineConfig config = PipelineMother.withTwoStagesOneBuildEach("pipeline-name", "stage-1", "stage-2");
-                config.setMaterialConfigs(materialRevisions.getMaterials().convertToConfigs());
+                config.setMaterialConfigs(MaterialsMother.convertToConfigs(materialRevisions.getMaterials()));
                 pipeline[0] = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(materialRevisions, Username.ANONYMOUS), new DefaultSchedulingContext(APPROVER_AUTOMATICALLY_TRIGGERED), md5,
                         new TimeProvider());
 

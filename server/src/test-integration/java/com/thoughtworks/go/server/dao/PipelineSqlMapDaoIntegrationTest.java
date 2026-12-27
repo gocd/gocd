@@ -631,7 +631,7 @@ public class PipelineSqlMapDaoIntegrationTest {
     public void shouldStoreAndRetrieveHgMaterialsFromDatabase() {
         Materials materials = MaterialsMother.hgMaterials("hgUrl", "hgdir");
         PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(materials.convertToConfigs());
+        pipelineConfig.setMaterialConfigs(MaterialsMother.convertToConfigs(materials));
 
         final MaterialRevisions originalMaterialRevision = multipleModificationsInHg(pipelineConfig);
         Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(originalMaterialRevision, Username.ANONYMOUS),
@@ -650,7 +650,7 @@ public class PipelineSqlMapDaoIntegrationTest {
     public void shouldHaveUrlInGitMaterials() {
         Materials gitMaterials = MaterialsMother.gitMaterials("gitUrl");
         PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(gitMaterials.convertToConfigs());
+        pipelineConfig.setMaterialConfigs(MaterialsMother.convertToConfigs(gitMaterials));
 
         Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig,
                 BuildCause.createManualForced(modifyOneFile(pipelineConfig), Username.ANONYMOUS),
@@ -668,7 +668,7 @@ public class PipelineSqlMapDaoIntegrationTest {
     public void shouldSupportBranchInGitMaterials() {
         Materials branchedMaterials = MaterialsMother.gitMaterials("gitUrl", "foo");
         PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(branchedMaterials.convertToConfigs());
+        pipelineConfig.setMaterialConfigs(MaterialsMother.convertToConfigs(branchedMaterials));
 
         Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(modifyOneFile(pipelineConfig),
                 Username.ANONYMOUS),
@@ -688,7 +688,7 @@ public class PipelineSqlMapDaoIntegrationTest {
         P4Material p4Material = (P4Material) p4Materials.getFirst();
         p4Material.setUseTickets(true);
         PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(p4Materials.convertToConfigs());
+        pipelineConfig.setMaterialConfigs(MaterialsMother.convertToConfigs(p4Materials));
 
         Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(modifyOneFile(pipelineConfig),
                 Username.ANONYMOUS),
@@ -710,7 +710,7 @@ public class PipelineSqlMapDaoIntegrationTest {
         Materials materials = new Materials(p4Material1, p4Material2);
 
         PipelineConfig pipelineConfig = PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "dev");
-        pipelineConfig.setMaterialConfigs(materials.convertToConfigs());
+        pipelineConfig.setMaterialConfigs(MaterialsMother.convertToConfigs(materials));
 
         Pipeline pipeline = instanceFactory.createPipelineInstance(pipelineConfig, BuildCause.createManualForced(modifyOneFile(pipelineConfig),
                 Username.ANONYMOUS),

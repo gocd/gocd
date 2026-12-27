@@ -37,7 +37,6 @@ import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.util.ArtifactUtil;
 import com.thoughtworks.go.util.command.ConsoleOutputStreamConsumer;
-import com.thoughtworks.go.util.command.UrlArgument;
 import org.jetbrains.annotations.TestOnly;
 
 import java.io.File;
@@ -161,15 +160,6 @@ public class Materials extends BaseCollection<Material> {
         return null;
     }
 
-    public Material getByFingerPrint(String fingerPrint) {
-        for (Material material : this) {
-            if (material.getPipelineUniqueFingerprint().equals(fingerPrint)) {
-                return material;
-            }
-        }
-        return null;
-    }
-
     public Material get(Material other) {
         for (Material material : this) {
             if (material.isSameFlyweight(other)) {
@@ -179,35 +169,8 @@ public class Materials extends BaseCollection<Material> {
         throw new RuntimeException("Material not found: " + other);//IMP: because, config can change between BCPS call and build cause production - shilpa/jj
     }
 
-    /*
-    To two methods below are to avoid creating methods on already long Material interface with a No Op implementations.
- */
-
-    private List<ScmMaterial> filterScmMaterials() {
-        List<ScmMaterial> scmMaterials = new ArrayList<>();
-        for (Material material : this) {
-            if (material instanceof ScmMaterial scmMaterial) {
-                scmMaterials.add(scmMaterial);
-            }
-        }
-        return scmMaterials;
-    }
-
-    public boolean scmMaterialsHaveDestination() {
-        for (ScmMaterial scmMaterial : filterScmMaterials()) {
-            if (!scmMaterial.hasDestinationFolder()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     public SvnMaterial getSvnMaterial() {
         return getExistingOrDefaultMaterial(new SvnMaterial("", "", "", false));
-    }
-
-    public TfsMaterial getTfsMaterial() {
-        return getExistingOrDefaultMaterial(new TfsMaterial(new UrlArgument(""), "", "", "", ""));
     }
 
     public HgMaterial getHgMaterial() {
@@ -257,20 +220,7 @@ public class Materials extends BaseCollection<Material> {
         throw new RuntimeException("Unexpected material type: " + materialConfig.getClass() + ": " + materialConfig);
     }
 
-    public MaterialConfigs convertToConfigs() {
-        MaterialConfigs configs = new MaterialConfigs();
-        for (Material material : this) {
-            configs.add(material.config());
-        }
-        return configs;
-    }
-
     public boolean hasMaterialConfigWithFingerprint(MaterialConfig materialConfig) {
-        for (Material material : this) {
-            if (material.getFingerprint().equals(materialConfig.getFingerprint())) {
-                return true;
-            }
-        }
-        return false;
+        return this.stream().anyMatch(material -> material.getFingerprint().equals(materialConfig.getFingerprint()));
     }
 }

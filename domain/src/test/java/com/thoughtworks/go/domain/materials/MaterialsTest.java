@@ -133,18 +133,6 @@ public class MaterialsTest {
     }
 
     @Test
-    void shouldReturnMaterialBasedOnPipelineUniqueFingerPrint() {
-        Materials materials = new Materials();
-        HgMaterial expectedMaterial = MaterialsMother.hgMaterial();
-        materials.add(expectedMaterial);
-        materials.add(MaterialsMother.gitMaterial("url"));
-        materials.add(MaterialsMother.svnMaterial("url", "folder"));
-
-        Material actualMaterial = materials.getByFingerPrint(expectedMaterial.getPipelineUniqueFingerprint());
-        assertThat(actualMaterial).isEqualTo(expectedMaterial);
-    }
-
-    @Test
     @DisabledOnOs(OS.WINDOWS)
     void shouldFailIfMultipleMaterialsHaveSameFolderNameSet_CaseInSensitive() {
         HgMaterialConfig materialOne = hg("http://url1", null);
@@ -163,19 +151,6 @@ public class MaterialsTest {
 
         assertThat(materials.getFirst().errors().firstErrorOn(ScmMaterialConfig.FOLDER)).isEqualTo("The destination directory must be unique across materials.");
         assertThat(materials.getLast().errors().firstErrorOn(ScmMaterialConfig.FOLDER)).isEqualTo("The destination directory must be unique across materials.");
-    }
-
-    @Test
-    void shouldReturnTrueIfScmMaterialHasNoDestinationFolderSet() {
-        Materials materials = new Materials();
-        SvnMaterial material1 = new SvnMaterial("url", "user", "pass", false);
-        DependencyMaterial material2 = new DependencyMaterial(cis("pipelineName"), cis("stageName"));
-        SvnMaterial material3 = new SvnMaterial("url", "user", "pass", false);
-        material3.setFolder("foo");
-        materials.add(material1);
-        materials.add(material2);
-
-        assertThat(materials.scmMaterialsHaveDestination()).isFalse();
     }
 
     @Test

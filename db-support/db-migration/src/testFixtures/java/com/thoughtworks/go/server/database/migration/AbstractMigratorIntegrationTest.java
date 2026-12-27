@@ -26,7 +26,7 @@ import java.sql.SQLException;
 import static org.assertj.db.api.Assertions.assertThat;
 
 public abstract class AbstractMigratorIntegrationTest {
-    protected void migrate(JdbcDatabaseContainer<?> container, String listTableQuery, String username, String password) throws SQLException {
+    protected static void migrate(JdbcDatabaseContainer<?> container, String listTableQuery, String username, String password) throws SQLException {
         AssertDbConnection source = AssertDbConnectionFactory.of(container.getJdbcUrl(), username, password).create();
         assertThat(source.request(listTableQuery).build()).hasNumberOfRows(0);
 

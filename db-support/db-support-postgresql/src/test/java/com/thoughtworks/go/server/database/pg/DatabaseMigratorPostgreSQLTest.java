@@ -16,7 +16,8 @@
 package com.thoughtworks.go.server.database.pg;
 
 import com.thoughtworks.go.server.database.migration.AbstractMigratorIntegrationTest;
-import org.junit.jupiter.api.Test;
+import com.thoughtworks.go.server.database.migration.CaseInsensitivityTests;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -25,20 +26,23 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.Duration;
 
 @Testcontainers
 @EnabledOnOs({OS.LINUX, OS.MAC})
-class DatabaseMigratorPostgreSQLTest extends AbstractMigratorIntegrationTest {
+class DatabaseMigratorPostgreSQLTest extends AbstractMigratorIntegrationTest implements CaseInsensitivityTests {
     @Container
-    private final PostgreSQLContainer postgresqlContainer = new PostgreSQLContainer("postgres:19")
+    private static final PostgreSQLContainer postgresqlContainer = new PostgreSQLContainer("postgres:19")
+        .withUrlParam("stringtype", "unspecified") // As set by DbProperties
         .waitingFor(new WaitAllStrategy()
             .withStrategy(Wait.forLogMessage(".*database system is ready to accept connections.*\\s", 2))
             .withStrategy(Wait.forListeningPort())
             .withStartupTimeout(Duration.ofSeconds(60)));
 
-    @Test
-    void shouldMigrate() throws Exception {
+    @BeforeAll
+    static void migrate() throws Exception {
         migrate(postgresqlContainer,
                 """
                         SELECT
@@ -49,5 +53,10 @@ class DatabaseMigratorPostgreSQLTest extends AbstractMigratorIntegrationTest {
                             table_type = 'BASE TABLE'
                         AND
                             table_schema NOT IN ('pg_catalog', 'information_schema');""", postgresqlContainer.getUsername(), postgresqlContainer.getPassword());
+    }
+
+    @Override
+    public Connection migratedConnection() throws SQLException {
+        return postgresqlContainer.createConnection("");
     }
 }

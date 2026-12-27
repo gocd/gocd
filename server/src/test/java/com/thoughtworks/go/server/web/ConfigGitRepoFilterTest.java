@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.web;
 
+import com.thoughtworks.go.util.JGitTestUtil;
 import org.eclipse.jetty.ee8.servlet.FilterHolder;
 import org.eclipse.jetty.ee8.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.Server;
@@ -62,6 +63,7 @@ class ConfigGitRepoFilterTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        JGitTestUtil.measureFileTimestampResolutionOutside(tempDir.toFile());
         serverRepo = Git.init().setDirectory(tempDir.resolve("server").toFile()).setInitialBranch("master").call();
         commit("cruise-config.xml", "<cruise/>");
 

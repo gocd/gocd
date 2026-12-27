@@ -32,6 +32,7 @@ import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevTree;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.treewalk.CanonicalTreeParser;
+import org.eclipse.jgit.util.FS;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
@@ -67,6 +68,11 @@ public class ConfigRepository {
     private static final String CRUISE_CONFIG_XML = "cruise-config.xml";
     private static final String COMMIT_EMAIL = "go-cd-dev@googlegroups.com";
     private static final String REFS_MASTER = "refs/heads/master";
+
+    static {
+        // By default, JGit blocks for several seconds on first use to measure file timestamp resolution, unless already saved in the user's home
+        FS.FileStoreAttributes.setBackground(true);
+    }
 
     private final SystemEnvironment systemEnvironment;
     private final File workingDir;

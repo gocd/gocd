@@ -19,6 +19,7 @@ package com.thoughtworks.go.config.remote;
 import com.thoughtworks.go.config.*;
 import com.thoughtworks.go.config.materials.MaterialConfigs;
 import com.thoughtworks.go.config.rules.Allow;
+import com.thoughtworks.go.config.rules.Deny;
 import com.thoughtworks.go.domain.PipelineGroups;
 import com.thoughtworks.go.helper.PipelineConfigMother;
 import org.junit.jupiter.api.BeforeEach;
@@ -135,5 +136,72 @@ class PartialConfigTest {
         partial.validatePermissionsOnSubtree();
 
         assertFalse(partial.hasErrors());
+    }
+
+    @Test
+    void shouldAllowPipelinesFromTheSameConfigRepositoryWithinEnvironments() {
+        configRepo.getRules().add(new Allow("refer", "environment", "prod"));
+        configRepo.getRules().add(new Allow("refer", "pipeline_group", "first"));
+
+        BasicPipelineConfigs group = new BasicPipelineConfigs("first", new Authorization());
+        group.add(PipelineConfigMother.pipelineConfig("deploy"));
+        partial.setPipelines(new PipelineGroups(group));
+        addEnvironment("prod", "deploy");
+
+        partial.validatePermissionsOnSubtree();
+
+        assertFalse(partial.hasErrors());
+    }
+
+    @Test
+    void shouldNotAllowPipelinesFromElsewhereWithinEnvironments() {
+        configRepo.getRules().add(new Allow("refer", "environment", "*"));
+        configRepo.getRules().add(new Allow("refer", "pipeline_group", "*"));
+        configRepo.getRules().add(new Allow("refer", "pipeline", "*"));
+        addEnvironment("prod", "deploy");
+
+        partial.validatePermissionsOnSubtree();
+
+        assertEquals(1, partial.errors().size());
+        assertEquals("Not allowed to refer to pipeline 'deploy' from environment 'prod'. It must be defined in the same config repository, unless the 'Rules' allow all types.", partial.errors().firstErrorOn("environment"));
+    }
+
+    @Test
+    void shouldAllowPipelinesFromElsewhereWithinEnvironmentsWhenAllTypesAreAllowed() {
+        configRepo.getRules().add(new Allow("refer", "environment", "prod"));
+        configRepo.getRules().add(new Allow("refer", "*", "deploy"));
+        addEnvironment("prod", "deploy");
+
+        partial.validatePermissionsOnSubtree();
+
+        assertFalse(partial.hasErrors());
+    }
+
+    @Test
+    void shouldNotAllowDeniedPipelinesWithinEnvironmentsWhenAllTypesAreAllowed() {
+        configRepo.getRules().add(new Deny("refer", "pipeline", "deploy"));
+        configRepo.getRules().add(new Allow("refer", "*", "*"));
+        addEnvironment("prod", "deploy");
+
+        partial.validatePermissionsOnSubtree();
+
+        assertEquals(1, partial.errors().size());
+    }
+
+    @Test
+    void shouldOnlyReportEnvironmentWhenItIsNotAllowed() {
+        addEnvironment("prod", "deploy");
+
+        partial.validatePermissionsOnSubtree();
+
+        assertEquals(1, partial.errors().size());
+        assertEquals("Not allowed to refer to environment 'prod'. Check the 'Rules' of this config repository.", partial.errors().firstErrorOn("environment"));
+    }
+
+    private void addEnvironment(String name, String pipeline) {
+        BasicEnvironmentConfig environment = new BasicEnvironmentConfig(cis(name));
+        environment.addPipeline(cis(pipeline));
+        partial.getEnvironments().add(environment);
+        partial.setOrigins(partial.getOrigin());
     }
 }

@@ -321,6 +321,34 @@ public class PartialConfigServiceIntegrationTest {
         cachedGoPartials.clear();
     }
 
+    @Test
+    public void shouldRemoveEnvironmentsReferringToPipelinesFromElsewhereWhenRulesNoLongerAllowIt() {
+        configHelper.addPipelineWithGroup("group", "p1", "stage", "job");
+        partialConfigService.onSuccessPartialConfig(repoConfig1, partialWithEnvironment("env", "p1", repoConfig1));
+        assertThat(goConfigDao.loadConfigHolder().config.getEnvironments().findEnvironmentNameForPipeline(cis("p1"))).isEqualTo(cis("env"));
+
+        goConfigRepoConfigDataSource.onConfigRepoConfigChange(repoConfig1);
+
+        ConfigRepoConfig repoConfig1Cloned = createConfigRepoWithDefaultRules(git("url1"), "id-1");
+        repoConfig1Cloned.setRules(new Rules(new Allow("refer", "environment", "*")));
+
+        partialConfigService.onSuccessPartialConfig(repoConfig1Cloned, partialWithEnvironment("env", "p1", repoConfig1Cloned));
+        assertThat(goConfigDao.loadConfigHolder().config.getEnvironments().findEnvironmentNameForPipeline(cis("p1"))).isNull();
+        assertThat(serverHealthService.logsSortedForScope(HealthStateScope.forPartialConfigRepo(repoConfig1)).getFirst().getDescription())
+            .contains("Not allowed to refer to pipeline 'p1' from environment 'env'");
+
+        cachedGoPartials.clear();
+    }
+
+    private PartialConfig partialWithEnvironment(String name, String pipeline, ConfigRepoConfig repoConfig) {
+        BasicEnvironmentConfig environment = new BasicEnvironmentConfig(cis(name));
+        environment.addPipeline(cis(pipeline));
+        PartialConfig partial = new PartialConfig();
+        partial.getEnvironments().add(environment);
+        partial.setOrigins(new RepoConfigOrigin(repoConfig, "1"));
+        return partial;
+    }
+
     @Test // See Error #2 from https://github.com/gocd/gocd/issues/8368
     public void shouldAddPipelinesWhenRulesAreUpdatedToSpecifyAllowAllPipelines() {
         partialConfigService.onSuccessPartialConfig(repoConfig1, PartialConfigMother.withPipeline("p1_repo1", new RepoConfigOrigin(repoConfig1, "1")));

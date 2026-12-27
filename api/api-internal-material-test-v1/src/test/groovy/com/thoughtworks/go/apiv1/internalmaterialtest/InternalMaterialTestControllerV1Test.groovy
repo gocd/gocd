@@ -233,7 +233,7 @@ class InternalMaterialTestControllerV1Test implements SecurityServiceTrait, Cont
 
         def mockOrders = inOrder(secretParamResolver, material)
 
-        mockOrders.verify(secretParamResolver).resolve(eq(material), eq(Optional.of("some-pipeline-group")))
+        mockOrders.verify(secretParamResolver).resolveForPipelineGroup(eq(material), eq("some-pipeline-group"))
         mockOrders.verify(material).checkConnection(any())
       }
 

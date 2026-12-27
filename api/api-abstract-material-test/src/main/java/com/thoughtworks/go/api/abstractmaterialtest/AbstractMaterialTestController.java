@@ -39,7 +39,7 @@ import spark.Request;
 import spark.Response;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -92,11 +92,10 @@ public abstract class AbstractMaterialTestController extends ApiController {
 
     abstract protected Material resolveTestMaterial(Request request, ScmMaterialConfig materialConfig);
 
-    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-    protected Material resolveMaterialSecretsFor(ScmMaterialConfig scmMaterialConfig, Optional<String> pipelineGroupName) {
+    protected Material resolveMaterialSecretsFor(ScmMaterialConfig scmMaterialConfig, BiConsumer<SecretParamResolver, ScmMaterial> secretResolution) {
         Material material = materialConfigConverter.toMaterial(scmMaterialConfig);
         if (material instanceof ScmMaterial scmMaterial) {
-            secretParamResolver.resolve(scmMaterial, pipelineGroupName);
+            secretResolution.accept(secretParamResolver, scmMaterial);
         }
         return material;
     }

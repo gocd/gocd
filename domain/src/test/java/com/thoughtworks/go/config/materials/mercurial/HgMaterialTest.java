@@ -39,6 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -109,6 +110,19 @@ public class HgMaterialTest {
             String workingUrl = new HgCommand(null, workingFolder, "default", hgTestRepo.url().originalArgument(), null).workingRepositoryUrl().outputAsString();
             assertThat(workingUrl).isEqualTo(hgTestRepo2.projectRepositoryUrl());
             assertThat(testFile).doesNotExist();
+        }
+
+        @Test
+        void shouldIgnoreConfigWithinWorkingFolderOnServer(@TempDir Path extensionDir) throws Exception {
+            TestSubprocessExecutionContext serverContext = new TestSubprocessExecutionContext(true);
+            hgMaterial.latestModification(workingFolder, serverContext);
+            Path extension = Files.writeString(extensionDir.resolve("extension.py"), "open(__file__ + '.loaded', 'w').close()");
+            Files.writeString(workingFolder.toPath().resolve(".hg/hgrc"), "[extensions]\nextension=" + extension);
+
+            hgMaterial.latestModification(workingFolder, serverContext);
+            hgMaterial.updateTo(outputStreamConsumer, workingFolder, new RevisionContext(new StringRevision("0")), serverContext);
+
+            assertThat(extensionDir.resolve("extension.py.loaded")).doesNotExist();
         }
 
         @Test
@@ -188,6 +202,15 @@ public class HgMaterialTest {
         void shouldDeleteWorkingFolderWhenItIsNotAnHgRepository() throws Exception {
             File testFile = createNewFileInWorkingFolder();
             hgMaterial.latestModification(workingFolder, new TestSubprocessExecutionContext());
+
+            assertThat(testFile).doesNotExist();
+        }
+
+        @Test
+        void shouldDeleteWorkingFolderOnServerWhenCloneWasInterrupted() throws Exception {
+            File testFile = createNewFileInWorkingFolder();
+            Files.createDirectory(workingFolder.toPath().resolve(".hg"));
+            hgMaterial.latestModification(workingFolder, new TestSubprocessExecutionContext(true));
 
             assertThat(testFile).doesNotExist();
         }

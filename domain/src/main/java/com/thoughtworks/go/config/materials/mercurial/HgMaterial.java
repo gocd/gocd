@@ -100,13 +100,13 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     public List<Modification> latestModification(File baseDir, final SubprocessExecutionContext execCtx) {
-        HgCommand hgCommand = getHg(baseDir);
+        HgCommand hgCommand = getHg(baseDir, execCtx);
         return hgCommand.latestOneModificationAsModifications();
     }
 
 
     public List<Modification> modificationsSince(File baseDir, Revision revision, final SubprocessExecutionContext execCtx) {
-        return getHg(baseDir).modificationsSince(revision);
+        return getHg(baseDir, execCtx).modificationsSince(revision);
     }
 
     @Override
@@ -127,12 +127,12 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
         parameters.put("url", url);
     }
 
-    private HgCommand getHg(File baseDir) {
+    private HgCommand getHg(File baseDir, SubprocessExecutionContext execCtx) {
         InMemoryStreamConsumer output =
                 ProcessOutputStreamConsumer.inMemoryConsumer();
         HgCommand hgCommand = null;
         try {
-            hgCommand = hg(baseDir, output);
+            hgCommand = hg(baseDir, output, execCtx.isServer());
         } catch (Exception e) {
             bomb(e.getMessage() + " " + output.getStdError(), e);
         }
@@ -146,7 +146,7 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
         try {
             outputStreamConsumer.stdOutput(format("[%s] Start updating %s at revision %s from %s", PRODUCT_NAME, updatingTarget(), revision.getRevision(), url.forDisplay()));
             File workingDir = execCtx.isServer() ? baseDir : workingdir(baseDir);
-            hg(workingDir, outputStreamConsumer).updateTo(revision, outputStreamConsumer);
+            hg(workingDir, outputStreamConsumer, execCtx.isServer()).updateTo(revision, outputStreamConsumer);
             outputStreamConsumer.stdOutput(format("[%s] Done.\n", PRODUCT_NAME));
         } catch (Exception e) {
             bomb(e);
@@ -155,17 +155,17 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
 
     @TestOnly
     public void add(File baseDir, ProcessOutputStreamConsumer<?, ?> outputStreamConsumer, File file) {
-        hg(baseDir, outputStreamConsumer).add(outputStreamConsumer, file);
+        hg(baseDir, outputStreamConsumer, false).add(outputStreamConsumer, file);
     }
 
     @TestOnly
     public void commit(File baseDir, ProcessOutputStreamConsumer<?, ?> consumer, String comment, String username) {
-        hg(baseDir, consumer).commit(consumer, comment, username);
+        hg(baseDir, consumer, false).commit(consumer, comment, username);
     }
 
     @TestOnly
     public void push(File baseDir, ProcessOutputStreamConsumer<?, ?> consumer) {
-        hg(baseDir, consumer).push(consumer);
+        hg(baseDir, consumer, false).push(consumer);
     }
 
     @Override
@@ -201,10 +201,11 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
 
-    private HgCommand hg(File workingFolder, ConsoleOutputStreamConsumer outputStreamConsumer) {
+    private HgCommand hg(File workingFolder, ConsoleOutputStreamConsumer outputStreamConsumer, boolean isServer) {
         UrlArgument urlArgument = new HgUrlArgument(urlForCommandLine());
         HgCommand hgCommand = new HgCommand(getFingerprint(), workingFolder, getBranch(), urlArgument.forCommandLine(), secrets());
-        if (!isHgRepository(workingFolder) || isRepositoryChanged(hgCommand)) {
+        // Server folders are unique to each URL, so only agents can have a folder from a different repository
+        if (!isHgRepository(workingFolder) || (!isServer && isRepositoryChanged(hgCommand))) {
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("Invalid hg working copy or repository changed. Delete folder: {}", workingFolder);
             }
@@ -224,7 +225,8 @@ public class HgMaterial extends ScmMaterial implements PasswordAwareMaterial {
     }
 
     private boolean isHgRepository(File workingFolder) {
-        return new File(workingFolder, ".hg").isDirectory();
+        // Written only once a clone completes, so also detects interrupted clones
+        return new File(workingFolder, ".hg/hgrc").isFile();
     }
 
     @VisibleForTesting

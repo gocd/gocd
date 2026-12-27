@@ -33,6 +33,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static com.thoughtworks.go.server.service.GoConfigService.INVALID_CRUISE_CONFIG_XML;
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
@@ -49,6 +50,7 @@ public class CachedGoConfig {
     private final MaintenanceModeService maintenanceModeService;
     private final ServerHealthService serverHealthService;
     private final List<ConfigChangedListener> listeners = new ArrayList<>();
+    private final CompletableFuture<Void> configMigrated = new CompletableFuture<>();
     private volatile CruiseConfig currentConfig;
     private volatile CruiseConfig currentConfigForEdit;
     private volatile CruiseConfig mergedCurrentConfigForEdit;
@@ -138,9 +140,21 @@ public class CachedGoConfig {
         return saveResult.getConfigSaveState();
     }
 
-    public synchronized void upgradeConfig() {
+    public synchronized void tryMigrateConfig() {
+        // if migration fails, the migrator logs the error and shuts down the server
         GoConfigHolder goConfigHolder = goConfigMigrator.migrate();
-        saveValidConfigToCacheAndNotifyConfigChangeListeners(goConfigHolder);
+        if (goConfigHolder != null) {
+            saveValidConfigToCacheAndNotifyConfigChangeListeners(goConfigHolder);
+            configMigrated.complete(null);
+        }
+    }
+
+    /**
+     * Blocks until config has been migrated during startup. Must not be called by the thread which migrates config,
+     * including from config listeners.
+     */
+    public void awaitConfigMigration() {
+        configMigrated.join();
     }
 
     public synchronized ConfigSaveState writeWithLock(UpdateConfigCommand updateConfigCommand) {

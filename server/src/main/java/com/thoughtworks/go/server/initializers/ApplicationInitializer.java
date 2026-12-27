@@ -145,7 +145,7 @@ public class ApplicationInitializer implements ApplicationListener<ContextRefres
 
             AgentXmlToDBMigration.dataSource = dataSource;
 
-            cachedGoConfig.upgradeConfig();
+            cachedGoConfig.tryMigrateConfig();
             cachedGoConfig.loadConfigIfNull();
             goConfigService.initialize();
             entityHashingService.initialize();

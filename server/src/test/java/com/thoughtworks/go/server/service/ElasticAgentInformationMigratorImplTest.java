@@ -28,6 +28,7 @@ import com.thoughtworks.go.util.json.JsonHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -87,7 +88,9 @@ class ElasticAgentInformationMigratorImplTest {
         PluginPostLoadHook.Result result = elasticAgentInformationMigrator.run(goPluginDescriptor, new HashMap<>());
 
         assertThat(result.isAFailure()).isFalse();
-        verify(goConfigService, times(1)).updateConfig(any());
+        InOrder inOrder = inOrder(goConfigService);
+        inOrder.verify(goConfigService).awaitConfigMigration();
+        inOrder.verify(goConfigService).updateConfig(any());
     }
 
     @Test

@@ -163,7 +163,7 @@ public class ApplicationInitializerTest {
         InOrder inOrder = inOrder(configElementImplementationRegistrar, configRepository, goFileConfigDataSource, cachedGoConfig, goConfigService);
         inOrder.verify(configElementImplementationRegistrar).initialize();
         inOrder.verify(configRepository).initialize();
-        inOrder.verify(cachedGoConfig).upgradeConfig();
+        inOrder.verify(cachedGoConfig).tryMigrateConfig();
         inOrder.verify(cachedGoConfig).loadConfigIfNull();
         inOrder.verify(goConfigService).initialize();
     }

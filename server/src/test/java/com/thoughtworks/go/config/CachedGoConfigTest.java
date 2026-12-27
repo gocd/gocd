@@ -28,6 +28,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Duration;
+
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -181,14 +183,26 @@ public class CachedGoConfigTest {
     }
 
     @Test
-    public void shouldUpgradeConfigFile() {
-        cachedGoConfig.upgradeConfig();
+    public void shouldMigrateConfigFile() {
+        cachedGoConfig.tryMigrateConfig();
 
         verify(goConfigMigrator).migrate();
     }
 
     @Test
-    public void shouldUpdateCachesPostConfigUpgrade() {
+    public void shouldOnlyStopWaitingForMigrationOnceItSucceeds() throws Exception {
+        Thread waiter = Thread.startVirtualThread(cachedGoConfig::awaitConfigMigration);
+
+        cachedGoConfig.tryMigrateConfig();
+        assertThat(waiter.join(Duration.ofMillis(100))).isFalse();
+
+        when(goConfigMigrator.migrate()).thenReturn(configHolder);
+        cachedGoConfig.tryMigrateConfig();
+        assertThat(waiter.join(Duration.ofSeconds(10))).isTrue();
+    }
+
+    @Test
+    public void shouldUpdateCachesPostConfigMigration() {
         BasicCruiseConfig config = mock(BasicCruiseConfig.class);
         BasicCruiseConfig configForEdit = mock(BasicCruiseConfig.class);
         BasicCruiseConfig mergedConfigForEdit = mock(BasicCruiseConfig.class);
@@ -197,7 +211,7 @@ public class CachedGoConfigTest {
 
         when(goConfigMigrator.migrate()).thenReturn(goConfigHolder);
 
-        cachedGoConfig.upgradeConfig();
+        cachedGoConfig.tryMigrateConfig();
 
         assertThat(cachedGoConfig.currentConfig()).isEqualTo(config);
         assertThat(cachedGoConfig.loadForEditing()).isEqualTo(configForEdit);

@@ -1415,34 +1415,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint-react/ast@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/ast@npm:5.30.9"
+"@eslint-react/ast@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/ast@npm:5.30.10"
   dependencies:
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
-    "@typescript-eslint/visitor-keys": "npm:^8.75.0"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
+    "@typescript-eslint/visitor-keys": "npm:^8.77.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/8748a8d976546dbc22de6e587e8ce6e2303d1eb491656423d0fa8a81a4574b7dc13a40cce12f9239d762a726e20765e3c45f2f6610bf73e9d00c2c6507aee57e
+  checksum: 10c0/2736d2e3d84a7b97d858b2e360d07c886a38c0560019a41ddccf861df634bd497d837107cf5ffc678d81749519c87c06db64c776496f129d4405957af560f5a3
   languageName: node
   linkType: hard
 
-"@eslint-react/core@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/core@npm:5.30.9"
+"@eslint-react/core@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/core@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/jsx": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/jsx": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -1450,76 +1450,76 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/5e22ad05491c5da721e73734d5a081fd63ff6e1a78c21fd68292c8f9f1dc85d0ce5ab5684a2ec5144a84de4008bf54120ba03e39ff51a8dd595f66d4879d6f3a
+  checksum: 10c0/4a15b5d8f997d38dfa459410421514c8595788ff3a44b590cdec166691eacf09ad6857c6664c52d69395c38647f1bb0a8db4af081c4b77af668620f11bf73a16
   languageName: node
   linkType: hard
 
-"@eslint-react/eslint-plugin@npm:^5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/eslint-plugin@npm:5.30.9"
+"@eslint-react/eslint-plugin@npm:^5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/eslint-plugin@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@typescript-eslint/scope-manager": "npm:^8.75.0"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
-    eslint-plugin-react-dom: "npm:5.30.9"
-    eslint-plugin-react-jsx: "npm:5.30.9"
-    eslint-plugin-react-naming-convention: "npm:5.30.9"
-    eslint-plugin-react-rsc: "npm:5.30.9"
-    eslint-plugin-react-web-api: "npm:5.30.9"
-    eslint-plugin-react-x: "npm:5.30.9"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@typescript-eslint/scope-manager": "npm:^8.77.0"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
+    eslint-plugin-react-dom: "npm:5.30.10"
+    eslint-plugin-react-jsx: "npm:5.30.10"
+    eslint-plugin-react-naming-convention: "npm:5.30.10"
+    eslint-plugin-react-rsc: "npm:5.30.10"
+    eslint-plugin-react-web-api: "npm:5.30.10"
+    eslint-plugin-react-x: "npm:5.30.10"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/3c1f73c9ef3474d8e2417b0bd9935c0dcef6d9c6f219c80fd99e340b071124f5ced407e611f462f31f3c5acbbcf5b3883fdc3d77a13da7abf66a020ad808f182
+  checksum: 10c0/138acdacb12d9c9ac2e5c692a4b0efa9f52f4a320446b48b5cc5cb5148bdad64bc72c6377fc9fad6b702d879ca47503e234fd73e5aa54f59b367c4b8a191b78f
   languageName: node
   linkType: hard
 
-"@eslint-react/eslint@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/eslint@npm:5.30.9"
+"@eslint-react/eslint@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/eslint@npm:5.30.10"
   dependencies:
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/1a4bd1e1c7bd5d514cf362f2b7677e06013f80ec84bfe6d0ee7f63c38f66aab05f88d3f2e7b2b16abfe5a1a0322e13ce856284effee270b8c79e80655e0c6f98
+  checksum: 10c0/2b9ee5982de4545cc34338d89f2094f41dd66b023877c44e56eb2a75bdfcbf6181775e936ac95da83d6d9cfff9086cd5ff553f9aab6402f6f8a7d33d8be49c06
   languageName: node
   linkType: hard
 
-"@eslint-react/jsx@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/jsx@npm:5.30.9"
+"@eslint-react/jsx@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/jsx@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/0a9a7cf40c2b0471a0cf56abc82c1854c22ab09fb513c38adb322bfc8a08fea514647ae3dd7244eb444ad805b41a6f8fe292705d8aa46e6af23f1c64aebb2f3a
+  checksum: 10c0/59cd1e5945d095d7efe3a64f14f60420b09d722a5489a3998946c116a7105cc096f72eae95e203a8cafeb22a4de75c77e329a7682bd4b63d6a07d0ebde9ba827
   languageName: node
   linkType: hard
 
-"@eslint-react/shared@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/shared@npm:5.30.9"
+"@eslint-react/shared@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/shared@npm:5.30.10"
   dependencies:
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     ts-pattern: "npm:^5.9.2"
     zod: "npm:^4.6.7"
   peerDependencies:
@@ -1528,19 +1528,19 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/51eef9ad7daea10a91dea1a4292738d347dd9b139b77257fb378b8525a09642fd153e9e7a9f684197aebefc0e7d9480824e8c19f662a3af99e893cf24d478989
+  checksum: 10c0/9b18ae0c3151faaa5e8507a3a40feea86c073d5b80fdc96e3849f22b07b0aaecfca5d8eabfa868a9088d8c14f4ae6117db3defc03d85cc5f663b3d76b7873169
   languageName: node
   linkType: hard
 
-"@eslint-react/var@npm:5.30.9":
-  version: 5.30.9
-  resolution: "@eslint-react/var@npm:5.30.9"
+"@eslint-react/var@npm:5.30.10":
+  version: 5.30.10
+  resolution: "@eslint-react/var@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@typescript-eslint/scope-manager": "npm:^8.75.0"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@typescript-eslint/scope-manager": "npm:^8.77.0"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -1548,7 +1548,7 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/8d324f5bb1ef038614726847554afa7fbd9ba9892a45e06b76225025f77dd6bb12287aba43e8b05612ccddb108ba203f729e0427321659bef15b260ec84b4ad1
+  checksum: 10c0/3bd75153600af49d5b02298994ff30b95eb56ad22c3e5d604459d0bc48fdc67c841389b80b85bf437ad25b53dded196b91fadbc9fdff9dfd30704b524386d555
   languageName: node
   linkType: hard
 
@@ -2301,19 +2301,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/project-service@npm:8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/project-service@npm:8.75.0"
-  dependencies:
-    "@typescript-eslint/tsconfig-utils": "npm:^8.75.0"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    debug: "npm:^4.4.3"
-  peerDependencies:
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/636190587ef5f9a4dac16835cb9731b4166d892714ac17d32b5b622488c261adcd44625242ead11cecdf16bc219345bf49fcec9ae68dddc994be521ed047480e
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/project-service@npm:8.77.0":
   version: 8.77.0
   resolution: "@typescript-eslint/project-service@npm:8.77.0"
@@ -2327,32 +2314,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/scope-manager@npm:8.75.0, @typescript-eslint/scope-manager@npm:^8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/scope-manager@npm:8.75.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.75.0"
-    "@typescript-eslint/visitor-keys": "npm:8.75.0"
-  checksum: 10c0/7943f0a73420ee1a2b69676aff8420d9736e1852bd7ee0c940a8da007ecf23b33e2cb5c7813dc0ffacda551da9cc6fb0a0b34b74bd753e2646bfe3ddff2f0439
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/scope-manager@npm:8.77.0":
+"@typescript-eslint/scope-manager@npm:8.77.0, @typescript-eslint/scope-manager@npm:^8.77.0":
   version: 8.77.0
   resolution: "@typescript-eslint/scope-manager@npm:8.77.0"
   dependencies:
     "@typescript-eslint/types": "npm:8.77.0"
     "@typescript-eslint/visitor-keys": "npm:8.77.0"
   checksum: 10c0/a9cd60e6e4ad26148cd695149266312b5d3fa24ee0a1c8922ba759d8dd928bae94cb82e2bec3d70b81979f5ada72d94c5a7b285d6a688631c3b6ed88024e3307
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/tsconfig-utils@npm:8.75.0, @typescript-eslint/tsconfig-utils@npm:^8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/tsconfig-utils@npm:8.75.0"
-  peerDependencies:
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/0e7e59cc79b2d9c60169eda7132dc0cef390fa875faa527f461f9afd9df2ef19ea7b116b01bd36a480496fb79a3ef59964c2bcc1cdc5a496f7747c813e5aaed1
   languageName: node
   linkType: hard
 
@@ -2381,7 +2349,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/types@npm:8.75.0, @typescript-eslint/types@npm:^8.74.0, @typescript-eslint/types@npm:^8.75.0":
+"@typescript-eslint/types@npm:8.75.0, @typescript-eslint/types@npm:^8.74.0":
   version: 8.75.0
   resolution: "@typescript-eslint/types@npm:8.75.0"
   checksum: 10c0/90a63a92ab00ae338ae6aaa9cfe65a2bc2aff154d7bf5e8b46feb723e771b1e62da8bd91a4f177e298105a80e52fb987abcd6bf53d778c2c6eb12e633de89594
@@ -2392,29 +2360,6 @@ __metadata:
   version: 8.77.0
   resolution: "@typescript-eslint/types@npm:8.77.0"
   checksum: 10c0/244c9484cb4e25ac11a3ec1f049614798846b214920298bca5407452eb184bc476252a47f8b3bb3bcdb359158c43425cc18c0199e1b6cc3a0021522037266dd2
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/typescript-estree@npm:8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/typescript-estree@npm:8.75.0"
-  dependencies:
-    "@typescript-eslint/project-service": "npm:8.75.0"
-    "@typescript-eslint/tsconfig-utils": "npm:8.75.0"
-    "@typescript-eslint/types": "npm:8.75.0"
-    "@typescript-eslint/visitor-keys": "npm:8.75.0"
-    debug: "npm:^4.4.3"
-    minimatch: "npm:^11.0.1"
-    semver: "npm:^7.7.3"
-    tinyglobby: "npm:^0.2.15"
-    ts-api-utils: "npm:^2.5.0"
-  peerDependencies:
-    "@typescript/native": "*"
-    typescript: ">=4.8.4 <6.1.0"
-  peerDependenciesMeta:
-    "@typescript/native":
-      optional: true
-  checksum: 10c0/4ef1fd4857e7f920ffa936c00f4b9508bc837b0f50e7c31781913ded9e372facca6eaa2cbe1ec0314512f7b4622668d71b0632ec3e09d5f57f95e3a77d3a4eee
   languageName: node
   linkType: hard
 
@@ -2444,7 +2389,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:8.77.0":
+"@typescript-eslint/utils@npm:8.77.0, @typescript-eslint/utils@npm:^8.77.0":
   version: 8.77.0
   resolution: "@typescript-eslint/utils@npm:8.77.0"
   dependencies:
@@ -2459,38 +2404,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:^8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/utils@npm:8.75.0"
-  dependencies:
-    "@eslint-community/eslint-utils": "npm:^4.9.1"
-    "@typescript-eslint/scope-manager": "npm:8.75.0"
-    "@typescript-eslint/types": "npm:8.75.0"
-    "@typescript-eslint/typescript-estree": "npm:8.75.0"
-  peerDependencies:
-    eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/23b76b5c23c75dc64681285fdf27a3f8704ceae38e720adead5e4a7f680c414a6616c9775b4a263d9ea99ee19030e8ff452300692a58a854088b0f0f221cf818
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/visitor-keys@npm:8.75.0, @typescript-eslint/visitor-keys@npm:^8.74.0, @typescript-eslint/visitor-keys@npm:^8.75.0":
-  version: 8.75.0
-  resolution: "@typescript-eslint/visitor-keys@npm:8.75.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.75.0"
-    eslint-visitor-keys: "npm:^5.0.0"
-  checksum: 10c0/9cf3e422719d4ab60f47aea801b5851c24e7af041ac01d1d1a27a9ed307ff332694d7d939e66a0f8cdd5e9152d4ca95103a581316a20704ce8465970996d0cc5
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/visitor-keys@npm:8.77.0":
+"@typescript-eslint/visitor-keys@npm:8.77.0, @typescript-eslint/visitor-keys@npm:^8.77.0":
   version: 8.77.0
   resolution: "@typescript-eslint/visitor-keys@npm:8.77.0"
   dependencies:
     "@typescript-eslint/types": "npm:8.77.0"
     eslint-visitor-keys: "npm:^5.0.0"
   checksum: 10c0/33281e1d62c6961e58883bd4b88a895d3daa7f16dd001a1dd918cb99f280437ff6bd8a6b92519e8a18c4418539aad157a4d1fb63ab9f15712ef42b956de302d7
+  languageName: node
+  linkType: hard
+
+"@typescript-eslint/visitor-keys@npm:^8.74.0":
+  version: 8.75.0
+  resolution: "@typescript-eslint/visitor-keys@npm:8.75.0"
+  dependencies:
+    "@typescript-eslint/types": "npm:8.75.0"
+    eslint-visitor-keys: "npm:^5.0.0"
+  checksum: 10c0/9cf3e422719d4ab60f47aea801b5851c24e7af041ac01d1d1a27a9ed307ff332694d7d939e66a0f8cdd5e9152d4ca95103a581316a20704ce8465970996d0cc5
   languageName: node
   linkType: hard
 
@@ -4102,17 +4032,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-dom@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-dom@npm:5.30.9"
+"eslint-plugin-react-dom@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-dom@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/jsx": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/jsx": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     compare-versions: "npm:^6.1.1"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
@@ -4121,42 +4051,42 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/0290d4011374e1870ee8269e5cfb55e98030cced48aadaf9ec6847e25cfb2ba2df056298dc2a95a8278dd8ab119678c46962fb88b7950247bd06e2a0241d8023
+  checksum: 10c0/cd6c1879447650a8d7ce25cf14639ec41bf524109aac97914830afad29408a65069f059c9dc829075f85f29f3b97fab7c76263f8cbece6d1e03e74f294a7a127
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-jsx@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-jsx@npm:5.30.9"
+"eslint-plugin-react-jsx@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-jsx@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/core": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/jsx": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/core": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/jsx": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/6702c692cd567f8867917a99fcbfe08d8c734118ffd07855276f3c59055eb71b925e240541aeeb379e0332b79a71e42cca1370ee30d211387744bccafb8729ca
+  checksum: 10c0/1136e081a201acca9f6f8b7e170a7b6c985ba30b99fab8a58845582412396b7e41dbf7e49bada742b6e1125799d73e8ce92603f5036a44e142ba3e90ce58ec49
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-naming-convention@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-naming-convention@npm:5.30.9"
+"eslint-plugin-react-naming-convention@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-naming-convention@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/core": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/core": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -4164,42 +4094,42 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/9218ae82e7ccffe319b0a3112682f17db865f4f41fe42c4db7f91af536d1e23a39b2e948c5bd1ed06b5c76d6731ed02f4719ca4fbee37c95395a4d50d3b8a748
+  checksum: 10c0/3045f0911a425930b0410de5cca14f7551cb49185b3849f6b03e2279a41ef9a99159fb4da7c8755613fdc46e16fea8d3d8b79b1a43f460b93b203d2f3a950eab
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-rsc@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-rsc@npm:5.30.9"
+"eslint-plugin-react-rsc@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-rsc@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/core": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/core": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/a098c009704b0df287abb03439d52a0522475dd3193d954c040d69684bb91542b7f1230407f5d6c5434f99b76260ab9392db5c35cc703a6eeed3c97738fe34a5
+  checksum: 10c0/2f51b1a9eaefa421176c1a660feb26c56a914d4c458ef447abcccd97fffc6e95464d9a9045b2d788101d41fcd384ef9672ecda47cba6dafd582432a571ee5028
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-web-api@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-web-api@npm:5.30.9"
+"eslint-plugin-react-web-api@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-web-api@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/core": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/core": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -4207,23 +4137,23 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/3d88413bc1386f43644e82700056063bc81a9d60c75cf62e659817c421ffa821ed66ecb6188656294e77f879c4b4193c16090b1d5ae41bd73c4b69aeb2385cd9
+  checksum: 10c0/5a92d51f5a2c672f14dcebfbe5267bd00a8e8a5d64d119ab98a86d5eb4439c666ab116ab933eba94f7fd6ebd60a54147b860733c056dcda4a4d17163767df187
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-x@npm:5.30.9":
-  version: 5.30.9
-  resolution: "eslint-plugin-react-x@npm:5.30.9"
+"eslint-plugin-react-x@npm:5.30.10":
+  version: 5.30.10
+  resolution: "eslint-plugin-react-x@npm:5.30.10"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.9"
-    "@eslint-react/core": "npm:5.30.9"
-    "@eslint-react/eslint": "npm:5.30.9"
-    "@eslint-react/jsx": "npm:5.30.9"
-    "@eslint-react/shared": "npm:5.30.9"
-    "@eslint-react/var": "npm:5.30.9"
-    "@typescript-eslint/scope-manager": "npm:^8.75.0"
-    "@typescript-eslint/types": "npm:^8.75.0"
-    "@typescript-eslint/utils": "npm:^8.75.0"
+    "@eslint-react/ast": "npm:5.30.10"
+    "@eslint-react/core": "npm:5.30.10"
+    "@eslint-react/eslint": "npm:5.30.10"
+    "@eslint-react/jsx": "npm:5.30.10"
+    "@eslint-react/shared": "npm:5.30.10"
+    "@eslint-react/var": "npm:5.30.10"
+    "@typescript-eslint/scope-manager": "npm:^8.77.0"
+    "@typescript-eslint/types": "npm:^8.77.0"
+    "@typescript-eslint/utils": "npm:^8.77.0"
     compare-versions: "npm:^6.1.1"
     string-ts: "npm:^3.0.0"
     ts-api-utils: "npm:^2.5.0"
@@ -4234,7 +4164,7 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/4a28bf00ea43aab90a3ef8c2e64b11eeb459475464ad3b80db6e8e0f3bcd385d20cefe33893d13178e96fe6f0fb7621d7f7a7cbf0256c567258a53204d210b96
+  checksum: 10c0/9d3a99176cd4461bed01d1256be7cd12d8ad56e58374f1a42e480e78bc3657f66171a498d2b0edcc8a5a7c0b33b9c1fad4ec7b2d1602bc2217e2877f66893179
   languageName: node
   linkType: hard
 
@@ -4794,7 +4724,7 @@ __metadata:
     "@babel/core": "npm:^8.1.9"
     "@babel/preset-env": "npm:^8.1.5"
     "@babel/preset-react": "npm:^8.1.5"
-    "@eslint-react/eslint-plugin": "npm:^5.30.9"
+    "@eslint-react/eslint-plugin": "npm:^5.30.10"
     "@eslint/js": "npm:^10.0.1"
     "@fortawesome/fontawesome-free": "npm:^6.7.2"
     "@shopify/draggable": "npm:1.2.1"

@@ -17,6 +17,10 @@
 package com.thoughtworks.go.config;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.Locale;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +32,35 @@ class CaseInsensitiveStringTest {
         assertThat(name).isEqualTo(cis("someName"));
         assertThat(name).isEqualTo(cis("SOMENAME"));
         assertThat(name).isNotEqualTo(cis("SOMECRAP"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ſmith, smith", "admın, admin"})
+    public void shouldNotTreatDistinctLowerCaseCharactersAsEqual(String name, String other) {
+        assertThat(cis(name)).isNotEqualTo(cis(other));
+        assertThat(cis(other)).isNotEqualTo(cis(name));
+        assertThat(cis(name).compareTo(cis(other))).isGreaterThan(0);
+        assertThat(cis(other).compareTo(cis(name))).isLessThan(0);
+    }
+
+    @Test
+    public void shouldNotDependOnDefaultLocale() {
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.of("tr"));
+            assertThat(cis("BUILD")).isEqualTo(cis("build")).hasSameHashCodeAs(cis("build"));
+            assertThat(cis("BUILD").toLower()).isEqualTo("build");
+            assertThat(cis("build").toUpper()).isEqualTo("BUILD");
+        } finally {
+            Locale.setDefault(original);
+        }
+    }
+
+    @Test
+    public void shouldCompareNulls() {
+        assertThat(cis(null)).isEqualTo(cis(null));
+        assertThat(cis(null).compareTo(cis(null))).isEqualTo(0);
+        assertThat(cis(null)).isNotEqualTo(cis("foo"));
     }
 
     @Test

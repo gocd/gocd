@@ -34,6 +34,19 @@ public class XmlUtilsTest {
     }
 
     @Test
+    public void shouldTranslateSiteUrlErrors() {
+        assertThatThrownBy(() -> validateSiteUrls("<siteUrl>foo</siteUrl>"))
+                .hasMessage("siteUrl \"foo\" is invalid. It must start with ‘http://’ or ‘https://’");
+        assertThatThrownBy(() -> validateSiteUrls("<secureSiteUrl>http://foo</secureSiteUrl>"))
+                .hasMessage("secureSiteUrl \"http://foo\" is invalid. It must be a secure URL (should start with ‘https://’)");
+    }
+
+    private static void validateSiteUrls(String siteUrls) throws Exception {
+        String xmlContent = "<cruise schemaVersion='%s'><server><siteUrls>%s</siteUrls></server></cruise>".formatted(GoConfigSchema.VERSION, siteUrls);
+        buildValidatedXmlDocument(new ByteArrayInputStream(xmlContent.getBytes()), GoConfigSchema.getCurrentSchema());
+    }
+
+    @Test
     public void shouldThrowExceptionWhenXmlIsMalformed() {
         String xmlContent = "<foo name='invalid'";
         assertThatThrownBy(() -> buildValidatedXmlDocument(new ByteArrayInputStream(xmlContent.getBytes()), GoConfigSchema.getCurrentSchema()))

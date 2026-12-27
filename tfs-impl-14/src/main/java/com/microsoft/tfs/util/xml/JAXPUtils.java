@@ -44,7 +44,7 @@ public class JAXPUtils {
     }
 
     public static TransformerFactory newTransformerFactory() {
-        return TransformerFactory.newInstance();
+        return SafeXmlFactories.newTransformerFactory();
     }
 
     public static Transformer newTransformer(TransformerFactory factory) {

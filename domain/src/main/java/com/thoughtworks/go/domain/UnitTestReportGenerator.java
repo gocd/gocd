@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.domain;
 
+import com.thoughtworks.go.util.SafeXmlFactories;
 import com.thoughtworks.go.util.XpathUtils;
 import com.thoughtworks.go.work.GoPublisher;
 import org.apache.commons.io.FileUtils;
@@ -22,10 +23,8 @@ import org.apache.commons.lang3.RegExUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.xml.XMLConstants;
 import javax.xml.transform.Source;
 import javax.xml.transform.Templates;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 import java.io.*;
@@ -43,9 +42,7 @@ public class UnitTestReportGenerator {
 
     static {
         try (InputStream xslt = UnitTestReportGenerator.class.getResourceAsStream("unittests.xsl")) {
-            TransformerFactory factory = TransformerFactory.newInstance();
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            templates = factory.newTemplates(new StreamSource(xslt));
+            templates = SafeXmlFactories.newTransformerFactory().newTemplates(new StreamSource(xslt));
         } catch (Exception e) {
             LOG.error("Could not load unit test converters", e);
         }

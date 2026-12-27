@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.config;
 
+import com.thoughtworks.go.util.SafeXmlFactories;
 import com.thoughtworks.go.util.TimeProvider;
 import com.thoughtworks.go.util.XmlUtils;
 import org.jdom2.Element;
@@ -24,7 +25,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.xml.XMLConstants;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
@@ -138,9 +138,7 @@ public class GoConfigMigration {
 
     private Transformer transformer(URL upgradeScriptLocation) throws IOException {
         try (InputStream xslt = upgradeScriptLocation.openStream()) {
-            TransformerFactory factory = TransformerFactory.newInstance();
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+            TransformerFactory factory = SafeXmlFactories.newTransformerFactory();
             factory.setAttribute("jdk.xml.xpathExprOpLimit", XPATH_EXPRESSION_OPERATION_LIMIT);
             factory.setFeature("jdk.xml.enableExtensionFunctions", true);
             return factory.newTransformer(new StreamSource(xslt));

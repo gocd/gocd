@@ -20,7 +20,12 @@ import org.junit.jupiter.api.io.TempDir;
 import org.xml.sax.InputSource;
 
 import javax.xml.stream.XMLStreamReader;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.stream.StreamResult;
+import javax.xml.transform.stream.StreamSource;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -43,6 +48,12 @@ class SafeXmlFactoriesTest {
         assertThatThrownBy(() -> parseStream(externalEntity(tempDir))).hasMessageContaining("not declared");
     }
 
+    @Test
+    void transformersShouldAllowDoctypeWithoutExternalAccess(@TempDir Path tempDir) throws Exception {
+        assertThat(transform(INTERNAL_ENTITY)).isEqualTo("<a>text</a>");
+        assertThatThrownBy(() -> transform(externalEntity(tempDir))).hasMessageContaining("'file' access is not allowed");
+    }
+
     private static String externalEntity(Path tempDir) throws Exception {
         Path file = Files.writeString(tempDir.resolve("file.txt"), "file-content");
         return "<!DOCTYPE a [<!ENTITY e SYSTEM '%s'>]><a>&e;</a>".formatted(file.toUri());
@@ -58,5 +69,13 @@ class SafeXmlFactoriesTest {
             reader.next();
         }
         return reader.getElementText();
+    }
+
+    private static String transform(String xml) throws Exception {
+        Transformer transformer = SafeXmlFactories.newTransformerFactory().newTransformer();
+        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+        StringWriter writer = new StringWriter();
+        transformer.transform(new StreamSource(new StringReader(xml)), new StreamResult(writer));
+        return writer.toString();
     }
 }

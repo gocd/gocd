@@ -19,6 +19,8 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.stream.XMLInputFactory;
+import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerFactory;
 
 /**
  * Creates factories for parsing untrusted XML, which do not access external DTDs or entities.
@@ -38,5 +40,15 @@ public class SafeXmlFactories {
         XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         return factory;
+    }
+
+    public static TransformerFactory newTransformerFactory() {
+        try {
+            TransformerFactory factory = TransformerFactory.newDefaultInstance();
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            return factory;
+        } catch (TransformerConfigurationException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

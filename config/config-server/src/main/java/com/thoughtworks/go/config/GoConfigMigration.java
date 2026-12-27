@@ -103,7 +103,7 @@ public class GoConfigMigration {
         // FIXME two parses here. This is insane.
         int currentVersion = getCurrentSchemaVersion(content);
         try {
-            XmlUtils.buildValidatedXmlDocument(new ByteArrayInputStream(content.getBytes()), GoConfigSchema.getResource(currentVersion));
+            XmlUtils.buildValidatedXmlDocument(new ByteArrayInputStream(content.getBytes()), GoConfigSchema.getSchema(currentVersion));
         } catch (Exception e) {
             throw bomb("Go config file with version " + currentVersion + " is invalid. Unable to upgrade.", e);
         }

@@ -18,11 +18,12 @@ package com.thoughtworks.go.util;
 import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
+import org.jdom2.input.sax.XMLReaderSchemaFactory;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 
+import javax.xml.validation.Schema;
 import java.io.*;
-import java.net.URI;
 import java.util.regex.Pattern;
 
 public class XmlUtils {
@@ -51,8 +52,9 @@ public class XmlUtils {
         }
     }
 
-    public static Document buildValidatedXmlDocument(InputStream inputStream, URI schemaLocation) throws IOException, JDOMException {
-        ValidatingSaxBuilder builder = new ValidatingSaxBuilder(schemaLocation);
+    public static Document buildValidatedXmlDocument(InputStream inputStream, Schema schema) throws IOException, JDOMException {
+        SafeSaxBuilder builder = new SafeSaxBuilder();
+        builder.setXMLReaderFactory(new XMLReaderSchemaFactory(schema));
         XsdErrorTranslator errorHandler = new XsdErrorTranslator();
         builder.setErrorHandler(errorHandler);
 

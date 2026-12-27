@@ -17,25 +17,33 @@
 package com.thoughtworks.go.server.database.mysql;
 
 import com.thoughtworks.go.server.database.migration.AbstractMigratorIntegrationTest;
-import org.junit.jupiter.api.Test;
+import com.thoughtworks.go.server.database.migration.CaseInsensitivityTests;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+
 @Testcontainers
 @EnabledOnOs({OS.LINUX, OS.MAC})
-class DatabaseMigratorMySQLTest extends AbstractMigratorIntegrationTest {
+class DatabaseMigratorMySQLTest extends AbstractMigratorIntegrationTest implements CaseInsensitivityTests {
     @Container
-    private final MySQLContainer mySQLContainer = new MySQLContainer("mysql:9.7")
+    private static final MySQLContainer mySQLContainer = new MySQLContainer("mysql:9.7")
             .withUsername("root")
             .withPassword("")
             .withCommand("--lower-case-table-names=1");
 
-    @Test
-    void shouldMigrate() throws Exception {
+    @BeforeAll
+    static void migrate() throws Exception {
         migrate(mySQLContainer, "show tables;", "root", "");
     }
 
+    @Override
+    public Connection migratedConnection() throws SQLException {
+        return mySQLContainer.createConnection("");
+    }
 }

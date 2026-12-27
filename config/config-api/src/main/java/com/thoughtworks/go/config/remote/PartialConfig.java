@@ -91,12 +91,19 @@ public class PartialConfig implements Validatable, ConfigOriginTraceable {
             .filter(env -> !repo.canRefer(ENVIRONMENT, env.name()))
             .forEach(this::addViolationOnForbiddenEnvironment);
 
+        getEnvironments().stream()
+            .filter(env -> repo.canRefer(ENVIRONMENT, env.name()))
+            .forEach(env -> env.getPipelines().stream()
+                .filter(p -> pipelineNotDefinedInPartial(p.getName()))
+                .filter(p -> !canClaimPipelineForEnvironment(repo, p))
+                .forEach(p -> addViolationOnForbiddenEnvironmentPipeline(env, p)));
+
         getGroups().stream()
             .filter(group -> !repo.canRefer(PIPELINE_GROUP, group.getGroup()))
             .forEach(this::addViolationOnForbiddenPipelineGroup);
 
         getGroups().forEach(g -> g.forEach(p -> p.dependencyMaterialConfigs().stream()
-            .filter(this::upstreamPipelineNotDefinedInPartial)
+            .filter(d -> pipelineNotDefinedInPartial(d.getPipelineName()))
             .filter(d -> !repo.canRefer(PIPELINE, d.getPipelineName()))
             .forEach(this::addViolationOnForbiddenPipeline)));
 
@@ -164,8 +171,16 @@ public class PartialConfig implements Validatable, ConfigOriginTraceable {
         this.scms = scms;
     }
 
-    private boolean upstreamPipelineNotDefinedInPartial(DependencyMaterialConfig dependency) {
-        return getGroups().stream().allMatch(group -> group.findBy(dependency.getPipelineName()) == null);
+    private boolean pipelineNotDefinedInPartial(CaseInsensitiveString pipelineName) {
+        return getGroups().stream().noneMatch(group -> group.hasPipeline(pipelineName));
+    }
+
+    /**
+     * There is no rule type for pipelines within environments, so this is only allowed by rules for all types.
+     */
+    private boolean canClaimPipelineForEnvironment(ConfigRepoConfig repo, EnvironmentPipelineConfig pipeline) {
+        return repo.canRefer(EnvironmentPipelineConfig.class, pipeline.getName().toString())
+            && repo.canRefer(PIPELINE, pipeline.getName());
     }
 
     private void addViolationOnForbiddenPipelineGroup(PipelineConfigs forbidden) {
@@ -178,6 +193,10 @@ public class PartialConfig implements Validatable, ConfigOriginTraceable {
 
     private void addViolationOnForbiddenEnvironment(EnvironmentConfig forbidden) {
         forbidden.addError(ENVIRONMENT.getType(), Environment.notAllowedToRefer(forbidden.name()));
+    }
+
+    private void addViolationOnForbiddenEnvironmentPipeline(EnvironmentConfig environment, EnvironmentPipelineConfig forbidden) {
+        forbidden.addError(ENVIRONMENT.getType(), "%s pipeline '%s' from environment '%s'. It must be defined in the same config repository, unless the 'Rules' allow all types.".formatted(RULE_ERROR_PREFIX, forbidden.getName(), environment.name()));
     }
 
     private ConfigRepoConfig configRepoConfig() {

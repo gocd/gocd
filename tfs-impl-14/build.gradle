@@ -125,6 +125,10 @@ def trimTfsSdkJar = tasks.register('trimTfsSdkJar', Jar) {
   exclude 'com/microsoft/tfs/core/config/client/DefaultClientFactory*'
   exclude 'com/microsoft/tfs/core/config/webservice/DefaultWebServiceFactory*'
 
+  // XML factories replaced by GoCD's own versions, which do not access external DTDs or entities
+  exclude 'com/microsoft/tfs/core/ws/runtime/stax/StaxFactoryProvider*'
+  exclude 'com/microsoft/tfs/util/xml/JAXPUtils*'
+
   // Remove service proxies for unused features
   exclude 'ms/tfs/build/**'  // TFS build service proxies
   exclude 'ms/tfs/workitemtracking/**'  // work item tracking service proxies
@@ -171,6 +175,8 @@ def trimTfsSdkJar = tasks.register('trimTfsSdkJar', Jar) {
   exclude 'com/microsoft/tfs/logging/**'
   exclude 'org/apache/logging/log4j/**', 'META-INF/org/apache/logging/**', 'META-INF/log4j-provider.properties'
   exclude 'log4j2.xml', 'Log4j-*'
+
+  inputs.property('excludes') { excludes } // Gradle does not otherwise rebuild the jar when only these change
 }
 
 publishing {

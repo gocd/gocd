@@ -182,6 +182,10 @@ public class JobInstanceService implements JobPlanLoader, ConfigChangedListener 
         return jobInstanceDao.loadPlan(actualId.getBuildId());
     }
 
+    public @NotNull JobPlan loadPlan(long jobId) {
+        return jobInstanceDao.loadPlan(jobId);
+    }
+
     public List<JobPlan> orderedScheduledBuilds() {
         return jobInstanceDao.orderedScheduledBuilds();
     }

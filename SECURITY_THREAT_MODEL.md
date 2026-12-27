@@ -7,9 +7,12 @@ privileges and what is (and is not) considered "high privilege". It is intended 
 and automated tooling reason about the impact and severity of potential issues. It is a guide to GoCD's
 _intended_ design, not a guarantee; deviations from the behaviour described here may themselves be security issues.
 
+If you are reporting or scoring an issue, see [Assessing issues and severity](#assessing-issues-and-severity).
+
 ## Contents
 
 - [Deployment](#deployment)
+  - [Isolation & sandboxing](#isolation--sandboxing)
 - [Authentication](#authentication)
 - [Authorization](#authorization)
   - [Host-level Admin](#host-level-admin)
@@ -35,6 +38,10 @@ _intended_ design, not a guarantee; deviations from the behaviour described here
   - [Pipeline Templates](#pipeline-templates)
   - [Materials](#materials)
   - [Pipeline Groups / Pipelines / Stages / Jobs / Tasks](#pipeline-groups--pipelines--stages--jobs--tasks)
+- [Assessing issues and severity](#assessing-issues-and-severity)
+  - [Privileges required](#privileges-required)
+  - [Impact](#impact)
+  - [Not considered vulnerabilities](#not-considered-vulnerabilities)
 
 ## Deployment
 
@@ -53,13 +60,6 @@ surrounding infrastructure for several controls it does not implement itself.
   [Cloudflare WARP / Tunnel](https://www.cloudflare.com/products/tunnel/), or similar. GoCD's own
   authentication and authorization are intended to be the primary access control, but network-level restriction is
   assumed as defence-in-depth, particularly for administrative, API, and agent-facing endpoints.
-- **Agents execute arbitrary code by design, and should be isolated.** Building or deploying inherently means running
-  arbitrary code, so any user who can configure a pipeline can cause code to run on any agent matching that pipeline's
-  resources and environment. Agents are therefore a key trust boundary: they _should_ be run separately from the GoCD
-  server host, network-segmented away from sensitive or production systems, and given only the credentials necessary
-  for the work they are approved to execute. Lower-trust environments are encouraged to prefer
-  [ephemeral / elastic agents](https://docs.gocd.org/current/configuration/elastic_agents.html) that are destroyed
-  after use, and to scope credentials per environment/resource rather than sharing them broadly.
 - **Backups contain the server's encryption key.** A GoCD backup bundles the server's secret encryption key alongside the
   configuration it protects, so a single backup is sufficient to decrypt every stored secret inside the GoCD Server Config XML. Backups must therefore
   be treated as **highly sensitive** - encrypted at rest, access-restricted, and ideally retained separately from the
@@ -75,6 +75,38 @@ surrounding infrastructure for several controls it does not implement itself.
   Deployments are expected to apply appropriate file permissions and, where warranted, disk/volume encryption to the
   `config` and `data` directories.
 
+### Isolation & sandboxing
+
+GoCD controls who can configure and run things, and where. It does **not** sandbox what then runs. Where isolation is
+needed it should come from the operating system, containers, virtual machines or network.
+
+- **Agents execute arbitrary code by design, and should be isolated.** Any user who can configure a pipeline can cause
+  code to run on any agent matching that pipeline's resources and environment. Agents are therefore a key trust
+  boundary: they _should_ be run separately from the GoCD server host, network-segmented away from sensitive or
+  production systems, and given only the credentials necessary for the work they are approved to execute.
+- **Jobs are not isolated from each other, or from their agent.** Jobs run as the same operating system user as the
+  agent, so can read or change its configuration and identity, and the working directories of other pipelines, which are
+  kept between jobs. Someone who can run code in a job should be assumed to control that agent, and anything which later
+  runs on it.
+  - An agent's working directory is sometimes called its "sandbox", and some configured paths must stay inside it. This
+    prevents mistakes, and is not a security boundary for code run by a job. Nor is cleaning the working directory.
+  - To keep work apart, use separate agents matched by environments and resources, or
+    [ephemeral / elastic agents](https://docs.gocd.org/current/configuration/elastic_agents.html) that are destroyed
+    after use, and scope credentials per environment/resource rather than sharing them broadly.
+  - The server should still limit what a compromised agent can do beyond itself, as described under [Agent](#agent).
+- **The server is not sandboxed, and should not run code supplied by users.** The server, its plugins and the
+  source-control clients it uses to poll materials (e.g. `git`, `svn`, `p4`) run as the same operating system user, with
+  access to its configuration, encryption key and artifacts. Being able to run commands, or read or write unintended
+  files, on the server through GoCD (e.g. via a crafted material) is therefore a serious vulnerability, even for high
+  privilege roles.
+- **Plugins are extremely highly trusted, equivalent to GoCD's own code.** They run inside the server process and can
+  access anything it can, including decrypted secrets. Task, artifact, SCM and package repository plugins also run
+  inside the agent process. Their separate class loaders avoid library conflicts, and are not a security boundary.
+  - Plugins can only be installed by a [Host-level Admin](#host-level-admin). What a malicious plugin could do is
+    therefore not a vulnerability in GoCD, but a way to install one without that access would be.
+  - Vulnerabilities in a plugin's own code, or in content it generates, should be assessed separately from GoCD and
+    reported against that plugin. Issues in plugins bundled with GoCD are in scope for GoCD.
+
 ## Authentication
 
 - It is assumed that [security is enabled](https://docs.gocd.org/current/configuration/dev_authentication.html)
@@ -83,7 +115,7 @@ surrounding infrastructure for several controls it does not implement itself.
 - Multi-factor authentication and/or restrictions on login attempts (rate limiting, lockout, etc.) are considered
   the responsibility of the authorization plugin (or upstream identity provider), and **not** the responsibility of
   the GoCD server itself.
-- Unlikely users, agents are either "approved" for use, or authenticated using a shared secret (an agent auto-registration key).
+- Unlike users, agents are either "approved" for use, or authenticated using a shared secret (an agent auto-registration key).
 - GoCD supports access tokens for API access (conditional on support within a specific authorization plugin), which are
   considered equivalent to a user login session. Tokens should be treated as sensitive secrets. Deployments in lower-trust
   environments may wish to disable this functionality or specific rate limit access to APIs.
@@ -236,8 +268,8 @@ privilege** position, but not an unauthenticated or untrusted one.
 - Committers are assumed to be known and trusted by the team that owns the pipeline, since builds typically run code from
   the material. Being able to run code on the agents that build it, with the credentials given to those jobs, is expected.
 - They should not be able to alter pipeline or server configuration, or execute commands on the GoCD server
-  host. They can affect downstream pipelines, but only through what those pipelines consume. Commit metadata (e.g. author names, messages and file names) should be
-  treated as untrusted input when displayed by GoCD.
+  host. They can affect downstream pipelines, but only through what those pipelines consume.
+- Commit metadata (e.g. author names, messages and file names) should be treated as untrusted input when displayed by GoCD.
 - GoCD's design does **not** consider low-trust contributions, such as automatically building pull requests from
   the public internet. Deployments which do so, e.g. via plugins, need to isolate those pipelines, agents and credentials
   themselves, or ensure pipelines are not set to automatically poll/build before review.
@@ -359,3 +391,58 @@ This is any user who is not logged in (pre-login).
 - The specific task steps, environment variables, parameters and build/job run logs **are** considered more sensitive:
   viewable only to users with view access to that pipeline group, and credentials known to GoCD should always be
   redacted at source.
+
+## Assessing issues and severity
+
+An issue is generally a vulnerability if it lets someone do or see something that **their role is not intended to
+allow**. State the least privileged role that can exploit it, exactly what they gain beyond that role's intended access,
+and any non-default configuration required.
+
+### Privileges required
+
+When scoring with CVSS, use the privileges the _attacker_ needs before the attack, not those of a victim.
+
+| Attacker needs to be | `PR` |
+|---|---|
+| [Admin](#admin-aka-systemsuper-admin), [Delegated Policy Admin](#delegated-policy-admin), [Pipeline Group Admin](#pipeline-group-admin-aka-group-admin) or [Template Admin](#pipeline-template-admin-aka-template-admin) | High |
+| [Configuration Repository Committer](#configuration-repository-committer) | High |
+| In control of a registered and enabled [Agent](#agent), or holding the agent auto-registration key | High |
+| Any logged-in ["Normal" user](#normal-user), whatever they can view or operate | Low |
+| [Material Committer](#material-committer), even without a GoCD user | Low |
+| Someone with only network access to GoCD, or who only needs a victim to follow a link | None |
+
+If different roles can exploit the same issue, use the lowest.
+
+### Impact
+
+- Prefer CVSS 4.0, which separates impact on the vulnerable system (`VC`/`VI`/`VA`) from impact on subsequent systems
+  (`SC`/`SI`/`SA`). Score what has been demonstrated against GoCD itself as the former, and known downstream impact, such
+  as on systems that GoCD holds credentials for, as the latter.
+- For XSS, script running in a victim's browser is subsequent system impact, while actions it can take on GoCD as that
+  victim, who may be an [Admin](#admin-aka-systemsuper-admin), are vulnerable system impact.
+- Do not score the worst case of a chain which relies on other vulnerabilities, leaked credentials or unusual
+  configuration. Mention these separately.
+- Only count access **gained**. For example, a Pipeline Group Admin running code on an agent their pipelines can already
+  use has gained nothing, but running commands on the GoCD server host is a serious issue.
+- Conditions the attacker does not control, such as a specific plugin, policy, operating system or configuration layout,
+  should be reflected as attack requirements or complexity.
+- Exposing names, identifiers or other data described as [not sensitive](#entities-and-data-sensitivity) has little
+  or no confidentiality impact.
+
+### Not considered vulnerabilities
+
+The following are expected behaviour, unless combined with something that crosses a boundary described in this document:
+
+- running arbitrary code on an agent by anyone who can configure a pipeline, or commit to its materials;
+- jobs reading files, processes or credentials left on the same agent by other jobs, or belonging to the agent itself
+  (see [Isolation & sandboxing](#isolation--sandboxing));
+- users who can edit a job, or change the code it runs, obtaining the secrets supplied to that job. Masking of secrets
+  in console logs is a safeguard against accidental exposure only;
+- agents reading artifacts from other jobs, as required to fetch artifacts;
+- agents registering without being authenticated, or proposing their own resources and environments, while they are still pending
+  approval and cannot be assigned work;
+- visibility of the names of pipelines, stages, jobs, environments, materials or agents;
+- the GoCD server connecting to material URLs chosen by users permitted to define materials;
+- access which was granted by a broad rule or policy, such as `*`, working as configured;
+- actions requiring write access to the GoCD server's host, configuration files, database or plugin directories;
+- missing rate limiting, brute-force protection or denial of service protection (see [Deployment](#deployment)).

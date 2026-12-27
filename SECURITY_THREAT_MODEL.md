@@ -17,7 +17,9 @@ _intended_ design, not a guarantee; deviations from the behaviour described here
   - [Delegated Policy Admin](#delegated-policy-admin)
   - [Pipeline Group Admin (a.k.a. Group Admin)](#pipeline-group-admin-aka-group-admin)
   - [Pipeline Template Admin (a.k.a. Template Admin)](#pipeline-template-admin-aka-template-admin)
+  - [Configuration Repository Committer](#configuration-repository-committer)
   - [Agent](#agent)
+  - [Material Committer](#material-committer)
   - ["Normal" user](#normal-user)
   - [Anonymous user](#anonymous-user)
 - [Entities and data sensitivity](#entities-and-data-sensitivity)
@@ -116,10 +118,18 @@ flowchart TD
         GA -. "authorizes peer via entity policy" .-> GA
     end
     
+    subgraph SCM ["Source control access, outside GoCD's authorization scope"]
+        CRC["<b>Configuration Repository Committer</b><br/>high privilege, defines pipelines<br/>within config repo rules"]
+        MC["<b>Material Committer</b><br/>low privilege, changes content<br/>built by pipelines"]
+    end
+
     NU["<b>Normal user</b><br/>view / operate pipeline per explicit grant"]
 
     HA -. "authorizes initial" .-> A
     GA -. "authorizes pipeline-scope permissions via group" .-> NU
+    A -. "trusts via config repo &amp; its rules" .-> CRC
+    DPA -. "trusts via config repo &amp; its rules" .-> CRC
+    GA -. "trusts via pipeline materials" .-> MC
 ```
 
 ### Host-level Admin
@@ -174,7 +184,8 @@ certain entities to be shared between different pipeline groups.
 - Deployments in lower-trust environments are advised to minimise use of this role, instead preferring
   [Configuration Repositories ("Pipelines as Code")](https://docs.gocd.org/current/advanced_usage/pipelines_as_code.html)
   to let users edit pipeline configuration. This allows source-control repository permissions and review workflows to
-  constrain who can view or edit pipeline configuration, independently of GoCD's own model.
+  constrain who can view or edit pipeline configuration, independently of GoCD's own model. Those able to commit without
+  review still need a similar level of trust (see [Configuration Repository Committer](#configuration-repository-committer)).
 - Over time, GoCD sought to reduce the implicit permissions of Group Admins through introduction of Delegated Policy,
   however this transition is incomplete. 
 
@@ -186,6 +197,20 @@ different groups.
 - A Pipeline Template has specific admins defined within its configuration. Usually these are pipeline group admins
   however the role can be assigned to anyone.
 - Since editing a template can affect many pipelines across different groups, this is considered a moderately-high privilege role.
+
+### Configuration Repository Committer
+
+This is anyone who can commit to a branch that GoCD monitors as a
+[Configuration Repository](#configuration-repositories-aka-config-repos-pipelines-as-code). It is **not a role within
+GoCD**, and such a person may not have a GoCD user at all, but it is considered a **high privilege** position, roughly
+equivalent to a [Pipeline Group Admin](#pipeline-group-admin-aka-group-admin) of the pipeline groups the repository's rules allow.
+
+- They can define pipelines, and thus run arbitrary code on matching agents, with access to the credentials and secure
+  variables available to those pipelines.
+- Their access should be limited by the [rules](https://docs.gocd.org/current/advanced_usage/pipelines_as_code.html) of
+  the configuration repository. They should not be able to affect pipeline groups or environments outside those rules,
+  change other server configuration, or execute commands on the GoCD server host.
+- Controlling who can commit, and any review required beforehand, is the responsibility of the source-control system.
 
 ### Agent
 
@@ -201,6 +226,21 @@ An agent holds a special, non-human role that can perform actions no other role 
   server has allocated to them. That work should only contain metadata as appropriate for the environments and/or
   resources that agent is approved and registered to execute.
 - Agent APIs should be inaccessible for access by any regular other user type.
+
+### Material Committer
+
+This is anyone who can commit to a repository used as a pipeline [material](#materials), but not as a configuration
+repository. As above, it is not a role within GoCD and does not imply having a GoCD user. It is considered a **low
+privilege** position, but not an unauthenticated or untrusted one.
+
+- Committers are assumed to be known and trusted by the team that owns the pipeline, since builds typically run code from
+  the material. Being able to run code on the agents that build it, with the credentials given to those jobs, is expected.
+- They should not be able to alter pipeline or server configuration, or execute commands on the GoCD server
+  host. They can affect downstream pipelines, but only through what those pipelines consume. Commit metadata (e.g. author names, messages and file names) should be
+  treated as untrusted input when displayed by GoCD.
+- GoCD's design does **not** consider low-trust contributions, such as automatically building pull requests from
+  the public internet. Deployments which do so, e.g. via plugins, need to isolate those pipelines, agents and credentials
+  themselves, or ensure pipelines are not set to automatically poll/build before review.
 
 ### "Normal" user
 
@@ -252,6 +292,10 @@ This is any user who is not logged in (pre-login).
 
 - Configuration Repositories are policy-controlled entities that can be viewed or edited only by those users with 
   delegated policy permissions to do so.
+- Commit access to the repository itself is managed outside GoCD, and is considered high privilege (see
+  [Configuration Repository Committer](#configuration-repository-committer)).
+- A repository used both as a configuration repository and as a pipeline material should be treated as a configuration
+  repository.
 
 ### Environments
 
@@ -297,6 +341,8 @@ This is any user who is not logged in (pre-login).
   [fan-in](https://docs.gocd.org/current/advanced_usage/fan_in.html) material resolution (ensuring downstream
   pipelines build off a consistent upstream version). As a consequence, the existence and identity of a material may
   be visible beyond a single pipeline group, and is not treated as group-private.
+- Commit access to a material is managed outside GoCD, and is considered low privilege (see
+  [Material Committer](#material-committer)).
 - The **URL** of a material is not considered sensitive. For historical reasons, GoCD does not consider the **username** of a material's credential to be sensitive - only its password/token.
 - Deployments in lower-trust environments should use [secrets management](https://docs.gocd.org/current/configuration/secrets_management.html) for material credentials,
   or authenticate outside GoCD entirely (e.g. Git SSH keys, cloud-provider authorization systems).

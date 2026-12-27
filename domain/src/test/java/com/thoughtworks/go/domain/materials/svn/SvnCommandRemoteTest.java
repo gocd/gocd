@@ -18,7 +18,6 @@ package com.thoughtworks.go.domain.materials.svn;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.ValidationBean;
 import com.thoughtworks.go.helper.SvnRemoteRepository;
-import com.thoughtworks.go.util.SafeSaxBuilder;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
 import com.thoughtworks.go.util.command.ProcessOutputStreamConsumer;
@@ -65,7 +64,7 @@ public class SvnCommandRemoteTest {
 
     @Test
     public void shouldSupportSvnInfo() {
-        SvnCommand.SvnInfo info = command.remoteInfo(new SafeSaxBuilder());
+        SvnCommand.SvnInfo info = command.remoteInfo();
         assertThat(info.getUrl()).isEqualTo(repository.getUrl());
     }
 
@@ -276,21 +275,21 @@ public class SvnCommandRemoteTest {
     @Test
     public void shouldMaskPassword_remoteInfo() {
         try {
-            badUserNameCommand().remoteInfo(new SafeSaxBuilder());
+            badUserNameCommand().remoteInfo();
             fail("should have failed");
         } catch (Exception e) {
             assertThat(e.getMessage().contains(HARRYS_PASSWORD)).isFalse();
         }
 
         try {
-            badPasswordCommand().remoteInfo(new SafeSaxBuilder());
+            badPasswordCommand().remoteInfo();
             fail("should have failed");
         } catch (Exception e) {
             assertThat(e.getMessage().contains("some_bad_password")).isFalse();
         }
 
         try {
-            badUrlCommand().remoteInfo(new SafeSaxBuilder());
+            badUrlCommand().remoteInfo();
             fail("should have failed");
         } catch (Exception e) {
             assertThat(e.getMessage().contains(HARRYS_PASSWORD)).isFalse();

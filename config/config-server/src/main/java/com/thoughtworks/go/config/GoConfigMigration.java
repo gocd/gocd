@@ -36,8 +36,6 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 import static com.thoughtworks.go.util.ExceptionUtils.bombIfNull;
@@ -88,30 +86,26 @@ public class GoConfigMigration {
     @VisibleForTesting
     String upgrade(String content, int currentVersion, int targetVersion) {
         LOG.info("Upgrading config file from version {} to version {}", currentVersion, targetVersion);
-        List<URL> upgradeScripts = upgradeScripts(currentVersion, targetVersion);
-
-        for (URL upgradeScript : upgradeScripts) {
-            validate(content);
-            content = upgrade(content, upgradeScript);
+        validate(content, currentVersion);
+        for (int version = currentVersion + 1; version <= targetVersion; version++) {
+            content = upgrade(content, upgradeScript(version));
+            validate(content, version);
         }
-        validate(content);
         LOG.info("Finished upgrading config file");
         return content;
     }
 
-    private void validate(String content) {
-        // FIXME two parses here. This is insane.
-        int currentVersion = getCurrentSchemaVersion(content);
+    private void validate(String content, int version) {
         try {
-            XmlUtils.buildValidatedXmlDocument(new ByteArrayInputStream(content.getBytes()), GoConfigSchema.getResource(currentVersion));
+            XmlUtils.buildValidatedXmlDocument(content, GoConfigSchema.getSchema(version));
         } catch (Exception e) {
-            throw bomb("Go config file with version " + currentVersion + " is invalid. Unable to upgrade.", e);
+            throw bomb("Go config file with version " + version + " is invalid. Unable to upgrade.", e);
         }
     }
 
     private String upgrade(String originalContent, URL upgradeScript) {
         try {
-            ByteArrayOutputStream convertedConfig = new ByteArrayOutputStream(originalContent.length());
+            StringWriter convertedConfig = new StringWriter(originalContent.length());
             transformer(upgradeScript).transform(new StreamSource(new StringReader(originalContent)), new StreamResult(convertedConfig));
             return convertedConfig.toString();
         } catch (TransformerException e) {
@@ -121,19 +115,11 @@ public class GoConfigMigration {
         }
     }
 
-    private List<URL> upgradeScripts(int currentVersion, int targetVersion) {
-        List<URL> xsls = new ArrayList<>();
-        for (int i = currentVersion + 1; i <= targetVersion; i++) {
-            String scriptFile = i + ".xsl";
-            URL xsl = getResource("/upgrades/" + scriptFile);
-            bombIfNull(xsl, () -> "Config File upgrade script named " + scriptFile + " is missing. Unable to perform upgrade.");
-            xsls.add(xsl);
-        }
-        return xsls;
-    }
-
-    private URL getResource(String script) {
-        return GoConfigMigration.class.getResource(script);
+    private URL upgradeScript(int version) {
+        String scriptFile = version + ".xsl";
+        URL xsl = GoConfigMigration.class.getResource("/upgrades/" + scriptFile);
+        bombIfNull(xsl, () -> "Config File upgrade script named " + scriptFile + " is missing. Unable to perform upgrade.");
+        return xsl;
     }
 
     private Transformer transformer(URL upgradeScriptLocation) throws IOException {

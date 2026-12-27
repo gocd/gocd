@@ -18,11 +18,14 @@ package com.thoughtworks.go.util;
 import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
+import org.jdom2.input.SAXBuilder;
+import org.jdom2.input.sax.XMLReaderSchemaFactory;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
+import org.xml.sax.InputSource;
 
+import javax.xml.validation.Schema;
 import java.io.*;
-import java.net.URI;
 import java.util.regex.Pattern;
 
 public class XmlUtils {
@@ -40,27 +43,47 @@ public class XmlUtils {
     }
 
     public static Document buildXmlDocument(InputStream inputStream) throws IOException, JDOMException {
-        return new SafeSaxBuilder().build(inputStream);
+        return safeSaxBuilder().build(inputStream);
     }
 
     public static Document buildXmlDocument(String xmlContent) throws JDOMException {
         try {
-            return new SafeSaxBuilder().build(new StringReader(xmlContent));
+            return safeSaxBuilder().build(new StringReader(xmlContent));
         } catch (IOException e) {
             throw new UncheckedIOException(e); // Unlikely to happen due to use of StringReader
         }
     }
 
-    public static Document buildValidatedXmlDocument(InputStream inputStream, URI schemaLocation) throws IOException, JDOMException {
-        ValidatingSaxBuilder builder = new ValidatingSaxBuilder(schemaLocation);
+    public static Document buildValidatedXmlDocument(InputStream inputStream, Schema schema) throws IOException, JDOMException {
+        return buildValidatedXmlDocument(new InputSource(inputStream), schema);
+    }
+
+    public static Document buildValidatedXmlDocument(String xmlContent, Schema schema) throws JDOMException {
+        try {
+            return buildValidatedXmlDocument(new InputSource(new StringReader(xmlContent)), schema);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e); // Unlikely to happen due to use of StringReader
+        }
+    }
+
+    private static Document buildValidatedXmlDocument(InputSource source, Schema schema) throws IOException, JDOMException {
+        SAXBuilder builder = safeSaxBuilder();
+        builder.setXMLReaderFactory(new XMLReaderSchemaFactory(schema));
         XsdErrorTranslator errorHandler = new XsdErrorTranslator();
         builder.setErrorHandler(errorHandler);
 
-        Document document = builder.build(inputStream);
+        Document document = builder.build(source);
         if (errorHandler.hasValidationError()) {
             throw new XsdValidationException(errorHandler.translate());
         }
         return document;
+    }
+
+    private static SAXBuilder safeSaxBuilder() {
+        SAXBuilder builder = new SAXBuilder();
+        // Disable DTDs entirely, as we don't use/rely on them - rather than just disallowing external entities
+        builder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        return builder;
     }
 
     public static boolean doesNotMatchUsingXsdRegex(Pattern pattern, String textToMatch) {

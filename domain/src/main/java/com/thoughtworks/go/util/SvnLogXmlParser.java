@@ -21,8 +21,6 @@ import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
 
-import java.io.IOException;
-import java.io.StringReader;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -34,9 +32,9 @@ import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 public class SvnLogXmlParser {
     private static final DateTimeFormatter SVN_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSX");
 
-    public List<Modification> parse(String svnLogOutput, String path, SafeSaxBuilder builder) {
+    public List<Modification> parse(String svnLogOutput, String path) {
         try {
-            Document document = builder.build(new StringReader(svnLogOutput));
+            Document document = XmlUtils.buildXmlDocument(svnLogOutput);
             return parseDOMTree(document, path);
         } catch (Exception e) {
             throw bomb("Unable to parse svn log output: " + svnLogOutput, e);
@@ -110,16 +108,16 @@ public class SvnLogXmlParser {
         };
     }
 
-    public Map<String, String> parseInfoToGetUUID(String output, String queryURL, SafeSaxBuilder builder) {
+    public Map<String, String> parseInfoToGetUUID(String output, String queryURL) {
         Map<String, String> uidToUrlMap = new HashMap<>();
         try {
-            Document document = builder.build(new StringReader(output));
+            Document document = XmlUtils.buildXmlDocument(output);
             Element root = document.getRootElement();
             List<Element> entries = root.getChildren("entry");
             for (Element entry : entries) {
                 uidToUrlMap.put(queryURL, entry.getChild("repository").getChild("uuid").getValue());
             }
-        } catch (IOException | JDOMException e) {
+        } catch (JDOMException e) {
             throw new RuntimeException(e);
         }
         return uidToUrlMap;

@@ -15,9 +15,13 @@
  */
 package com.thoughtworks.go.config;
 
-import java.net.URI;
-import java.net.URISyntaxException;
+import com.thoughtworks.go.util.FunctionalUtils;
+import org.xml.sax.SAXException;
+
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
 import java.net.URL;
+import java.util.function.Supplier;
 
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 
@@ -25,20 +29,29 @@ public class GoConfigSchema {
 
     public static final int VERSION = 139;
 
-    public static URI getCurrentSchema() {
-        return getResource(VERSION);
+    private static final Supplier<Schema> CURRENT_SCHEMA = FunctionalUtils.memoize(() -> loadSchema(VERSION));
+
+    public static Schema getCurrentSchema() {
+        return CURRENT_SCHEMA.get();
     }
 
-    public static URI getResource(int version) {
+    public static Schema getSchema(int version) {
+        return version == VERSION ? getCurrentSchema() : loadSchema(version);
+    }
+
+    private static Schema loadSchema(int version) {
         String schema = resolveSchemaFile(version);
         URL resource = GoConfigSchema.class.getResource(schema);
         if (resource == null) {
             throw bomb("Unable to find resource for " + schema);
         }
         try {
-            return resource.toURI();
-        } catch (URISyntaxException e) {
-            throw bomb("Unable to convert resource URI for " + schema, e);
+            SchemaFactory factory = SchemaFactory.newDefaultInstance();
+            // Some historical schemas do not pass full checking
+            factory.setFeature("http://apache.org/xml/features/validation/schema-full-checking", false);
+            return factory.newSchema(resource);
+        } catch (SAXException e) {
+            throw bomb("Unable to load schema " + schema, e);
         }
     }
 

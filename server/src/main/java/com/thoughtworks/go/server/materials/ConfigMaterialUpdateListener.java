@@ -94,7 +94,12 @@ public class ConfigMaterialUpdateListener implements GoMessageListener<MaterialU
 
     private void updateConfigurationFromCheckout(File folder, Modification modification, Material material) {
         Revision revision = new StringRevision(modification.getRevision());
-        this.materialService.checkout(material, folder, revision, this.subprocessExecutionContext);
+        try {
+            this.materialService.checkout(material, folder, revision, this.subprocessExecutionContext);
+        } catch (Exception e) {
+            this.repoConfigDataSource.onCheckoutFailed(material.config(), modification, e);
+            throw e;
+        }
         this.repoConfigDataSource.onCheckoutComplete(material.config(), folder, modification);
     }
 }

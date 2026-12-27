@@ -258,6 +258,24 @@ public class GoConfigRepoConfigDataSourceTest {
     }
 
     @Test
+    public void shouldRetainLastGoodConfigAndReportFailureUntilNextSuccessfulCheckout() {
+        ScmMaterialConfig material = git("http://my.git");
+        cruiseConfig.setConfigRepos(new ConfigReposConfig(ConfigRepoConfig.createConfigRepoConfig(material, "myplugin", "id")));
+        configWatchList.onConfigChange(cruiseConfig);
+        repoConfigDataSource.onCheckoutComplete(material, folder, getModificationFor("7a8f"));
+        PartialConfig lastGoodConfig = repoConfigDataSource.getLastParseResult(material).lastGoodPartialConfig();
+
+        repoConfigDataSource.onCheckoutFailed(material, getModificationFor("7a8g"), new RuntimeException("checkout failed"));
+
+        PartialConfigParseResult result = repoConfigDataSource.getLastParseResult(material);
+        assertThat(result.getLastFailure()).hasMessage("checkout failed");
+        assertThat(result.lastGoodPartialConfig()).isNotNull().isSameAs(lastGoodConfig);
+
+        repoConfigDataSource.onCheckoutComplete(material, folder, getModificationFor("7a8g"));
+        assertThat(repoConfigDataSource.getLastParseResult(material).isSuccessful()).isTrue();
+    }
+
+    @Test
     public void shouldSetOKHealthState_AtConfigRepoScope_WhenPluginHasParsed() {
         ScmMaterialConfig material = git("http://my.git");
         ConfigRepoConfig configRepoConfig = ConfigRepoConfig.createConfigRepoConfig(material, "myplugin", "id");

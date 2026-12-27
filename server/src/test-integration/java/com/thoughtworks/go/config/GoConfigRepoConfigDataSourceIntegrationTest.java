@@ -67,8 +67,6 @@ public class GoConfigRepoConfigDataSourceIntegrationTest {
     private ConfigRepoService configRepoService;
     @Autowired
     private GoConfigDao goConfigDao;
-    @Autowired
-    private PartialConfigHelper partials;
 
     private GoConfigFileHelper configHelper;
 
@@ -80,7 +78,7 @@ public class GoConfigRepoConfigDataSourceIntegrationTest {
         configHelper.onSetUp();
 
         GoConfigRepoConfigDataSource repoConfigDataSource = new GoConfigRepoConfigDataSource(configWatchList, configPluginService, serverHealthService, configRepoService, goConfigService);
-        repoConfigDataSource.registerListener(new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService, partials));
+        repoConfigDataSource.registerListener(new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService));
 
         configHelper.addTemplate("t1", "param1", "stage");
         String latestRevision = setupExternalConfigRepo(templateConfigRepo, "external_git_config_repo_referencing_template_with_params");

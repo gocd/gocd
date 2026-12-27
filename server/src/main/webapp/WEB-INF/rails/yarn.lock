@@ -3271,12 +3271,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:^4.6.3":
-  version: 4.6.3
-  resolution: "chart.js@npm:4.6.3"
+"chart.js@npm:^4.6.4":
+  version: 4.6.4
+  resolution: "chart.js@npm:4.6.4"
   dependencies:
     "@kurkle/color": "npm:^0.6.6"
-  checksum: 10c0/b2e533a447c8b52a524da6b04277834297115f621314dee5552f73227e397218723de84bfca721fbb7cf7e7b9f4925b52be0314fe4dd5934ebd4adbad94c0b0f
+  checksum: 10c0/06fce7275c0aed9181a4877b99b5beea8095b572e33ab0fcf494843924bf2f2b60b33ab217267648ff216f551de337e1b204dead9fabb0bff1d34684b8a8d83d
   languageName: node
   linkType: hard
 
@@ -4817,7 +4817,7 @@ __metadata:
     babel-loader: "npm:^10.1.1"
     babel-plugin-polyfill-corejs3: "npm:^1.0.0"
     bourbon: "npm:~7.1.0"
-    chart.js: "npm:^4.6.3"
+    chart.js: "npm:^4.6.4"
     chartjs-plugin-zoom: "npm:^2.2.0"
     classnames: "npm:^2.5.1"
     core-js: "npm:^3.52.0"

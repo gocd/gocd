@@ -32,7 +32,7 @@
     "angular": "file:node-vendor/angular#node-vendor/angular::hash=036648&locator=gocd-server-ui%40workspace%3A.",
     "awesomplete": "^1.1.7",
     "bourbon": "~7.1.0",
-    "chart.js": "^4.6.3",
+    "chart.js": "^4.6.4",
     "chartjs-plugin-zoom": "^2.2.0",
     "classnames": "^2.5.1",
     "core-js": "^3.52.0",

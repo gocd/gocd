@@ -4877,9 +4877,9 @@ __metadata:
     url-loader: "npm:^4.1.1"
     url-parse: "npm:^1.5.10"
     uuid: "npm:^14.0.3"
-    webpack: "npm:^5.114.2"
+    webpack: "npm:^5.114.3"
     webpack-assets-manifest: "npm:^6.5.7"
-    webpack-cli: "npm:^7.3.3"
+    webpack-cli: "npm:^7.3.4"
   languageName: unknown
   linkType: soft
 
@@ -8368,9 +8368,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-cli@npm:^7.3.3":
-  version: 7.3.3
-  resolution: "webpack-cli@npm:7.3.3"
+"webpack-cli@npm:^7.3.4":
+  version: 7.3.4
+  resolution: "webpack-cli@npm:7.3.4"
   dependencies:
     "@discoveryjs/json-ext": "npm:^1.1.0"
     commander: "npm:^14.0.3"
@@ -8379,7 +8379,7 @@ __metadata:
     rechoir: "npm:^1.0.0"
     webpack-merge: "npm:^6.0.1"
   peerDependencies:
-    "@bomb.sh/tab": ^0.0.22 || ^0.0.23
+    "@bomb.sh/tab": ~0.0.22
     js-yaml: ^4.0.0 || ^5.0.0
     json5: ^2.2.3
     toml: ^3.0.0 || ^4.0.0 || ^5.0.0
@@ -8401,7 +8401,7 @@ __metadata:
       optional: true
   bin:
     webpack-cli: bin/cli.js
-  checksum: 10c0/97cc3257ea9232775578df6210e1af524938f71a09deb3ab67e1d46987511faad3ede9ff1456a1088d1509414991dc412883f5021763f3c1f2be2f3d8047e514
+  checksum: 10c0/413bfe61a7545669a3347cbf913aaa10647b86dd018cc97dba8728d416ceca916cc87d9a56bd3b73756cdea442e76ba4dc702a984018d5c452c2843c14d7fc98
   languageName: node
   linkType: hard
 
@@ -8423,9 +8423,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack@npm:^5.114.2":
-  version: 5.114.2
-  resolution: "webpack@npm:5.114.2"
+"webpack@npm:^5.114.3":
+  version: 5.114.3
+  resolution: "webpack@npm:5.114.3"
   dependencies:
     "@types/estree": "npm:^1.0.8"
     "@types/json-schema": "npm:^7.0.15"
@@ -8448,7 +8448,7 @@ __metadata:
       optional: true
   bin:
     webpack: bin/webpack.js
-  checksum: 10c0/702f458181a78a3bde67e2bb47cfef144b304b97a7bda745cc7427edc35b368f681faf4d7a655d04187569fc87192e41ecd0fce637b8373c96e50a9cf5d303e2
+  checksum: 10c0/3f06a3df2230ef9aa309150301e078ac591d32b36523d4c8343138c3c0f36bdda1ce3aec2415ddb2b3fc5bfb199bdc43817ec22228f7e551dbceb170c3617a6c
   languageName: node
   linkType: hard
 

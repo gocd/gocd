@@ -115,9 +115,9 @@
     "typescript-eslint": "^8.77.0",
     "upath": "^3.0.8",
     "url-loader": "^4.1.1",
-    "webpack": "^5.114.2",
+    "webpack": "^5.114.3",
     "webpack-assets-manifest": "^6.5.7",
-    "webpack-cli": "^7.3.3"
+    "webpack-cli": "^7.3.4"
   },
   "resolutions": {
     "karma-jasmine@npm:5.1.0/jasmine-core": "^7",

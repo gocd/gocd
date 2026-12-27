@@ -47,6 +47,14 @@ public class XmlUtilsTest {
     }
 
     @Test
+    public void shouldNotAllowDoctypeOrExternalEntities() {
+        String xmlContent = "<!DOCTYPE cruise [<!ENTITY xxe SYSTEM 'file:///etc/passwd'>]><cruise>&xxe;</cruise>";
+        assertThatThrownBy(() -> XmlUtils.buildXmlDocument(xmlContent)).hasMessageContaining("DOCTYPE is disallowed");
+        assertThatThrownBy(() -> XmlUtils.buildXmlDocument(new ByteArrayInputStream(xmlContent.getBytes()))).hasMessageContaining("DOCTYPE is disallowed");
+        assertThatThrownBy(() -> buildValidatedXmlDocument(xmlContent, GoConfigSchema.getCurrentSchema())).hasMessageContaining("DOCTYPE is disallowed");
+    }
+
+    @Test
     public void shouldThrowExceptionWhenXmlIsMalformed() {
         String xmlContent = "<foo name='invalid'";
         assertThatThrownBy(() -> buildValidatedXmlDocument(new ByteArrayInputStream(xmlContent.getBytes()), GoConfigSchema.getCurrentSchema()))

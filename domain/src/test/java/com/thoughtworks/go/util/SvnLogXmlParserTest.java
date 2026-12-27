@@ -70,7 +70,7 @@ public class SvnLogXmlParserTest {
         try (InputStream is = Objects.requireNonNull(getClass().getResourceAsStream("jemstep_svn_log.xml"))) {
             String xml = new String(is.readAllBytes(), UTF_8);
             SvnLogXmlParser parser = new SvnLogXmlParser();
-            List<Modification> revisions = parser.parse(xml, "", new SafeSaxBuilder());
+            List<Modification> revisions = parser.parse(xml, "");
 
             assertThat(revisions.size()).isEqualTo(43);
             assertThat(revisions.stream().filter(r -> r.getRevision().equals("7815")).findFirst().orElseThrow().getComment()).isNull();
@@ -80,7 +80,7 @@ public class SvnLogXmlParserTest {
     @Test
     public void shouldParse() {
         SvnLogXmlParser parser = new SvnLogXmlParser();
-        List<Modification> materialRevisions = parser.parse(XML, "", new SafeSaxBuilder());
+        List<Modification> materialRevisions = parser.parse(XML, "");
         assertThat(materialRevisions.size()).isEqualTo(1);
         Modification mod = materialRevisions.getFirst();
         assertThat(mod.getRevision()).isEqualTo("3");
@@ -109,7 +109,7 @@ public class SvnLogXmlParserTest {
                    action="A">/trunk/revision3.txt</path>
                 </paths>
                 </logentry>
-                </log>""", "", new SafeSaxBuilder());
+                </log>""", "");
         assertThat(materialRevisions.size()).isEqualTo(1);
         Modification mod = materialRevisions.getFirst();
         assertThat(mod.getRevision()).isEqualTo("3");
@@ -134,7 +134,7 @@ public class SvnLogXmlParserTest {
                    action="A">/trunk/revision3.txt</path>
                 </paths>
                 </logentry>
-                </log>""", "", new SafeSaxBuilder());
+                </log>""", "");
         assertThat(materialRevisions.size()).isEqualTo(1);
         Modification mod = materialRevisions.getFirst();
         assertThat(mod.getRevision()).isEqualTo("3");
@@ -189,17 +189,17 @@ public class SvnLogXmlParserTest {
                 </log>""";
 
         SvnLogXmlParser parser = new SvnLogXmlParser();
-        List<Modification> mods = parser.parse(firstChangeLog, ".", new SafeSaxBuilder());
+        List<Modification> mods = parser.parse(firstChangeLog, ".");
         assertThat(mods.getFirst().getUserName()).isEqualTo("yxchu");
 
-        List<Modification> mods2 = parser.parse(secondChangeLog, ".", new SafeSaxBuilder());
+        List<Modification> mods2 = parser.parse(secondChangeLog, ".");
         assertThat(mods2.size()).isEqualTo(2);
     }
 
     @Test
     public void shouldFilterModifiedFilesByPath() {
         SvnLogXmlParser parser = new SvnLogXmlParser();
-        List<Modification> materialRevisions = parser.parse(MULTIPLE_FILES, "/branch", new SafeSaxBuilder());
+        List<Modification> materialRevisions = parser.parse(MULTIPLE_FILES, "/branch");
 
         Modification mod = materialRevisions.getFirst();
         List<ModifiedFile> files = mod.getModifiedFiles();
@@ -212,7 +212,7 @@ public class SvnLogXmlParserTest {
     @Test
     public void shouldGetAllModifiedFilesUnderRootPath() {
         SvnLogXmlParser parser = new SvnLogXmlParser();
-        List<Modification> materialRevisions = parser.parse(MULTIPLE_FILES, "", new SafeSaxBuilder());
+        List<Modification> materialRevisions = parser.parse(MULTIPLE_FILES, "");
 
         Modification mod = materialRevisions.getFirst();
         List<ModifiedFile> files = mod.getModifiedFiles();
@@ -230,7 +230,7 @@ public class SvnLogXmlParserTest {
     @Test
     public void shouldReportSvnOutputWhenErrorsHappen() {
         SvnLogXmlParser parser = new SvnLogXmlParser();
-        assertThatThrownBy(() -> parser.parse("invalid xml", "", new SafeSaxBuilder()))
+        assertThatThrownBy(() -> parser.parse("invalid xml", ""))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("invalid xml");
     }
@@ -257,14 +257,14 @@ public class SvnLogXmlParserTest {
                 </commit>
                 </entry>
                 </info>""";
-        final Map<String, String> map = svnLogXmlParser.parseInfoToGetUUID(svnInfoOutput, "http://gears.googlecode.com/svn/trunk", new SafeSaxBuilder());
+        final Map<String, String> map = svnLogXmlParser.parseInfoToGetUUID(svnInfoOutput, "http://gears.googlecode.com/svn/trunk");
         assertThat(map.size()).isEqualTo(1);
         assertThat(map.get("http://gears.googlecode.com/svn/trunk")).isEqualTo("fe895e04-df30-0410-9975-d76d301b4276");
     }
 
     @Test
     public void shouldThrowUpWhenSvnInfoOutputIsInvalidToMapUrlToUUID() {
-        assertThatThrownBy(() -> new SvnLogXmlParser().parseInfoToGetUUID("Svn threw up and it's drunk", "does not matter", new SafeSaxBuilder()))
+        assertThatThrownBy(() -> new SvnLogXmlParser().parseInfoToGetUUID("Svn threw up and it's drunk", "does not matter"))
             .isInstanceOf(RuntimeException.class);
     }
 }

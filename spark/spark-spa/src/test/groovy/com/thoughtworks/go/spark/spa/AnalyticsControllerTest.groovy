@@ -123,6 +123,26 @@ class AnalyticsControllerTest implements ControllerTrait<AnalyticsController>, S
         assertThatResponse().isOk().hasJsonBody(expected.toMap())
       }
 
+      @Test
+      void "should escape plugin id when analytics cannot be generated"() {
+        when(analyticsExtension.getAnalytics("<b>plugin", "vsm", "metric", Collections.emptyMap())).thenThrow(new RuntimeException("no such plugin"))
+
+        get(controller.controllerPath("%3Cb%3Eplugin", "vsm", "metric"))
+
+        assertThatResponse()
+          .hasStatus(500)
+          .hasBody("Error generating analytics from plugin - &lt;b&gt;plugin")
+      }
+
+      @Test
+      void "should escape pipeline name when pipeline does not exist"() {
+        get(controller.controllerPath("pluginId", "pipeline", "metric") + "?pipeline_name=%3Cb%3Epipeline")
+
+        assertThatResponse()
+          .hasStatus(404)
+          .hasBody("Cannot generate analytics. Pipeline with name: '&lt;b&gt;pipeline' not found.")
+      }
+
       String getPipelineName() {
         return "testPipeline"
       }

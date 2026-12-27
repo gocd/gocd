@@ -40,6 +40,7 @@ import java.util.Map;
 
 import static com.thoughtworks.go.spark.Routes.AnalyticsSPA.SHOW_PATH;
 import static java.lang.String.format;
+import static org.apache.commons.text.StringEscapeUtils.escapeHtml4;
 import static spark.Spark.*;
 
 public class AnalyticsController implements SparkController {
@@ -106,14 +107,14 @@ public class AnalyticsController implements SparkController {
             return JsonHelper.toJson(analytics.toMap());
         } catch (Exception e) {
             LOG.error("Encountered error while fetching analytics", e);
-            throw halt(500, format("Error generating analytics from plugin - %s", request.params(":plugin_id")));
+            throw halt(500, format("Error generating analytics from plugin - %s", escapeHtml4(request.params(":plugin_id"))));
         }
     }
 
     private void checkPipelineExists(Request request, Response response) {
         if (isPipelineRequest(request)) {
             if (null == pipelineConfigService.pipelineConfigNamed(request.queryParams("pipeline_name"))) {
-                throw halt(404, format("Cannot generate analytics. Pipeline with name: '%s' not found.", request.queryParams("pipeline_name")));
+                throw halt(404, format("Cannot generate analytics. Pipeline with name: '%s' not found.", escapeHtml4(request.queryParams("pipeline_name"))));
             }
         }
     }

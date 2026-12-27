@@ -270,6 +270,9 @@ public class AgentRuntimeInfo implements Serializable {
         return (status == AgentRuntimeStatus.Missing || status == AgentRuntimeStatus.LostContact || space == null) ? DiskSpace.unknownDiskSpace() : new DiskSpace(space);
     }
 
+    public void precheckUpdate(AgentRuntimeInfo newRuntimeInfo) {
+    }
+
     public void updateSelf(AgentRuntimeInfo newRuntimeInfo) {
         this.buildingInfo = newRuntimeInfo.getBuildingInfo();
         if (newRuntimeInfo.isCancelled()) {

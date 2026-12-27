@@ -18,6 +18,7 @@ package com.thoughtworks.go.config;
 import com.thoughtworks.go.config.exceptions.ConfigFileHasChangedException;
 import com.thoughtworks.go.config.exceptions.ConfigMergeException;
 import com.thoughtworks.go.helper.ConfigFileFixture;
+import com.thoughtworks.go.util.JGitTestUtil;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TimeProvider;
 import org.eclipse.jgit.api.Git;
@@ -54,6 +55,7 @@ public class ConfigRepositoryTest {
 
     @BeforeEach
     public void setUp(@TempDir File configRepoDir) throws IOException {
+        JGitTestUtil.measureFileTimestampResolutionOutside(configRepoDir);
         systemEnvironment = mock(SystemEnvironment.class);
         when(systemEnvironment.getConfigRepoDir()).thenReturn(configRepoDir);
         when(systemEnvironment.get(SystemEnvironment.GO_CONFIG_REPO_GC_AGGRESSIVE)).thenReturn(true);

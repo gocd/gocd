@@ -77,7 +77,7 @@ public class PartialConfigServiceTest {
         serverHealthService = mock(ServerHealthService.class);
 
         updateCommand = null;
-        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService, partialConfigHelper) {
+        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService) {
             @Override
             protected PartialConfigUpdateCommand buildUpdateCommand(String fingerprint, PartialConfig partial) {
                 if (null == updateCommand) {
@@ -143,7 +143,7 @@ public class PartialConfigServiceTest {
 
         when(cachedGoPartials.isPartialDifferentFromLastKnown(any(), any(PartialConfig.class))).thenReturn(true);
 
-        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService, partialConfigHelper);
+        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService);
 
         final PartialConfig partial = mock(PartialConfig.class);
         service.onSuccessPartialConfig(configRepoConfig, partial);
@@ -160,7 +160,7 @@ public class PartialConfigServiceTest {
 
         when(partialConfigHelper.isEquivalent(any(PartialConfig.class), any(PartialConfig.class))).thenReturn(true);
 
-        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService, partialConfigHelper);
+        service = new PartialConfigService(repoConfigDataSource, configWatchList, goConfigService, cachedGoPartials, serverHealthService);
 
         service.onSuccessPartialConfig(configRepoConfig, mock(PartialConfig.class));
         verify(cachedGoPartials, never()).cacheAsLastKnown(any(), any());

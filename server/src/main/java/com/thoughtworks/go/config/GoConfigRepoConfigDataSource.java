@@ -182,6 +182,13 @@ public class GoConfigRepoConfigDataSource implements ChangedRepoConfigWatchListL
         }
     }
 
+    public void onCheckoutFailed(MaterialConfig material, Modification modification, Exception ex) {
+        if (this.configWatchList.hasConfigRepoWithFingerprint(material.getFingerprint())) {
+            this.configReposMaterialParseResultManager.parseFailed(material.getFingerprint(), modification, ex);
+            notifyFailureListeners(configWatchList.getConfigRepoForMaterial(material), ex);
+        }
+    }
+
     protected void onConfigRepoConfigChange(ConfigRepoConfig configRepoConfig) {
         modifiedConfigRepoConfigsAwaitingParse.add(configRepoConfig);
     }

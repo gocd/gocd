@@ -19,9 +19,12 @@ import com.thoughtworks.go.config.materials.SubprocessExecutionContext;
 import com.thoughtworks.go.config.materials.tfs.TfsMaterial;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.Revision;
+import com.thoughtworks.go.util.SystemEnvironment;
 
 import java.io.File;
 import java.util.List;
+
+import static com.thoughtworks.go.util.SystemEnvironment.TFS_CONFIG_REPOSITORIES_ENABLED;
 
 public class TfsPoller implements MaterialPoller<TfsMaterial> {
 
@@ -37,6 +40,9 @@ public class TfsPoller implements MaterialPoller<TfsMaterial> {
 
     @Override
     public void checkout(TfsMaterial material, File baseDir, Revision revision, SubprocessExecutionContext execCtx) {
+        if (!new SystemEnvironment().get(TFS_CONFIG_REPOSITORIES_ENABLED)) {
+            throw new UnsupportedOperationException("TFS configuration repositories are insecure, deprecated, and disabled by default. To enable them, set the system property '%s=true' on the GoCD server.".formatted(TFS_CONFIG_REPOSITORIES_ENABLED.propertyName()));
+        }
         material.checkout(baseDir, revision, execCtx);
     }
 }

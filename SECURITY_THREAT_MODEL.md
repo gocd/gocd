@@ -128,40 +128,57 @@ GoCD recognises several broad classes of role, listed below in roughly decreasin
 flowchart TD
     HA["<b>Host-level Admin</b><br/><i>write access to the host/container</i><br/>outside GoCD's authorization scope"]
 
+    DPA -. "authorizes indirectly via config repo &amp; its rules" ....-> CRC
+    A -. "authorizes indirectly via config repo &amp; its rules" .....-> CRC
+    HA -. "authorizes initial" .-> A
+    NU -. "reviews changes from" .-> MC
+    GA -. "authorizes indirectly via pipeline materials" ....-> MC
+    GA -. "authorizes pipeline-scope permissions via group" ...-> NU
+
+    subgraph LPX ["Low privilege non-GoCD roles"]
+        MC["<b>Material Committer</b><br/>changes content built by pipelines,<br/>via source control"]
+    end
+
     subgraph HP ["High privilege GoCD roles"]
         direction TB
-        
+
         A["<b>Admin</b><br/>System/Super Admin"]
-        DPA["<b>Delegated Policy Admin</b><br/>environments, config repos,<br/>cluster &amp; elastic agent profiles"]
         TA["<b>Pipeline Template Admin</b><br/>admin for owned pipeline templates"]
+        DPA["<b>Delegated Policy Admin</b><br/>environments, config repos,<br/>cluster &amp; elastic agent profiles"]
         GA["<b>Pipeline Group Admin</b><br/>admin for owned pipeline groups"]
         AGENT["<b>Agent</b><br/>non-human automation role,<br/>enabled / auto-registered by the server"]
-        
-        A -. "authorizes peer via user management" .-> A
+
         A -. "authorizes via entity policy" .-> DPA
-        A -. "authorizes via user or role management &amp; entity policy" .-> GA
-        A -. "authorizes via user or role management &amp; entity policy" .-> TA
-        
         A -. "enables / authorizes static" .-> AGENT
-        DPA -. "(subset) authorizes via elastic-agent profile &amp; environment/resource config" .-> AGENT
-        
-        TA -. "authorizes peer via entity policy" .-> TA
-        TA -. "authorizes via entity policy" .-> GA
+        A -. "authorizes peer via user management" .-> A
+        A -. "authorizes via user or role management &amp; entity policy" .-> GA
         GA -. "authorizes peer via entity policy" .-> GA
-    end
-    
-    subgraph SCM ["Source control access, outside GoCD's authorization scope"]
-        CRC["<b>Configuration Repository Committer</b><br/>high privilege, defines pipelines<br/>within config repo rules"]
-        MC["<b>Material Committer</b><br/>low privilege, changes content<br/>built by pipelines"]
+        TA -. "authorizes via entity policy" .-> GA
+        A -. "authorizes via user or role management &amp; entity policy" .-> TA
+        TA -. "authorizes peer via entity policy" .-> TA
+        DPA -. "(subset) authorizes via elastic-agent profile &amp; environment/resource config" .-> AGENT
     end
 
-    NU["<b>Normal user</b><br/>view / operate pipeline per explicit grant"]
+    subgraph HPX ["High privilege non-GoCD roles"]
+        CRC["<b>Configuration Repository Committer</b><br/>defines pipelines via source control,<br/>within config repo rules"]
+    end
 
-    HA -. "authorizes initial" .-> A
-    GA -. "authorizes pipeline-scope permissions via group" .-> NU
-    A -. "trusts via config repo &amp; its rules" .-> CRC
-    DPA -. "trusts via config repo &amp; its rules" .-> CRC
-    GA -. "trusts via pipeline materials" .-> MC
+    subgraph LP ["Low privilege GoCD roles"]
+        NU["<b>Normal user</b><br/>view / operate pipeline per explicit grant"]
+    end
+
+    classDef admin fill:#f8514980,stroke:#f85149
+    classDef nearAdmin fill:#f8514933,stroke:#f85149
+    classDef high fill:#d2992233,stroke:#d29922
+    classDef highNonGoCD fill:#d299220d,stroke:#d29922,stroke-dasharray:6 4
+    classDef low fill:#2ea04333,stroke:#2ea043
+    classDef lowNonGoCD fill:#2ea0430d,stroke:#2ea043,stroke-dasharray:6 4
+    class A admin
+    class DPA,AGENT nearAdmin
+    class HP high
+    class HA,HPX highNonGoCD
+    class LP low
+    class LPX lowNonGoCD
 ```
 
 ### Host-level Admin

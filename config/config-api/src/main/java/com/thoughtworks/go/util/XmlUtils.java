@@ -21,6 +21,7 @@ import org.jdom2.JDOMException;
 import org.jdom2.input.sax.XMLReaderSchemaFactory;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
+import org.xml.sax.InputSource;
 
 import javax.xml.validation.Schema;
 import java.io.*;
@@ -53,12 +54,24 @@ public class XmlUtils {
     }
 
     public static Document buildValidatedXmlDocument(InputStream inputStream, Schema schema) throws IOException, JDOMException {
+        return buildValidatedXmlDocument(new InputSource(inputStream), schema);
+    }
+
+    public static Document buildValidatedXmlDocument(String xmlContent, Schema schema) throws JDOMException {
+        try {
+            return buildValidatedXmlDocument(new InputSource(new StringReader(xmlContent)), schema);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e); // Unlikely to happen due to use of StringReader
+        }
+    }
+
+    private static Document buildValidatedXmlDocument(InputSource source, Schema schema) throws IOException, JDOMException {
         SafeSaxBuilder builder = new SafeSaxBuilder();
         builder.setXMLReaderFactory(new XMLReaderSchemaFactory(schema));
         XsdErrorTranslator errorHandler = new XsdErrorTranslator();
         builder.setErrorHandler(errorHandler);
 
-        Document document = builder.build(inputStream);
+        Document document = builder.build(source);
         if (errorHandler.hasValidationError()) {
             throw new XsdValidationException(errorHandler.translate());
         }

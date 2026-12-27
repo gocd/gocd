@@ -24,10 +24,12 @@ import com.thoughtworks.go.config.materials.svn.SvnMaterial;
 import com.thoughtworks.go.config.materials.tfs.TfsMaterial;
 import com.thoughtworks.go.domain.config.Configuration;
 import com.thoughtworks.go.domain.config.ConfigurationProperty;
+import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.domain.packagerepository.*;
 import com.thoughtworks.go.domain.scm.SCM;
 import com.thoughtworks.go.domain.scm.SCMMother;
 import com.thoughtworks.go.util.command.UrlArgument;
+import org.jetbrains.annotations.TestOnly;
 
 import java.util.Arrays;
 import java.util.List;
@@ -169,5 +171,14 @@ public class MaterialsMother {
 
     public static SvnMaterial svnMaterial() {
         return svnMaterial("url");
+    }
+
+    @TestOnly
+    public static MaterialConfigs convertToConfigs(Materials materials) {
+        MaterialConfigs configs = new MaterialConfigs();
+        for (Material material : materials) {
+            configs.add(material.config());
+        }
+        return configs;
     }
 }

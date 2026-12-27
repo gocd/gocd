@@ -20,9 +20,12 @@ import com.thoughtworks.go.config.commands.EntityConfigUpdateCommand;
 import com.thoughtworks.go.config.elastic.ElasticConfig;
 import com.thoughtworks.go.config.exceptions.*;
 import com.thoughtworks.go.config.materials.MaterialConfigs;
+import com.thoughtworks.go.config.materials.Materials;
+import com.thoughtworks.go.config.materials.ScmMaterial;
 import com.thoughtworks.go.config.materials.dependency.DependencyMaterialConfig;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.config.remote.ConfigOrigin;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.update.FullConfigUpdateCommand;
 import com.thoughtworks.go.config.update.PipelineConfigCommand;
 import com.thoughtworks.go.config.validation.GoConfigValidity;
@@ -55,6 +58,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.time.Duration;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -336,9 +340,32 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
     }
 
     public List<CaseInsensitiveString> pipelinesWithMaterial(String fingerprint) {
-        List<CaseInsensitiveString> pipelineNames = new ArrayList<>();
-        getAllPipelineConfigs().forEach(pipeline -> pipeline.materialConfigs().stream().filter(materialConfig -> materialConfig.getFingerprint().equals(fingerprint)).findFirst().ifPresent(expectedMaterialConfig -> pipelineNames.add(pipeline.name())));
-        return pipelineNames;
+        return pipelinesWithMaterial(material -> material.getFingerprint().equals(fingerprint));
+    }
+
+    /**
+     * Materials can be shared, but refer to different secrets.
+     */
+    public List<CaseInsensitiveString> pipelinesWithMaterialAndSecrets(String fingerprint, SecretParams secretParams) {
+        return pipelinesWithMaterial(material -> hasSecrets(material, fingerprint, secretParams));
+    }
+
+    public List<ConfigRepoConfig> configReposWithMaterialAndSecrets(String fingerprint, SecretParams secretParams) {
+        return cruiseConfig().getConfigRepos().stream()
+            .filter(repo -> hasSecrets(repo.getRepo(), fingerprint, secretParams))
+            .toList();
+    }
+
+    private boolean hasSecrets(MaterialConfig material, String fingerprint, SecretParams secretParams) {
+        return material.getFingerprint().equals(fingerprint)
+            && Materials.convertToMaterial(material) instanceof ScmMaterial scmMaterial && scmMaterial.getSecretParams().equals(secretParams);
+    }
+
+    private List<CaseInsensitiveString> pipelinesWithMaterial(Predicate<MaterialConfig> predicate) {
+        return getAllPipelineConfigs().stream()
+            .filter(pipeline -> pipeline.materialConfigs().stream().anyMatch(predicate))
+            .map(PipelineConfig::name)
+            .toList();
     }
 
     public List<PackageDefinition> getPackages() {

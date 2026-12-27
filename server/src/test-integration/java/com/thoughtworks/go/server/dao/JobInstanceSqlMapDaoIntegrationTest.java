@@ -457,6 +457,12 @@ public class JobInstanceSqlMapDaoIntegrationTest {
     }
 
     @Test
+    public void shouldThrowWhenLoadingPlanOfUnknownJob() {
+        assertThatThrownBy(() -> jobInstanceDao.loadPlan(999))
+                .isInstanceOf(DataRetrievalFailureException.class);
+    }
+
+    @Test
     public void shouldNotGetJobsFromBeforeTheJobNameIsChanged() {
         String oldName = "oldName";
         createSomeJobs(oldName, 15);

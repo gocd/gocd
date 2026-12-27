@@ -189,8 +189,11 @@ public class JobInstanceSqlMapDao extends SqlMapClientDaoSupport implements JobI
     }
 
     @Override
-    public JobPlan loadPlan(long jobId) {
+    public @NotNull JobPlan loadPlan(long jobId) {
         DefaultJobPlan plan = getSqlMapClientTemplate().queryForObject("select-job-plan", jobId);
+        if (plan == null) {
+            throw new DataRetrievalFailureException("Could not load job plan with id " + jobId);
+        }
         loadJobPlanAssociatedEntities(plan);
         return plan;
     }

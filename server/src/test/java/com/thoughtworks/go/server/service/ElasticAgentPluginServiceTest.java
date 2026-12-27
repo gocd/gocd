@@ -49,6 +49,7 @@ import com.thoughtworks.go.serverhealth.HealthStateLevel;
 import com.thoughtworks.go.serverhealth.HealthStateScope;
 import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.serverhealth.ServerHealthState;
+import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TimeProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -396,19 +397,40 @@ class ElasticAgentPluginServiceTest {
         final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
         elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, capabilities));
 
-        JobIdentifier jobIdentifier = mock(JobIdentifier.class);
-        ClusterProfile clusterProfile = mock(ClusterProfile.class);
-        JobPlan jobPlan = mock(JobPlan.class);
-
-        when(jobIdentifier.getId()).thenReturn(2L);
-        when(jobInstanceSqlMapDao.loadPlan(jobIdentifier.getId())).thenReturn(jobPlan);
-        when(jobPlan.getClusterProfile()).thenReturn(clusterProfile);
-        when(registry.getAgentStatusReport("cd.go.example.plugin", jobIdentifier, "some-id", clusterProfile.getConfigurationAsMap(true)))
+        JobPlan jobPlan = plan(1, "cd.go.example.plugin");
+        when(agentService.findAgent(jobPlan.getAgentUuid())).thenReturn(new NullAgentInstance(null));
+        when(registry.getAgentStatusReport("cd.go.example.plugin", jobPlan.getIdentifier(), null, Map.of()))
                 .thenReturn("<div>This is a agent status report snippet.</div>");
 
-        final String agentStatusReport = service.getAgentStatusReport("cd.go.example.plugin", jobIdentifier, "some-id");
+        assertThat(service.getAgentStatusReport("cd.go.example.plugin", jobPlan, null)).isEqualTo("<div>This is a agent status report snippet.</div>");
+        assertThat(service.getAgentStatusReport("cd.go.example.plugin", jobPlan, "starting-id")).isEqualTo("<div>This is a agent status report snippet.</div>");
+    }
 
-        assertThat(agentStatusReport).isEqualTo("<div>This is a agent status report snippet.</div>");
+    @Test
+    void shouldErrorOutForAgentStatusReportWhenJobIsOnAnotherAgent() {
+        final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
+        elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, new Capabilities(false, true)));
+
+        JobPlan jobPlan = plan(1, "cd.go.example.plugin");
+        Agent agent = new Agent("uuid");
+        agent.setElasticAgentId("some-id");
+        when(agentService.findAgent(jobPlan.getAgentUuid())).thenReturn(AgentInstance.createFromAgent(agent, mock(SystemEnvironment.class), null));
+
+        assertThatExceptionOfType(RecordNotFoundException.class)
+                .isThrownBy(() -> service.getAgentStatusReport("cd.go.example.plugin", jobPlan, "other-id"))
+                .withMessage("Job is not running on elastic agent with id: 'other-id'.");
+        verifyNoInteractions(secretParamResolver);
+    }
+
+    @Test
+    void shouldErrorOutForAgentStatusReportWhenJobUsesAnotherPlugin() {
+        final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
+        elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, new Capabilities(false, true)));
+
+        assertThatExceptionOfType(RecordNotFoundException.class)
+                .isThrownBy(() -> service.getAgentStatusReport("cd.go.example.plugin", plan(1, "docker"), null))
+                .withMessage("Job is not running on an elastic agent of plugin with id: 'cd.go.example.plugin'.");
+        verifyNoInteractions(secretParamResolver);
     }
 
     @Test
@@ -417,7 +439,7 @@ class ElasticAgentPluginServiceTest {
         final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
         elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, capabilities));
 
-        final UnsupportedOperationException exception = assertThrows(UnsupportedOperationException.class, () -> service.getAgentStatusReport("cd.go.example.plugin", null, null));
+        final UnsupportedOperationException exception = assertThrows(UnsupportedOperationException.class, () -> service.getAgentStatusReport("cd.go.example.plugin", plan(1, "cd.go.example.plugin"), null));
         assertThat(exception.getMessage()).isEqualTo("Plugin does not support agent status report.");
     }
 
@@ -426,23 +448,6 @@ class ElasticAgentPluginServiceTest {
         assertThatExceptionOfType(RecordNotFoundException.class)
                 .isThrownBy(() -> service.getAgentStatusReport("cd.go.example.plugin", null, null))
                 .withMessage("Plugin with id: 'cd.go.example.plugin' is not found.");
-    }
-
-    @Test
-    void shouldRaiseExceptionIfJobPlanIsNull() {
-        final Capabilities capabilities = new Capabilities(false, true);
-        final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
-        elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, capabilities));
-
-        JobIdentifier jobIdentifier = mock(JobIdentifier.class);
-
-        when(jobIdentifier.getId()).thenReturn(2L);
-        when(jobInstanceSqlMapDao.loadPlan(jobIdentifier.getId())).thenReturn(null);
-
-        final Exception exception = assertThrows(Exception.class, () -> service.getAgentStatusReport("cd.go.example.plugin", jobIdentifier, "some-id"));
-
-        assertThat(exception.getMessage()).isEqualTo("Could not fetch agent status report for agent some-id as either the job running on the agent has been completed or the agent has been terminated.");
-        verifyNoInteractions(registry);
     }
 
     @Test
@@ -755,23 +760,23 @@ class ElasticAgentPluginServiceTest {
             final GoPluginDescriptor descriptor = GoPluginDescriptor.builder().id("cd.go.example.plugin").build();
             elasticAgentMetadataStore.setPluginInfo(new ElasticAgentPluginInfo(descriptor, null, null, null, null, capabilities));
 
-            JobIdentifier jobIdentifier = mock(JobIdentifier.class);
             JobPlan jobPlan = plan(1, "cd.go.example.plugin");
             ClusterProfile clusterProfile = jobPlan.getClusterProfile();
             clusterProfile.add(k1);
 
-            when(jobIdentifier.getId()).thenReturn(2L);
-            when(jobInstanceSqlMapDao.loadPlan(jobIdentifier.getId())).thenReturn(jobPlan);
+            Agent agent = new Agent("uuid");
+            agent.setElasticAgentId("some-id");
+            when(agentService.findAgent(jobPlan.getAgentUuid())).thenReturn(AgentInstance.createFromAgent(agent, mock(SystemEnvironment.class), null));
             doAnswer(invocation -> {
                 k1.getSecretParams().getFirst().setValue("some-resolve-value");
                 return null;
             }).when(secretParamResolver).resolve(any(ClusterProfile.class));
             when(registry.getAgentStatusReport(anyString(), any(), anyString(), anyMap())).thenReturn("<div>This is a agent status report snippet.</div>");
 
-            final String agentStatusReport = service.getAgentStatusReport("cd.go.example.plugin", jobIdentifier, "some-id");
+            final String agentStatusReport = service.getAgentStatusReport("cd.go.example.plugin", jobPlan, "some-id");
 
             verify(secretParamResolver).resolve(clusterProfile);
-            verify(registry).getAgentStatusReport("cd.go.example.plugin", jobIdentifier, "some-id", clusterProfile.getConfigurationAsMap(true, true));
+            verify(registry).getAgentStatusReport("cd.go.example.plugin", jobPlan.getIdentifier(), "some-id", clusterProfile.getConfigurationAsMap(true, true));
             assertThat(agentStatusReport).isEqualTo("<div>This is a agent status report snippet.</div>");
         }
 

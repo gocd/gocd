@@ -15,23 +15,40 @@
  */
 package com.thoughtworks.go.spark.spa
 
+import com.thoughtworks.go.config.CaseInsensitiveString
+import com.thoughtworks.go.config.RoleConfig
+import com.thoughtworks.go.config.Users
+import com.thoughtworks.go.config.elastic.ClusterProfile
+import com.thoughtworks.go.config.elastic.ElasticProfile
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException
-import com.thoughtworks.go.domain.JobInstance
+import com.thoughtworks.go.config.policy.Allow
+import com.thoughtworks.go.config.policy.Deny
+import com.thoughtworks.go.config.policy.Directive
+import com.thoughtworks.go.config.policy.Policy
+import com.thoughtworks.go.domain.DefaultJobPlan
+import com.thoughtworks.go.domain.JobIdentifier
+import com.thoughtworks.go.domain.JobPlan
 import com.thoughtworks.go.server.exceptions.RulesViolationException
 import com.thoughtworks.go.server.service.ElasticAgentPluginService
 import com.thoughtworks.go.server.service.JobInstanceService
 import com.thoughtworks.go.spark.AdminUserSecurity
 import com.thoughtworks.go.spark.ControllerTrait
+import com.thoughtworks.go.spark.NormalUserSecurity
 import com.thoughtworks.go.spark.SecurityServiceTrait
 import com.thoughtworks.go.spark.mocks.StubTemplateEngine
 import com.thoughtworks.go.spark.spring.SpaAuthorizationHelper
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoSettings
 import org.mockito.quality.Strictness
+import org.springframework.dao.DataRetrievalFailureException
 import spark.ModelAndView
 
+import static org.mockito.Mockito.verifyNoInteractions
 import static org.mockito.Mockito.when
 
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -134,8 +151,16 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
 
   @Nested
   class AgentStatusReport {
+    JobPlan jobPlan = new DefaultJobPlan(null, [], 1, new JobIdentifier("up42", 1, "1", "stage", "1", "job", 1L), "agentUuid",
+      null, null, new ElasticProfile("profile", "cluster"), new ClusterProfile("cluster", "pluginId"))
+
+    @BeforeEach
+    void setUp() {
+      when(jobInstanceService.loadPlan(1)).thenReturn(jobPlan)
+    }
+
     @Nested
-    class Security implements SecurityTestTrait, AdminUserSecurity {
+    class Security implements SecurityTestTrait, NormalUserSecurity {
       @Delegate ControllerTrait<StatusReportsController> c = StatusReportsControllerTest.this
       @Delegate SecurityServiceTrait s = StatusReportsControllerTest.this
 
@@ -146,7 +171,7 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
 
       @Override
       void makeHttpCall() {
-        get(controller.controllerPath("/plugin_id/agent/elastic_agent_id"))
+        get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
       }
     }
 
@@ -154,9 +179,7 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
     void 'should return 404 when plugin id is not found'() {
       loginAsAdmin()
       def errorMessage = "Plugin with id: 'pluginId' is not found."
-      def jobInstance = new JobInstance()
-      when(jobInstanceService.buildById(1)).thenReturn(jobInstance)
-      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobInstance.getIdentifier(), "elasticAgentId"))
+      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobPlan, "elasticAgentId"))
         .thenThrow(new RecordNotFoundException(errorMessage))
 
       get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
@@ -197,9 +220,7 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
     @Test
     void 'should be not found if plugin does not support status_report endpoint'() {
       loginAsAdmin()
-      def jobInstance = new JobInstance()
-      when(jobInstanceService.buildById(1)).thenReturn(jobInstance)
-      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobInstance.getIdentifier(), "elasticAgentId"))
+      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobPlan, "elasticAgentId"))
         .thenThrow(new UnsupportedOperationException(""))
 
       get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
@@ -220,9 +241,7 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
     @Test
     void 'should return agent status report'() {
       loginAsAdmin()
-      def jobInstance = new JobInstance()
-      when(jobInstanceService.buildById(1)).thenReturn(jobInstance)
-      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobInstance.getIdentifier(), "elasticAgentId"))
+      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobPlan, "elasticAgentId"))
         .thenReturn("Agent Status Report View From Plugin")
 
       get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
@@ -234,28 +253,68 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
     }
 
     @Test
-    void 'should return agent status report when unassigned'() {
-      loginAsAdmin()
-      def jobInstance = new JobInstance()
-      when(jobInstanceService.buildById(1)).thenReturn(jobInstance)
-      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobInstance.getIdentifier(), null))
-        .thenReturn("Agent Status Report View From Plugin")
+    void 'should allow users whose policy allows the elastic profile of the job'() {
+      loginAsUserWithPolicy(new Allow("view", "elastic_agent_profile", "cluster:profile"))
+      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobPlan, null)).thenReturn("Agent Status Report View From Plugin")
 
       get(controller.controllerPath("/pluginId/agent/unassigned?job_id=1"))
 
       assertThatResponse()
         .isOk()
-        .hasContentType("text/html; charset=utf-8")
         .hasBodyContaining("Agent Status Report View From Plugin")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["profile", "cluster:*"])
+    void 'should not allow users whose policy denies the elastic profile of the job'(String denied) {
+      loginAsUserWithPolicy(new Deny("view", "elastic_agent_profile", denied), new Allow("view", "elastic_agent_profile", "*"))
+
+      get(controller.controllerPath("/pluginId/agent/unassigned?job_id=1"))
+
+      assertThatResponse()
+        .isForbidden()
+        .hasBodyContaining("You do not have permission to view this agent status report.")
+      verifyNoInteractions(elasticAgentPluginService)
+    }
+
+    @Test
+    void 'should not allow users without a policy'() {
+      loginAsUser()
+
+      get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
+
+      assertThatResponse()
+        .isForbidden()
+        .hasBodyContaining("You do not have permission to view this agent status report.")
+      verifyNoInteractions(elasticAgentPluginService)
+    }
+
+    @Test
+    void 'should return 404 when job does not exist'() {
+      loginAsAdmin()
+      when(jobInstanceService.loadPlan(2)).thenThrow(new DataRetrievalFailureException("not found"))
+
+      get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=2"))
+
+      assertThatResponse().isNotFound()
+    }
+
+    @Test
+    void 'should return 404 when job is not active on an elastic agent'() {
+      loginAsAdmin()
+      when(jobInstanceService.loadPlan(1)).thenReturn(new DefaultJobPlan())
+
+      get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
+
+      assertThatResponse().isNotFound()
+      verifyNoInteractions(elasticAgentPluginService)
     }
 
     @Test
     void 'should return 500 when rules related exception occurs'() {
       loginAsAdmin()
       def errorMessage = "Some rules violation message"
-      def jobInstance = new JobInstance()
-      when(jobInstanceService.buildById(1)).thenReturn(jobInstance)
-      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobInstance.getIdentifier(), "elasticAgentId"))
+      when(elasticAgentPluginService.getAgentStatusReport("pluginId", jobPlan, "elasticAgentId"))
         .thenThrow(new RulesViolationException(errorMessage))
 
       get(controller.controllerPath("/pluginId/agent/elasticAgentId?job_id=1"))
@@ -267,6 +326,11 @@ class StatusReportsControllerTest implements ControllerTrait<StatusReportsContro
         .isInternalServerError()
         .hasContentType("text/html; charset=utf-8")
         .hasBody(expectedBody)
+    }
+
+    private void loginAsUserWithPolicy(Directive... directives) {
+      loginAsUser()
+      when(goConfigService.rolesForUser(currentUsername().getUsername())).thenReturn([new RoleConfig(new CaseInsensitiveString("role"), new Users(), new Policy(directives))])
     }
   }
 

@@ -103,6 +103,19 @@ public class ConfigMaterialUpdateListenerTest {
     }
 
     @Test
+    public void shouldReportFailureToCheckout() {
+        RuntimeException failure = new RuntimeException("checkout failed");
+        doThrow(failure).when(materialService).checkout(any(), any(), any(), any());
+
+        MaterialUpdateSuccessfulMessage message = new MaterialUpdateSuccessfulMessage(material, 123);
+        this.configUpdater.onMessage(message);
+
+        verify(repoConfigDataSource).onCheckoutFailed(material.config(), svnModification, failure);
+        verify(repoConfigDataSource, never()).onCheckoutComplete(any(), any(), any());
+        verify(topic).post(message);
+    }
+
+    @Test
     public void shouldCallGoRepoConfigDataSourceWhenNewRevision() {
         when(repoConfigDataSource.getRevisionAtLastAttempt(material.config())).thenReturn("1");
 

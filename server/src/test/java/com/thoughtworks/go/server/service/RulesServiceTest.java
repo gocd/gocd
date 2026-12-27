@@ -23,6 +23,8 @@ import com.thoughtworks.go.config.materials.PackageMaterial;
 import com.thoughtworks.go.config.materials.PluggableSCMMaterial;
 import com.thoughtworks.go.config.materials.ScmMaterial;
 import com.thoughtworks.go.config.materials.git.GitMaterial;
+import com.thoughtworks.go.config.materials.svn.SvnMaterial;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.rules.Allow;
 import com.thoughtworks.go.config.rules.Deny;
 import com.thoughtworks.go.config.rules.Rules;
@@ -55,7 +57,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.config.rules.SupportedEntity.ENVIRONMENT;
@@ -92,9 +93,7 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = configWithSecretConfig(secretConfig);
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(any())).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
                     .isInstanceOf(RulesViolationException.class)
@@ -116,12 +115,10 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = configWithSecretConfig(secretConfig);
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup, someGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
-            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findGroupByPipelineOptional(cis("up43"))).thenReturn(Optional.of(someGroup));
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42"), cis("up43")));
+            when(goConfigService.findGroupByPipeline(cis("up42"))).thenReturn(defaultGroup);
+            when(goConfigService.findGroupByPipeline(cis("up43"))).thenReturn(someGroup);
             when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(secretConfig);
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
-            when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
 
             assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
         }
@@ -141,11 +138,7 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = configWithSecretConfig(secretConfig);
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup, someGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42"), cis("up43")));
-            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findGroupByPipelineOptional(cis("up43"))).thenReturn(Optional.of(someGroup));
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
-            when(goConfigService.findPipelineByName(cis("up43"))).thenReturn(up43);
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42"), cis("up43")));
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
                     .isInstanceOf(RulesViolationException.class)
@@ -166,10 +159,9 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = configWithSecretConfig(secretConfig);
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(any())).thenReturn(Optional.of(defaultGroup));
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
+            when(goConfigService.findGroupByPipeline(any())).thenReturn(defaultGroup);
             when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(secretConfig);
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
 
             assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
 
@@ -185,9 +177,7 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = defaultCruiseConfig();
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(cis("up42"))).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
 
             assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
                     .isInstanceOf(RulesViolationException.class)
@@ -204,19 +194,60 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = defaultCruiseConfig();
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
 
-            when(goConfigService.pipelinesWithMaterial(gitMaterial.getFingerprint())).thenReturn(List.of(cis("up42")));
-            when(goConfigService.findGroupByPipelineOptional(any())).thenReturn(Optional.of(defaultGroup));
-            when(goConfigService.findPipelineByName(cis("up42"))).thenReturn(up42);
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
 
             assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
         }
 
         @Test
-        void shouldNotErrorOutOnScmMaterialUsedOnlyForConfigRepo() {
+        void shouldNotErrorOutOnSvnExternalWhichIsNotDefinedByAnyPipeline() {
+            SvnMaterial external = new SvnMaterial("https://svn.example.com/external", "user", "{{SECRET:[secret_config_id][password]}}", true);
+
+            assertThat(rulesService.validateSecretConfigReferences(external)).isEqualTo(true);
+        }
+
+        @Test
+        void shouldAllowConfigRepoMaterialWhenAllTypesAreAllowed() {
+            GitMaterial gitMaterial = configRepoMaterialWithSecretRules(new Allow("refer", "*", "team-*"));
+
+            assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+        }
+
+        @Test
+        void shouldErrorOutOnConfigRepoMaterialWithoutPermission() {
+            GitMaterial gitMaterial = configRepoMaterialWithSecretRules(new Allow("refer", "pipeline_group", "*"));
+
+            assertThatCode(() -> rulesService.validateSecretConfigReferences(gitMaterial))
+                    .isInstanceOf(RulesViolationException.class)
+                    .hasMessage("Configuration Repository 'team-x' does not have permission to refer to secrets using secret config 'secret_config_id'");
+        }
+
+        @Test
+        void shouldAllowMaterialSharedByConfigRepoAndPipelineWhenOnlyPipelineHasPermission() {
+            GitMaterial gitMaterial = configRepoMaterialWithSecretRules(new Allow("refer", "pipeline_group", "default"));
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
+            when(goConfigService.findGroupByPipeline(cis("up42"))).thenReturn(PipelineConfigMother.createGroup("default", "up42"));
+
+            assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+        }
+
+        @Test
+        void shouldAllowMaterialSharedByConfigRepoAndPipelineWhenOnlyConfigRepoHasPermission() {
+            GitMaterial gitMaterial = configRepoMaterialWithSecretRules(new Allow("refer", "*", "team-x"));
+            when(goConfigService.pipelinesWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(cis("up42")));
+            when(goConfigService.findGroupByPipeline(cis("up42"))).thenReturn(PipelineConfigMother.createGroup("default", "up42"));
+
+            assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+        }
+
+        private GitMaterial configRepoMaterialWithSecretRules(Allow rule) {
             GitMaterial gitMaterial = new GitMaterial("http://example.com");
             gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
 
-            assertThat(rulesService.validateSecretConfigReferences(gitMaterial)).isEqualTo(true);
+            ConfigRepoConfig configRepo = ConfigRepoConfig.createConfigRepoConfig(gitMaterial.config(), "yaml.config.plugin", "team-x");
+            when(goConfigService.configReposWithMaterialAndSecrets(gitMaterial.getFingerprint(), gitMaterial.getSecretParams())).thenReturn(List.of(configRepo));
+            when(goConfigService.getSecretConfigById("secret_config_id")).thenReturn(new SecretConfig("secret_config_id", "cd.go.file", new Rules(rule)));
+            return gitMaterial;
         }
     }
 

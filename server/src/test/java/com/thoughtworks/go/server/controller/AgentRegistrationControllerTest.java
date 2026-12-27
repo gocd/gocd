@@ -93,6 +93,21 @@ public class AgentRegistrationControllerTest {
     }
 
     @Test
+    public void shouldRespondToInvalidRegistrationsWithPlainText() {
+        ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");
+        when(goConfigService.serverConfig()).thenReturn(serverConfig);
+        String token = agentTokenService.tokenFor("uuid");
+
+        ResponseEntity<String> withInvalidKey = controller.agentRequest("host", "uuid", "location", "1", "osx", "", "", "", "", "<b>id", "plugin", token, request);
+        ResponseEntity<String> withInvalidSpace = controller.agentRequest("host", "uuid", "location", "<b>1", "osx", "", "", "", "", "", "", token, request);
+
+        assertThat(withInvalidKey.getBody()).contains("Agent-id: [<b>id]");
+        assertThat(withInvalidKey.getHeaders().getContentType()).hasToString("text/plain;charset=UTF-8");
+        assertThat(withInvalidSpace.getBody()).contains("<b>1");
+        assertThat(withInvalidSpace.getHeaders().getContentType()).hasToString("text/plain;charset=UTF-8");
+    }
+
+    @Test
     public void shouldAutoRegisterAgent() {
         String uuid = "uuid";
         final ServerConfig serverConfig = mockedServerConfig("token-generation-key", "someKey");

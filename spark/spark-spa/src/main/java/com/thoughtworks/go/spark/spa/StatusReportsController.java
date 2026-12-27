@@ -16,8 +16,9 @@
 package com.thoughtworks.go.spark.spa;
 
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
+import com.thoughtworks.go.config.exceptions.UnprocessableEntityException;
 import com.thoughtworks.go.config.policy.SupportedEntity;
-import com.thoughtworks.go.domain.JobInstance;
+import com.thoughtworks.go.domain.JobPlan;
 import com.thoughtworks.go.plugin.access.exceptions.SecretResolutionFailureException;
 import com.thoughtworks.go.server.exceptions.RulesViolationException;
 import com.thoughtworks.go.server.service.ElasticAgentPluginService;
@@ -29,7 +30,6 @@ import com.thoughtworks.go.spark.spring.SpaAuthorizationHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataRetrievalFailureException;
-import org.springframework.http.HttpStatus;
 import spark.ModelAndView;
 import spark.Request;
 import spark.Response;
@@ -66,7 +66,7 @@ public class StatusReportsController implements SparkController {
         path(controllerBasePath(), () -> {
             before("/:plugin_id", authorizationHelper::checkAdminUserAnd403);
 
-            before("/:plugin_id/agent/:elastic_agent_id", (request, response) -> authorizationHelper.checkUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, request.params("elastic_agent_id")));
+            before("/:plugin_id/agent/:elastic_agent_id", authorizationHelper::checkUserAnd403); // policy is checked once the job's elastic profile is known
 
             before("/:plugin_id/cluster/:cluster_profile_id", (request, response) -> authorizationHelper.checkUserHasPermissions(currentUsername(), getAction(request), SupportedEntity.CLUSTER_PROFILE, request.params("cluster_profile_id")));
 
@@ -102,21 +102,21 @@ public class StatusReportsController implements SparkController {
     public ModelAndView agentStatusReport(Request request, Response response) {
         String pluginId = request.params("plugin_id");
         String elasticAgentId = parseElasticAgentId(request);
-        String jobIdString = request.queryParams("job_id");
-        long jobId;
         try {
-            jobId = Long.parseLong(jobIdString);
-        } catch (NumberFormatException e) {
-            return errorPage(response, HttpStatus.UNPROCESSABLE_ENTITY.value(), "Agent Status Report",
-                    "Please provide a valid job_id for Agent Status Report.");
-        }
-        try {
-            JobInstance jobInstance = jobInstanceService.buildById(jobId);
-            String agentStatusReport = elasticAgentPluginService.getAgentStatusReport(pluginId, jobInstance.getIdentifier(), elasticAgentId);
+            JobPlan jobPlan = jobInstanceService.loadPlan(getJobId(request));
+            if (jobPlan.getClusterProfile() == null) {
+                return errorPage(response, 404, "Agent Status Report", "Agent Status Report is only available for jobs which are active on an elastic agent.");
+            }
+            if (!authorizationHelper.hasPolicyPermission(currentUsername(), getAction(request), SupportedEntity.ELASTIC_AGENT_PROFILE, jobPlan.getElasticProfile().getId(), jobPlan.getClusterProfile().getId())) {
+                return errorPage(response, 403, "Agent Status Report", "You do not have permission to view this agent status report.");
+            }
+            String agentStatusReport = elasticAgentPluginService.getAgentStatusReport(pluginId, jobPlan, elasticAgentId);
             Map<Object, Object> object = new HashMap<>();
             object.put("viewTitle", "Agent Status Report");
             object.put("viewFromPlugin", agentStatusReport);
             return new ModelAndView(object, "status_reports/index.ftlh");
+        } catch (UnprocessableEntityException e) {
+            return errorPage(response, 422, "Agent Status Report", e.getMessage());
         } catch (RecordNotFoundException e) {
             return errorPage(response, 404, "Agent Status Report", e.getMessage());
         } catch (DataRetrievalFailureException | UnsupportedOperationException e) {
@@ -152,6 +152,14 @@ public class StatusReportsController implements SparkController {
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
             return errorPage(response, 500, "Cluster Status Report", UNKNOWN_ERROR_MESSAGE);
+        }
+    }
+
+    private long getJobId(Request request) {
+        try {
+            return Long.parseLong(request.queryParams("job_id"));
+        } catch (NumberFormatException e) {
+            throw new UnprocessableEntityException("Please provide a valid job_id for Agent Status Report.");
         }
     }
 

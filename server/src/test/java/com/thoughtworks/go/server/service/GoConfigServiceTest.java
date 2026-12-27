@@ -24,6 +24,7 @@ import com.thoughtworks.go.config.materials.dependency.DependencyMaterialConfig;
 import com.thoughtworks.go.config.materials.git.GitMaterialConfig;
 import com.thoughtworks.go.config.materials.svn.SvnMaterialConfig;
 import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.config.remote.RepoConfigOrigin;
 import com.thoughtworks.go.config.rules.Allow;
 import com.thoughtworks.go.config.rules.Rules;
@@ -686,6 +687,42 @@ public class GoConfigServiceTest {
         List<CaseInsensitiveString> pipelineNames = goConfigService.pipelinesWithMaterial(gitMaterialConfig.getFingerprint());
 
         assertThat(pipelineNames).contains(cis("pipeline_name"));
+    }
+
+    @Test
+    public void shouldOnlyIncludePipelinesUsingSecretsForMaterial() {
+        cruiseConfig = new BasicCruiseConfig();
+        expectLoad(cruiseConfig);
+
+        GitMaterialConfig withoutSecret = git("https://foo");
+        GitMaterialConfig withSecret = git("https://foo");
+        withSecret.setPassword("{{SECRET:[config][key]}}");
+        GitMaterialConfig withOtherSecret = git("https://foo");
+        withOtherSecret.setPassword("{{SECRET:[config][other]}}");
+
+        addPipelineWithMaterials("none", withoutSecret);
+        addPipelineWithMaterials("same", withSecret);
+        addPipelineWithMaterials("other", withOtherSecret);
+        addPipelineWithMaterials("both", withoutSecret, withSecret);
+
+        assertThat(goConfigService.pipelinesWithMaterialAndSecrets(withSecret.getFingerprint(), SecretParams.parse(withSecret.getPassword()))).containsExactlyInAnyOrder(cis("same"), cis("both"));
+    }
+
+    @Test
+    public void shouldOnlyFindConfigRepoUsingSecretsForMaterial() {
+        GitMaterialConfig withSecret = git("https://foo");
+        withSecret.setPassword("{{SECRET:[config][key]}}");
+        ConfigRepoConfig configRepo = ConfigRepoConfig.createConfigRepoConfig(withSecret, "plugin", "id");
+        cruiseConfig = new BasicCruiseConfig();
+        cruiseConfig.getConfigRepos().add(configRepo);
+        expectLoad(cruiseConfig);
+
+        assertThat(goConfigService.configReposWithMaterialAndSecrets(withSecret.getFingerprint(), SecretParams.parse(withSecret.getPassword()))).containsExactly(configRepo);
+        assertThat(goConfigService.configReposWithMaterialAndSecrets(withSecret.getFingerprint(), new SecretParams())).isEmpty();
+    }
+
+    private void addPipelineWithMaterials(String name, MaterialConfig... materials) {
+        new GoConfigMother().addPipelineWithGroup(cruiseConfig, "group", name, "stage", "job").setMaterialConfigs(new MaterialConfigs(materials));
     }
 
     @Test

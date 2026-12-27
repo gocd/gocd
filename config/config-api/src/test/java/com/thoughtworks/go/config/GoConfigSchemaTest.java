@@ -29,7 +29,7 @@ public class GoConfigSchemaTest {
 
     @Test
     public void shouldThrowOnResourceNotFound() {
-        assertThatThrownBy(() -> GoConfigSchema.getResource(999999))
+        assertThatThrownBy(() -> GoConfigSchema.getSchema(999999))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("Unable to find resource for /schemas/999999_cruise-config.xsd");
     }

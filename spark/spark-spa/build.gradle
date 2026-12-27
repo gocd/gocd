@@ -25,6 +25,7 @@ dependencies {
   implementation rootProject.deps.gson
   implementation rootProject.deps.freemarker
   implementation rootProject.deps.commonsLang3
+  implementation rootProject.deps.commonsText
   implementation rootProject.deps.springContext
   implementation rootProject.deps.springContextSupport
   implementation rootProject.deps.springTx

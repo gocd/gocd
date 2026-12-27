@@ -44,6 +44,7 @@ import com.thoughtworks.go.serverhealth.ServerHealthService;
 import com.thoughtworks.go.serverhealth.ServerHealthState;
 import com.thoughtworks.go.util.TimeProvider;
 import org.apache.commons.lang3.Strings;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -271,23 +272,22 @@ public class ElasticAgentPluginService {
         throw new UnsupportedOperationException("Plugin does not plugin support status report.");
     }
 
-    public String getAgentStatusReport(String pluginId, JobIdentifier jobIdentifier, String elasticAgentId) {
+    public String getAgentStatusReport(String pluginId, JobPlan jobPlan, @Nullable String requestedElasticAgentId) {
         final ElasticAgentPluginInfo pluginInfo = elasticAgentMetadataStore.getPluginInfo(pluginId);
         if (pluginInfo == null) {
             throw new RecordNotFoundException(format("Plugin with id: '%s' is not found.", pluginId));
         }
+        ClusterProfile clusterProfile = jobPlan.getClusterProfile();
+        if (!pluginId.equals(clusterProfile.getPluginId())) {
+            throw new RecordNotFoundException(format("Job is not running on an elastic agent of plugin with id: '%s'.", pluginId));
+        }
         if (pluginInfo.getCapabilities().supportsAgentStatusReport()) {
-            JobPlan jobPlan = jobInstanceSqlMapDao.loadPlan(jobIdentifier.getId());
-            if (jobPlan != null) {
-                ClusterProfile clusterProfile = jobPlan.getClusterProfile();
-                Map<String, String> clusterProfileConfigurations = emptyMap();
-                if (clusterProfile != null) {
-                    secretParamResolver.resolve(clusterProfile);
-                    clusterProfileConfigurations = clusterProfile.getConfigurationAsMap(true, true);
-                }
-                return elasticAgentPluginRegistry.getAgentStatusReport(pluginId, jobIdentifier, elasticAgentId, clusterProfileConfigurations);
+            String elasticAgentId = agentService.findAgent(jobPlan.getAgentUuid()).getAgent().getElasticAgentId();
+            if (elasticAgentId != null && requestedElasticAgentId != null && !elasticAgentId.equals(requestedElasticAgentId)) {
+                throw new RecordNotFoundException(format("Job is not running on elastic agent with id: '%s'.", requestedElasticAgentId));
             }
-            throw new RuntimeException(format("Could not fetch agent status report for agent %s as either the job running on the agent has been completed or the agent has been terminated.", elasticAgentId));
+            secretParamResolver.resolve(clusterProfile);
+            return elasticAgentPluginRegistry.getAgentStatusReport(pluginId, jobPlan.getIdentifier(), elasticAgentId, clusterProfile.getConfigurationAsMap(true, true));
         }
 
         throw new UnsupportedOperationException("Plugin does not support agent status report.");

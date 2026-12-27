@@ -16,10 +16,11 @@
 
 package com.thoughtworks.go.server.database.h2;
 
+import com.thoughtworks.go.server.database.migration.CaseInsensitivityTests;
 import com.thoughtworks.go.server.database.migration.DatabaseMigrator;
 import org.apache.commons.dbcp2.BasicDataSource;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
@@ -32,31 +33,31 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 
-class DatabaseMigratorH2Test {
+class DatabaseMigratorH2Test implements CaseInsensitivityTests {
 
-    private BasicDataSource dataSource;
+    private static BasicDataSource dataSource;
 
-    @BeforeEach
-    void initializeDatasource() {
+    @BeforeAll
+    static void migrate() throws SQLException {
         dataSource = new BasicDataSource();
         dataSource.setUrl("jdbc:h2:mem:migration-test;DB_CLOSE_DELAY=0");
         dataSource.setUsername("sa");
         dataSource.setPassword("");
-    }
 
-    @AfterEach
-    void destroyDatasource() throws SQLException {
-        dataSource.close();
-    }
-
-    @Test
-    void shouldMigrate() throws SQLException {
         assertThat(tableList()).isEmpty();
 
         try (Connection connection = dataSource.getConnection()) {
             new DatabaseMigrator().migrate(connection);
         }
+    }
 
+    @AfterAll
+    static void destroyDatasource() throws SQLException {
+        dataSource.close();
+    }
+
+    @Test
+    void shouldMigrate() throws SQLException {
         // assert a few tables
         assertThat(tableList())
                 .isNotEmpty()
@@ -66,7 +67,12 @@ class DatabaseMigratorH2Test {
                 .contains("BUILDS");
     }
 
-    private List<String> tableList() throws SQLException {
+    @Override
+    public Connection migratedConnection() throws SQLException {
+        return dataSource.getConnection();
+    }
+
+    private static List<String> tableList() throws SQLException {
         List<String> tables = new ArrayList<>();
 
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {

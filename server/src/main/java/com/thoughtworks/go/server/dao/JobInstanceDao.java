@@ -52,7 +52,7 @@ public interface JobInstanceDao {
 
     void save(long id, JobPlan plan);
 
-    JobPlan loadPlan(long id);
+    @NotNull JobPlan loadPlan(long id);
 
     @Nullable JobIdentifier findOriginalJobIdentifier(StageIdentifier stageIdentifier, String jobName);
 

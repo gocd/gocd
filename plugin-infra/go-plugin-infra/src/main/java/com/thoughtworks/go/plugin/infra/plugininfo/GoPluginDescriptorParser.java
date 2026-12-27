@@ -16,11 +16,11 @@
 package com.thoughtworks.go.plugin.infra.plugininfo;
 
 import com.thoughtworks.go.plugin.infra.monitor.BundleOrPluginFileDetails;
+import com.thoughtworks.go.util.SafeXmlFactories;
 import jakarta.xml.bind.*;
 import org.xml.sax.SAXException;
 
 import javax.xml.XMLConstants;
-import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.validation.Schema;
@@ -166,9 +166,7 @@ public final class GoPluginDescriptorParser {
     }
 
     private static XMLStreamReader streamReaderFor(InputStream pluginXML) throws XMLStreamException {
-        XMLInputFactory factory = XMLInputFactory.newInstance();
-        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-        return factory.createXMLStreamReader(pluginXML);
+        return SafeXmlFactories.newXMLInputFactory().createXMLStreamReader(pluginXML);
     }
 
     // Returns a JAXBContext - these are thread-safe and can be re-used

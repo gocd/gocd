@@ -28,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -202,7 +203,7 @@ public class AgentRegistrationController {
                 String message = "Not a valid token.";
                 LOG.error("Rejecting request for registration. Error: HttpCode=[{}] Message=[{}] UUID=[{}] Hostname=[{}]" +
                         "ElasticAgentID=[{}] PluginID=[{}]", FORBIDDEN, message, uuid, hostname, elasticAgentId, elasticPluginId);
-                return new ResponseEntity<>(message, FORBIDDEN);
+                return textResponse(message, FORBIDDEN);
             }
 
             boolean shouldAutoRegister = shouldAutoRegister(agentAutoRegisterKey, isElasticAgent);
@@ -216,7 +217,7 @@ public class AgentRegistrationController {
                         agentAutoRegisterKey, elasticAgentId, elasticPluginId);
                     LOG.error("Rejecting request for registration. Error: HttpCode=[{}] Message=[{}] UUID=[{}] Hostname=[{}]" +
                             "ElasticAgentID=[{}] PluginID=[{}]", UNPROCESSABLE_ENTITY, message, uuid, hostname, elasticAgentId, elasticPluginId);
-                    return new ResponseEntity<>(message, UNPROCESSABLE_ENTITY);
+                    return textResponse(message, UNPROCESSABLE_ENTITY);
                 }
             }
 
@@ -231,14 +232,14 @@ public class AgentRegistrationController {
                 String message = "Elastic agents must submit both elasticAgentId and elasticPluginId.";
                 LOG.error("Rejecting request for registration. Error: HttpCode=[{}] Message=[{}] UUID=[{}] Hostname=[{}]" +
                         "ElasticAgentID=[{}] PluginID=[{}]", UNPROCESSABLE_ENTITY, message, uuid, hostname, elasticAgentId, elasticPluginId);
-                return new ResponseEntity<>(message, UNPROCESSABLE_ENTITY);
+                return textResponse(message, UNPROCESSABLE_ENTITY);
             }
 
             if (elasticAgentIdAlreadyRegistered(elasticAgentId, elasticPluginId)) {
                 String message = "Duplicate Elastic agent Id used to register elastic agent.";
                 LOG.error("Rejecting request for registration. Error: HttpCode=[{}] Message=[{}] UUID=[{}] Hostname=[{}]" +
                         "ElasticAgentID=[{}] PluginID=[{}]", UNPROCESSABLE_ENTITY, message, uuid, hostname, elasticAgentId, elasticPluginId);
-                return new ResponseEntity<>(message, UNPROCESSABLE_ENTITY);
+                return textResponse(message, UNPROCESSABLE_ENTITY);
             }
 
             if (!agentService.isRegistered(uuid) && (shouldAutoRegister || shouldAutoRegisterLocalAgent(request))) {
@@ -271,7 +272,7 @@ public class AgentRegistrationController {
             LOG.error("Error occurred during agent registration process. Error: HttpCode=[{}] Message=[{}] UUID=[{}] " +
                             "Hostname=[{}] ElasticAgentID=[{}] PluginID=[{}]", UNPROCESSABLE_ENTITY, getErrorMessage(e), uuid,
                     hostname, elasticAgentId, elasticPluginId, e);
-            return new ResponseEntity<>(String.format("Error occurred during agent registration process: %s", getErrorMessage(e)), UNPROCESSABLE_ENTITY);
+            return textResponse(String.format("Error occurred during agent registration process: %s", getErrorMessage(e)), UNPROCESSABLE_ENTITY);
         }
     }
 
@@ -309,17 +310,21 @@ public class AgentRegistrationController {
         if (isBlank(uuid)) {
             String message = "UUID cannot be blank.";
             LOG.error("Rejecting request for token. Error: HttpCode=[{}] Message=[{}] UUID=[{}]", CONFLICT, message, uuid);
-            return new ResponseEntity<>(message, CONFLICT);
+            return textResponse(message, CONFLICT);
         }
         final AgentInstance agentInstance = agentService.findAgent(uuid);
         if ((!agentInstance.isNullAgent() && agentInstance.isPending()) || agentService.isRegistered(uuid)) {
             String message = "A token has already been issued for this agent.";
             LOG.error("Rejecting request for token. Error: HttpCode=[{}] Message=[{}] Pending=[{}] UUID=[{}]",
                     CONFLICT, message, agentInstance.isPending(), uuid);
-            return new ResponseEntity<>(message, CONFLICT);
+            return textResponse(message, CONFLICT);
         }
 
-        return new ResponseEntity<>(agentTokenService.tokenFor(uuid), OK);
+        return textResponse(agentTokenService.tokenFor(uuid), OK);
+    }
+
+    private static ResponseEntity<String> textResponse(String body, HttpStatus status) {
+        return ResponseEntity.status(status).contentType(new MediaType(MediaType.TEXT_PLAIN, UTF_8)).body(body);
     }
 
     private Agent createAgentFromRequest(String uuid, String hostname, String ip, String elasticAgentId, String elasticPluginId) {

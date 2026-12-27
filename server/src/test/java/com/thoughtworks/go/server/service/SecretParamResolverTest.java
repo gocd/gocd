@@ -54,7 +54,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -125,7 +124,7 @@ class SecretParamResolverTest {
                 .thenReturn(List.of(new Secret("password", "some-password")));
 
             String pipelineGroupName = "some_group";
-            secretParamResolver.resolve(gitMaterial, Optional.of(pipelineGroupName));
+            secretParamResolver.resolveForPipelineGroup(gitMaterial, pipelineGroupName);
 
             verify(rulesService).validateSecretConfigReferences(any(), eq(PipelineConfigs.class), eq(pipelineGroupName), any());
             assertThat(gitMaterial.passwordForCommandLine()).isEqualTo("some-password");
@@ -139,7 +138,7 @@ class SecretParamResolverTest {
             String pipelineGroupName = "some_group";
             doThrow(new RuntimeException()).when(rulesService).validateSecretConfigReferences(any(), eq(PipelineConfigs.class), eq(pipelineGroupName), any());
 
-            assertThatCode(() -> secretParamResolver.resolve(gitMaterial, Optional.of(pipelineGroupName)))
+            assertThatCode(() -> secretParamResolver.resolveForPipelineGroup(gitMaterial, pipelineGroupName))
                 .isInstanceOf(RuntimeException.class);
 
             verifyNoInteractions(goConfigService);
@@ -158,9 +157,9 @@ class SecretParamResolverTest {
             when(secretsExtension.lookupSecrets("cd.go.file", secretConfig, Set.of("password")))
                 .thenReturn(List.of(new Secret("password", "some-password")));
 
-            secretParamResolver.resolve(gitMaterial, Optional.empty());
+            secretParamResolver.resolveForConfigRepo(gitMaterial, "some-repo");
 
-            verify(rulesService).validateSecretConfigReferences(any(), eq(ConfigRepoConfig.class), eq(""), any());
+            verify(rulesService).validateSecretConfigReferences(any(), eq(ConfigRepoConfig.class), eq("some-repo"), any());
             assertThat(gitMaterial.passwordForCommandLine()).isEqualTo("some-password");
         }
 
@@ -169,9 +168,9 @@ class SecretParamResolverTest {
             GitMaterial gitMaterial = new GitMaterial("http://example.com");
             gitMaterial.setPassword("{{SECRET:[secret_config_id][password]}}");
 
-            doThrow(new RuntimeException()).when(rulesService).validateSecretConfigReferences(any(), eq(ConfigRepoConfig.class), eq(""), any());
+            doThrow(new RuntimeException()).when(rulesService).validateSecretConfigReferences(any(), eq(ConfigRepoConfig.class), eq("some-repo"), any());
 
-            assertThatCode(() -> secretParamResolver.resolve(gitMaterial, Optional.empty()))
+            assertThatCode(() -> secretParamResolver.resolveForConfigRepo(gitMaterial, "some-repo"))
                 .isInstanceOf(RuntimeException.class);
 
             verifyNoInteractions(goConfigService);

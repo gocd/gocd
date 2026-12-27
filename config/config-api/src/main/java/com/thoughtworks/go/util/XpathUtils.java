@@ -28,7 +28,8 @@ import java.io.*;
 
 public class XpathUtils {
 
-    private static final DocumentBuilderFactory DOC_BUILDER_FACTORY = createDocumentBuilderFactory();
+    // Safe to share between threads only while its configuration is never changed after creation
+    private static final DocumentBuilderFactory DOC_BUILDER_FACTORY = SafeXmlFactories.newDocumentBuilderFactory();
 
     public static String evaluate(File file, String xpath) throws XPathExpressionException, IOException {
         try (InputStream stream = new FileInputStream(file)) {
@@ -90,16 +91,6 @@ public class XpathUtils {
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             return factory;
         } catch (XPathFactoryConfigurationException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private static @NotNull DocumentBuilderFactory createDocumentBuilderFactory() {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            return factory;
-        } catch (ParserConfigurationException e) {
             throw new RuntimeException(e);
         }
     }

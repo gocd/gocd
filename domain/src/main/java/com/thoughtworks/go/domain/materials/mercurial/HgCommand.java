@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.thoughtworks.go.util.ExceptionUtils.bomb;
@@ -73,7 +74,7 @@ public class HgCommand extends SCMCommand {
     }
 
     public int clone(ConsoleOutputStreamConsumer outputStreamConsumer, UrlArgument repositoryUrl) {
-        CommandLine hg = createCommandLine("hg")
+        CommandLine hg = hgIgnoringRepositoryConfig()
                 .withArgs("clone")
                 .withArg(branchArg())
                 .withArg("--")
@@ -85,7 +86,7 @@ public class HgCommand extends SCMCommand {
     }
 
     public void checkConnection(UrlArgument repositoryURL) {
-        CommandLine hg = createCommandLine("hg")
+        CommandLine hg = hgIgnoringRepositoryConfig()
                 .withArgs("id", "--id", "--")
                 .withArg(repositoryURL)
                 .withNonArgSecrets(secrets)
@@ -100,7 +101,7 @@ public class HgCommand extends SCMCommand {
     }
 
     private boolean pull(ConsoleOutputStreamConsumer outputStreamConsumer) {
-        CommandLine hg = hg("pull", branchArg(), "--config", String.format("paths.default=%s", url));
+        CommandLine hg = hg("pull", branchArg());
         return execute(hg, outputStreamConsumer) == 0;
     }
 
@@ -145,7 +146,11 @@ public class HgCommand extends SCMCommand {
 
 
     public ConsoleResult workingRepositoryUrl() {
-        CommandLine hg = hg("showconfig", "paths.default");
+        CommandLine hg = createCommandLine("hg")
+                .withArgs("showconfig", "paths.default")
+                .withNonArgSecrets(secrets)
+                .withWorkingDir(workingDir)
+                .withEncoding(UTF_8);
 
         final ConsoleResult result = execute(hg);
         if (LOGGER.isTraceEnabled()) {
@@ -159,8 +164,18 @@ public class HgCommand extends SCMCommand {
         return "--branch=" + branch;
     }
 
+    private static CommandLine hgIgnoringRepositoryConfig() {
+        return createCommandLine("hg").withEnv(Map.of("HGRCSKIPREPO", "1"));
+    }
+
     private CommandLine hg(String... arguments) {
-        return createCommandLine("hg").withArgs(arguments).withNonArgSecrets(secrets).withWorkingDir(workingDir).withEncoding(UTF_8);
+        return hgIgnoringRepositoryConfig()
+                .withArg("--config")
+                .withArg(new UrlArgument("paths.default=" + url))
+                .withArgs(arguments)
+                .withNonArgSecrets(secrets)
+                .withWorkingDir(workingDir)
+                .withEncoding(UTF_8);
     }
 
     private static ConsoleResult execute(CommandLine hgCmd, NamedProcessTag processTag) {

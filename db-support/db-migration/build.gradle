@@ -50,6 +50,8 @@ dependencies {
   testRuntimeOnly project(':db-support:db-support-h2')
 
   testFixturesApi rootProject.deps.testcontainersJdbc
+  testFixturesApi rootProject.deps.junit5Params
+  testFixturesImplementation project(':config:config-api')
   testFixturesImplementation rootProject.deps.assertJ_DB
   testFixturesImplementation rootProject.deps.assertJ
   testFixturesRuntimeOnly rootProject.deps.logback

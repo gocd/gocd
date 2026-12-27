@@ -183,6 +183,7 @@ public class SystemEnvironment implements Serializable, ConfigDirProvider {
     public static final GoSystemProperty<Boolean> START_IN_MAINTENANCE_MODE = new GoBooleanSystemProperty("gocd.server.start.in.maintenance.mode", false);
 
     public static final GoSystemProperty<Boolean> INITIALIZE_CONFIG_REPOSITORIES_ON_STARTUP = new GoBooleanSystemProperty("gocd.initialize.config.repositories.on.startup", true);
+    public static final GoSystemProperty<Boolean> TFS_CONFIG_REPOSITORIES_ENABLED = new GoBooleanSystemProperty("gocd.config.repositories.tfs.enabled", false);
 
     private static final Map<String, String> GIT_ALLOW_PROTOCOL = Map.of(
         "GIT_ALLOW_PROTOCOL",

@@ -20,7 +20,9 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -29,6 +31,9 @@ import static org.apache.commons.lang3.Strings.CI;
 
 @ConfigAttributeValue(fieldName = "name", createForNull = false)
 public class CaseInsensitiveString implements Comparable<CaseInsensitiveString>, Serializable {
+    private static final Comparator<CaseInsensitiveString> COMPARATOR = Comparator
+        .comparing(CaseInsensitiveString::toString, CI::compare)
+        .thenComparingInt(CaseInsensitiveString::hashCode);
 
     private final String name;
     private final int hashCode;
@@ -52,7 +57,7 @@ public class CaseInsensitiveString implements Comparable<CaseInsensitiveString>,
             return false;
         }
         CaseInsensitiveString that = (CaseInsensitiveString) o;
-        return CI.equals(name, that.name);
+        return hashCode == that.hashCode && CI.equals(name, that.name);
     }
 
     @Override
@@ -71,7 +76,7 @@ public class CaseInsensitiveString implements Comparable<CaseInsensitiveString>,
 
     @Override
     public int compareTo(CaseInsensitiveString other) {
-        return CI.compare(name, other.name);
+        return COMPARATOR.compare(this, other);
     }
 
     public String toLower() {
@@ -79,11 +84,11 @@ public class CaseInsensitiveString implements Comparable<CaseInsensitiveString>,
     }
 
     private String toCanonicalRepresentation() {
-        return name == null ? null : name.toLowerCase();
+        return name == null ? null : name.toLowerCase(Locale.ROOT);
     }
 
     public String toUpper() {
-        return name == null ? null : name.toUpperCase();
+        return name == null ? null : name.toUpperCase(Locale.ROOT);
     }
 
     public static CaseInsensitiveString cis(String string) {

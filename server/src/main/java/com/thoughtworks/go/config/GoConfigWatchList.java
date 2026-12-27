@@ -93,6 +93,7 @@ public class GoConfigWatchList extends EntityConfigChangedListener<ConfigRepoCon
         listener.onChangedRepoConfigWatchList(this.reposConfig);
     }
 
+    @TestOnly
     public boolean hasListener(ChangedRepoConfigWatchListListener listener) {
         return this.listeners.contains(listener);
     }

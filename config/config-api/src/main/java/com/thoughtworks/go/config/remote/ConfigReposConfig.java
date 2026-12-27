@@ -108,34 +108,18 @@ public class ConfigReposConfig extends BaseCollection<ConfigRepoConfig> implemen
     }
 
     public ConfigRepoConfig getConfigRepo(MaterialConfig config) {
-        for (ConfigRepoConfig repoConfig : this) {
-            if (repoConfig.hasSameMaterial(config)) {
-                return repoConfig;
-            }
-        }
-        return null;
+        return this.stream().filter(repoConfig -> repoConfig.hasSameMaterial(config)).findFirst().orElse(null);
     }
 
     public ConfigRepoConfig getConfigRepo(String id) {
-        for (ConfigRepoConfig repoConfig : this) {
-            if (repoConfig.getId().equals(id)) {
-                return repoConfig;
-            }
-        }
-
-        return null;
+        return this.stream().filter(repoConfig -> repoConfig.getId().equals(id)).findFirst().orElse(null);
     }
-
 
     public boolean hasMaterialWithFingerprint(String fingerprint) {
-        for (ConfigRepoConfig repoConfig : this) {
-            if (repoConfig.hasMaterialWithFingerprint(fingerprint)) {
-                return true;
-            }
-        }
-        return false;
+        return this.stream().anyMatch(repoConfig -> repoConfig.hasMaterialWithFingerprint(fingerprint));
     }
 
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean isReferenceAllowed(ConfigOrigin from, ConfigOrigin to) {
         return !isLocal(from) || isLocal(to);
     }

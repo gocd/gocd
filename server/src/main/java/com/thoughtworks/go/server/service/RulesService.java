@@ -21,9 +21,8 @@ import com.thoughtworks.go.config.elastic.ElasticProfile;
 import com.thoughtworks.go.config.materials.PackageMaterial;
 import com.thoughtworks.go.config.materials.PluggableSCMMaterial;
 import com.thoughtworks.go.config.materials.ScmMaterial;
-import com.thoughtworks.go.config.materials.ScmMaterialConfig;
+import com.thoughtworks.go.config.remote.ConfigRepoConfig;
 import com.thoughtworks.go.domain.JobIdentifier;
-import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.packagerepository.PackageDefinition;
 import com.thoughtworks.go.domain.packagerepository.PackageRepository;
 import com.thoughtworks.go.domain.scm.SCM;
@@ -38,12 +37,15 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.server.exceptions.RulesViolationException.throwCannotRefer;
 import static com.thoughtworks.go.server.exceptions.RulesViolationException.throwSecretConfigNotFound;
 import static java.lang.String.format;
+import static java.util.function.Predicate.not;
+import static java.util.stream.Collectors.joining;
 
 @Service
 public class RulesService {
@@ -56,35 +58,46 @@ public class RulesService {
     }
 
     public boolean validateSecretConfigReferences(ScmMaterial scmMaterial) {
-        List<CaseInsensitiveString> pipelines = goConfigService.pipelinesWithMaterial(scmMaterial.getFingerprint());
+        SecretParams secretParams = scmMaterial.getSecretParams();
+        List<CaseInsensitiveString> pipelinesUsingSameSecret = goConfigService.pipelinesWithMaterialAndSecrets(scmMaterial.getFingerprint(), secretParams);
+        List<ConfigRepoConfig> configReposUsingSameSecret = goConfigService.configReposWithMaterialAndSecrets(scmMaterial.getFingerprint(), secretParams);
 
-        Map<CaseInsensitiveString, StringBuilder> pipelinesWithErrors = new HashMap<>();
-        pipelines.forEach(pipelineName -> {
-            MaterialConfig materialConfig = goConfigService
-                    .findPipelineByName(pipelineName)
-                    .materialConfigs()
-                    .getByMaterialFingerPrint(scmMaterial.getFingerprint());
-            Optional<PipelineConfigs> group = goConfigService.findGroupByPipelineOptional(pipelineName);
-            ScmMaterialConfig scmMaterialConfig = (ScmMaterialConfig) materialConfig;
-            SecretParams secretParams = SecretParams.parse(scmMaterialConfig.getPassword());
-            secretParams.forEach(secretParam -> {
-                String secretConfigId = secretParam.getSecretConfigId();
-                SecretConfig secretConfig = goConfigService.getSecretConfigById(secretConfigId);
-                if (secretConfig == null) {
-                    addError(pipelinesWithErrors, pipelineName, format("Pipeline '%s' is referring to non-existent secret config '%s'.", pipelineName, secretConfigId));
-                } else if (!group.map(g -> secretConfig.canRefer(g.getClass(), g.getGroup())).orElseThrow()) {
-                    addError(pipelinesWithErrors, pipelineName, format("Pipeline '%s' does not have permission to refer to secrets using secret config '%s'", pipelineName, secretConfigId));
-                }
-            });
-        });
-        if (LOGGER.isDebugEnabled() && !pipelinesWithErrors.isEmpty()) {
-            LOGGER.debug("[Material Update] Failure: {}", errorString(pipelinesWithErrors));
-        }
-        if (!pipelines.isEmpty() && pipelines.size() == pipelinesWithErrors.size()) {
-            throw new RulesViolationException(errorString(pipelinesWithErrors));
-        }
+        List<String> errors = Stream.concat(
+            pipelinesUsingSameSecret.stream()
+                .map(name -> errorsFor("Pipeline", name.toString(), secretParams, secretConfig -> canRefer(secretConfig, name))),
+            configReposUsingSameSecret.stream()
+                .map(repo -> errorsFor("Configuration Repository", repo.getId(), secretParams, secretConfig -> secretConfig.canRefer(ConfigRepoConfig.class, repo.getId())))
+        ).filter(not(String::isEmpty)).toList();
 
+        if (!errors.isEmpty()) {
+            boolean noneHavePermission = errors.size() == pipelinesUsingSameSecret.size() + configReposUsingSameSecret.size();
+
+            // Materials are shared, so only one of those using the secret needs permission
+            if (noneHavePermission) {
+                throw new RulesViolationException(String.join("\n", errors));
+            }
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("[Material Update] Allowed, although some using the same secret do not have permission: {}", String.join("\n", errors));
+            }
+        }
         return true;
+    }
+
+    private boolean canRefer(SecretConfig secretConfig, CaseInsensitiveString pipelineName) {
+        PipelineConfigs group = goConfigService.findGroupByPipeline(pipelineName);
+        return secretConfig.canRefer(group.getClass(), group.getGroup());
+    }
+
+    private String errorsFor(String entityType, String entityName, SecretParams secretParams, Predicate<SecretConfig> canRefer) {
+        return secretParams.stream().map(SecretParam::getSecretConfigId).distinct().flatMap(secretConfigId -> {
+            SecretConfig secretConfig = goConfigService.getSecretConfigById(secretConfigId);
+            if (secretConfig == null) {
+                return Stream.of(format("%s '%s' is referring to non-existent secret config '%s'.", entityType, entityName, secretConfigId));
+            } else if (!canRefer.test(secretConfig)) {
+                return Stream.of(format("%s '%s' does not have permission to refer to secrets using secret config '%s'", entityType, entityName, secretConfigId));
+            }
+            return Stream.empty();
+        }).collect(joining("\n"));
     }
 
     public void validateSecretConfigReferences(PluggableSCMMaterial pluggableSCMMaterial) {

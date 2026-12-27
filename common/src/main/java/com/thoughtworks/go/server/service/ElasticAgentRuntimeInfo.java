@@ -24,11 +24,14 @@ import java.io.Serializable;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+import static com.thoughtworks.go.util.ExceptionUtils.bombUnless;
+import static java.lang.String.format;
+
 public class ElasticAgentRuntimeInfo extends AgentRuntimeInfo implements Serializable {
     @Expose
-    private volatile String elasticAgentId;
+    private final String elasticAgentId;
     @Expose
-    private volatile String elasticPluginId;
+    private final String elasticPluginId;
 
     private ElasticAgentRuntimeInfo(AgentRuntimeInfo runtimeInfo, String elasticAgentId, String elasticPluginId) {
         this(runtimeInfo.getIdentifier(),
@@ -59,10 +62,11 @@ public class ElasticAgentRuntimeInfo extends AgentRuntimeInfo implements Seriali
     }
 
     @Override
-    public void updateSelf(AgentRuntimeInfo newRuntimeInfo) {
-        super.updateSelf(newRuntimeInfo);
-        this.elasticAgentId = ((ElasticAgentRuntimeInfo) newRuntimeInfo).getElasticAgentId();
-        this.elasticPluginId = ((ElasticAgentRuntimeInfo) newRuntimeInfo).getElasticPluginId();
+    public void precheckUpdate(AgentRuntimeInfo newRuntimeInfo) {
+        bombUnless(newRuntimeInfo instanceof ElasticAgentRuntimeInfo other &&
+                Objects.equals(elasticAgentId, other.elasticAgentId) &&
+                Objects.equals(elasticPluginId, other.elasticPluginId),
+            () -> format("Agent [%s] has different elastic identifiers to those it registered with", newRuntimeInfo.agentInfoDebugString()));
     }
 
     @Override

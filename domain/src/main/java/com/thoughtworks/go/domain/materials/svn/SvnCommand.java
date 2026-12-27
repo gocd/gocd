@@ -20,8 +20,8 @@ import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.Modifications;
 import com.thoughtworks.go.domain.materials.SCMCommand;
 import com.thoughtworks.go.domain.materials.ValidationBean;
-import com.thoughtworks.go.util.SafeSaxBuilder;
 import com.thoughtworks.go.util.SvnLogXmlParser;
+import com.thoughtworks.go.util.XmlUtils;
 import com.thoughtworks.go.util.command.*;
 import org.apache.commons.lang3.Strings;
 import org.jdom2.Document;
@@ -32,7 +32,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.StringReader;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -57,7 +56,6 @@ public class SvnCommand extends SCMCommand implements Subversion {
 
 
     private final SvnLogXmlParser svnLogXmlParser;
-    private final static ThreadLocal<SafeSaxBuilder> saxBuilderThreadLocal = new ThreadLocal<>();
 
     public SvnCommand(String materialFingerprint, String repositoryUrl) {
         this(materialFingerprint, repositoryUrl, null, null, false);
@@ -96,7 +94,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
                 .withArg(repositoryUrl);
         ConsoleResult result = executeCommand(svnExternalCommand);
         String svnExternalConsoleOut = result.outputAsString();
-        SvnInfo remoteInfo = remoteInfo(new SafeSaxBuilder());
+        SvnInfo remoteInfo = remoteInfo();
         String repoUrl = remoteInfo.getUrl();
         String repoRoot = remoteInfo.getRoot();
         List<SvnExternal> svnExternalList;
@@ -149,31 +147,21 @@ public class SvnCommand extends SCMCommand implements Subversion {
     }
 
     private List<Modification> parseSvnLog(String output) {
-        SafeSaxBuilder builder = getBuilder();
-        SvnInfo svnInfo = remoteInfo(builder);
-        return svnLogXmlParser.parse(output, svnInfo.getPath(), builder);
+        SvnInfo svnInfo = remoteInfo();
+        return svnLogXmlParser.parse(output, svnInfo.getPath());
     }
 
-    private SafeSaxBuilder getBuilder() {
-        SafeSaxBuilder saxBuilder = saxBuilderThreadLocal.get();
-        if (saxBuilder == null) {
-            saxBuilder = new SafeSaxBuilder();
-            saxBuilderThreadLocal.set(saxBuilder);
-        }
-        return saxBuilder;
-    }
-
-    public SvnInfo remoteInfo(SafeSaxBuilder builder) {
+    public SvnInfo remoteInfo() {
         SvnInfo svnInfo = new SvnInfo();
         svnInfo.parse(executeCommand(svn(true)
                 .withArgs("info", "--xml", "--non-interactive", "--")
-                .withArg(repositoryUrl)).outputAsString(), builder);
+                .withArg(repositoryUrl)).outputAsString());
         return svnInfo;
     }
 
     public SvnInfo workingDirInfo(File workingDir) throws IOException {
         SvnInfo svnInfo = new SvnInfo();
-        svnInfo.parse(executeCommand(svn(false).withArgs("info", "--xml", "--non-interactive").withArg(workingDir.getCanonicalPath())).outputForDisplayAsString(), getBuilder());
+        svnInfo.parse(executeCommand(svn(false).withArgs("info", "--xml", "--non-interactive").withArg(workingDir.getCanonicalPath())).outputForDisplayAsString());
         return svnInfo;
     }
 
@@ -331,7 +319,7 @@ public class SvnCommand extends SCMCommand implements Subversion {
             ConsoleResult consoleResult;
             try {
                 consoleResult = executeCommand(command);
-                urlToUUIDMap.putAll(svnLogXmlParser.parseInfoToGetUUID(consoleResult.outputAsString(), queryUrl, getBuilder()));
+                urlToUUIDMap.putAll(svnLogXmlParser.parseInfoToGetUUID(consoleResult.outputAsString(), queryUrl));
             } catch (RuntimeException e) {
                 LOG.warn("Failed to map UUID to URL. SVN post-commit will not work for materials with URL {}", queryUrl, e);
             }
@@ -344,9 +332,9 @@ public class SvnCommand extends SCMCommand implements Subversion {
         private String encodedUrl = "";
         private String root = "";
 
-        public void parse(String xmlOutput, SafeSaxBuilder builder) {
+        public void parse(String xmlOutput) {
             try {
-                Document document = builder.build(new StringReader(xmlOutput));
+                Document document = XmlUtils.buildXmlDocument(xmlOutput);
                 parseDOMTree(document);
             } catch (Exception e) {
                 bomb("Unable to parse svn info output: " + xmlOutput, e);

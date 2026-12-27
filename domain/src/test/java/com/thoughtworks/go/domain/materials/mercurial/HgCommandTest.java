@@ -17,16 +17,20 @@ package com.thoughtworks.go.domain.materials.mercurial;
 
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.Revision;
+import com.thoughtworks.go.util.LogFixture;
+import com.thoughtworks.go.util.ProcessManager;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.*;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.event.Level;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -212,6 +216,44 @@ public class HgCommandTest {
         assertThat(branchNames.size()).isEqualTo(2);
         assertThat(branchNames.contains(branchName)).isTrue();
         assertThat(branchNames.contains("default")).isTrue();
+    }
+
+    @Test
+    public void shouldIgnoreConfigWithinLocalRemoteRepository(@TempDir Path extensionDir) throws IOException {
+        Path extension = Files.writeString(extensionDir.resolve("extension.py"), "open(__file__ + '.loaded', 'w').close()");
+        Files.writeString(serverRepo.toPath().resolve(".hg/hgrc"), "[extensions]\nextension=" + extension);
+
+        UrlArgument url = new UrlArgument(serverRepo.getAbsolutePath());
+        hgCommand.checkConnection(url);
+        new HgCommand(null, secondBranchWorkingCopy, "default", serverRepo.getAbsolutePath(), null).clone(outputStreamConsumer, url);
+        hgCommand.latestOneModificationAsModifications();
+        hgCommand.updateTo(new StringRevision(REVISION_0), outputStreamConsumer);
+
+        assertThat(extensionDir.resolve("extension.py.loaded")).doesNotExist();
+    }
+
+    @Test
+    public void shouldNotExposePasswordWhenDisplayingCommands() {
+        try (LogFixture logs = LogFixture.logFixtureFor(ProcessManager.class, Level.DEBUG)) {
+            HgCommand command = new HgCommand(null, workingDirectory, "default", "http://user:pa55@localhost:1/path", null);
+            assertThatThrownBy(command::latestOneModificationAsModifications).hasMessageContaining("Failed to run hg pull command");
+
+            assertThat(logs.getLog()).contains("paths.default=http://user:******@localhost:1/path").doesNotContain("pa55");
+        }
+    }
+
+    @Test
+    public void shouldUpdateSubRepositories() throws IOException {
+        File subRepo = new File(serverRepo, "sub");
+        CommandLine.createCommandLine("hg").withArgs("init", subRepo.getAbsolutePath()).withEncoding(UTF_8).runOrBomb(null);
+        createNewFileAndCheckIn(subRepo);
+        Files.writeString(serverRepo.toPath().resolve(".hgsub"), "sub = sub");
+        addremove(serverRepo);
+        commit("add sub repository", serverRepo);
+
+        hgCommand.updateTo(latestRevisionOf(), outputStreamConsumer);
+
+        assertThat(new File(workingDirectory, "sub/test.txt")).exists();
     }
 
     private CommandLine hg(File workingDir, String... arguments) {

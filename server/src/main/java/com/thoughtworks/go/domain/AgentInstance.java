@@ -228,6 +228,7 @@ public class AgentInstance implements Comparable<AgentInstance> {
     }
 
     public void update(AgentRuntimeInfo newRuntimeInfo) {
+        agentRuntimeInfo.precheckUpdate(newRuntimeInfo);
         syncRuntimeStatus(newRuntimeInfo.getRuntimeStatus());
         syncIp(newRuntimeInfo);
         this.lastHeardTime = timeProvider.currentTime();

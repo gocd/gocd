@@ -39,20 +39,18 @@ public class PartialConfigService implements PartialConfigUpdateCompletedListene
     private final GoConfigService goConfigService;
     private final CachedGoPartials cachedGoPartials;
     private final ServerHealthService serverHealthService;
-    private final PartialConfigHelper partialConfigHelper;
     private final GoConfigRepoConfigDataSource repoConfigDataSource;
     private final GoConfigWatchList configWatchList;
 
     @Autowired
     public PartialConfigService(GoConfigRepoConfigDataSource repoConfigDataSource,
                                 GoConfigWatchList configWatchList, GoConfigService goConfigService,
-                                CachedGoPartials cachedGoPartials, ServerHealthService serverHealthService, PartialConfigHelper partialConfigHelper) {
+                                CachedGoPartials cachedGoPartials, ServerHealthService serverHealthService) {
         this.repoConfigDataSource = repoConfigDataSource;
         this.configWatchList = configWatchList;
         this.goConfigService = goConfigService;
         this.cachedGoPartials = cachedGoPartials;
         this.serverHealthService = serverHealthService;
-        this.partialConfigHelper = partialConfigHelper;
 
         this.configWatchList.registerListener(this);
         this.repoConfigDataSource.registerListener(this);
@@ -72,32 +70,37 @@ public class PartialConfigService implements PartialConfigUpdateCompletedListene
     public void onSuccessPartialConfig(ConfigRepoConfig repoConfig, PartialConfig incoming) {
         final String fingerprint = repoConfig.getRepo().getFingerprint();
 
-        if (this.configWatchList.hasConfigRepoWithFingerprint(fingerprint)) {
-            if (shouldMergePartial(fingerprint, incoming, repoConfig)) {
-                // mark the fingerprint as last known
-                cachedGoPartials.cacheAsLastKnown(fingerprint, incoming);
+        if (!this.configWatchList.hasConfigRepoWithFingerprint(fingerprint)) {
+            return;
+        }
 
-                //validate rules
-                hasRuleViolations(incoming);
+        if (!shouldMergePartial(fingerprint, incoming, repoConfig)) {
+            return;
+        }
 
-                /* Validate config.
-                UpdateConfig will fail to update the configuration if there are validation errors.
-                Even in case of rules violation, the updateConfig method is required to populate a server health message
-                of rule violation, which also will be shown on the config repo spa.*/
-                if (updateConfig(fingerprint, incoming, repoConfig)) {
-                    // mark the partial as valid when config is updated successfully for it.
-                    cachedGoPartials.markAsValid(fingerprint, incoming);
-                } else {
-                    /* If the latest partial is invalid for the current config repo rules.
-                    1. Apply latest config repo rules to previous valid partial.
-                    2. If the previous valid partials are valid - do nothing - as the error for the latest partial is
-                       already populated and config contains the last known partial.
-                    3. If the previous valid partials are invalid - remove those config without clearing the server health message.
-                       Server health message is populated for the same fingerprint with the latest parse failure message.*/
-                    if (hasRuleViolationsOnPreviousValidPartial(repoConfig)) {
-                        removeCachedLastValidPartial(fingerprint);
-                    }
-                }
+        // mark the fingerprint as last known
+        cachedGoPartials.cacheAsLastKnown(fingerprint, incoming);
+
+        // Validate rules
+        hasRuleViolations(incoming);
+
+        // Validate config.
+
+        // UpdateConfig will fail to update the configuration if there are validation errors.
+        // Even in case of rules violation, the updateConfig method is required to populate a server health message
+        // of rule violation, which also will be shown on the config repo spa.
+        if (updateConfig(fingerprint, incoming, repoConfig)) {
+            // mark the partial as valid when config is updated successfully for it.
+            cachedGoPartials.markAsValid(fingerprint, incoming);
+        } else {
+            // If the latest partial is invalid for the current config repo rules.
+            // 1. Apply latest config repo rules to previous valid partial.
+            // 2. If the previous valid partials are valid - do nothing - as the error for the latest partial is
+            //    already populated and config contains the last known partial.
+            // 3. If the previous valid partials are invalid - remove those config without clearing the server health message.
+            //    Server health message is populated for the same fingerprint with the latest parse failure message.
+            if (hasRuleViolationsOnPreviousValidPartial(repoConfig)) {
+                removeCachedLastValidPartial(fingerprint);
             }
         }
     }
@@ -132,8 +135,8 @@ public class PartialConfigService implements PartialConfigUpdateCompletedListene
         //  remove cached partial without clearing server health message.
         cachedGoPartials.removeValidWithoutClearingServerHealthMessage(fingerprint);
 
-        /*Removing cached partials is not enough, we need to perform a full config save immediately in order to invoke
-        appropriate listeners that removes the pipelines.*/
+        // Removing cached partials is not enough, we need to perform a full config save immediately in order to invoke
+        // appropriate listeners that removes the pipelines.
         //todo: Do we care about error handling while removing the partials?
         goConfigService.updateConfig(cruiseConfig -> {
             cruiseConfig.getPartials().remove(cachedGoPartials.findPartialByFingerprint(cruiseConfig, fingerprint));

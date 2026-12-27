@@ -600,8 +600,9 @@ tasks.register('sparkTest') { thisTask ->
 tasks.register('sparkTestJunitHtmlReport', TestReport) {
   dependsOn sparkTest
 
-  testResults.from(project(':api').subprojects*.test.binaryResultsDirectory.locationOnly)
-  testResults.from(project(':spark').subprojects*.test.binaryResultsDirectory.locationOnly)
+  (project(':api').subprojects + project(':spark').subprojects).each { Project subPrj ->
+    testResults.from(subPrj.tasks.withType(Test)*.binaryResultsDirectory.locationOnly)
+  }
   destinationDirectory = layout.buildDirectory.dir("reports/tests/sparkTest")
 }
 
@@ -655,7 +656,6 @@ private static void configureApiDependencyAnalysis(DependencyAnalysisSubExtensio
 
 @SuppressWarnings('GroovyAssignabilityCheck') // IDEA misreads the plugin's Kotlin types
 private void configureDependencyAnalysis(DependencyAnalysisExtension extension) {
-   // Temporarily disable dependency analysis until we can configure it to work with our multi-module setup and the fact that we have a lot of "internal" dependencies that are not declared as such in the module metadata of our dependencies, which causes a lot of false positives. See)
   extension.abi { AbiHandler h ->
     h.exclusions { ExclusionsHandler e ->
       // Disable ABI analysis, as GoCD does not model module visibility correctly.

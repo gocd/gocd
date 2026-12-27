@@ -28,6 +28,7 @@ import com.thoughtworks.go.domain.Pipeline;
 import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.dependency.DependencyMaterialRevision;
+import com.thoughtworks.go.helper.MaterialsMother;
 import com.thoughtworks.go.server.dao.PipelineSqlMapDao;
 import com.thoughtworks.go.server.domain.PipelineConfigDependencyGraph;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
@@ -71,7 +72,7 @@ public class MaterialRevisionBuilder {
         for (MaterialRevision revision : buildCauseOfThisPipeline(buildCause)) {
             materials.add(revision.getMaterial());
         }
-        PipelineConfig config = new PipelineConfig(cis(pipelineName), materials.convertToConfigs(), new StageConfig(cis(STAGE_NAME), new JobConfigs()));
+        PipelineConfig config = new PipelineConfig(cis(pipelineName), MaterialsMother.convertToConfigs(materials), new StageConfig(cis(STAGE_NAME), new JobConfigs()));
         return new Tuple(new PipelineConfigDependencyGraph(config, dependencyGraphsFor(buildCause)), materialRevision);
     }
 

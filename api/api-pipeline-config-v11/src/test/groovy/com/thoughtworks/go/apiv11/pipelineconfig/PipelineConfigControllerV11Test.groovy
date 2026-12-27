@@ -408,7 +408,7 @@ class PipelineConfigControllerV11Test implements SecurityServiceTrait, Controlle
 
         assertThatResponse()
           .isUnprocessableEntity()
-          .hasJsonMessage("Pipeline group must be specified for creating a pipeline.")
+          .hasJsonMessage("Pipeline group must be specified.")
       }
 
       @Test
@@ -595,7 +595,7 @@ class PipelineConfigControllerV11Test implements SecurityServiceTrait, Controlle
 
         assertThatResponse()
           .isUnprocessableEntity()
-          .hasJsonMessage("Pipeline group must be specified for creating a pipeline.")
+          .hasJsonMessage("Pipeline group must be specified.")
       }
 
       @Test

@@ -23,6 +23,7 @@ import com.thoughtworks.go.listener.AgentStatusChangeListener;
 import com.thoughtworks.go.remote.AgentIdentifier;
 import com.thoughtworks.go.server.service.AgentBuildingInfo;
 import com.thoughtworks.go.server.service.AgentRuntimeInfo;
+import com.thoughtworks.go.server.service.ElasticAgentRuntimeInfo;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TimeProvider;
 import org.apache.commons.lang3.reflect.FieldUtils;
@@ -39,6 +40,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static com.thoughtworks.go.domain.AgentInstance.FilterBy.*;
 import static com.thoughtworks.go.domain.AgentInstance.createFromLiveAgent;
@@ -52,6 +54,7 @@ import static com.thoughtworks.go.util.FileSizeUtils.fromMegaToBytes;
 import static com.thoughtworks.go.util.SystemUtil.currentWorkingDirectory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 public class AgentInstanceTest {
@@ -636,6 +639,25 @@ public class AgentInstanceTest {
 
         assertThat(agentInstance.elasticAgentMetadata().elasticAgentId()).isEqualTo("i-123456");
         assertThat(agentInstance.elasticAgentMetadata().elasticPluginId()).isEqualTo("com.example.aws");
+    }
+
+    @Test
+    void updateShouldRejectElasticIdentifiersDifferentToRegistration() {
+        Agent agent = new Agent("uuid", "localhost", "127.0.0.1");
+        agent.setElasticAgentId("id");
+        agent.setElasticPluginId("plugin");
+        AgentInstance agentInstance = AgentInstance.createFromAgent(agent, new SystemEnvironment(), mock(AgentStatusChangeListener.class));
+        AgentIdentifier identifier = agent.getAgentIdentifier();
+
+        Stream.of(
+            new ElasticAgentRuntimeInfo(identifier, AgentRuntimeStatus.Idle, "/foo", "cookie", "other", "plugin"),
+            new ElasticAgentRuntimeInfo(identifier, AgentRuntimeStatus.Idle, "/foo", "cookie", "id", "other"),
+            new AgentRuntimeInfo(identifier, AgentRuntimeStatus.Idle, "/foo", "cookie")
+        ).forEach(info -> assertThatThrownBy(() -> agentInstance.update(info)).hasMessageContaining("different elastic identifiers"));
+        assertThat(agentInstance.getLastHeardTime()).isNull();
+
+        agentInstance.update(new ElasticAgentRuntimeInfo(identifier, AgentRuntimeStatus.Idle, "/foo", "cookie", "id", "plugin"));
+        assertThat(agentInstance.getLocation()).isEqualTo("/foo");
     }
 
     @Test

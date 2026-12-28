@@ -28,7 +28,7 @@ interface AgentsWidgetAttrs extends RequiresPluginInfos {
   staticAgentsVM: StaticAgentsVM;
   elasticAgentsVM: ElasticAgentVM;
   onEnable: (e: MouseEvent) => void;
-  onDisable: (e: MouseEvent) => void;
+  onDisable: (e: MouseEvent) => Promise<any>;
   onDelete: (e: MouseEvent) => void;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;

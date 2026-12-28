@@ -169,8 +169,12 @@ export class Agent {
     return !!this.buildDetails;
   }
 
+  isPending() {
+    return this.agentConfigState === AgentConfigState.Pending;
+  }
+
   status() {
-    if (this.agentConfigState === AgentConfigState.Pending) {
+    if (this.isPending()) {
       return "Pending";
     }
 

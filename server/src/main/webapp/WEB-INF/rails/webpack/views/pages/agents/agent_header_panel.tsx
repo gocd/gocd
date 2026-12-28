@@ -28,6 +28,7 @@ import {SearchField} from "views/components/forms/input_fields";
 import {KeyValuePair} from "views/components/key_value_pair";
 import {EnvironmentsDropdownButton} from "views/pages/agents/environment_dropdown_button";
 import {ResourcesDropdownButton} from "views/pages/agents/resources_dropdown_button";
+import {ConfirmationDialog} from "views/pages/pipeline_activity/confirmation_modal";
 import style from "./index.scss";
 
 const classnames = classNames.bind(style);
@@ -35,7 +36,7 @@ const classnames = classNames.bind(style);
 interface AgentHeaderPanelAttrs {
   agentsVM: StaticAgentsVM;
   onEnable: (e: MouseEvent) => void;
-  onDisable: (e: MouseEvent) => void;
+  onDisable: (e: MouseEvent) => Promise<any>;
   onDelete: (e: MouseEvent) => void;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;
@@ -44,19 +45,22 @@ interface AgentHeaderPanelAttrs {
 
 export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs> {
   view(vnode: m.Vnode<AgentHeaderPanelAttrs, this>) {
-    const agentsVM = vnode.attrs.agentsVM;
+    const agentsVM     = vnode.attrs.agentsVM;
+    const pendingCount = agentsVM.selectedPendingAgents().length;
+    const onlyPending  = pendingCount > 0 && pendingCount === agentsVM.selectedAgentsUUID().length;
     return (<div class={style.headerPanel}>
       <div class={style.leftContainer}>
         <ButtonGroup>
           <Buttons.Primary data-test-id="delete-agents"
-                           disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
+                           disabled={AgentHeaderPanel.isNoneSelected(agentsVM) || pendingCount > 0}
+                           title={pendingCount > 0 ? "Pending agents cannot be deleted" : undefined}
                            onclick={vnode.attrs.onDelete}>DELETE</Buttons.Primary>
           <Buttons.Primary data-test-id="enable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
-                           onclick={vnode.attrs.onEnable}>ENABLE</Buttons.Primary>
+                           onclick={vnode.attrs.onEnable}>{onlyPending ? "APPROVE" : "ENABLE"}</Buttons.Primary>
           <Buttons.Primary data-test-id="disable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
-                           onclick={vnode.attrs.onDisable}>DISABLE</Buttons.Primary>
+                           onclick={(e: MouseEvent) => AgentHeaderPanel.disable(e, vnode)}>{onlyPending ? "APPROVE AS DISABLED" : "DISABLE"}</Buttons.Primary>
           <EnvironmentsDropdownButton show={agentsVM.showEnvironments}
                                       agentsVM={agentsVM}
                                       updateEnvironments={vnode.attrs.updateEnvironments}
@@ -81,6 +85,20 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
 
       <SearchField placeholder="Filter Agents" label="Search for agents" property={agentsVM.filterText}/>
     </div>);
+  }
+
+  private static disable(e: MouseEvent, vnode: m.Vnode<AgentHeaderPanelAttrs>) {
+    const pendingCount = vnode.attrs.agentsVM.selectedPendingAgents().length;
+    if (pendingCount === 0) {
+      return vnode.attrs.onDisable(e);
+    }
+
+    new ConfirmationDialog("Approve as disabled?",
+                           <div>
+                             This will approve {pendingCount} pending {pendingCount > 1 ? "agents" : "agent"}. While
+                             disabled, agents are not given work, but they can still download artifacts from any pipeline.
+                           </div>,
+                           () => vnode.attrs.onDisable(e)).render();
   }
 
   private static isNoneSelected(agentsVM: StaticAgentsVM) {

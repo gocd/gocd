@@ -34,7 +34,7 @@ interface State extends RequiresPluginInfos {
   elasticAgentsVM: ElasticAgentVM;
   repeater: AjaxPoller<void>;
   onEnable: (e: MouseEvent) => void;
-  onDisable: (e: MouseEvent) => void;
+  onDisable: (e: MouseEvent) => Promise<any>;
   onDelete: (e: MouseEvent) => void;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<any>;
   updateResources: (resourcesToAdd: string[], resourcesToRemove: string[]) => Promise<any>;
@@ -57,10 +57,10 @@ export class AgentsPage extends Page<null, State> {
 
     vnode.state.onDisable = () => {
       const uuids = vnode.state.staticAgentsVM.selectedAgentsUUID();
-      AgentsCRUD.agentsToDisable(uuids)
-                .then((result) => self.onResult(result, "Disabled", uuids.length))
-                .then(vnode.state.staticAgentsVM.unselectAll.bind(vnode.state.staticAgentsVM))
-                .finally(self.fetchData.bind(self, vnode));
+      return AgentsCRUD.agentsToDisable(uuids)
+                       .then((result) => self.onResult(result, "Disabled", uuids.length))
+                       .then(vnode.state.staticAgentsVM.unselectAll.bind(vnode.state.staticAgentsVM))
+                       .finally(self.fetchData.bind(self, vnode));
     };
 
     vnode.state.onDelete = () => {

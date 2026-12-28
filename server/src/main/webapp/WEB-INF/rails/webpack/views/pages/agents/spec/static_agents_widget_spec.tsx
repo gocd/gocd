@@ -271,6 +271,25 @@ describe("NewStaticAgentsWidget", () => {
     });
   });
 
+  describe("Pending agents help", () => {
+    const pendingAgent = Agent.fromJSON(AgentsTestData.pendingAgent());
+
+    it("should show when there are pending agents", () => {
+      mount(new StaticAgentsVM(new Agents(agentA, pendingAgent)));
+      expect(helper.byTestId("pending-agents-help")).toBeInDOM();
+    });
+
+    it("should not show when there are no pending agents", () => {
+      mount(new StaticAgentsVM(new Agents(agentA)));
+      expect(helper.byTestId("pending-agents-help")).not.toBeInDOM();
+    });
+
+    it("should not show to users who cannot approve agents", () => {
+      mount(new StaticAgentsVM(new Agents(agentA, pendingAgent)), false);
+      expect(helper.byTestId("pending-agents-help")).not.toBeInDOM();
+    });
+  });
+
   function mount(staticAgentsVM: StaticAgentsVM,
                  isUserAdmin: boolean             = true,
                  showAnalyticsIcon: boolean       = true,

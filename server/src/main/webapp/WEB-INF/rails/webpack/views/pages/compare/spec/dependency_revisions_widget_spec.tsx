@@ -44,6 +44,16 @@ describe('DependencyRevisionsWidgetSpec', () => {
     expect(helper.q("a", tableRow[1]).getAttribute("href")).toEqual("/go/pipelines/value_stream_map/pipeline/1");
   });
 
+  it('should link to the pipeline counter when it differs from the label', () => {
+    const dependencyRevisions = defaultRevs();
+    dependencyRevisions[0].pipelineCounter = "1.2.3 #5";
+    mount("pipeline", dependencyRevisions);
+
+    const link = helper.q("a", helper.qa("td", helper.byTestId("table-row"))[1]);
+    expect(link.innerText).toEqual("1.2.3 #5");
+    expect(link.getAttribute("href")).toEqual("/go/pipelines/value_stream_map/pipeline/1");
+  });
+
   function mount(pipelineName: string = "pipeline", revisions: DependencyRevisions = defaultRevs()) {
     helper.mount(() => <DependencyRevisionsWidget pipelineName={pipelineName} result={revisions}/>);
   }

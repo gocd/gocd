@@ -32,7 +32,8 @@ export class DependencyRevisionsWidget extends MithrilViewComponent<DependencyRe
   view(vnode: m.Vnode<DependencyRevisionsAttrs, this>): m.Children | void | null {
     const data = vnode.attrs.result.map((rev) => {
       const stageDetailsLink = `/go/pipelines/${rev.revision}`;
-      const vsmLink          = SparkRoutes.pipelineVsmLink(vnode.attrs.pipelineName!, rev.pipelineCounter);
+      const pipelineCounter  = rev.revision.split("/")[1]; // rev.pipelineCounter is the pipeline's label
+      const vsmLink          = SparkRoutes.pipelineVsmLink(vnode.attrs.pipelineName!, pipelineCounter);
       return [
         <Link href={stageDetailsLink} title="Stage details">{rev.revision}</Link>
         , <Link href={vsmLink} title="VSM">{rev.pipelineCounter}</Link>

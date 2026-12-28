@@ -48,16 +48,16 @@ describe("AgentHeaderPanel", () => {
 
     expect(helper.byTestId("key-value-key-total")).toBeInDOM();
     expect(helper.byTestId("key-value-key-pending")).toBeInDOM();
-    expect(helper.byTestId("key-value-key-enabled")).toBeInDOM();
-    expect(helper.byTestId("key-value-key-disabled")).toBeInDOM();
+    expect(helper.byTestId("key-value-key-enabled-approved")).toBeInDOM();
+    expect(helper.byTestId("key-value-key-disabled-approved")).toBeInDOM();
 
     expect(helper.byTestId("key-value-value-total")).toHaveText("4");
     expect(helper.byTestId("key-value-value-pending")).toHaveText("1");
-    expect(helper.byTestId("key-value-value-enabled")).toHaveText("2");
-    expect(helper.byTestId("key-value-value-disabled")).toHaveText("1");
+    expect(helper.byTestId("key-value-value-enabled-approved")).toHaveText("2");
+    expect(helper.byTestId("key-value-value-disabled-approved")).toHaveText("1");
 
-    expect(helper.q("span", helper.byTestId("key-value-value-enabled"))).toHaveClass(Style.enabled);
-    expect(helper.q("span", helper.byTestId("key-value-value-disabled"))).toHaveClass(Style.disabled);
+    expect(helper.q("span", helper.byTestId("key-value-value-enabled-approved"))).toHaveClass(Style.enabled);
+    expect(helper.q("span", helper.byTestId("key-value-value-disabled-approved"))).toHaveClass(Style.disabled);
   });
 
   it("should render agents overview based on agent config state on filtered agents", () => {
@@ -73,8 +73,8 @@ describe("AgentHeaderPanel", () => {
 
     expect(helper.byTestId("key-value-value-total")).toHaveText("1");
     expect(helper.byTestId("key-value-value-pending")).toHaveText("0");
-    expect(helper.byTestId("key-value-value-enabled")).toHaveText("1");
-    expect(helper.byTestId("key-value-value-disabled")).toHaveText("0");
+    expect(helper.byTestId("key-value-value-enabled-approved")).toHaveText("1");
+    expect(helper.byTestId("key-value-value-disabled-approved")).toHaveText("0");
   });
 
   describe("Actions", () => {

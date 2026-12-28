@@ -43,12 +43,14 @@ export class AgentStatusWidget extends MithrilComponent<AgentStatusWidgetAttrs> 
   view(vnode: m.Vnode<AgentStatusWidgetAttrs>) {
     const agent        = vnode.attrs.agent;
     const buildDetails = agent.buildDetails as BuildDetails;
+    const title        = agent.isDisabled() ? "Approved, but not given new work" : undefined;
 
     if (!agent.isBuilding()) {
-      return <div class={vnode.attrs.cssClasses}>{agent.status()}</div>;
+      return <div class={vnode.attrs.cssClasses} title={title}>{agent.status()}</div>;
     }
 
     return (<div class={vnode.attrs.cssClasses}
+                 title={title}
                  data-test-id={`agent-status-of-${agent.uuid}`}>
       <a href={"javascript:void(0)"}
          class={style.agentStatus}

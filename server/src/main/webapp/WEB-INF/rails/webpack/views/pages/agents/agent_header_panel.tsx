@@ -79,8 +79,8 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
           [
             ["Total", this.span(agentsVM.list().length)],
             ["Pending", this.span(agentsVM.filterBy(AgentConfigState.Pending).length)],
-            ["Enabled", this.span(agentsVM.filterBy(AgentConfigState.Enabled).length, style.enabled)],
-            ["Disabled", this.span(agentsVM.filterBy(AgentConfigState.Disabled).length, style.disabled)]
+            ["Enabled (Approved)", this.span(agentsVM.filterBy(AgentConfigState.Enabled).length, style.enabled)],
+            ["Disabled (Approved)", this.span(agentsVM.filterBy(AgentConfigState.Disabled).length, style.disabled)]
           ])
         }/>
       </div>

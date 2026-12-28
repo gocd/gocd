@@ -63,17 +63,6 @@ public class JsonReader {
         return optString(property).orElse(defaultValue);
     }
 
-    public OptionalLong optLong(String property) {
-        if (hasJsonObject(property)) {
-            try {
-                return OptionalLong.of(jsonObject.get(property).getAsLong());
-            } catch (Exception e) {
-                throw haltBecausePropertyIsNotAJsonString(property, jsonObject);
-            }
-        }
-        return OptionalLong.empty();
-    }
-
     public OptionalDouble optDouble(String property) {
         if (hasJsonObject(property)) {
             try {

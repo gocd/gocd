@@ -21,7 +21,7 @@
 			 xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
 
     <bean id="propertyConfigurer"
-		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer" depends-on="jgitTimestampResolution">
 		<property name="locations">
 			<list>
 				<value>classpath*:test.properties</value>
@@ -30,6 +30,12 @@
         <!--SYSTEM_PROPERTIES_MODE_OVERRIDE : Check system properties first, before trying the specified properties.
             This allows system properties to override any other property source.-->
         <property name="systemPropertiesMode" value="2"/>
+    </bean>
+
+    <!-- The property configurer depends on this so that it runs before any beans which use the config repository are created -->
+    <bean id="jgitTimestampResolution" class="org.springframework.beans.factory.config.MethodInvokingBean">
+        <property name="staticMethod" value="com.thoughtworks.go.util.JGitTestUtil.measureFileTimestampResolutionOutside"/>
+        <property name="arguments" value="#{new com.thoughtworks.go.util.SystemEnvironment().configRepoDir}"/>
     </bean>
 
 </beans>

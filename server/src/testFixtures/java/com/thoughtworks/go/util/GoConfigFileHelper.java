@@ -164,9 +164,7 @@ public class GoConfigFileHelper {
     }
 
     public static void clearConfigVersions() throws IOException {
-        File configRepoDir = new SystemEnvironment().getConfigRepoDir();
-        JGitTestUtil.measureFileTimestampResolutionOutside(configRepoDir);
-        FileUtils.deleteDirectory(configRepoDir);
+        FileUtils.deleteDirectory(new SystemEnvironment().getConfigRepoDir());
     }
 
     public static void withServerIdImmutability(Runnable fn) {

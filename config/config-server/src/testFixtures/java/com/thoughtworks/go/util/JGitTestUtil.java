@@ -21,11 +21,13 @@ import java.io.File;
 
 public class JGitTestUtil {
     /**
-     * JGit writes temporary files for several seconds while measuring file timestamp resolution in the background, which can't be cancelled.
-     * Starting this outside the repository allows tests to safely delete it.
+     * JGit writes temporary files for several seconds while measuring file timestamp resolution, which can't be cancelled.
+     * Completing this outside the repository, before JGit is otherwise used, allows tests to safely delete it.
      */
     public static void measureFileTimestampResolutionOutside(File repositoryDir) {
-        FS.FileStoreAttributes.setBackground(true);
-        FS.getFileStoreAttributes(repositoryDir.getAbsoluteFile().getParentFile().toPath());
+        File dir = repositoryDir.getAbsoluteFile().getParentFile();
+        dir.mkdirs();
+        FS.FileStoreAttributes.setBackground(false);
+        FS.getFileStoreAttributes(dir.toPath());
     }
 }

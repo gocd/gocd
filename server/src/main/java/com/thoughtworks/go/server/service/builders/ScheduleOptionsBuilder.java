@@ -55,6 +55,10 @@ public class ScheduleOptionsBuilder {
         return scheduleOptions;
     }
 
+    private static String secretParamsNotAllowedMessage(EnvironmentVariableConfig environmentVariable) {
+        return String.format("Variable '%s' cannot be overridden with a value containing a secret reference. Do not override it if you want to use its configured value.", environmentVariable.getName());
+    }
+
     private interface Builder {
         void build(ScheduleOptions scheduleOptions, HttpOperationResult result, String pipelineName, PipelineScheduleOptions pipelineScheduleOptions, HealthStateType healthStateType);
     }
@@ -106,6 +110,10 @@ public class ScheduleOptionsBuilder {
                     result.unprocessableEntity("Request to schedule pipeline rejected", variableUnconfiguredMessage, healthStateType);
                     return;
                 }
+                if (environmentVariable.hasSecretParams()) {
+                    result.unprocessableEntity("Request to schedule pipeline rejected", secretParamsNotAllowedMessage(environmentVariable), healthStateType);
+                    return;
+                }
                 scheduleOptions.getVariables().add(environmentVariable);
             }
         }
@@ -129,6 +137,10 @@ public class ScheduleOptionsBuilder {
                 environmentVariable.validate(null);
                 if (!environmentVariable.errors().isEmpty()) {
                     result.unprocessableEntity("Request to schedule pipeline rejected", environmentVariable.errors().asString(), healthStateType);
+                    return;
+                }
+                if (environmentVariable.hasSecretParams()) {
+                    result.unprocessableEntity("Request to schedule pipeline rejected", secretParamsNotAllowedMessage(environmentVariable), healthStateType);
                     return;
                 }
                 scheduleOptions.getVariables().add(environmentVariable);

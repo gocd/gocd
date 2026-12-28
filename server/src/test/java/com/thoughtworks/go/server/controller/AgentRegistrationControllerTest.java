@@ -24,7 +24,7 @@ import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -212,15 +212,15 @@ public class AgentRegistrationControllerTest {
         controller.checkAgentStatus(response);
 
         try (InputStream stream = JarDetector.tfsJar(systemEnvironment).getJarURL().openStream()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_TFS_SDK_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_TFS_SDK_MD5));
         }
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent-launcher.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_LAUNCHER_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_LAUNCHER_CONTENT_MD5));
         }
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_AGENT_CONTENT_MD5));
         }
 
         assertEquals("plugins-zip-md5", response.getHeader(StandardHeaders.RESPONSE_AGENT_PLUGINS_ZIP_MD5));
@@ -244,7 +244,7 @@ public class AgentRegistrationControllerTest {
         controller.checkAgentVersion(response);
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
     }
 
@@ -253,7 +253,7 @@ public class AgentRegistrationControllerTest {
         controller.checkAgentLauncherVersion(response);
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent-launcher.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
     }
 
@@ -263,7 +263,7 @@ public class AgentRegistrationControllerTest {
         assertEquals("application/octet-stream", response.getContentType());
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
         try (InputStream is = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent.jar").invoke()) {
             assertArrayEquals(is.readAllBytes(), response.getContentAsByteArray());
@@ -301,7 +301,7 @@ public class AgentRegistrationControllerTest {
         assertEquals("application/octet-stream", response.getContentType());
 
         try (InputStream stream = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent-launcher.jar").invoke()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
         try (InputStream is = JarDetector.createFromRelativeDefaultFile(systemEnvironment, "agent-launcher.jar").invoke()) {
             assertArrayEquals(is.readAllBytes(), response.getContentAsByteArray());
@@ -332,7 +332,7 @@ public class AgentRegistrationControllerTest {
     public void shouldReturnChecksumOfTfsJar() throws Exception {
         controller.checkTfsImplVersion(response);
         try (InputStream stream = JarDetector.tfsJar(systemEnvironment).getJarURL().openStream()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
     }
 
@@ -342,7 +342,7 @@ public class AgentRegistrationControllerTest {
         assertEquals("application/octet-stream", response.getContentType());
 
         try (InputStream stream = JarDetector.tfsJar(systemEnvironment).getJarURL().openStream()) {
-            assertEquals(DigestUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
+            assertEquals(CryptoUtils.md5Hex(stream), response.getHeader(StandardHeaders.RESPONSE_CONTENT_MD5));
         }
         try (InputStream is = JarDetector.tfsJar(systemEnvironment).getJarURL().openStream()) {
             assertArrayEquals(is.readAllBytes(), response.getContentAsByteArray());

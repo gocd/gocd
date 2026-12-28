@@ -16,7 +16,7 @@
 package com.thoughtworks.go.server.dashboard;
 
 import com.thoughtworks.go.server.domain.Username;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -84,7 +84,7 @@ public abstract class AbstractDashboardGroup implements DashboardGroup {
 
     protected String digest(String permissionsSegment) {
         try {
-            return DigestUtils.sha256HexWhileWriting(stream -> {
+            return CryptoUtils.sha256HexWhileWriting(stream -> {
                 OutputStreamWriter outputStreamWriter = new OutputStreamWriter(stream);
                 outputStreamWriter.write(getClass().getSimpleName());
                 outputStreamWriter.write('$');

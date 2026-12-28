@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.view.artifacts;
 
 import com.thoughtworks.go.domain.LocatableEntity;
 import com.thoughtworks.go.domain.exception.IllegalArtifactLocationException;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.FileUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -76,7 +76,7 @@ public class ArtifactDirectoryChooser {
     }
 
     public File temporaryConsoleFile(LocatableEntity locatableEntity) {
-        return new File("data/console", format("%s.log", DigestUtils.md5Hex(locatableEntity.entityLocator())));
+        return new File("data/console", format("%s.log", CryptoUtils.md5Hex(locatableEntity.entityLocator())));
     }
 
 }

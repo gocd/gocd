@@ -24,7 +24,7 @@ import com.thoughtworks.go.domain.MaterialInstance;
 import com.thoughtworks.go.domain.materials.*;
 import com.thoughtworks.go.domain.materials.perforce.P4Client;
 import com.thoughtworks.go.domain.materials.perforce.P4MaterialInstance;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemUtil;
 import com.thoughtworks.go.util.command.ConsoleOutputStreamConsumer;
 import com.thoughtworks.go.util.command.EnvironmentVariableContext;
@@ -90,7 +90,7 @@ public class P4Material extends ScmMaterial implements PasswordEncrypter, Passwo
     }
 
     public static String filesystemSafeFileHash(File folder) {
-        return DigestUtils.sha1Base64Url(folder.getAbsolutePath().getBytes()).replaceAll("[-_]", "");
+        return CryptoUtils.sha1Base64Url(folder.getAbsolutePath().getBytes()).replaceAll("[-_]", "");
     }
 
     @Override

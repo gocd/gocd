@@ -17,7 +17,7 @@ package com.thoughtworks.go.agent.launcher;
 
 import com.thoughtworks.go.agent.ServerUrlGenerator;
 import com.thoughtworks.go.agent.common.util.Downloader;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -61,7 +61,7 @@ public enum DownloadableFile {
 
     static boolean matchChecksum(File localFile, String expectedSignature) {
         try (FileInputStream input = new FileInputStream(localFile)) {
-            return expectedSignature.equalsIgnoreCase(DigestUtils.md5Hex(input));
+            return expectedSignature.equalsIgnoreCase(CryptoUtils.md5Hex(input));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

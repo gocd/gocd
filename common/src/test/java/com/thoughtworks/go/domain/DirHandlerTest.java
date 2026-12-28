@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.domain;
 
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.ZipUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,8 +56,8 @@ public class DirHandlerTest {
         zip = createZip("under_dir");
         dirHandler.useArtifactMd5Checksums(checksums);
 
-        when(checksums.md5For("fetch_dest/first")).thenReturn(DigestUtils.md5Hex("First File"));
-        when(checksums.md5For("fetch_dest/under_dir/second")).thenReturn(DigestUtils.md5Hex("Second File"));
+        when(checksums.md5For("fetch_dest/first")).thenReturn(CryptoUtils.md5Hex("First File"));
+        when(checksums.md5For("fetch_dest/under_dir/second")).thenReturn(CryptoUtils.md5Hex("Second File"));
 
         dirHandler.handle(new FileInputStream(zip));
         dirHandler.handleResult(200, goPublisher);
@@ -139,8 +139,8 @@ public class DirHandlerTest {
         zip = createZip("under_dir");
         handler.useArtifactMd5Checksums(checksums);
 
-        when(checksums.md5For("server/fetch_dest/first")).thenReturn(DigestUtils.md5Hex("First File"));
-        when(checksums.md5For("server/fetch_dest/under_dir/second")).thenReturn(DigestUtils.md5Hex("Second File"));
+        when(checksums.md5For("server/fetch_dest/first")).thenReturn(CryptoUtils.md5Hex("First File"));
+        when(checksums.md5For("server/fetch_dest/under_dir/second")).thenReturn(CryptoUtils.md5Hex("Second File"));
 
         handler.handle(new FileInputStream(zip));
         handler.handleResult(200, goPublisher);
@@ -157,8 +157,8 @@ public class DirHandlerTest {
         zip = createZip("fetch_dest");
         handler.useArtifactMd5Checksums(checksums);
 
-        when(checksums.md5For("fetch_dest/first")).thenReturn(DigestUtils.md5Hex("First File"));
-        when(checksums.md5For("fetch_dest/fetch_dest/second")).thenReturn(DigestUtils.md5Hex("Second File"));
+        when(checksums.md5For("fetch_dest/first")).thenReturn(CryptoUtils.md5Hex("First File"));
+        when(checksums.md5For("fetch_dest/fetch_dest/second")).thenReturn(CryptoUtils.md5Hex("Second File"));
 
         handler.handle(new FileInputStream(zip));
         handler.handleResult(200, goPublisher);

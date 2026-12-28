@@ -18,7 +18,7 @@ package com.thoughtworks.go.server.util;
 
 import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
+import static com.thoughtworks.go.util.CryptoUtils.sha256Hex;
 import static java.util.stream.Collectors.joining;
 import static org.apache.commons.lang3.StringUtils.join;
 

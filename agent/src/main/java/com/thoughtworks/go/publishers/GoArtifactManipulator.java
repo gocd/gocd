@@ -24,7 +24,7 @@ import com.thoughtworks.go.remote.AgentIdentifier;
 import com.thoughtworks.go.remote.work.ConsoleOutputTransmitter;
 import com.thoughtworks.go.remote.work.RemoteConsoleAppender;
 import com.thoughtworks.go.util.ArtifactUtil;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.FileUtil;
 import com.thoughtworks.go.util.SystemTimeClock;
 import com.thoughtworks.go.util.ZipUtil;
@@ -132,7 +132,7 @@ public class GoArtifactManipulator implements ArtifactManipulator {
 
         Properties properties;
         try (FileInputStream inputStream = new FileInputStream(source)) {
-            properties = computeChecksumForFile(source.getName(), DigestUtils.md5Hex(inputStream), destPath);
+            properties = computeChecksumForFile(source.getName(), CryptoUtils.md5Hex(inputStream), destPath);
         }
         return properties;
     }
@@ -143,7 +143,7 @@ public class GoArtifactManipulator implements ArtifactManipulator {
         for (File file : fileStructure) {
             String filePath = Strings.CS.removeStart(file.getAbsolutePath(), directory.getParentFile().getAbsolutePath());
             try (FileInputStream inputStream = new FileInputStream(file)) {
-                checksumProperties.setProperty(getEffectiveFileName(destPath, FilenameUtils.separatorsToUnix(filePath)), DigestUtils.md5Hex(inputStream));
+                checksumProperties.setProperty(getEffectiveFileName(destPath, FilenameUtils.separatorsToUnix(filePath)), CryptoUtils.md5Hex(inputStream));
             }
         }
         return checksumProperties;

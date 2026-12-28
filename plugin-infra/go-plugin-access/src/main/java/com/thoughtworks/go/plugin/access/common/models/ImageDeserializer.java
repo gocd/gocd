@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.plugin.access.common.models;
 
-import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
+import static com.thoughtworks.go.util.CryptoUtils.sha256Hex;
 
 import com.google.gson.reflect.TypeToken;
 import com.thoughtworks.go.util.json.JsonHelper;

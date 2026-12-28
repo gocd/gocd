@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.domain;
 
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.ExceptionUtils;
 import com.thoughtworks.go.util.FileUtil;
 import com.thoughtworks.go.util.SystemEnvironment;
@@ -53,7 +53,7 @@ public class FileHandler implements FetchHandler {
         }
         if (fileExist && artifact.isFile()) {
             try {
-                return format("%s/remoting/files/%s?sha1=%s", SystemEnvironment.getNormalizedServiceUrl(), uriPathFromContext, DigestUtils.sha1Base64Url(artifact));
+                return format("%s/remoting/files/%s?sha1=%s", SystemEnvironment.getNormalizedServiceUrl(), uriPathFromContext, CryptoUtils.sha1Base64Url(artifact));
             } catch (IOException e) {
                 throw ExceptionUtils.bomb(e);
             }
@@ -68,7 +68,7 @@ public class FileHandler implements FetchHandler {
         FileUtil.mkdirsParentQuietly(artifact);
         try (inputStream; OutputStream fileOutputStream = Files.newOutputStream(artifact.toPath())) {
             LOG.info("[Artifact File Download] [{}] Download of artifact {} started", new Date(), artifact.getName());
-            artifactMD5 = DigestUtils.md5HexWhileCopying(inputStream, fileOutputStream);
+            artifactMD5 = CryptoUtils.md5HexWhileCopying(inputStream, fileOutputStream);
             LOG.info("[Artifact File Download] [{}] Download of artifact {} ended", new Date(), artifact.getName());
         }
 

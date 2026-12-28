@@ -28,7 +28,7 @@ import com.thoughtworks.go.domain.config.ConfigurationProperty;
 import com.thoughtworks.go.domain.config.SecureKeyInfoProvider;
 import com.thoughtworks.go.plugin.access.packagematerial.*;
 import com.thoughtworks.go.plugin.api.config.Property;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.PostConstruct;
@@ -185,7 +185,7 @@ public class PackageDefinition implements Serializable, Validatable, ParamsAttri
 
     public String getFingerprint(String fingerprintDelimiter) {
         // CAREFUL! the hash algorithm has to be same as the one used in 47_create_new_materials.sql
-        return DigestUtils.sha256Hex(
+        return CryptoUtils.sha256Hex(
             Stream.of(
                 Stream.of(format("%s=%s", "plugin-id", pluginId())),
                 fingerprintsFrom(PackageMetadataStore.getInstance().getMetadata(pluginId()), configuration),

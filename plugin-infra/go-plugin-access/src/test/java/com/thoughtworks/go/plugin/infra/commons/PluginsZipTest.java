@@ -19,7 +19,7 @@ import com.thoughtworks.go.plugin.FileHelper;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.apache.commons.collections4.EnumerationUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -131,7 +131,7 @@ class PluginsZipTest {
     void shouldGetChecksumOfCreatedFile() throws Exception {
         pluginsZip.create();
         try (InputStream zip = new FileInputStream(expectedZipPath)) {
-            assertThat(pluginsZip.md5()).isEqualTo(DigestUtils.md5Hex(zip));
+            assertThat(pluginsZip.md5()).isEqualTo(CryptoUtils.md5Hex(zip));
         }
     }
 

@@ -21,7 +21,7 @@ import com.thoughtworks.go.domain.*;
 import com.thoughtworks.go.plugin.infra.commons.PluginsZip;
 import com.thoughtworks.go.server.AppServer;
 import com.thoughtworks.go.server.service.*;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.SystemUtil;
 import org.slf4j.Logger;
@@ -150,7 +150,7 @@ public class AgentRegistrationController {
 
     private String getChecksumFor(final InputStreamSrc src) throws IOException {
         try (InputStream inputStream = src.invoke()) {
-            return DigestUtils.md5Hex(inputStream);
+            return CryptoUtils.md5Hex(inputStream);
         }
     }
 

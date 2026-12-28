@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.domain.user;
 
 import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.domain.PersistentObject;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.io.Serializable;
@@ -72,7 +72,7 @@ public class PipelineSelections extends PersistentObject implements Serializable
     }
 
     private void updateEtag() {
-        this.etag = DigestUtils.sha256Hex(this.getFilters().getBytes());
+        this.etag = CryptoUtils.sha256Hex(this.getFilters().getBytes());
     }
 
     public String etag() {

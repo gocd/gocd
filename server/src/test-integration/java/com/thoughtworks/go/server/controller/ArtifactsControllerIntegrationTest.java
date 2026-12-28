@@ -26,7 +26,7 @@ import com.thoughtworks.go.server.service.ArtifactsService;
 import com.thoughtworks.go.server.service.ConsoleService;
 import com.thoughtworks.go.server.web.FileModelAndView;
 import com.thoughtworks.go.server.web.ResponseCodeView;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.GoConfigFileHelper;
 import com.thoughtworks.go.util.ZipUtil;
 import org.apache.commons.io.FileUtils;
@@ -448,7 +448,7 @@ public class ArtifactsControllerIntegrationTest {
         File targetFile = (File) view.getModel().get("targetFile");
         String separator = File.separator;
         assertThat(targetFile.getPath()).isEqualTo(String.format("data%sconsole%s%s.log",
-                separator, separator, DigestUtils.md5Hex(firstJob.buildLocator())));
+                separator, separator, CryptoUtils.md5Hex(firstJob.buildLocator())));
     }
 
     @Test
@@ -519,7 +519,7 @@ public class ArtifactsControllerIntegrationTest {
                 stage.getName().toUpperCase(), Integer.toString(stage.getCounter()), job.getName().toUpperCase(), buildId, "cruise-output/console.log",
                 null, request);
 
-        String md5Hex = DigestUtils.md5Hex(String.format("%s/1/stage/1/build", pipelineName));
+        String md5Hex = CryptoUtils.md5Hex(String.format("%s/1/stage/1/build", pipelineName));
         String path = new File("data/console/", String.format("%s.log", md5Hex)).getPath();
         assertValidContentAndStatus(modelAndView, HTTP_OK, String.format("File %s was appended successfully", path));
 

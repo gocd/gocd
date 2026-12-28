@@ -20,7 +20,7 @@ import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.config.remote.FileConfigOrigin;
 import com.thoughtworks.go.config.remote.PartialConfig;
 import com.thoughtworks.go.config.update.FullConfigUpdateCommand;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.TimeProvider;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.jdom2.Document;
@@ -59,7 +59,7 @@ public abstract class FullConfigSaveFlow {
     public abstract GoConfigHolder execute(FullConfigUpdateCommand updatingCommand, List<PartialConfig> partials, String currentUser) throws IOException, GitAPIException, JDOMException;
 
     protected void postValidationUpdates(CruiseConfig configForEdit, String xmlString) {
-        String md5 = DigestUtils.md5Hex(xmlString);
+        String md5 = CryptoUtils.md5Hex(xmlString);
 
         configForEdit.setOrigins(new FileConfigOrigin());
 

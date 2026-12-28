@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import static com.thoughtworks.go.util.DigestUtils.sha256Hex;
+import static com.thoughtworks.go.util.CryptoUtils.sha256Hex;
 import static java.lang.String.format;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;

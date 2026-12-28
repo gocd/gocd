@@ -29,11 +29,20 @@ import java.security.DigestOutputStream;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
-public class DigestUtils {
-    private DigestUtils() {
+public class CryptoUtils {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    private CryptoUtils() {
+    }
+
+    public static String secureRandomHex(int byteLength) {
+        byte[] randomBytes = new byte[byteLength];
+        SECURE_RANDOM.nextBytes(randomBytes);
+        return HexFormat.of().formatHex(randomBytes);
     }
 
     public static String md5Hex(String data) {

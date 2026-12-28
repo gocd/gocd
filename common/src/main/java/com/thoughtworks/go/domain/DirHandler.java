@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.domain;
 
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.ZipUtil;
 import com.thoughtworks.go.work.GoPublisher;
@@ -59,7 +59,7 @@ public class DirHandler implements FetchHandler {
             long before = System.currentTimeMillis();
             new ZipUtil((entry, entryStream) -> {
                 LOG.info("[Agent Fetch Artifact] Downloading a directory from '{}' to '{}'. Handling the entry: '{}'", srcFile, destOnAgent.getAbsolutePath(), entry.getName());
-                new ChecksumValidator(artifactMd5Checksums).validate(getSrcFilePath(entry), DigestUtils.md5Hex(entryStream), checksumValidationPublisher);
+                new ChecksumValidator(artifactMd5Checksums).validate(getSrcFilePath(entry), CryptoUtils.md5Hex(entryStream), checksumValidationPublisher);
             }).unzip(zipInputStream, destOnAgent);
             LOG.info("[Agent Fetch Artifact] Downloading a directory from '{}' to '{}'. Took: {} ms", srcFile, destOnAgent.getAbsolutePath(), System.currentTimeMillis() - before);
         }

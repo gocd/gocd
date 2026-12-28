@@ -37,7 +37,7 @@ import com.thoughtworks.go.plugin.access.scm.SCMView;
 import com.thoughtworks.go.security.CryptoException;
 import com.thoughtworks.go.security.GoCipher;
 import com.thoughtworks.go.util.command.EnvironmentVariableContext;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.json.JsonHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -102,7 +102,7 @@ class PluggableSCMMaterialTest {
         PluggableSCMMaterial material = new PluggableSCMMaterial();
         material.setSCMConfig(scmConfig);
 
-        assertThat(material.getFingerprint()).isEqualTo(DigestUtils.sha256Hex("plugin-id=pluginid<|>k1=v1<|>secure-key=secure-value"));
+        assertThat(material.getFingerprint()).isEqualTo(CryptoUtils.sha256Hex("plugin-id=pluginid<|>k1=v1<|>secure-key=secure-value"));
     }
 
     @Test

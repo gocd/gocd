@@ -26,7 +26,7 @@ import com.thoughtworks.go.plugin.access.packagematerial.PackageConfigurations;
 import com.thoughtworks.go.plugin.access.packagematerial.PackageMetadataStore;
 import com.thoughtworks.go.plugin.access.packagematerial.RepositoryMetadataStore;
 import com.thoughtworks.go.security.GoCipher;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -139,7 +139,7 @@ class PackageDefinitionTest extends PackageMaterialTestBase {
 
             String fingerprint = packageDefinition.getFingerprint(AbstractMaterialConfig.FINGERPRINT_DELIMITER);
 
-            assertThat(fingerprint).isEqualTo(DigestUtils.sha256Hex("plugin-id=pluginid<|>k2=v2<|>k1=v1"));
+            assertThat(fingerprint).isEqualTo(CryptoUtils.sha256Hex("plugin-id=pluginid<|>k2=v2<|>k1=v1"));
         }
 
         @Test
@@ -162,7 +162,7 @@ class PackageDefinitionTest extends PackageMaterialTestBase {
 
             String fingerprint = packageDefinition.getFingerprint(AbstractMaterialConfig.FINGERPRINT_DELIMITER);
 
-            assertThat(fingerprint).isEqualTo(DigestUtils.sha256Hex("plugin-id=plugin-id<|>pk2=pv2<|>rk1=rv1"));
+            assertThat(fingerprint).isEqualTo(CryptoUtils.sha256Hex("plugin-id=plugin-id<|>pk2=pv2<|>rk1=rv1"));
         }
 
         @Test
@@ -176,7 +176,7 @@ class PackageDefinitionTest extends PackageMaterialTestBase {
 
             String fingerprint = packageDefinition.getFingerprint(AbstractMaterialConfig.FINGERPRINT_DELIMITER);
 
-            assertThat(fingerprint).isEqualTo(DigestUtils.sha256Hex("plugin-id=plugin-id<|>pk1=pv1<|>pk2=pv2<|>rk1=rv1<|>rk2=rv2"));
+            assertThat(fingerprint).isEqualTo(CryptoUtils.sha256Hex("plugin-id=plugin-id<|>pk1=pv1<|>pk2=pv2<|>rk1=rv1<|>rk2=rv2"));
         }
 
         @Test

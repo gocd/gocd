@@ -16,7 +16,7 @@
 package com.thoughtworks.go.domain;
 
 import com.thoughtworks.go.agent.ChecksumValidationPublisher;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,20 +44,20 @@ public class ChecksumValidatorTest {
 
     @Test
     public void shouldCallbackWhenMd5Match() throws IOException {
-        when(checksums.md5For("path")).thenReturn(DigestUtils.md5Hex("foo"));
+        when(checksums.md5For("path")).thenReturn(CryptoUtils.md5Hex("foo"));
 
         final ByteArrayInputStream stream = new ByteArrayInputStream("foo".getBytes());
-        new ChecksumValidator(checksums).validate("path", DigestUtils.md5Hex(stream), checksumValidationPublisher);
+        new ChecksumValidator(checksums).validate("path", CryptoUtils.md5Hex(stream), checksumValidationPublisher);
 
         verify(checksumValidationPublisher).md5Match("path");
     }
 
     @Test
     public void shouldCallbackWhenMd5Mismatch() throws IOException {
-        when(checksums.md5For("path")).thenReturn(DigestUtils.md5Hex("something"));
+        when(checksums.md5For("path")).thenReturn(CryptoUtils.md5Hex("something"));
 
         final ByteArrayInputStream stream = new ByteArrayInputStream("foo".getBytes());
-        new ChecksumValidator(checksums).validate("path", DigestUtils.md5Hex(stream), checksumValidationPublisher);
+        new ChecksumValidator(checksums).validate("path", CryptoUtils.md5Hex(stream), checksumValidationPublisher);
 
         verify(checksumValidationPublisher).md5Mismatch("path");
     }
@@ -67,7 +67,7 @@ public class ChecksumValidatorTest {
         when(checksums.md5For("path")).thenReturn(null);
 
         final ByteArrayInputStream stream = new ByteArrayInputStream("foo".getBytes());
-        new ChecksumValidator(checksums).validate("path", DigestUtils.md5Hex(stream), checksumValidationPublisher);
+        new ChecksumValidator(checksums).validate("path", CryptoUtils.md5Hex(stream), checksumValidationPublisher);
 
         verify(checksumValidationPublisher).md5NotFoundFor("path");
     }

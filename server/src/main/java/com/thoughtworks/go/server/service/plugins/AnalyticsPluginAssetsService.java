@@ -19,7 +19,7 @@ import com.thoughtworks.go.plugin.access.analytics.AnalyticsExtension;
 import com.thoughtworks.go.plugin.access.analytics.AnalyticsMetadataLoader;
 import com.thoughtworks.go.plugin.access.analytics.AnalyticsMetadataStore;
 import com.thoughtworks.go.plugin.access.common.PluginMetadataChangeListener;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.ZipUtil;
 import org.apache.commons.io.FileUtils;
@@ -125,7 +125,7 @@ public class AnalyticsPluginAssetsService implements ServletContextAware, Plugin
                  ZipInputStream zipInputStream = new ZipInputStream(new ByteArrayInputStream(payload))) {
                 byte[] pluginEndpointJsContent = pluginJsStream.readAllBytes();
 
-                String assetsHash = DigestUtils.sha256Hex(payload, pluginEndpointJsContent);
+                String assetsHash = CryptoUtils.sha256Hex(payload, pluginEndpointJsContent);
                 String pluginAssetsRoot = currentAssetPath(pluginId, assetsHash);
 
                 zipUtil.unzip(zipInputStream, new File(pluginAssetsRoot));

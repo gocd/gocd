@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.service;
 
 import com.thoughtworks.go.domain.cctray.CcTrayCache;
 import com.thoughtworks.go.domain.cctray.ProjectStatus;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -45,7 +45,7 @@ public class CcTrayService {
         List<ProjectStatus> statuses = ccTrayCache.allEntriesInOrder();
 
         String hashCodes = statuses.stream().map(ProjectStatus::hashCode).map(Object::toString).collect(Collectors.joining("/"));
-        String etag = DigestUtils.sha256Hex(siteUrlPrefix + "/" + hashCodes);
+        String etag = CryptoUtils.sha256Hex(siteUrlPrefix + "/" + hashCodes);
         etagConsumer.accept(etag);
 
         appendable.append("""

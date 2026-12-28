@@ -19,7 +19,7 @@ import com.thoughtworks.go.plugin.infra.PluginChangeListener;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +68,7 @@ public class PluginsZip implements PluginChangeListener {
         reset();
 
         try (OutputStream target = new BufferedOutputStream(new FileOutputStream(destZipFile))) {
-            md5DigestOfPlugins = DigestUtils.md5HexWhileWriting(target, this::writeZipTo);
+            md5DigestOfPlugins = CryptoUtils.md5HexWhileWriting(target, this::writeZipTo);
         } catch (Exception e) {
             LOG.error("Could not create zip of plugins for agent to download.", e);
         }

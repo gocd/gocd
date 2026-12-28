@@ -18,7 +18,7 @@ package com.thoughtworks.go.apiv1.webhook.controller.validation;
 
 import com.thoughtworks.go.apiv1.webhook.request.WebhookRequest;
 import com.thoughtworks.go.config.exceptions.HttpException;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemUtil;
 
 import java.util.Set;
@@ -33,7 +33,7 @@ public class HostedBitbucket implements ValidateAuth.Provider {
     public static final Set<String> PING = Set.of("diagnostics:ping");
 
     public static String calculateSignature(String secret, String content) {
-        return "sha256=" + DigestUtils.hmacSha256Hex(secret, requireNonNullElse(content, ""));
+        return "sha256=" + CryptoUtils.hmacSha256Hex(secret, requireNonNullElse(content, ""));
     }
 
     @Override

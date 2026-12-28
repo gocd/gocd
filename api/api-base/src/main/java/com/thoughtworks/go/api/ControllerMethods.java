@@ -23,7 +23,7 @@ import com.thoughtworks.go.api.base.OutputWriter;
 import com.thoughtworks.go.server.service.result.HttpLocalizedOperationResult;
 import com.thoughtworks.go.server.service.result.HttpOperationResult;
 import com.thoughtworks.go.spark.RequestContext;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import spark.Request;
 import spark.Response;
 
@@ -77,11 +77,11 @@ public interface ControllerMethods {
     }
 
     default String etagFor(String str) {
-        return DigestUtils.sha256Hex(str);
+        return CryptoUtils.sha256Hex(str);
     }
 
     default String etagFor(Request request, Consumer<OutputWriter> consumer) throws IOException {
-        return DigestUtils.sha256HexWhileWriting(stream ->
+        return CryptoUtils.sha256HexWhileWriting(stream ->
             new JsonOutputWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8), RequestContext.requestContext(request), encryptedValuesHandling()).forTopLevelObject(consumer));
     }
 

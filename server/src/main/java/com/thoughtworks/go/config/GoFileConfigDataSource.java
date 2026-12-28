@@ -22,7 +22,7 @@ import com.thoughtworks.go.config.registry.ConfigElementImplementationRegistry;
 import com.thoughtworks.go.config.remote.PartialConfig;
 import com.thoughtworks.go.config.update.FullConfigUpdateCommand;
 import com.thoughtworks.go.server.domain.Username;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TimeProvider;
 import org.apache.commons.io.output.ByteArrayOutputStream;
@@ -215,7 +215,7 @@ public class GoFileConfigDataSource {
 
         private String getConfigFileMd5(File configFile) {
             try (FileInputStream inputStream = new FileInputStream(configFile)) {
-                return DigestUtils.md5Hex(inputStream);
+                return CryptoUtils.md5Hex(inputStream);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -490,7 +490,7 @@ public class GoFileConfigDataSource {
             try {
                 LOGGER.info("[Configuration Changed] Saving updated configuration.");
                 String configAsXml = configAsXml(modifiedConfig, true);
-                String md5 = DigestUtils.md5Hex(configAsXml);
+                String md5 = CryptoUtils.md5Hex(configAsXml);
                 MagicalGoConfigXmlLoader.setMd5(modifiedConfig, md5);
                 MagicalGoConfigXmlLoader.setMd5(preprocessedConfig, md5);
                 writeToConfigXmlFile(configAsXml);

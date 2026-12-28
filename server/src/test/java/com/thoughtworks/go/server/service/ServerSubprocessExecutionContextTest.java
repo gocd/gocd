@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +29,6 @@ public class ServerSubprocessExecutionContextTest {
         GoConfigService goConfigService = mock(GoConfigService.class);
         when(goConfigService.getServerId()).thenReturn("my-server-id");
         ServerSubprocessExecutionContext serverSubprocessExecutionContext = new ServerSubprocessExecutionContext(goConfigService, new SystemEnvironment());
-        assertThat(serverSubprocessExecutionContext.getProcessNamespace("fingerprint")).isEqualTo(DigestUtils.sha256Hex("my-server-id" + "fingerprint"));
+        assertThat(serverSubprocessExecutionContext.getProcessNamespace("fingerprint")).isEqualTo(CryptoUtils.sha256Hex("my-server-id" + "fingerprint"));
     }
 }

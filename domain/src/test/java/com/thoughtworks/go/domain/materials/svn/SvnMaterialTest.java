@@ -24,7 +24,7 @@ import com.thoughtworks.go.domain.materials.RevisionContext;
 import com.thoughtworks.go.domain.materials.TestSubprocessExecutionContext;
 import com.thoughtworks.go.helper.MaterialConfigsMother;
 import com.thoughtworks.go.helper.MaterialsMother;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SerializationTester;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
@@ -297,7 +297,7 @@ public class SvnMaterialTest {
         SvnMaterial one = new SvnMaterial("url", "username", "password", true);
         SvnMaterial two = new SvnMaterial("url", "username", "password", false);
         assertThat(one.getFingerprint()).isNotEqualTo(two.getFingerprint());
-        assertThat(one.getFingerprint()).isEqualTo(DigestUtils.sha256Hex("type=SvnMaterial<|>url=url<|>username=username<|>checkExternals=true"));
+        assertThat(one.getFingerprint()).isEqualTo(CryptoUtils.sha256Hex("type=SvnMaterial<|>url=url<|>username=username<|>checkExternals=true"));
     }
 
     @Test
@@ -305,7 +305,7 @@ public class SvnMaterialTest {
         SvnMaterial one = new SvnMaterial("url", "username", "password", true, "folder1");
         SvnMaterial two = new SvnMaterial("url", "username", "password", true, "folder2");
         assertThat(one.getPipelineUniqueFingerprint()).isNotEqualTo(two.getFingerprint());
-        assertThat(one.getPipelineUniqueFingerprint()).isEqualTo(DigestUtils.sha256Hex("type=SvnMaterial<|>url=url<|>username=username<|>checkExternals=true<|>dest=folder1"));
+        assertThat(one.getPipelineUniqueFingerprint()).isEqualTo(CryptoUtils.sha256Hex("type=SvnMaterial<|>url=url<|>username=username<|>checkExternals=true<|>dest=folder1"));
     }
 
     @Test

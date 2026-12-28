@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,7 +30,7 @@ public class AgentTokenService {
     }
 
     public String tokenFor(String uuid) {
-        return DigestUtils.hmacSha256Base64(goConfigService.serverConfig().getTokenGenerationKey(), uuid);
+        return CryptoUtils.hmacSha256Base64(goConfigService.serverConfig().getTokenGenerationKey(), uuid);
     }
 
     public boolean isValid(String uuid, String token) {

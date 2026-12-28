@@ -24,11 +24,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static com.thoughtworks.go.util.DigestUtils.*;
+import static com.thoughtworks.go.util.CryptoUtils.*;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DigestUtilsTest {
+class CryptoUtilsTest {
     @Test
     void sha256HexOfString() {
         assertThat(sha256Hex("")).isEqualTo("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
@@ -78,5 +78,12 @@ class DigestUtilsTest {
     void hmacSha256OfString() {
         assertThat(hmacSha256Hex("key", "Some String")).isEqualTo("bf050fbc1c024ac960de5aad5bd43c4b7ce91a5cbdac7894a5ccad9d2227e2df");
         assertThat(hmacSha256Base64("key", "Some String")).isEqualTo("vwUPvBwCSslg3lqtW9Q8S3zpGly9rHiUpcytnSIn4t8=");
+    }
+
+    @Test
+    void shouldGenerateDifferentRandomHexOfRequestedByteLength() {
+        assertThat(CryptoUtils.secureRandomHex(16))
+            .matches("[0-9a-f]{32}")
+            .isNotEqualTo(CryptoUtils.secureRandomHex(16));
     }
 }

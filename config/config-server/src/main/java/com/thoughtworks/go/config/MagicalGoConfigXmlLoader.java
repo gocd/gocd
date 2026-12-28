@@ -26,7 +26,7 @@ import com.thoughtworks.go.config.remote.FileConfigOrigin;
 import com.thoughtworks.go.config.validation.*;
 import com.thoughtworks.go.domain.ConfigErrors;
 import com.thoughtworks.go.security.GoCipher;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.XmlUtils;
 import org.jdom2.Element;
@@ -116,7 +116,7 @@ public class MagicalGoConfigXmlLoader {
         LOGGER.debug("[Config Save] Updating config cache with new XML");
 
         CruiseConfig configForEdit = classParser(element, BasicCruiseConfig.class, new GoCipher(), registry, new ConfigReferenceElements()).parse();
-        setMd5(configForEdit, DigestUtils.md5Hex(content));
+        setMd5(configForEdit, CryptoUtils.md5Hex(content));
         configForEdit.setOrigins(new FileConfigOrigin());
         return configForEdit;
     }

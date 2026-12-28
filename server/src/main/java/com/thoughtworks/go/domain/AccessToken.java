@@ -18,6 +18,7 @@ package com.thoughtworks.go.domain;
 import com.thoughtworks.go.config.Validatable;
 import com.thoughtworks.go.config.ValidationContext;
 import com.thoughtworks.go.util.Clock;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemUtil;
 import lombok.*;
 import lombok.experimental.Accessors;
@@ -29,7 +30,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.sql.Timestamp;
 
@@ -49,7 +49,6 @@ public class AccessToken extends PersistentObject implements Validatable {
     private static final int DESIRED_KEY_LENGTH = 256;
     private static final int SALT_LENGTH = 32;
     private static final String KEY_ALGORITHM = "PBKDF2WithHmacSHA256";
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 
     //this is the hashed token value
@@ -76,11 +75,11 @@ public class AccessToken extends PersistentObject implements Validatable {
                                                      Clock clock) {
         ACCESS_TOKEN_LOGGER.debug("[Access Token] Creating new access token for user '{}' description '{}' using auth config '{}'.", username, description, authConfigId);
         ACCESS_TOKEN_LOGGER.debug("[Access Token] Generating Secure Random String of length 16 bytes for original token.");
-        String originalToken = generateSecureRandomString(16);
+        String originalToken = CryptoUtils.secureRandomHex(16);
         ACCESS_TOKEN_LOGGER.debug("[Access Token] Generating Secure Random String of length 4 bytes for salt id.");
-        String saltId = generateSecureRandomString(4);
+        String saltId = CryptoUtils.secureRandomHex(4);
         ACCESS_TOKEN_LOGGER.debug("[Access Token] Generating Secure Random String of length {} bytes for salt value.", SALT_LENGTH);
-        String saltValue = generateSecureRandomString(SALT_LENGTH);
+        String saltValue = CryptoUtils.secureRandomHex(SALT_LENGTH);
         ACCESS_TOKEN_LOGGER.debug("[Access Token] Generating hashed token from original token and salt value.");
         String hashedToken = digestToHexString(originalToken, saltValue);
         String finalTokenValue = String.format("%s%s", saltId, originalToken);
@@ -95,12 +94,6 @@ public class AccessToken extends PersistentObject implements Validatable {
                 .setSaltValue(saltValue)
                 .setValue(hashedToken)
                 .setUsername(username);
-    }
-
-    private static String generateSecureRandomString(int byteLength) {
-        byte[] randomBytes = new byte[byteLength];
-        SECURE_RANDOM.nextBytes(randomBytes);
-        return HexFormat.of().formatHex(randomBytes);
     }
 
     static String digestToHexString(String originalToken, String salt) {

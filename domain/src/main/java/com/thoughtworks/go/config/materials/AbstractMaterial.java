@@ -20,7 +20,7 @@ import com.thoughtworks.go.domain.PersistentObject;
 import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.materials.ValidationBean;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.UriEncodingUtil;
 import com.thoughtworks.go.util.command.EnvironmentVariableContext;
 
@@ -117,7 +117,7 @@ public abstract class AbstractMaterial extends PersistentObject implements Mater
 
     private String fingerprintFrom(Map<String, Object> map) {
         // CAREFUL! the hash algorithm has to be same as the one used in 47_create_new_materials.sql
-        return DigestUtils.sha256Hex(map.entrySet().stream()
+        return CryptoUtils.sha256Hex(map.entrySet().stream()
             .map(criteria -> criteria.getKey() + "=" + criteria.getValue())
             .collect(joining(FINGERPRINT_DELIMITER))
         );

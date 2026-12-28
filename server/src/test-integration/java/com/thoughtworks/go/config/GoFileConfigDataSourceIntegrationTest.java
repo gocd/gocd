@@ -139,7 +139,7 @@ public class GoFileConfigDataSourceIntegrationTest {
         }, new GoConfigHolder(goConfigService.currentCruiseConfig(), goConfigService.getConfigForEditing()));
         assertThat(result.getConfigSaveState()).isEqualTo(ConfigSaveState.UPDATED);
         FileInputStream inputStream = new FileInputStream(dataSource.fileLocation());
-        String newMd5 = DigestUtils.md5Hex(inputStream);
+        String newMd5 = CryptoUtils.md5Hex(inputStream);
         assertThat(newMd5).isEqualTo(result.getConfigHolder().config.getMd5());
     }
 
@@ -264,7 +264,7 @@ public class GoFileConfigDataSourceIntegrationTest {
     @Test
     public void shouldLoadAsUser_Filesystem_WithMd5Sum() throws Exception {
         GoConfigHolder configHolder = goConfigDao.loadConfigHolder();
-        String md5 = DigestUtils.md5Hex(Files.readString(dataSource.location(), UTF_8));
+        String md5 = CryptoUtils.md5Hex(Files.readString(dataSource.location(), UTF_8));
         assertThat(configHolder.configForEdit.getMd5()).isEqualTo(md5);
         assertThat(configHolder.config.getMd5()).isEqualTo(md5);
 
@@ -275,7 +275,7 @@ public class GoFileConfigDataSourceIntegrationTest {
 
         configHolder = dataSource.load();
         String xmlText = Files.readString(dataSource.location(), UTF_8);
-        String secondMd5 = DigestUtils.md5Hex(xmlText);
+        String secondMd5 = CryptoUtils.md5Hex(xmlText);
         assertThat(configHolder.configForEdit.getMd5()).isEqualTo(secondMd5);
         assertThat(configHolder.config.getMd5()).isEqualTo(secondMd5);
         assertThat(configHolder.configForEdit.getMd5()).isNotEqualTo(md5);

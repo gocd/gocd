@@ -22,7 +22,7 @@ import com.thoughtworks.go.remote.AgentIdentifier;
 import com.thoughtworks.go.remote.work.BuildRepositoryRemoteStub;
 import com.thoughtworks.go.remote.work.GoArtifactManipulatorStub;
 import com.thoughtworks.go.server.service.AgentRuntimeInfo;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.work.DefaultGoPublisher;
 import org.apache.commons.io.FileUtils;
@@ -81,7 +81,7 @@ public class GoArtifactManipulatorTest {
     @Test
     public void shouldUploadArtifactChecksumAlongWithArtifact() throws IOException {
         String data = "Some text whose checksum can be asserted";
-        final String md5 = DigestUtils.md5Hex(data);
+        final String md5 = CryptoUtils.md5Hex(data);
         Files.writeString(tempFile, data, UTF_8);
         Properties properties = new Properties();
         properties.setProperty("dest/path/file.txt", md5);
@@ -94,7 +94,7 @@ public class GoArtifactManipulatorTest {
     @Test
     public void shouldUploadArtifactChecksumWithRightPathWhenArtifactDestinationPathIsEmpty() throws IOException {
         String data = "Some text whose checksum can be asserted";
-        final String md5 = DigestUtils.md5Hex(data);
+        final String md5 = CryptoUtils.md5Hex(data);
         Files.writeString(tempFile, data, UTF_8);
         Properties properties = new Properties();
         properties.setProperty("file.txt", md5);
@@ -122,8 +122,8 @@ public class GoArtifactManipulatorTest {
 
     private Properties expectedProperties(String data, String secondData) {
         Properties properties = new Properties();
-        properties.setProperty("dest/artifact_folder/file.txt", DigestUtils.md5Hex(data));
-        properties.setProperty("dest/artifact_folder/bond/james_bond/another_file", DigestUtils.md5Hex(secondData));
+        properties.setProperty("dest/artifact_folder/file.txt", CryptoUtils.md5Hex(data));
+        properties.setProperty("dest/artifact_folder/bond/james_bond/another_file", CryptoUtils.md5Hex(secondData));
         return properties;
     }
 

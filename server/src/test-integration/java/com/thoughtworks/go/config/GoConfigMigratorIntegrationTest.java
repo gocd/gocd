@@ -35,7 +35,7 @@ import com.thoughtworks.go.server.persistence.AgentDao;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.serverhealth.*;
 import com.thoughtworks.go.util.ConfigElementImplementationRegistryMother;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.GoConfigFileHelper;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TimeProvider;
@@ -286,7 +286,7 @@ public class GoConfigMigratorIntegrationTest {
 
         String contents = Files.readString(configFile, UTF_8);
         assertThat(latest.getContent()).isEqualTo(contents);
-        assertThat(latest.getMd5()).isEqualTo(DigestUtils.md5Hex(contents));
+        assertThat(latest.getMd5()).isEqualTo(CryptoUtils.md5Hex(contents));
     }
 
     @Test

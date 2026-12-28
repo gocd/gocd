@@ -34,7 +34,7 @@ import com.thoughtworks.go.plugin.access.scm.SCMConfiguration;
 import com.thoughtworks.go.plugin.access.scm.SCMConfigurations;
 import com.thoughtworks.go.plugin.access.scm.SCMMetadataStore;
 import com.thoughtworks.go.plugin.api.config.Property;
-import com.thoughtworks.go.util.DigestUtils;
+import com.thoughtworks.go.util.CryptoUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.PostConstruct;
@@ -282,7 +282,7 @@ public class SCM implements Serializable, Validatable, ConfigOriginTraceable, Se
 
     public String getFingerprint() {
         // CAREFUL! the hash algorithm has to be same as the one used in 47_create_new_materials.sql
-        return DigestUtils.sha256Hex(
+        return CryptoUtils.sha256Hex(
             Stream.of(
                     Stream.of(format("%s=%s", "plugin-id", getPluginId())),
                     fingerprintsFrom(SCMMetadataStore.getInstance().getConfigurationMetadata(getPluginId()), configuration)

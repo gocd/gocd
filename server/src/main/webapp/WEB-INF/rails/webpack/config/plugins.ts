@@ -20,14 +20,15 @@ import HtmlWebpackPlugin from "html-webpack-plugin";
 import _ from "lodash";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import fs from "node:fs";
+import {createRequire} from "node:module";
 import path from "node:path";
 import StylelintPlugin from "stylelint-webpack-plugin";
-import {Compiler, ProvidePlugin, sources, WebpackPluginInstance} from "webpack";
+import webpack, {type Compiler, type WebpackPluginInstance} from "webpack";
 import {WebpackAssetsManifest} from "webpack-assets-manifest";
-import {ConfigOptions, getEntries} from "./variables";
-import {LicensePlugins} from "./webpack-license-plugin";
+import {type ConfigOptions, getEntries} from "./variables.ts";
+import {LicensePlugins} from "./webpack-license-plugin.ts";
 
-const jasmineCore = require("jasmine-core");
+const jasmineCore = createRequire(import.meta.url)("jasmine-core");
 
 export function plugins(configOptions: ConfigOptions): WebpackPluginInstance[] {
   const plugins: WebpackPluginInstance[] = [
@@ -52,7 +53,7 @@ export function plugins(configOptions: ConfigOptions): WebpackPluginInstance[] {
       writeToDisk: true,
       publicPath: true,
     }),
-    new ProvidePlugin(
+    new webpack.ProvidePlugin(
       {
         "$": "jquery",
         "jQuery": "jquery",
@@ -101,7 +102,7 @@ export function plugins(configOptions: ConfigOptions): WebpackPluginInstance[] {
 
             _.each(allJasmineAssets, (asset) => {
               const contents = fs.readFileSync(path.join(jasmineFiles.path, asset));
-              compilation.emitAsset(`__jasmine/${asset}`, new sources.RawSource(contents));
+              compilation.emitAsset(`__jasmine/${asset}`, new webpack.sources.RawSource(contents));
             });
 
             callback();

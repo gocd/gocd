@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-import {ConfigOptions} from "config/variables";
+import type {ConfigOptions} from "../variables.ts";
 import path from "node:path";
 import webpack from "webpack";
-import {threadLoader} from "./thread-loader";
+import {threadLoader} from "./thread-loader.ts";
 
 export function getTypescriptLoader(configOptions: ConfigOptions): webpack.RuleSetRule {
   const loaderName = "ts-loader";

@@ -18,15 +18,15 @@ import _ from "lodash";
 import TerserPlugin from "minimizer-webpack-plugin";
 import path from "node:path";
 import webpack from "webpack";
-import {getBabelLoader} from "./loaders/babel-loader";
-import {getCssLoaders} from "./loaders/css-loader";
-import {getStaticAssetsLoader} from "./loaders/static-assets-loader";
-import {getTypescriptLoader} from "./loaders/ts-loader";
-import {plugins} from "./plugins";
-import {ConfigOptions, getEntries, getModules} from "./variables";
+import {getBabelLoader} from "./loaders/babel-loader.ts";
+import {getCssLoaders} from "./loaders/css-loader.ts";
+import {getStaticAssetsLoader} from "./loaders/static-assets-loader.ts";
+import {getTypescriptLoader} from "./loaders/ts-loader.ts";
+import {plugins} from "./plugins.ts";
+import {type ConfigOptions, getEntries, getModules} from "./variables.ts";
 
 function getConfigOptions(argv: any, env: any): ConfigOptions {
-  const assetsDir              = path.join(__dirname, "..");
+  const assetsDir              = path.join(import.meta.dirname, "..");
   const railsRoot              = path.join(assetsDir, "..");
   const production             = argv.mode === "production";
   const watch                  = argv.watch;

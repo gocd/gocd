@@ -113,8 +113,8 @@ export class StaticAgentsWidget extends MithrilViewComponent<AgentsWidgetAttrs> 
 
     return <FlashMessage type={MessageType.info} dataTestId="pending-agents-help">
       <p>
-        Pending agents have no access until they are approved. Only approve agents you recognise: once approved, an
-        agent can download artifacts from any pipeline, even while it is disabled.
+        Pending agents have no access until they are approved. Only approve agents you trust: once approved, an agent
+        has normal agent privileges, even while it is disabled.
       </p>
       <p>
         To reject an agent, stop it on the machine where it is running. It will then be removed from this list after a

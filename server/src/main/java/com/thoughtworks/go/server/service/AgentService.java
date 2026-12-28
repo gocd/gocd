@@ -600,6 +600,9 @@ public class AgentService implements DatabaseEntityChangeListener<Agent> {
     }
 
     private boolean validateThatAgentCanBeDeleted(AgentInstance agentInstance, int totalAgentToValidate) {
+        if (agentInstance.isPending()) {
+            throw new UnprocessableEntityException("Pending agents cannot be deleted. They are removed automatically once they stop contacting the server.");
+        }
         if (!agentInstance.canBeDeleted()) {
             throw new UnprocessableEntityException(getFailedToDeleteMessage(totalAgentToValidate));
         }

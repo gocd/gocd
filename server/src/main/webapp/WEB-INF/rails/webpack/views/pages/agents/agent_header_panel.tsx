@@ -98,7 +98,8 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
     new ConfirmationDialog("Approve and enable agents?",
                            <div>
                              This will approve {AgentHeaderPanel.pluralize(pendingCount, "pending agent")}. Approved
-                             agents can be given work, and can download artifacts from any pipeline.
+                             agents can be given work, and have normal agent privileges. Leave agents in pending state if
+                             you do not trust them.
                            </div>,
                            () => vnode.attrs.onEnable(e)).render();
   }

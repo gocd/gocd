@@ -667,6 +667,16 @@ class AgentServiceTest {
             }
 
             @Test
+            void shouldNotSuggestDisablingPendingAgentsToDeleteThem() {
+                AgentInstance pending = mock(AgentInstance.class);
+                when(pending.isPending()).thenReturn(true);
+                when(agentInstances.findAgentAndRefreshStatus("1234")).thenReturn(pending);
+
+                UnprocessableEntityException e = assertThrows(UnprocessableEntityException.class, () -> agentService.deleteAgents(List.of("1234")));
+                assertThat(e.getMessage()).isEqualTo("Pending agents cannot be deleted. They are removed automatically once they stop contacting the server.");
+            }
+
+            @Test
             void shouldThrow406WhenDeleteAgentsIsCalledWithMultipleAgentsWithOneBeingNonDisabledAgent() {
                 String uuid1 = "1234";
                 String uuid2 = "4321";

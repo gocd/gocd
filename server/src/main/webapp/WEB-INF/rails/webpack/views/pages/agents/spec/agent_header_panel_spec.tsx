@@ -159,7 +159,6 @@ describe("AgentHeaderPanel", () => {
       });
 
       it("should describe the actions as approvals", () => {
-        expect(helper.byTestId("enable-agents")).toHaveAttr("title", "Approve & enable agent to receive new work");
         expect(helper.byTestId("disable-agents")).toHaveText("APPROVE AS DISABLED");
 
         agentsVM.selectAgent(idle.uuid);

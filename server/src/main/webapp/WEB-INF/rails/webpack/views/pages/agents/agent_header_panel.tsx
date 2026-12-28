@@ -53,11 +53,11 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
         <ButtonGroup>
           <Buttons.Primary data-test-id="enable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
-                           title={onlyPending ? "Approve & enable agent to receive new work" : "Allow agents to be given work"}
+                           title="Approve & allow agents to be given new work"
                            onclick={(e: MouseEvent) => AgentHeaderPanel.enable(e, vnode)}>ENABLE</Buttons.Primary>
           <Buttons.Primary data-test-id="disable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
-                           title={onlyPending ? "Approve agents, without giving them work until they are enabled" : "Stop giving agents new work. Running jobs will complete."}
+                           title={onlyPending ? "Approve agents, without giving them work until they are enabled" : "Prevent an approved agent from being given new work. Running jobs will complete."}
                            onclick={(e: MouseEvent) => AgentHeaderPanel.disable(e, vnode)}>{onlyPending ? "APPROVE AS DISABLED" : "DISABLE"}</Buttons.Primary>
           <Buttons.Primary data-test-id="delete-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM) || pendingCount > 0}

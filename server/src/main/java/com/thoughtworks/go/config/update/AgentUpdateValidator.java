@@ -42,7 +42,7 @@ public class AgentUpdateValidator {
         if (state.isPresent()) {
             return;
         }
-        String msg = format("Pending agent [%s] must be explicitly enabled or disabled when performing any operation on it.", agentInstance.getUuid());
+        String msg = format("Pending agent [%s] must be approved before it can be updated. Setting it to Enabled or Disabled will approve it.", agentInstance.getUuid());
         throw new BadRequestException(msg);
     }
 }

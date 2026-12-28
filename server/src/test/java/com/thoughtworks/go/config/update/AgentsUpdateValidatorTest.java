@@ -88,7 +88,7 @@ public class AgentsUpdateValidatorTest {
 
             assertThatCode(() -> newAgentsUpdateValidator().validate())
                     .isInstanceOf(BadRequestException.class)
-                    .hasMessage("Pending agents [uuid4] must be explicitly enabled or disabled when performing any operations on them.");
+                    .hasMessage("Pending agents [uuid4] must be approved before they can be updated. Setting them to Enabled or Disabled will approve them.");
         }
 
         @Test

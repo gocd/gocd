@@ -62,6 +62,14 @@ export class AgentsTestData {
       .build();
   }
 
+  static disabledAgentWithState(agentState: string) {
+    return new AgentJSONBuilder()
+      .withConfigState("Disabled")
+      .withAgentState(agentState)
+      .withBuildState("Unknown")
+      .build();
+  }
+
   static disabledBuildingAgent() {
     return new AgentJSONBuilder()
       .withConfigState("Disabled")

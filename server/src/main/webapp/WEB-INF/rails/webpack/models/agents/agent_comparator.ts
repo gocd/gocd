@@ -58,12 +58,16 @@ export class AgentComparator {
         return 5;
       case "Idle":
         return 6;
-      case "Disabled (Building)":
+      case "Disabled (LostContact)":
         return 7;
-      case "Disabled (Cancelled)":
+      case "Disabled (Missing)":
         return 8;
-      case "Disabled":
+      case "Disabled (Building)":
         return 9;
+      case "Disabled (Cancelled)":
+        return 10;
+      case "Disabled (Idle)":
+        return 11;
       default:
         return Number.MAX_SAFE_INTEGER;
     }

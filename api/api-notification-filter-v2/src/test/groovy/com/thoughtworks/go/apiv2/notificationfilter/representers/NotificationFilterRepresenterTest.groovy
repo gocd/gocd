@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test
 
 import static com.thoughtworks.go.CurrentGoCDVersion.apiDocsUrl
 import static com.thoughtworks.go.api.base.JsonUtils.toObjectString
+import static com.thoughtworks.go.domain.PersistentObject.NOT_PERSISTED
 import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson
 import static org.assertj.core.api.Assertions.assertThat
 import static org.assertj.core.api.Assertions.assertThatCode
@@ -55,7 +56,7 @@ class NotificationFilterRepresenterTest {
   }
 
   @Test
-  void 'should deserialize json from request'() {
+  void 'should deserialize json from request ignoring id'() {
     def reader = GsonTransformer.getInstance().jsonReaderFrom([
       "id"           : 100,
       "pipeline"     : "up42",
@@ -66,7 +67,7 @@ class NotificationFilterRepresenterTest {
 
     def filter = NotificationFilterRepresenter.fromJSON(reader)
 
-    assertThat(filter.getId()).isEqualTo(100)
+    assertThat(filter.getId()).isEqualTo(NOT_PERSISTED)
     assertThat(filter.getPipelineName()).isEqualTo("up42")
     assertThat(filter.getStageName()).isEqualTo("unit-test")
     assertThat(filter.getEvent()).isEqualTo(StageEvent.Breaks)
@@ -99,7 +100,7 @@ class NotificationFilterRepresenterTest {
 
     def filter = NotificationFilterRepresenter.fromJSON(reader)
 
-    assertThat(filter.getId()).isEqualTo(100)
+    assertThat(filter.getId()).isEqualTo(NOT_PERSISTED)
     assertThat(filter.getPipelineName()).isEqualTo("up42")
     assertThat(filter.getStageName()).isEqualTo("unit-test")
     assertThat(filter.getEvent()).isEqualTo(StageEvent.Breaks)

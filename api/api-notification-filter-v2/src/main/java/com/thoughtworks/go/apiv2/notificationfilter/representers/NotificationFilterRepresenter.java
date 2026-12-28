@@ -60,12 +60,10 @@ public class NotificationFilterRepresenter {
             throw new UnprocessableEntityException(format("Invalid event '%s'. It has to be one of %s.", event, Arrays.toString(StageEvent.values())));
         }
 
-        NotificationFilter filter = new NotificationFilter(reader.getString("pipeline"),
+        return new NotificationFilter(reader.getString("pipeline"),
             reader.getString("stage"),
             stageEvent,
             reader.getBooleanOrDefault("match_commits", false)
         );
-        filter.setId(reader.optLong("id").orElse(NOT_PERSISTED));
-        return filter;
     }
 }

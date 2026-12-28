@@ -266,7 +266,7 @@ equivalent to a [Pipeline Group Admin](#pipeline-group-admin-aka-group-admin) of
 An agent holds a special, non-human role that can perform actions no other role can - such as uploading artifacts
 (including logs) and changing the status of build jobs.
 
-- Agents are authorized only after being explicitly "enabled" by a user, or after authenticating with an agent
+- Agents are authorized only after being explicitly approved by a user, or after authenticating with an agent
   [auto-registration key](https://docs.gocd.org/current/advanced_usage/agent_auto_register.html) configured on the
   server and distributed to the agent at startup.
 - Agents should not be able to alter any server or pipeline configuration, nor artifacts or the status of builds/jobs other than those the server has allocated

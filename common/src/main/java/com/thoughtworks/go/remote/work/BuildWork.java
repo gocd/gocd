@@ -69,7 +69,7 @@ public class BuildWork implements Work {
     private void initialize(AgentWorkContext agentWorkContext) {
         JobIdentifier jobIdentifier = assignment.getJobIdentifier();
 
-        agentWorkContext.agentRuntimeInfo().busy(new AgentBuildingInfo(jobIdentifier.buildLocatorForDisplay(), jobIdentifier.buildLocator()));
+        agentWorkContext.agentRuntimeInfo().busy(new AgentBuildingInfo(jobIdentifier.buildLocatorForDisplay(), jobIdentifier.buildLocatorUrlSafe()));
         this.workingDirectory = assignment.getWorkingDirectory();
         this.materialRevisions = assignment.materialRevisions();
         this.goPublisher = new DefaultGoPublisher(agentWorkContext.artifactManipulator(), jobIdentifier, agentWorkContext.repositoryRemote(), agentWorkContext.agentRuntimeInfo(), consoleLogCharset());

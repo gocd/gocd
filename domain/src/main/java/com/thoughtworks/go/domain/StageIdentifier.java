@@ -71,8 +71,8 @@ public class StageIdentifier implements Serializable, LocatableEntity {
         this.stageCounter = StringUtils.isBlank(stageCounter) ? LATEST : stageCounter;
     }
 
-    public String stageLocator() throws RuntimeException {
-        return String.format("%s/%s/%s", pipelineIdentifier().pipelineLocator(), stageName, stageCounter);
+    public String stageLocatorUrlSafe() throws RuntimeException {
+        return String.format("%s/%s/%s", pipelineIdentifier().pipelineLocatorUrlSafe(), stageName, stageCounter);
     }
 
     public PipelineIdentifier pipelineIdentifier() {
@@ -106,7 +106,7 @@ public class StageIdentifier implements Serializable, LocatableEntity {
             stageName, stageCounter);
     }
 
-    public String getStageLocator() {
+    public String getStageLocatorUrlSafe() {
         return String.format("%s/%s/%s/%s", getPipelineName(), getPipelineCounter(), getStageName(), getStageCounter());
     }
 
@@ -138,8 +138,8 @@ public class StageIdentifier implements Serializable, LocatableEntity {
         return result;
     }
 
-    public String webPathAfterContext() {
-        return "/pipelines/" + stageLocator();
+    public String webPathAfterContextUrlSafe() {
+        return "/pipelines/" + stageLocatorUrlSafe();
     }
 
     public String stageLocatorByLabelOrCounter() {
@@ -193,7 +193,7 @@ public class StageIdentifier implements Serializable, LocatableEntity {
 
     @Override
     public String entityLocator() {
-        return getStageLocator();
+        return getStageLocatorUrlSafe();
     }
 
     @Override

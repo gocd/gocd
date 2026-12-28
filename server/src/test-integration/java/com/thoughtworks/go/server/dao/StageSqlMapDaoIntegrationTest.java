@@ -1657,7 +1657,7 @@ public class StageSqlMapDaoIntegrationTest {
         assertThat(stageInstanceModels.size()).as(message).isEqualTo(runIdentifiers.length);
 
         for (int i = 0; i < runIdentifiers.length; i++) {
-            assertThat(stageInstanceModels.get(i).getIdentifier().getStageLocator()).as(message + ". Failed at index: " + i).isEqualTo(runIdentifiers[i]);
+            assertThat(stageInstanceModels.get(i).getIdentifier().getStageLocatorUrlSafe()).as(message + ". Failed at index: " + i).isEqualTo(runIdentifiers[i]);
         }
     }
 

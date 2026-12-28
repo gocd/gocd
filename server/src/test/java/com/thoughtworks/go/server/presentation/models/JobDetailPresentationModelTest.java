@@ -30,7 +30,6 @@ import java.util.UUID;
 
 import static com.thoughtworks.go.helper.JobInstanceMother.building;
 import static com.thoughtworks.go.helper.StageMother.custom;
-import static com.thoughtworks.go.util.ArtifactUtil.CONSOLE_LOG_FILE_RELATIVE_PATH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -74,11 +73,10 @@ public class JobDetailPresentationModelTest {
             null, null, null, artifactsService, custom("stage"));
 
         when(artifactsService.findArtifact(job.getIdentifier(), "")).thenReturn(mock(File.class));
-        when(artifactsService.findArtifactUrl(job.getIdentifier(), CONSOLE_LOG_FILE_RELATIVE_PATH)).thenReturn("path/to/console");
         when(directoryReader.listEntries(any(), eq(""))).thenReturn(new DirectoryEntries());
 
         DirectoryEntries expected = new DirectoryEntries();
-        expected.addFolder("cruise-output").addFile("console.log", "path/to/console");
+        expected.addFolder("cruise-output").addFile("console.log", job.getIdentifier().artifactFilesUrlSafe("cruise-output/console.log"));
 
         assertThat(model.getArtifactFiles(directoryReader)).isEqualTo(expected);
     }

@@ -120,7 +120,7 @@ public class ConsoleActivityMonitor {
         String namespacedJob = format("%s/%s/%s", jobIdentifier.getPipelineName(), jobIdentifier.getStageName(), jobIdentifier.getBuildName());
         serverHealthService.update(ServerHealthState.warningUnsafeHtml(
             format("Job '%s' is not responding", namespacedJob),
-            messages.hungWarningHtml(jobIdentifier.buildLocator(), namespacedJob, difference),
+            messages.hungWarningHtml(jobIdentifier.buildLocatorUrlSafe(), namespacedJob, difference),
             HealthStateType.general(forJob(jobIdentifier.getPipelineName(), jobIdentifier.getStageName(), jobIdentifier.getBuildName())))
         );
     }

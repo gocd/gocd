@@ -740,7 +740,7 @@ public class ScheduleService {
     }
 
     public String mutexForJob(JobIdentifier jobIdentifier) {
-        return String.format("%s_forJobInstance_%s", getClass().getName(), jobIdentifier.buildLocator()).intern();
+        return String.format("%s_forJobInstance_%s", getClass().getName(), jobIdentifier.buildLocatorUrlSafe()).intern();
     }
 
     public void cancelJob(JobIdentifier jobIdentifier) {

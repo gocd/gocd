@@ -38,7 +38,7 @@ public final class NullStage extends Stage {
     }
 
     @Override
-    public String stageLocator() {
+    public String stageLocatorUrlSafe() {
         return "NULLSTAGE";
     }
 

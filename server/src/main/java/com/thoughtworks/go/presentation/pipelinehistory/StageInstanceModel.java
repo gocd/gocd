@@ -246,7 +246,7 @@ public class StageInstanceModel implements StageConfigurationModel {
     }
 
     public String locator() {
-        return identifier.getStageLocator();
+        return identifier.getStageLocatorUrlSafe();
     }
 
     public boolean isRerunJobs() {

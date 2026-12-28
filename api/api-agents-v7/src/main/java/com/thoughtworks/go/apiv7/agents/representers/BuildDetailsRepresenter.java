@@ -36,7 +36,7 @@ public class BuildDetailsRepresenter {
     }
 
     private static String jobLink(AgentBuildingInfo buildingInfo) {
-        return format("/tab/build/detail/%s", buildingInfo.getBuildLocator());
+        return format("/tab/build/detail/%s", buildingInfo.getBuildLocatorUrlSafe());
     }
 
     private static String pipelineLink(AgentBuildingInfo buildingInfo) {
@@ -44,7 +44,7 @@ public class BuildDetailsRepresenter {
     }
 
     private static String stageLink(AgentBuildingInfo buildingInfo) {
-        final String[] parts = buildingInfo.getBuildLocator().split("/");
+        final String[] parts = buildingInfo.getBuildLocatorUrlSafe().split("/");
         final String stageLocator = join("/", copyOfRange(parts, 0, parts.length - 1));
         return format("/pipelines/%s", stageLocator);
     }

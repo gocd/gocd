@@ -320,8 +320,8 @@ public class Stage extends PersistentObject {
         return new RunDuration.ActualDuration(Duration.ofMillis(end.getTime() - start.getTime()));
     }
 
-    public String stageLocator() {
-        return identifier.stageLocator();
+    public String stageLocatorUrlSafe() {
+        return identifier.stageLocatorUrlSafe();
     }
 
     @Override

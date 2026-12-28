@@ -84,7 +84,7 @@ public class AgentInstanceTest {
     @Test
     void shouldReturnBuildLocator() {
         AgentInstance building = building("buildLocator");
-        assertThat(building.getBuildLocator()).isEqualTo("buildLocator");
+        assertThat(building.getBuildLocatorUrlSafe()).isEqualTo("buildLocator");
     }
 
     @Test

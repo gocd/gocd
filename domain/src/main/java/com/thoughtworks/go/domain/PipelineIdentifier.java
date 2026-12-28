@@ -53,7 +53,7 @@ public class PipelineIdentifier implements Serializable {
         return counter > 0;
     }
 
-    public String pipelineLocator() {
+    public String pipelineLocatorUrlSafe() {
         return String.format("%s/%s", name, instanceIdentifier());
     }
 

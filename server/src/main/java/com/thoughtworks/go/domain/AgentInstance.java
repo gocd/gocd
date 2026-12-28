@@ -317,8 +317,8 @@ public class AgentInstance implements Comparable<AgentInstance> {
         this.killRunningTasks.set(false);
     }
 
-    public String getBuildLocator() {
-        return agentRuntimeInfo.getBuildingInfo().getBuildLocator();
+    public String getBuildLocatorUrlSafe() {
+        return agentRuntimeInfo.getBuildingInfo().getBuildLocatorUrlSafe();
     }
 
     public DiskSpace freeDiskSpace() {

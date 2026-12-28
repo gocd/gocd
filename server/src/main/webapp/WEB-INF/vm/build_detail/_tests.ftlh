@@ -18,7 +18,7 @@
     <div class="files">
         <#if presenter.hasTests()>
             <#-- Only loaded when the tab is opened (via SubTabs callback), to avoid loading test reports unnecessarily -->
-            <iframe sandbox="allow-scripts" data-src="${req.getContextPath()}/${presenter.indexPageURL}" width="95%" height="500" frameborder="0"></iframe>
+            <iframe sandbox="allow-scripts" data-src="${req.getContextPath() + presenter.testIndexPageUrlSafe()}" width="95%" height="500" frameborder="0"></iframe>
             <script>
               window["tab-content-of-tests_callback"] = function() {
                 const iframe = $("#tab-content-of-tests iframe[data-src]");

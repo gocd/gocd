@@ -576,9 +576,9 @@ public class BuildAssignmentServiceIntegrationTest {
 
         List<Builder> builders = work.getAssignment().getBuilders();
         FetchArtifactBuilder fooZipFetch = (FetchArtifactBuilder) builders.getFirst();
-        assertThat(fooZipFetch.artifactLocator()).isEqualTo("uppest/1/uppest-stage/latest/unit/foo.zip");
+        assertThat(fooZipFetch.artifactLocatorUrlSafe()).isEqualTo("uppest/1/uppest-stage/latest/unit/foo.zip");
         FetchArtifactBuilder barZipFetch = (FetchArtifactBuilder) builders.get(1);
-        assertThat(barZipFetch.artifactLocator()).isEqualTo("uppest/2/uppest-stage/1/unit/bar.zip");
+        assertThat(barZipFetch.artifactLocatorUrlSafe()).isEqualTo("uppest/2/uppest-stage/1/unit/bar.zip");
     }
 
     private BuildCause buildCauseForDependency(DependencyMaterial material, Stage upstreamStage) {
@@ -587,7 +587,7 @@ public class BuildAssignmentServiceIntegrationTest {
 
     private MaterialRevision materialRevisionForDownstream(DependencyMaterial material, Stage upstreamStage) {
         StageIdentifier identifier = upstreamStage.getIdentifier();
-        String rev = identifier.getStageLocator();
+        String rev = identifier.getStageLocatorUrlSafe();
         String pipelineLabel = identifier.getPipelineLabel();
         return new MaterialRevision(material, new Modification(new Date(), rev, pipelineLabel, upstreamStage.getPipelineId()));
     }

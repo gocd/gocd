@@ -47,7 +47,7 @@ public class JobPlanXmlRepresenter implements XmlRepresentable {
         builder.attr("name", jobPlan.getName())
             .link(ctx.jobXmlLink(jobPlan.getIdentifier()), "self")
             .link(ctx.jobDetailsLink(jobPlan.getIdentifier()), "alternate", jobPlan.getName() + " Job Detail", "text/html")
-            .textNode("buildLocator", jobPlan.getIdentifier().buildLocator());
+            .textNode("buildLocator", jobPlan.getIdentifier().buildLocatorUrlSafe());
 
         if (isNotBlank(waitingJobPlan.envName())) {
             builder.textNode("environment", waitingJobPlan.envName());

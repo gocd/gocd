@@ -41,7 +41,7 @@ public class JobResultListener implements GoMessageListener<JobResultMessage> {
     @Override
     public void onMessage(JobResultMessage message) {
         AgentInstance agent = agentService.findAgent(message.getAgentUuid());
-        if (agent.getBuildingInfo().getBuildLocator().equals(message.getJobIdentifier().buildLocator())) {
+        if (agent.getBuildingInfo().getBuildLocatorUrlSafe().equals(message.getJobIdentifier().buildLocatorUrlSafe())) {
             // TODO - #2511 - this only works for cancelling a job.
             agentService.notifyJobCancelledEvent(message.getAgentUuid());
         }

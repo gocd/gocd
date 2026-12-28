@@ -15,16 +15,18 @@
  -->
 <#-- @ftlvariable name="customized_name" type="java.lang.String" -->
 <#-- @ftlvariable name="customized_path" type="java.lang.String" -->
-<div id="tab-content-of-${customized_name?lower_case}" style='display:none'>
+<#assign _customized_name_tab_content = "tab-content-of-" + customized_name?lower_case >
+<#assign _customized_path_restful_url = req.getContextPath() + presenter.restfulArtifactUrlSafe(customized_path) >
+<div id="${_customized_name_tab_content}" style='display:none'>
 </div>
 <script>
-window["tab-content-of-${customized_name?lower_case}_callback"] = function() {
-    const contentElement = $("#tab-content-of-${customized_name?lower_case}");
+window["${_customized_name_tab_content}_callback"] = function() {
+    const contentElement = $("#${_customized_name_tab_content}");
     if ((contentElement.html() || "").includes("iframe")) {
         return;
     }
-    const iframe = '<iframe src="${req.getContextPath()}/${presenter.getRestfulUrl(customized_path)}" frameborder="0"></iframe>';
-    contentElement.html('<div><a href="${req.getContextPath()}/${presenter.getRestfulUrl(customized_path)}">Download ${customized_name}</a></div>' + iframe);
+    const iframe = '<iframe src="${_customized_path_restful_url}" frameborder="0"></iframe>';
+    contentElement.html('<div><a href="${_customized_path_restful_url}">Download ${customized_name}</a></div>' + iframe);
     contentElement.show();
 }
 </script>

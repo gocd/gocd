@@ -71,7 +71,7 @@ public class CcTrayStageStatusChangeHandler {
             lastBuildStatus(stage, existingStatus),
             lastBuildLabel(stage, existingStatus),
             lastBuildTime(stage, existingStatus),
-            stage.getIdentifier().webPathAfterContext(),
+            stage.getIdentifier().webPathAfterContextUrlSafe(),
             breakers);
         newStatus.updateViewers(existingStatus.viewers());
 

@@ -59,7 +59,7 @@ public class FeedEntriesRepresenter implements XmlRepresentable {
 
     private void addEntry(StageFeedEntry feed, ElementBuilder builder, XmlWriterContext ctx) {
         StageIdentifier identifier = feed.getStageIdentifier();
-        String entryUrl = ctx.stageDetailsPageLink(identifier.getStageLocator());
+        String entryUrl = ctx.stageDetailsPageLink(identifier.getStageLocatorUrlSafe());
         builder.cdataNode("title", feed.getTitle())
             .textNode("updated", feed.getUpdatedDate())
             .textNode("id", entryUrl);

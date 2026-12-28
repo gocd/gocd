@@ -77,12 +77,12 @@ public class NullJobInstance extends JobInstance {
     }
 
     @Override
-    public String buildLocator() {
+    public String buildLocatorUrlSafe() {
         return "NULLJOB";
     }
 
     @Override
     public String buildLocatorForDisplay() {
-        return buildLocator();
+        return buildLocatorUrlSafe();
     }
 }

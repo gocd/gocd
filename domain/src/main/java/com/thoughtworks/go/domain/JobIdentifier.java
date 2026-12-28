@@ -135,7 +135,7 @@ public class JobIdentifier implements Serializable, LocatableEntity {
     }
 
     public String toFullString() {
-        return "Job [" + buildLocator() + "/" + getBuildId() + "]";
+        return "Job [" + buildLocatorUrlSafe() + "/" + getBuildId() + "]";
     }
 
     @Override
@@ -171,12 +171,12 @@ public class JobIdentifier implements Serializable, LocatableEntity {
         return result;
     }
 
-    public String buildLocator() {
+    public String buildLocatorUrlSafe() {
         //TODO: the encoding logic should be moved to presentation layer
-        return UriEncodingUtil.encodePathPartial(stageLocator() + "/" + buildName);
+        return UriEncodingUtil.encodePathPartial(stageLocatorByLabelOrCounter() + "/" + buildName);
     }
 
-    private String stageLocator() {
+    private String stageLocatorByLabelOrCounter() {
         return getStageIdentifier().stageLocatorByLabelOrCounter();
     }
 
@@ -184,22 +184,24 @@ public class JobIdentifier implements Serializable, LocatableEntity {
         return getStageIdentifier().stageLocatorForDisplay() + "/" + buildName;
     }
 
-    public String artifactLocator(String filePath) {
+    public String artifactLocatorUrlSafe(String relativeFilePath) {
         //TODO: we should make sure data is valid at the beginning instead of fixing it here
-        if (filePath.startsWith("/")) {
-            filePath = filePath.substring(1);
+        if (relativeFilePath.startsWith("/")) {
+            relativeFilePath = relativeFilePath.substring(1);
         }
-        return UriEncodingUtil.encodePathPartial(stageLocator() + "/" + buildName + "/" + filePath);
+        return UriEncodingUtil.encodePathPartial(stageLocatorByLabelOrCounter() + "/" + buildName + "/" + relativeFilePath);
+    }
+
+    public String artifactFilesUrlSafe(String filePath) {
+        return "/files/" + artifactLocatorUrlSafe(filePath);
     }
 
     public StageIdentifier getStageIdentifier() {
-        return new StageIdentifier(pipelineName, pipelineCounter, pipelineLabel, stageName,
-                stageCounter);
+        return new StageIdentifier(pipelineName, pipelineCounter, pipelineLabel, stageName, stageCounter);
     }
 
-
-    public String webPathAfterContext() {
-        return "/tab/build/detail/" + buildLocator();
+    public String webPathAfterContextUrlSafe() {
+        return "/tab/build/detail/" + buildLocatorUrlSafe();
     }
 
     public JobConfigIdentifier jobConfigIdentifier() {
@@ -240,7 +242,7 @@ public class JobIdentifier implements Serializable, LocatableEntity {
 
     @Override
     public String entityLocator() {
-        return buildLocator();
+        return buildLocatorUrlSafe();
     }
 
     @Override

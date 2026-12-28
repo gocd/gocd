@@ -24,25 +24,31 @@ public class JobIdentifierTest {
     @Test
     public void shouldReturnBuildLocator() {
         JobIdentifier id = new JobIdentifier("cruise", 1, "label-", "dev", "1", "linux-firefox-1", 100L);
-        assertThat(id.buildLocator()).isEqualTo("cruise/1/dev/1/linux-firefox-1");
+        assertThat(id.buildLocatorUrlSafe()).isEqualTo("cruise/1/dev/1/linux-firefox-1");
     }
 
     @Test
     public void shouldReturnArtifactLocatorUsingLabel() {
         JobIdentifier id = new JobIdentifier("cruise", -2, "1.0.1234", "dev", "1", "linux-firefox-1", 100L);
-        assertThat(id.artifactLocator("consoleoutput/log.xml")).isEqualTo("cruise/1.0.1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
+        assertThat(id.artifactLocatorUrlSafe("consoleoutput/log.xml")).isEqualTo("cruise/1.0.1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
     }
 
     @Test
     public void shouldReturnArtifactLocatorUsingPipelineCounter() {
         JobIdentifier id = new JobIdentifier("cruise", 1234, "1.0.1234", "dev", "1", "linux-firefox-1", 100L);
-        assertThat(id.artifactLocator("consoleoutput/log.xml")).isEqualTo("cruise/1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
+        assertThat(id.artifactLocatorUrlSafe("consoleoutput/log.xml")).isEqualTo("cruise/1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
     }
 
     @Test
     public void shouldFixFilePathWithPrecedingSlash() {
         JobIdentifier id = new JobIdentifier("cruise", 1234, "1.0.1234", "dev", "1", "linux-firefox-1", 100L);
-        assertThat(id.artifactLocator("/consoleoutput/log.xml")).isEqualTo("cruise/1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
+        assertThat(id.artifactLocatorUrlSafe("/consoleoutput/log.xml")).isEqualTo("cruise/1234/dev/1/linux-firefox-1/consoleoutput/log.xml");
+    }
+
+    @Test
+    public void shouldReturnEncodedArtifactUrlPath() {
+        JobIdentifier id = new JobIdentifier("cruise", 1234, "1.0.1234", "dev", "1", "linux-firefox-1", 100L);
+        assertThat(id.artifactFilesUrlSafe("a b/x#1?100%.html")).isEqualTo("/files/cruise/1234/dev/1/linux-firefox-1/a%20b/x%231%3F100%25.html");
     }
 
     @Test

@@ -35,7 +35,7 @@ public class PipelineRevision implements Revision {
 
     @Override
     public String getRevisionString() {
-        return pipelineIdentifier.pipelineLocator();
+        return pipelineIdentifier.pipelineLocatorUrlSafe();
     }
 
     public String getPipelineName() {

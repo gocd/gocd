@@ -177,13 +177,13 @@ public class MaterialDatabaseDependencyUpdaterTest {
             List<Modification> mods = new ArrayList<>();
             for (Stage stage : stageses[i]) {
                 StageIdentifier id = stage.getIdentifier();
-                mods.add(new Modification(stage.completedDate(), id.stageLocator(), id.getPipelineLabel(), stage.getPipelineId()));
+                mods.add(new Modification(stage.completedDate(), id.stageLocatorUrlSafe(), id.getPipelineLabel(), stage.getPipelineId()));
             }
-            when(dependencyMaterialSourceDao.getPassedStagesAfter(identifier.stageLocator(),
+            when(dependencyMaterialSourceDao.getPassedStagesAfter(identifier.stageLocatorUrlSafe(),
                 Pagination.pageByOffsetUnknownTotal(i * MaterialDatabaseUpdater.STAGES_PER_PAGE, MaterialDatabaseUpdater.STAGES_PER_PAGE)
             )).thenReturn(mods);
         }
-        when(dependencyMaterialSourceDao.getPassedStagesAfter(identifier.stageLocator(),
+        when(dependencyMaterialSourceDao.getPassedStagesAfter(identifier.stageLocatorUrlSafe(),
             Pagination.pageByOffsetUnknownTotal(MaterialDatabaseUpdater.STAGES_PER_PAGE * stageses.length, MaterialDatabaseUpdater.STAGES_PER_PAGE)
         )).thenReturn(new ArrayList<>());
     }
@@ -279,7 +279,7 @@ public class MaterialDatabaseDependencyUpdaterTest {
             List<Modification> mods = new ArrayList<>();
             for (Stage stage : stageses[i]) {
                 StageIdentifier id = stage.getIdentifier();
-                mods.add(new Modification(stage.completedDate(), id.stageLocator(), id.getPipelineLabel(), stage.getPipelineId()));
+                mods.add(new Modification(stage.completedDate(), id.stageLocatorUrlSafe(), id.getPipelineLabel(), stage.getPipelineId()));
             }
             when(dependencyMaterialSourceDao.getPassedStagesByName(dependencyMaterial,
                 Pagination.pageByOffsetUnknownTotal(i * MaterialDatabaseUpdater.STAGES_PER_PAGE, MaterialDatabaseUpdater.STAGES_PER_PAGE)))

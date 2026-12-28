@@ -98,8 +98,8 @@ public class PipelineServiceIntegrationTest {
 
         UpstreamPipelineResolver resolver = pipelineService;
         BuildCause loadedBC = resolver.buildCauseFor(
-            DependencyMaterialRevision.create(pipeline.getStages().getFirst().getIdentifier().getStageLocator(), pipeline.getLabel()).getPipelineName(),
-            DependencyMaterialRevision.create(pipeline.getStages().getFirst().getIdentifier().getStageLocator(), pipeline.getLabel()).getPipelineCounter());
+            DependencyMaterialRevision.create(pipeline.getStages().getFirst().getIdentifier().getStageLocatorUrlSafe(), pipeline.getLabel()).getPipelineName(),
+            DependencyMaterialRevision.create(pipeline.getStages().getFirst().getIdentifier().getStageLocatorUrlSafe(), pipeline.getLabel()).getPipelineCounter());
 
         assertEquals(pipeline.getBuildCause(), loadedBC);
     }

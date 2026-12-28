@@ -265,8 +265,8 @@ class ServerMaintenanceModeControllerV1Test implements SecurityServiceTrait, Con
         def job2Identifier = new JobIdentifier("up42", 1, "up42", "stage1", "1", "job2")
         def job3Identifier = new JobIdentifier("up42", 1, "up42", "stage1", "1", "job3")
 
-        def buildingAgent1 = AgentInstanceMother.building(job1Identifier.buildLocator())
-        def buildingAgent2 = AgentInstanceMother.building(job3Identifier.buildLocator())
+        def buildingAgent1 = AgentInstanceMother.building(job1Identifier.buildLocatorUrlSafe())
+        def buildingAgent2 = AgentInstanceMother.building(job3Identifier.buildLocatorUrlSafe())
         buildingAgent2.getAgent().setUuid("agent-2")
 
         def dashboardPipelinesMap = new HashMap<CaseInsensitiveString, GoDashboardPipeline>()

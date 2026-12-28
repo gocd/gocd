@@ -123,7 +123,7 @@ public class ScheduleTestUtil {
     public String rerunStageAndCancel(Pipeline pipeline, StageConfig stageConfig) {
         Stage stage = dbHelper.scheduleStage(pipeline, stageConfig);
         dbHelper.cancelStage(stage);
-        return stage.getIdentifier().getStageLocator();
+        return stage.getIdentifier().getStageLocatorUrlSafe();
     }
 
     private String pass(final AddedPipeline pipeline, final Date mduAt, final Pipeline instance) {
@@ -132,20 +132,20 @@ public class ScheduleTestUtil {
             @Override
             protected void doInTransactionWithoutResult(TransactionStatus status) {
                 for (Stage stage : instance.getStages()) {
-                    final String dmrRevStr = new StageIdentifier(new PipelineIdentifier(instance.getName(), instance.getCounter(), instance.getName() + instance.getCounter()), stage.getName(), "1").getStageLocator();
+                    final String dmrRevStr = new StageIdentifier(new PipelineIdentifier(instance.getName(), instance.getCounter(), instance.getName() + instance.getCounter()), stage.getName(), "1").getStageLocatorUrlSafe();
                     Modification modification = new Modification(mduAt, dmrRevStr, instance.getLabel(), instance.getId());
                     materialRepository.saveMaterialRevision(new MaterialRevision(pipeline.material, modification));
                 }
             }
         });
-        return new StageIdentifier(new PipelineIdentifier(instance.getName(), instance.getCounter(), instance.getName() + instance.getCounter()), pipeline.material.getStageName().toString(), "1").getStageLocator();
+        return new StageIdentifier(new PipelineIdentifier(instance.getName(), instance.getCounter(), instance.getName() + instance.getCounter()), pipeline.material.getStageName().toString(), "1").getStageLocatorUrlSafe();
     }
 
     private String fail(final AddedPipeline pipeline, final Pipeline instance) {
         dbHelper.failStage(instance.getFirstStage());
         //should not add dmr to database because it failed.
         return new StageIdentifier(new PipelineIdentifier(instance.getName(), instance.getCounter(), instance.getName() + instance.getCounter()), CaseInsensitiveString.str(
-            pipeline.material.getStageName()), "1").getStageLocator();
+            pipeline.material.getStageName()), "1").getStageLocatorUrlSafe();
     }
 
     public MaterialRevisions mrs(MaterialRevision... revs) {

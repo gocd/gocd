@@ -113,7 +113,7 @@ public class StageNotificationServiceIntegrationTest {
 
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Passed, StageResult.Passed));
 
-        String subject = "Stage [" + ftStage.getIdentifier().stageLocator() + "]" + " passed";
+        String subject = "Stage [" + ftStage.getIdentifier().stageLocatorUrlSafe() + "]" + " passed";
 
         assertThat(inMemoryEmailNotificationTopic.getSubject(jezMail)).isEqualTo(subject);
         assertThat(inMemoryEmailNotificationTopic.getBody(jezMail)).contains("Sent by Go on behalf of jez");
@@ -132,7 +132,7 @@ public class StageNotificationServiceIntegrationTest {
 
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Passed, StageResult.Passed));
 
-        String subject = "Stage [" + ftStage.getIdentifier().stageLocator() + "]" + " passed";
+        String subject = "Stage [" + ftStage.getIdentifier().stageLocatorUrlSafe() + "]" + " passed";
 
         assertThat(inMemoryEmailNotificationTopic.getSubject(jezMail)).isEqualTo(subject);
         assertThat(inMemoryEmailNotificationTopic.getBody(jezMail)).contains("Sent by Go on behalf of jez");
@@ -221,7 +221,7 @@ public class StageNotificationServiceIntegrationTest {
 
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Failed, StageResult.Failed));
 
-        String subject = "Stage [" + ftStage.getIdentifier().stageLocator() + "]" + " is broken";
+        String subject = "Stage [" + ftStage.getIdentifier().stageLocatorUrlSafe() + "]" + " is broken";
 
         assertThat(inMemoryEmailNotificationTopic.getSubject(jezMail)).isEqualTo(subject);
         assertThat(inMemoryEmailNotificationTopic.getBody(jezMail)).contains("Sent by Go on behalf of jez");
@@ -236,7 +236,7 @@ public class StageNotificationServiceIntegrationTest {
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Failed, StageResult.Failed));
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Passed, StageResult.Passed));
 
-        String subject = "Stage [" + ftStage.getIdentifier().stageLocator() + "]" + " is fixed";
+        String subject = "Stage [" + ftStage.getIdentifier().stageLocatorUrlSafe() + "]" + " is fixed";
 
         assertThat(inMemoryEmailNotificationTopic.getSubject(jezMail)).isEqualTo(subject);
         assertThat(inMemoryEmailNotificationTopic.getBody(jezMail)).contains("Sent by Go on behalf of jez");
@@ -250,7 +250,7 @@ public class StageNotificationServiceIntegrationTest {
         Stage ftStage = mockStageServiceWithStage(pipeline);
         stageNotificationListener.onMessage(new StageStatusMessage(ftStage.getIdentifier(), StageState.Failed, StageResult.Failed));
 
-        String subject = "Stage [" + ftStage.getIdentifier().stageLocator() + "]" + " failed";
+        String subject = "Stage [" + ftStage.getIdentifier().stageLocatorUrlSafe() + "]" + " failed";
 
         assertThat(inMemoryEmailNotificationTopic.getSubject(jezMail)).isEqualTo(subject);
         assertThat(inMemoryEmailNotificationTopic.getBody(jezMail)).contains("Sent by Go on behalf of jez");

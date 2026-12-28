@@ -54,11 +54,11 @@ public class FetchArtifactBuilder extends Builder {
 
     private void downloadArtifact(DownloadAction downloadAction) throws Exception {
         handler.useArtifactMd5Checksums(checksumFileHandler.getArtifactMd5Checksums());
-        pullArtifact(downloadAction, handler.url(artifactLocator()), handler);
+        pullArtifact(downloadAction, handler.url(artifactLocatorUrlSafe()), handler);
     }
 
     private void downloadChecksumFile(DownloadAction downloadAction) throws Exception {
-        final String checksumUrl = checksumFileHandler.url(jobIdentifier.buildLocator());
+        final String checksumUrl = checksumFileHandler.url(jobIdentifier.buildLocatorUrlSafe());
         pullArtifact(downloadAction, checksumUrl, checksumFileHandler);
     }
 
@@ -66,8 +66,8 @@ public class FetchArtifactBuilder extends Builder {
         downloadAction.perform(url, checksumFileHandler);
     }
 
-    public String artifactLocator() {
-        return jobIdentifier.artifactLocator(getSrc());
+    public String artifactLocatorUrlSafe() {
+        return jobIdentifier.artifactLocatorUrlSafe(getSrc());
     }
 
     public String getSrc() {

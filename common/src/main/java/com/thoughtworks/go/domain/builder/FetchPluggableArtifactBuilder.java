@@ -119,8 +119,8 @@ public class FetchPluggableArtifactBuilder extends Builder {
         return new FileHandler(metadataFileDest, metadataFileLocationOnServer);
     }
 
-    public String metadataFileLocator() {
-        return jobIdentifier.artifactLocator(metadataFileDest.getName());
+    public String metadataFileLocatorUrlSafe() {
+        return jobIdentifier.artifactLocatorUrlSafe(metadataFileDest.getName());
     }
 
     private Map<String, Object> getMetadataFromFile(String artifactId) throws IOException {

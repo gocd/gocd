@@ -46,7 +46,7 @@ public class LocalDependencyMaterialSourceDao implements DependencyMaterialSourc
         List<Modification> mods = new ArrayList<>();
         for (Stage stage : stages) {
             StageIdentifier stageIdentifier = stage.getIdentifier();
-            Modification modification = new Modification(stage.completedDate(), stageIdentifier.stageLocator(), stageIdentifier.getPipelineLabel(), stage.getPipelineId());
+            Modification modification = new Modification(stage.completedDate(), stageIdentifier.stageLocatorUrlSafe(), stageIdentifier.getPipelineLabel(), stage.getPipelineId());
             mods.add(modification);
         }
         return mods;
@@ -59,7 +59,7 @@ public class LocalDependencyMaterialSourceDao implements DependencyMaterialSourc
         List<Modification> mods = new ArrayList<>();
         for (StageAsDMR stage : passedStagesAfter) {
             StageIdentifier stageIdentifier = stage.getIdentifier();
-            Modification modification = new Modification(stage.getCompletedDate(), stageIdentifier.stageLocator(), stageIdentifier.getPipelineLabel(), stage.getPipelineId());
+            Modification modification = new Modification(stage.getCompletedDate(), stageIdentifier.stageLocatorUrlSafe(), stageIdentifier.getPipelineLabel(), stage.getPipelineId());
             mods.add(modification);
         }
         return mods;

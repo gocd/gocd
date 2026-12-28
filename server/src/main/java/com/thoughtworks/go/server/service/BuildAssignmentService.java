@@ -183,7 +183,7 @@ public class BuildAssignmentService implements ConfigChangedListener {
             final JobPlan job = findMatchingJob(agent);
             if (job != null) {
                 Work buildWork = createWork(agent, job);
-                AgentBuildingInfo buildingInfo = new AgentBuildingInfo(job.getIdentifier().buildLocatorForDisplay(), job.getIdentifier().buildLocator());
+                AgentBuildingInfo buildingInfo = new AgentBuildingInfo(job.getIdentifier().buildLocatorForDisplay(), job.getIdentifier().buildLocatorUrlSafe());
                 agentService.building(agent.getUuid(), buildingInfo);
                 if (!NO_WORK.equals(buildWork)) {
                     LOGGER.info("[Agent Assignment] Assigned job [{}] to agent [{}]", job.getIdentifier(), agent.getAgent().getAgentIdentifier());
@@ -369,13 +369,13 @@ public class BuildAssignmentService implements ConfigChangedListener {
             
             Job for pipeline '%s' failed due to errors while resolving secret params.
             Reason: %s
-            """, jobIdentifier.buildLocator(), e.getMessage()));
+            """, jobIdentifier.buildLocatorUrlSafe(), e.getMessage()));
     }
 
     private void logRulesViolation(JobIdentifier jobIdentifier, RulesViolationException e) {
         consoleService.appendToConsoleLogSafe(jobIdentifier, format("""
             
-            Job for pipeline '%s' failed due to errors: %s""", jobIdentifier.buildLocator(), e.getMessage()));
+            Job for pipeline '%s' failed due to errors: %s""", jobIdentifier.buildLocatorUrlSafe(), e.getMessage()));
     }
 
     private Set<String> getArtifactStoreIdsRequiredByArtifactPlans(List<ArtifactPlan> artifactPlans) {

@@ -159,6 +159,7 @@ public class AccessTokenService {
         }
     }
 
+    @SuppressWarnings("unused") // Used via Spring
     public void onTimer() {
         if (!securityService.isSecurityEnabled()) {
             LOGGER.debug("Security is disabled. Not updating `LastUsedTime` in DB.");

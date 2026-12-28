@@ -413,8 +413,8 @@ public class JobInstance extends PersistentObject implements Serializable, Compa
         return result1;
     }
 
-    public String buildLocator() {
-        return identifier.buildLocator();
+    public String buildLocatorUrlSafe() {
+        return identifier.buildLocatorUrlSafe();
     }
 
     public String buildLocatorForDisplay() {

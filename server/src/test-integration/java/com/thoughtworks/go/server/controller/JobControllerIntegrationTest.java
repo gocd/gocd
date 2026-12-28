@@ -129,7 +129,7 @@ public class JobControllerIntegrationTest {
         JobInstance job = stage.getFirstJob();
         ModelAndView modelAndView = controller.jobDetail(pipeline.getName(), String.valueOf(pipeline.getCounter()),
                 stage.getName(), String.valueOf(stage.getCounter()), job.getName());
-        assertThat(presenter(modelAndView).getBuildLocator()).isEqualTo(job.getIdentifier().buildLocator());
+        assertThat(presenter(modelAndView).getBuildLocatorUrlSafe()).isEqualTo(job.getIdentifier().buildLocatorUrlSafe());
     }
 
     @Test
@@ -168,7 +168,7 @@ public class JobControllerIntegrationTest {
         ModelAndView modelAndView = controller.jobDetail(oldPipeline.getName(),
                 String.valueOf(oldPipeline.getCounter()),
                 stage.getName(), String.valueOf(stage.getCounter()), job.getName());
-        assertThat(presenter(modelAndView).getBuildLocator()).isEqualTo(job.getIdentifier().buildLocator());
+        assertThat(presenter(modelAndView).getBuildLocatorUrlSafe()).isEqualTo(job.getIdentifier().buildLocatorUrlSafe());
     }
 
     @Test
@@ -182,7 +182,7 @@ public class JobControllerIntegrationTest {
 
         ModelAndView modelAndView = controller.jobDetail(pipeline.getName(), String.valueOf(pipeline.getCounter()), devStage.getName(), String.valueOf(devStage.getCounter()), job.getName());
 
-        assertThat(presenter(modelAndView).getStageLocator()).isEqualTo(devStage.stageLocator());
+        assertThat(presenter(modelAndView).getStageLocatorUrlSafe()).isEqualTo(devStage.stageLocatorUrlSafe());
         assertThat(presenter(modelAndView).getStage()).isEqualTo(devStage);
     }
 

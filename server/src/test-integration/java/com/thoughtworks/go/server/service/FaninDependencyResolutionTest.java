@@ -528,7 +528,7 @@ public class FaninDependencyResolutionTest {
         );
         assertThatThrownBy(() -> getBuildCause(p3, given, previous))
             .isInstanceOf(NoModificationsPresentForDependentMaterialException.class)
-            .hasMessageContaining("No modifications found for " + p2_2instance.getFirstStage().getIdentifier().getStageLocator());
+            .hasMessageContaining("No modifications found for " + p2_2instance.getFirstStage().getIdentifier().getStageLocatorUrlSafe());
     }
 
     @Test

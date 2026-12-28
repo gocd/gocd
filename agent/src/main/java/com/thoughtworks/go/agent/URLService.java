@@ -50,7 +50,7 @@ public class URLService implements ServerUrlGenerator {
     }
 
     public String getUploadUrlOfAgent(JobIdentifier jobIdentifier, String filePath, int attempt) {
-        return format("%s/remoting/files/%s?attempt=%d&buildId=%d", baseRemotingURL, jobIdentifier.artifactLocator(filePath), attempt, jobIdentifier.getBuildId());
+        return format("%s/remoting/files/%s?attempt=%d&buildId=%d", baseRemotingURL, jobIdentifier.artifactLocatorUrlSafe(filePath), attempt, jobIdentifier.getBuildId());
     }
 
     @Override

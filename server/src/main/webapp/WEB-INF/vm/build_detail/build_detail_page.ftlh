@@ -24,7 +24,7 @@
     <!-- breadcrumbs -->
       <#assign current_page="build_detail">
       <#assign pipelineName="${presenter.pipelineName}">
-      <#assign stageLocator="${presenter.stageLocator}">
+      <#assign stageLocator="${presenter.stageLocatorUrlSafe}">
 
       <#include "../shared/_job_details_breadcrumbs.ftlh">
     <!-- /breadcrumbs -->

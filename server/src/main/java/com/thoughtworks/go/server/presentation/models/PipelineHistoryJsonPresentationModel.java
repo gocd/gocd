@@ -178,7 +178,7 @@ public class PipelineHistoryJsonPresentationModel implements JsonAware {
             jsonMap.put("stageStatus", stageHistoryItem.getState().toString());
             StageIdentifier stageIdentifier = new StageIdentifier(pipelineInstanceModel.getPipelineIdentifier(),
                     stageHistoryItem.getName(), stageHistoryItem.getCounter());
-            jsonMap.put("stageLocator", encodePathPartial(stageIdentifier.stageLocator()));
+            jsonMap.put("stageLocator", encodePathPartial(stageIdentifier.stageLocatorUrlSafe()));
             jsonMap.put("getCanRun", Boolean.toString(stageHistoryItem.getCanRun()));
             if (!stageHistoryItem.getCanRun()) {
                 jsonMap.put("errorMessage", stageHistoryItem.getErrorMessage());

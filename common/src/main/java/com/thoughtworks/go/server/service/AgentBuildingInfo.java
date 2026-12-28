@@ -101,7 +101,7 @@ public class AgentBuildingInfo implements Serializable {
         return !buildingInfo.isEmpty();
     }
 
-    public String getBuildLocator() {
+    public String getBuildLocatorUrlSafe() {
         return buildLocator;
     }
 }

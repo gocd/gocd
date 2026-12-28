@@ -31,7 +31,7 @@
       </li>
       <li class="stage_name">
         <span class="label">Stage</span>
-        <a href="${req.getContextPath()}/pipelines/${presenter.stageLocator}"
+        <a href="${req.getContextPath()}/pipelines/${presenter.stageLocatorUrlSafe}"
            title="View this stage's details">${presenter.stageName} / ${presenter.stageCounter}</a>
       </li>
       <li class='last'>

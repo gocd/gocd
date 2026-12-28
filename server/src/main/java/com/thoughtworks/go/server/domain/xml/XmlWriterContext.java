@@ -78,7 +78,7 @@ public class XmlWriterContext {
     }
 
     public String stageXmlLink(StageIdentifier stageIdentifier) {
-        return stageXmlByLocator(stageIdentifier.getStageLocator());
+        return stageXmlByLocator(stageIdentifier.getStageLocatorUrlSafe());
     }
 
     public String stageXmlLink(Modification modification) {
@@ -98,10 +98,10 @@ public class XmlWriterContext {
     }
 
     public String jobXmlLink(JobIdentifier identifier) {
-        return relative(format("/api/feed/pipelines/%s.xml", identifier.buildLocator()));
+        return relative(format("/api/feed/pipelines/%s.xml", identifier.buildLocatorUrlSafe()));
     }
 
     public String jobDetailsLink(JobIdentifier identifier) {
-        return relative(identifier.webPathAfterContext());
+        return relative(identifier.webPathAfterContextUrlSafe());
     }
 }

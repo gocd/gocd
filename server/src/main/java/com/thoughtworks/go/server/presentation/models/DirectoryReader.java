@@ -59,7 +59,7 @@ public class DirectoryReader {
     }
 
     private String getUrl(String currentPath, String name) {
-        return "/files/" + jobIdentifier.artifactLocator(getCurrentPath(currentPath) + name);
+        return jobIdentifier.artifactFilesUrlSafe(getCurrentPath(currentPath) + name);
     }
 
     private String getCurrentPath(String currentPath) {

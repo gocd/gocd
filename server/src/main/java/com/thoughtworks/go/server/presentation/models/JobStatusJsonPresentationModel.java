@@ -76,7 +76,7 @@ public class JobStatusJsonPresentationModel {
         jsonParams.put("is_completed", valueOf(instance.isCompleted()));
         jsonParams.put("name", getName());
         jsonParams.put("result", getResult().toString());
-        jsonParams.put("buildLocator", instance.buildLocator());
+        jsonParams.put("buildLocator", instance.buildLocatorUrlSafe());
         jsonParams.put("buildLocatorForDisplay", instance.buildLocatorForDisplay());
         return jsonParams;
     }
@@ -117,8 +117,8 @@ public class JobStatusJsonPresentationModel {
         return instance.getId() == buildInstanceId;
     }
 
-    public String getBuildLocator() {
-        return instance.buildLocator();
+    public String getBuildLocatorUrlSafe() {
+        return instance.buildLocatorUrlSafe();
     }
 
     public String getBuildLocatorForDisplay() {

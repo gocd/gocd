@@ -166,7 +166,7 @@ public class ServerMaintenanceModeControllerV1 extends ApiController implements 
                     String stageCounter = runningStage.getCounter();
                     if (job.isRunning()) {
                         JobIdentifier jobIdentifier = new JobIdentifier(pipelineName, pipelineCounter, pipelineLabel, stageName, stageCounter, job.getName());
-                        String agentUUID = buildToAgentUUIDMap.get(jobIdentifier.buildLocator());
+                        String agentUUID = buildToAgentUUIDMap.get(jobIdentifier.buildLocatorUrlSafe());
                         if (agentUUID != null) {
                             buildingJobs.add(createJobInstance(job, jobIdentifier, agentUUID));
                         } else {
@@ -186,7 +186,7 @@ public class ServerMaintenanceModeControllerV1 extends ApiController implements 
         Map<String, String> buildToAgentUUIDMap = new HashMap<>();
         for (AgentInstance agentInstance : agentInstances) {
             if (agentInstance.isBuilding()) {
-                buildToAgentUUIDMap.put(agentInstance.getBuildLocator(), agentInstance.getUuid());
+                buildToAgentUUIDMap.put(agentInstance.getBuildLocatorUrlSafe(), agentInstance.getUuid());
             }
         }
         return buildToAgentUUIDMap;

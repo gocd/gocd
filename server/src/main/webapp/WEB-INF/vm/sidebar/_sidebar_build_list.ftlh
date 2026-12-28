@@ -22,7 +22,7 @@
         <ul class="buildlist dropdown-menu">
             <#list presenter.recent25 as listPresenter>
             <li id="build_list_${listPresenter?counter}" <#if listPresenter.isSame(presenter.id)> class="current" </#if> >
-                <a href="${req.getContextPath()}/tab/build/detail/${listPresenter.buildLocator}">
+                <a href="${req.getContextPath()}/tab/build/detail/${listPresenter.buildLocatorUrlSafe}">
                     <#if listPresenter.copy>
                     <div class="color_code_small copied_job"></div>
                     <#else>

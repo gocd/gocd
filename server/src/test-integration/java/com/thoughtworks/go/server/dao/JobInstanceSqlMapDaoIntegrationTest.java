@@ -518,7 +518,7 @@ public class JobInstanceSqlMapDaoIntegrationTest {
             Pipeline pipeline = pipelineDao.pipelineWithMaterialsAndModsByBuildId(instance.getId());
             String locator = pipeline.getName() +
                     "/" + pipeline.getLabel() + "/" + savedStage.getName() + "/1/" + JOB_NAME;
-            assertThat(instance.getIdentifier().buildLocator()).isEqualTo(locator);
+            assertThat(instance.getIdentifier().buildLocatorUrlSafe()).isEqualTo(locator);
         }
     }
 

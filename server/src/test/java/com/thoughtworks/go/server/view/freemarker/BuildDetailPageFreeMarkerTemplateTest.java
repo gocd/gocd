@@ -97,7 +97,7 @@ public class BuildDetailPageFreeMarkerTemplateTest extends AbstractFreemarkerTem
     public void shouldRenderArtifactFilesAsRawHtml() {
         Document actualDoc = parser.parseInput(view.render(createJobDetailModel()), "");
         assertThat(actualDoc.select("#tab-content-of-artifacts .files").last().html())
-            .contains("<a href=\"null\"> console.log </a>");
+            .contains("<a href=\"/files/pipeline/1/stage/1/job/cruise-output/console.log\"> console.log </a>");
     }
 
     @Test
@@ -115,7 +115,7 @@ public class BuildDetailPageFreeMarkerTemplateTest extends AbstractFreemarkerTem
     public void shouldLazilyLoadTestsTabIframeOnlyWhenTabIsOpened() {
         JobDetailPresentationModel jobDetailPresentationModel = mock(JobDetailPresentationModel.class, RETURNS_SMART_NULLS);
         when(jobDetailPresentationModel.hasTests()).thenReturn(true);
-        when(jobDetailPresentationModel.getIndexPageURL()).thenReturn("files/pipeline/1/stage/1/job/testoutput/index.html");
+        when(jobDetailPresentationModel.testIndexPageUrlSafe()).thenReturn("/files/pipeline/1/stage/1/job/testoutput/index.html");
         when(jobDetailPresentationModel.getCustomizedTabs()).thenReturn(new Tabs());
 
         Document actualDoc = parser.parseInput(view.render(minimalModelFrom(jobDetailPresentationModel)), "");

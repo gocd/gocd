@@ -112,7 +112,7 @@ public class StageInstanceControllerV3 extends ApiController implements SparkSpr
             if (unknownJobs.isEmpty()) {
                 scheduleService.rerunJobs(stage, requestedJobs, result);
             } else {
-                String msg = String.format("Job(s) %s does not exist in stage '%s'.", unknownJobs, stage.getIdentifier().getStageLocator());
+                String msg = String.format("Job(s) %s does not exist in stage '%s'.", unknownJobs, stage.getIdentifier().getStageLocatorUrlSafe());
                 result.notFound(msg, "", healthStateType);
             }
 

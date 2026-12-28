@@ -494,7 +494,7 @@ class BuildWorkTest {
 
         String consoleOutAsString = artifactManipulator.consoleOut();
 
-        String locator = JOB_IDENTIFIER.buildLocator();
+        String locator = JOB_IDENTIFIER.buildLocatorUrlSafe();
         assertConsoleOut(consoleOutAsString).printedPreparingInfo(locator)
                 .printedBuildingInfo(locator)
                 .printedUploadingInfo(locator)

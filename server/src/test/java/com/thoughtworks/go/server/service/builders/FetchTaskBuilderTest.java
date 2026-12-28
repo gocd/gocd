@@ -196,7 +196,7 @@ public class FetchTaskBuilderTest {
 
         FetchArtifactBuilder builder = (FetchArtifactBuilder) fetchTaskBuilder.createBuilder(builderFactory, fetchTask, pipeline, resolver);
 
-        assertThat(builder.artifactLocator()).isEqualTo("mingle/1/dev/2/linux-firefox/log.xml");
+        assertThat(builder.artifactLocatorUrlSafe()).isEqualTo("mingle/1/dev/2/linux-firefox/log.xml");
     }
 
     @Test
@@ -389,7 +389,7 @@ public class FetchTaskBuilderTest {
 
         FetchPluggableArtifactBuilder builder = (FetchPluggableArtifactBuilder) fetchTaskBuilder.createBuilder(builderFactory, fetchTask, pipeline, resolver);
 
-        assertThat(builder.metadataFileLocator()).isEqualTo("uppest_stream/1/uppest-stage1/2/uppest-job1/cd.go.s3.json");
+        assertThat(builder.metadataFileLocatorUrlSafe()).isEqualTo("uppest_stream/1/uppest-stage1/2/uppest-job1/cd.go.s3.json");
     }
 
     @Test

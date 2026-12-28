@@ -169,7 +169,7 @@ public class FanInGraph {
         for (DependencyFanInNode child : depChildren) {
             final List<Modification> modifications = materialRepository.modificationFor(child.currentRevision);
             if (modifications.isEmpty()) {
-                throw new NoModificationsPresentForDependentMaterialException(child.currentRevision.stageLocator());
+                throw new NoModificationsPresentForDependentMaterialException(child.currentRevision.stageLocatorUrlSafe());
             }
             finalRevisions.add(new MaterialRevision(materialConfigConverter.toMaterial(child.materialConfig), modifications));
         }

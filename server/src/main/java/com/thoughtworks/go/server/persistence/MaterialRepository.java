@@ -912,7 +912,7 @@ public class MaterialRepository extends HibernateDaoSupport {
                 if (modifications == null) {
                     modifications = getHibernateTemplate().execute(session -> {
                         Query q = session.createQuery("FROM Modification WHERE revision = :revision ORDER BY id DESC");
-                        q.setParameter("revision", stageIdentifier.getStageLocator());
+                        q.setParameter("revision", stageIdentifier.getStageLocatorUrlSafe());
                         return q.list();
                     });
                     if (!modifications.isEmpty()) {
@@ -1007,7 +1007,7 @@ public class MaterialRepository extends HibernateDaoSupport {
     }
 
     String cacheKeyForModificationsForStageLocator(StageIdentifier stageIdentifier) {
-        return cacheKeyGenerator.generate("modificationsFor", stageIdentifier.getStageLocator());
+        return cacheKeyGenerator.generate("modificationsFor", stageIdentifier.getStageLocatorUrlSafe());
     }
 
     public @NotNull File folderFor(@NotNull Material material) {

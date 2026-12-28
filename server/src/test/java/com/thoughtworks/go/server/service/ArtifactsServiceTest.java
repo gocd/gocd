@@ -170,19 +170,6 @@ public class ArtifactsServiceTest {
     }
 
     @Test
-    void shouldConvertArtifactPathWithLocationToUrl() throws Exception {
-        File artifactsRoot = TempDirUtils.createRandomDirectoryIn(tempDir).toFile();
-        assumeArtifactsRoot(artifactsRoot);
-
-        ArtifactsService artifactsService = new ArtifactsService(resolverService, stageService, artifactsDirHolder, zipUtil);
-        JobIdentifier identifier = JobIdentifierMother.jobIdentifier("p", 1, "s", "2", "j");
-        when(resolverService.actualJobIdentifier(identifier)).thenReturn(identifier);
-
-        String url = artifactsService.findArtifactUrl(identifier, "console.log");
-        assertThat(url).isEqualTo("/files/p/1/s/2/j/console.log");
-    }
-
-    @Test
     void shouldUsePipelineCounterAsFolderName() throws IllegalArtifactLocationException, IOException {
         File artifactsRoot = TempDirUtils.createRandomDirectoryIn(tempDir).toFile();
         assumeArtifactsRoot(artifactsRoot);

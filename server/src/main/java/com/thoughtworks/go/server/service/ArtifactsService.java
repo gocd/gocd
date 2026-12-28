@@ -139,11 +139,7 @@ public class ArtifactsService implements ArtifactUrlReader {
     @Override
     public String findArtifactUrl(JobIdentifier jobIdentifier) {
         JobIdentifier actualId = jobResolverService.actualJobIdentifier(jobIdentifier);
-        return format("/files/%s", actualId.buildLocator());
-    }
-
-    public String findArtifactUrl(JobIdentifier jobIdentifier, String path) {
-        return format("%s/%s", findArtifactUrl(jobIdentifier), path);
+        return format("/files/%s", actualId.buildLocatorUrlSafe());
     }
 
     public File getArtifactLocation(String path) throws IllegalArtifactLocationException {

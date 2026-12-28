@@ -448,7 +448,7 @@ public class ArtifactsControllerIntegrationTest {
         File targetFile = (File) view.getModel().get("targetFile");
         String separator = File.separator;
         assertThat(targetFile.getPath()).isEqualTo(String.format("data%sconsole%s%s.log",
-                separator, separator, CryptoUtils.md5Hex(firstJob.buildLocator())));
+                separator, separator, CryptoUtils.md5Hex(firstJob.buildLocatorUrlSafe())));
     }
 
     @Test

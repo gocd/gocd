@@ -74,8 +74,8 @@ public class ScheduledPipelineLoader {
             if (materialConfig == null) {
                 final JobInstance jobInstance = jobInstanceService.buildByIdWithTransitions(buildId);
                 scheduleService.failJob(jobInstance);
-                final String message = "Cannot load job '" + jobInstance.buildLocator() + "' because material " + usedMaterial.config() + " was not found in config.";
-                final String description = "Job for pipeline '" + jobInstance.buildLocator() + "' has been failed as one or more material configurations were either changed or removed.";
+                final String message = "Cannot load job '" + jobInstance.buildLocatorUrlSafe() + "' because material " + usedMaterial.config() + " was not found in config.";
+                final String description = "Job for pipeline '" + jobInstance.buildLocatorUrlSafe() + "' has been failed as one or more material configurations were either changed or removed.";
 
                 updateServerHealthStateToError(jobInstance, message, description);
 

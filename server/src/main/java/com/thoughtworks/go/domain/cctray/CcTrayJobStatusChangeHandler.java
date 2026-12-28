@@ -52,7 +52,7 @@ public class CcTrayJobStatusChangeHandler {
             lastBuildStatus(job, existingStatus),
             lastBuildLabel(job, existingStatus),
             lastBuildTime(job, existingStatus),
-            job.getIdentifier().webPathAfterContext(),
+            job.getIdentifier().webPathAfterContextUrlSafe(),
             breakers
         );
         newStatus.updateViewers(existingStatus.viewers());

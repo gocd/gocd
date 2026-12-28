@@ -36,7 +36,6 @@ import static com.thoughtworks.go.util.ArtifactUtil.*;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
 public class JobDetailPresentationModel {
-    private static final String BASE_FILE_URL = "files/";
 
     private final TrackingTool trackingTool;
     private final ArtifactsService artifactsService;
@@ -61,20 +60,20 @@ public class JobDetailPresentationModel {
         this.jobIdentifier = this.job.getIdentifier();
     }
 
-    public String getConsoleOutLocator() {
-        return jobIdentifier.artifactLocator("cruise-output/console.log");
+    public String getConsoleOutLocatorUrlSafe() {
+        return jobIdentifier.artifactLocatorUrlSafe("cruise-output/console.log");
     }
 
-    public String getBuildLocator() {
-        return jobIdentifier.buildLocator();
+    public String getBuildLocatorUrlSafe() {
+        return jobIdentifier.buildLocatorUrlSafe();
     }
 
     public String getBuildLocatorForDisplay() {
         return jobIdentifier.buildLocatorForDisplay();
     }
 
-    public String getStageLocator() {
-        return jobIdentifier.getStageIdentifier().stageLocator();
+    public String getStageLocatorUrlSafe() {
+        return jobIdentifier.getStageIdentifier().stageLocatorUrlSafe();
     }
 
     public int getPipelineCounter() {
@@ -115,7 +114,7 @@ public class JobDetailPresentationModel {
         return new DirectoryEntries() {{
             if (!job.isCompleted()) {
                 addFolder(CRUISE_OUTPUT_FOLDER)
-                    .addFile(CONSOLE_LOG_FILE_NAME, artifactsService.findArtifactUrl(jobIdentifier, CONSOLE_LOG_FILE_RELATIVE_PATH));
+                    .addFile(CONSOLE_LOG_FILE_NAME, jobIdentifier.artifactFilesUrlSafe(CONSOLE_LOG_FILE_RELATIVE_PATH));
             }
             addAll(directoryReader.listEntries(artifactsService.findArtifact(jobIdentifier, ""), ""));
             setIsArtifactsDeleted(stage.isArtifactsDeleted());
@@ -133,14 +132,14 @@ public class JobDetailPresentationModel {
     }
 
     public boolean hasTests() {
-        return isNotEmpty(getIndexPageURL());
+        return isNotEmpty(testIndexPageUrlSafe());
     }
 
-    public String getRestfulUrl(String path) {
-        return BASE_FILE_URL + jobIdentifier.buildLocator() + "/" + FilenameUtils.separatorsToUnix(path);
+    public String restfulArtifactUrlSafe(String path) {
+        return jobIdentifier.artifactFilesUrlSafe(FilenameUtils.separatorsToUnix(path));
     }
 
-    public String getIndexPageURL()  {
+    public String testIndexPageUrlSafe()  {
         try {
             File testOutputFolder = artifactsService.findArtifact(job.getIdentifier(), TEST_OUTPUT_FOLDER);
 
@@ -150,7 +149,7 @@ public class JobDetailPresentationModel {
                     return null;
                 }
                 File testIndexPage = files.iterator().next();
-                return getRestfulUrl(testIndexPage.getPath().substring(testIndexPage.getPath().indexOf(TEST_OUTPUT_FOLDER)));
+                return restfulArtifactUrlSafe(testIndexPage.getPath().substring(testIndexPage.getPath().indexOf(TEST_OUTPUT_FOLDER)));
             }
         } catch (Exception ignore) {
 

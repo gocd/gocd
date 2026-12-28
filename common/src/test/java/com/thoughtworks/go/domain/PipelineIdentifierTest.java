@@ -24,7 +24,7 @@ public class PipelineIdentifierTest {
     @Test
     public void shouldUseCounterIfItExists() {
         PipelineIdentifier identifier = new PipelineIdentifier("cruise", 1, "label-1");
-        assertThat(identifier.pipelineLocator()).isEqualTo("cruise/1");
+        assertThat(identifier.pipelineLocatorUrlSafe()).isEqualTo("cruise/1");
     }
 
     @Test

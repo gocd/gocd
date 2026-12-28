@@ -63,7 +63,7 @@ public class StageNotificationService {
 
         String emailBody = new EmailBodyGenerator(materialRevisions, stageIdentifier, event, cancelledBy).getContent();
 
-        String subject = "Stage [" + stageIdentifier.stageLocator() + "]" + event.describe();
+        String subject = "Stage [" + stageIdentifier.stageLocatorUrlSafe() + "]" + event.describe();
         LOGGER.debug("Processing notification titled [{}]", subject);
         users.filter(user -> user.hasSubscribedFor(stageIdentifier.stageConfigIdentifier(), event, materialRevisions))
              .forEach(user -> emailNotificationTopic.post(
@@ -106,7 +106,7 @@ public class StageNotificationService {
 
         private Optional<URL> stageDetailLink() {
             try {
-                return Optional.of(StageNotificationService.this.serverConfigService.siteUrlWithPath(stageIdentifier.webPathAfterContext()));
+                return Optional.of(StageNotificationService.this.serverConfigService.siteUrlWithPath(stageIdentifier.webPathAfterContextUrlSafe()));
             } catch (Exception e) {
                 LOGGER.warn("Could not generate email stage detail link for stage {} due to {}", stageIdentifier, e.toString());
                 return Optional.empty();

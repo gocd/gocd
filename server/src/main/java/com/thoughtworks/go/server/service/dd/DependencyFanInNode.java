@@ -197,7 +197,7 @@ class DependencyFanInNode extends FanInNode<DependencyMaterialConfig> {
             Collection<?> disjunctionWithConfig = CollectionUtils.disjunction(currentScmFingerprint, commonMaterials);
             Collection<?> disjunctionWithInstance = CollectionUtils.disjunction(scmMaterialsFingerprint, commonMaterials);
 
-            LOGGER.warn("[Fan-in] - Incompatible materials for {}. Config: {}. Instance: {}.", stageIdentifierScmPair.first().getStageLocator(), disjunctionWithConfig, disjunctionWithInstance);
+            LOGGER.warn("[Fan-in] - Incompatible materials for {}. Config: {}. Instance: {}.", stageIdentifierScmPair.first().getStageLocatorUrlSafe(), disjunctionWithConfig, disjunctionWithInstance);
 
             //This is it. We will not go beyond this revision in history
             totalInstanceCount = currentCount;

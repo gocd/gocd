@@ -146,7 +146,7 @@ flowchart TD
         TA["<b>Pipeline Template Admin</b><br/>admin for owned pipeline templates"]
         DPA["<b>Delegated Policy Admin</b><br/>environments, config repos,<br/>cluster &amp; elastic agent profiles"]
         GA["<b>Pipeline Group Admin</b><br/>admin for owned pipeline groups"]
-        AGENT["<b>Agent</b><br/>non-human automation role,<br/>enabled / auto-registered by the server"]
+        AGENT["<b>Agent</b><br/>non-human automation role,<br/>approved / auto-registered by the server"]
 
         A -. "authorizes via entity policy" .-> DPA
         A -. "enables / authorizes static" .-> AGENT
@@ -269,6 +269,8 @@ An agent holds a special, non-human role that can perform actions no other role 
 - Agents are authorized only after being explicitly approved by a user, or after authenticating with an agent
   [auto-registration key](https://docs.gocd.org/current/advanced_usage/agent_auto_register.html) configured on the
   server and distributed to the agent at startup.
+- Approved agents remain authorized while they are disabled, until they are deleted. Disabling an agent only stops it being
+  given new work.
 - Agents should not be able to alter any server or pipeline configuration, nor artifacts or the status of builds/jobs other than those the server has allocated
   to them.
 - Agents should not be sent data, "work" or credentials beyond what is strictly necessary for executing a job the
@@ -423,7 +425,7 @@ When scoring with CVSS, use the privileges the _attacker_ needs before the attac
 |---|---|
 | [Admin](#admin-aka-systemsuper-admin), [Delegated Policy Admin](#delegated-policy-admin), [Pipeline Group Admin](#pipeline-group-admin-aka-group-admin) or [Template Admin](#pipeline-template-admin-aka-template-admin) | High |
 | [Configuration Repository Committer](#configuration-repository-committer) | High |
-| In control of a registered and enabled [Agent](#agent), or holding the agent auto-registration key | High |
+| In control of an approved [Agent](#agent), or holding the agent auto-registration key | High |
 | Any logged-in ["Normal" user](#normal-user), whatever they can view or operate | Low |
 | [Material Committer](#material-committer), even without a GoCD user | Low |
 | Someone with only network access to GoCD, or who only needs a victim to follow a link | None |

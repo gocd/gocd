@@ -25,7 +25,7 @@ import {AnalyticsCapability} from "models/shared/plugin_infos_new/analytics_plug
 import {ExtensionTypeString} from "models/shared/plugin_infos_new/extension_type";
 import {AnalyticsExtension} from "models/shared/plugin_infos_new/extensions";
 import {PluginInfo, PluginInfos} from "models/shared/plugin_infos_new/plugin_info";
-import {FlashMessage, FlashMessageModelWithTimeout} from "views/components/flash_message";
+import {FlashMessage, FlashMessageModelWithTimeout, MessageType} from "views/components/flash_message";
 import {Table} from "views/components/table";
 import {AgentAnalyticsWidget} from "views/pages/agents/agent_analytics_widget";
 import {AgentHeaderPanel} from "views/pages/agents/agent_header_panel";
@@ -37,9 +37,9 @@ const classnames = classNames.bind(style);
 
 interface AgentsWidgetAttrs extends RequiresPluginInfos {
   agentsVM: StaticAgentsVM;
-  onEnable: (e: MouseEvent) => void;
-  onDisable: (e: MouseEvent) => void;
-  onDelete: (e: MouseEvent) => void;
+  onEnable: (e: MouseEvent) => Promise<any>;
+  onDisable: (e: MouseEvent) => Promise<any>;
+  onDelete: (e: MouseEvent) => Promise<any>;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;
   updateResources: (resourcesToAdd: string[], resourcesToRemove: string[]) => Promise<ApiResult<string>>;
@@ -96,6 +96,7 @@ export class StaticAgentsWidget extends MithrilViewComponent<AgentsWidgetAttrs> 
                 onclick={StaticAgentsWidget.hideBuildDetails.bind(this, vnode.attrs.agentsVM)}>
       <AgentHeaderPanel {...vnode.attrs}/>
       {flashMessage}
+      {StaticAgentsWidget.pendingAgentsHelp(vnode)}
       <Table data={tableData}
              headers={[
                StaticAgentsWidget.globalCheckBox(vnode),
@@ -103,6 +104,23 @@ export class StaticAgentsWidget extends MithrilViewComponent<AgentsWidgetAttrs> 
              sortHandler={vnode.attrs.agentsVM.agentsSortHandler}/>
 
     </div>;
+  }
+
+  private static pendingAgentsHelp(vnode: m.Vnode<AgentsWidgetAttrs>) {
+    if (!vnode.attrs.isUserAdmin || vnode.attrs.agentsVM.filterBy(AgentConfigState.Pending).length === 0) {
+      return;
+    }
+
+    return <FlashMessage type={MessageType.info} dataTestId="pending-agents-help">
+      <p>
+        Pending agents have no access until they are approved. Only approve agents you trust: once approved, an agent
+        has normal agent privileges, even while it is disabled.
+      </p>
+      <p>
+        To reject an agent, stop it on the machine where it is running. It will then be removed from this list after a
+        few minutes.
+      </p>
+    </FlashMessage>;
   }
 
   private static hideBuildDetails(agentsVM: StaticAgentsVM) {

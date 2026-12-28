@@ -283,7 +283,7 @@ class AgentServiceTest {
                 BadRequestException e = assertThrows(BadRequestException.class, () -> agentService.bulkUpdateAgentAttributes(uuids, List.of("resource"), emptyStrList, emptyStrList, emptyStrList, UNSET, environmentConfigService));
 
                 verifyNoInteractions(agentDao);
-                assertThat(e.getMessage()).isEqualTo("Pending agents [uuid1] must be explicitly enabled or disabled when performing any operations on them.");
+                assertThat(e.getMessage()).isEqualTo("Pending agents [uuid1] must be approved before they can be updated. Setting them to Enabled or Disabled will approve them.");
             }
 
             @Test
@@ -499,7 +499,7 @@ class AgentServiceTest {
                     BadRequestException e = assertThrows(BadRequestException.class, () -> agentService.updateAgentAttributes(uuid, "new-hostname", "resource1", "env1", UNSET));
 
                     verify(agentDao, times(0)).saveOrUpdate(any());
-                    assertThat(e.getMessage()).isEqualTo("Pending agent [uuid] must be explicitly enabled or disabled when performing any operation on it.");
+                    assertThat(e.getMessage()).isEqualTo("Pending agent [uuid] must be approved before it can be updated. Setting it to Enabled or Disabled will approve it.");
                 }
 
                 @Test
@@ -664,6 +664,16 @@ class AgentServiceTest {
 
                 UnprocessableEntityException e = assertThrows(UnprocessableEntityException.class, () -> agentService.deleteAgents(List.of(uuid)));
                 assertThat(e.getMessage()).isEqualTo("Failed to delete an agent, as it is not in a disabled state or is still building.");
+            }
+
+            @Test
+            void shouldNotSuggestDisablingPendingAgentsToDeleteThem() {
+                AgentInstance pending = mock(AgentInstance.class);
+                when(pending.isPending()).thenReturn(true);
+                when(agentInstances.findAgentAndRefreshStatus("1234")).thenReturn(pending);
+
+                UnprocessableEntityException e = assertThrows(UnprocessableEntityException.class, () -> agentService.deleteAgents(List.of("1234")));
+                assertThat(e.getMessage()).isEqualTo("Pending agents cannot be deleted. They are removed automatically once they stop contacting the server.");
             }
 
             @Test

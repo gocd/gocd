@@ -23,7 +23,7 @@ describe("AgentComparator", () => {
 
   describe("Agent Status", () => {
     let idle: Agent, pending: Agent, disabled: Agent, building: Agent, disabledBuilding: Agent, disabledCanceled: Agent,
-        lostContact: Agent, buildingCancelled: Agent, missing: Agent;
+        lostContact: Agent, buildingCancelled: Agent, missing: Agent, disabledLostContact: Agent, disabledMissing: Agent;
     beforeEach(() => {
       idle              = Agent.fromJSON(AgentsTestData.idleAgent());
       pending           = Agent.fromJSON(AgentsTestData.pendingAgent());
@@ -34,7 +34,9 @@ describe("AgentComparator", () => {
       lostContact       = Agent.fromJSON(AgentsTestData.lostContactAgent());
       buildingCancelled = Agent.fromJSON(AgentsTestData.buildingCancelledAgent());
       missing           = Agent.fromJSON(AgentsTestData.missingAgent());
-      originalOrder     = [idle, pending, disabled, building, disabledBuilding, disabledCanceled, lostContact, buildingCancelled, missing];
+      disabledLostContact = Agent.fromJSON(AgentsTestData.disabledAgentWithState("LostContact"));
+      disabledMissing     = Agent.fromJSON(AgentsTestData.disabledAgentWithState("Missing"));
+      originalOrder     = [idle, pending, disabled, building, disabledBuilding, disabledMissing, disabledCanceled, lostContact, buildingCancelled, disabledLostContact, missing];
     });
 
     it("should sort agents in ascending order", () => {
@@ -42,7 +44,7 @@ describe("AgentComparator", () => {
 
       const sortedList = originalOrder.sort(comparator.compare.bind(comparator));
 
-      const expectedAfterSort = [pending, lostContact, missing, building, buildingCancelled, idle, disabledBuilding, disabledCanceled, disabled];
+      const expectedAfterSort = [pending, lostContact, missing, building, buildingCancelled, idle, disabledLostContact, disabledMissing, disabledBuilding, disabledCanceled, disabled];
       expect(sortedList).toEqual(expectedAfterSort);
     });
   });

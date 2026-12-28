@@ -263,7 +263,7 @@ public class AgentServiceIntegrationTest {
 
             BadRequestException e = assertThrows(BadRequestException.class, () -> agentService.bulkUpdateAgentAttributes(uuids, resourcesToAdd, resourcesToRemove, emptyStrList, emptyStrList, UNSET, environmentConfigService));
 
-            assertThat(e.getMessage()).isEqualTo("Pending agents [" + pendingAgent.getUUId() + "] must be explicitly enabled or disabled when performing any operations on them.");
+            assertThat(e.getMessage()).isEqualTo("Pending agents [" + pendingAgent.getUUId() + "] must be approved before they can be updated. Setting them to Enabled or Disabled will approve them.");
         }
 
         @Test

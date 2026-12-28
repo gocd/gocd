@@ -173,12 +173,10 @@ describe("AgentModel", () => {
         expect(agentStatus).toEqual("Disabled (Cancelled)");
       });
 
-      it("should show as Disabled when agent is disabled and job is not running", () => {
-        const agentInPendingState = Agent.fromJSON(AgentsTestData.disabledAgent());
-
-        const agentStatus = agentInPendingState.status();
-
-        expect(agentStatus).toEqual("Disabled");
+      it("should show state of agent when agent is disabled and job is not running", () => {
+        expect(Agent.fromJSON(AgentsTestData.disabledAgent()).status()).toEqual("Disabled (Idle)");
+        expect(Agent.fromJSON(AgentsTestData.disabledAgentWithState("Missing")).status()).toEqual("Disabled (Missing)");
+        expect(Agent.fromJSON(AgentsTestData.disabledAgentWithState("LostContact")).status()).toEqual("Disabled (LostContact)");
       });
     });
   });

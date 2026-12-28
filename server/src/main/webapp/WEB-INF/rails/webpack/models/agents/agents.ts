@@ -169,18 +169,24 @@ export class Agent {
     return !!this.buildDetails;
   }
 
+  isPending() {
+    return this.agentConfigState === AgentConfigState.Pending;
+  }
+
+  isDisabled() {
+    return this.agentConfigState === AgentConfigState.Disabled;
+  }
+
   status() {
-    if (this.agentConfigState === AgentConfigState.Pending) {
+    if (this.isPending()) {
       return "Pending";
     }
 
-    if (this.agentConfigState === AgentConfigState.Disabled) {
-      if (this.buildState === BuildState.Building) {
-        return "Disabled (Building)";
-      } else if (this.buildState === BuildState.Cancelled) {
+    if (this.isDisabled()) {
+      if (this.buildState === BuildState.Cancelled) {
         return "Disabled (Cancelled)";
       }
-      return "Disabled";
+      return `Disabled (${AgentState[this.agentState]})`;
     }
 
     if (this.agentState === AgentState.Building) {

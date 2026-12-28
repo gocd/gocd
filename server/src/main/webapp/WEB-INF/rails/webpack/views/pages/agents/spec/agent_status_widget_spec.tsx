@@ -35,6 +35,7 @@ describe("AgentStatusWidget", () => {
     mount(agent);
 
     expect(helper.byTestId(`agent-status-of-${agent.uuid}`)).toContainText("Disabled (Building)");
+    expect(helper.byTestId(`agent-status-of-${agent.uuid}`)).toHaveAttr("title", "Approved, but not given new work");
   });
 
   it("should show a hyperlink when agent is building", () => {

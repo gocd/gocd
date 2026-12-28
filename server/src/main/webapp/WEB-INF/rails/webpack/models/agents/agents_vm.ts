@@ -96,6 +96,10 @@ export class StaticAgentsVM extends BaseVM {
     return this._selectedAgentsUUID();
   }
 
+  selectedPendingAgents() {
+    return this.agents.filter((agent) => agent.isPending() && this.isAgentSelected(agent.uuid));
+  }
+
   selectAgent(uuid: string) {
     if (!this.isAgentSelected(uuid)) {
       this._selectedAgentsUUID().push(uuid);

@@ -82,7 +82,7 @@ public class AgentsUpdateValidator {
             return;
         }
 
-        throw new BadRequestException(format("Pending agents [%s] must be explicitly enabled or disabled when performing any operations on them.", commaSeparate(pendingUUIDs)));
+        throw new BadRequestException(format("Pending agents [%s] must be approved before they can be updated. Setting them to Enabled or Disabled will approve them.", commaSeparate(pendingUUIDs)));
     }
 
     private void bombWhenElasticAgentResourcesAreUpdated() {

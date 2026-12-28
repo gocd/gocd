@@ -27,9 +27,9 @@ import {StaticAgentsWidget} from "./static_agents_widget";
 interface AgentsWidgetAttrs extends RequiresPluginInfos {
   staticAgentsVM: StaticAgentsVM;
   elasticAgentsVM: ElasticAgentVM;
-  onEnable: (e: MouseEvent) => void;
-  onDisable: (e: MouseEvent) => void;
-  onDelete: (e: MouseEvent) => void;
+  onEnable: (e: MouseEvent) => Promise<any>;
+  onDisable: (e: MouseEvent) => Promise<any>;
+  onDelete: (e: MouseEvent) => Promise<any>;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;
   updateResources: (resourcesToAdd: string[], resourcesToRemove: string[]) => Promise<ApiResult<string>>;

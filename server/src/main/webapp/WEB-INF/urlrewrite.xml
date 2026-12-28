@@ -37,7 +37,7 @@
 
   <rule>
     <name>Internal Agents API for agent-server communication</name>
-    <from casesensitive="true"> /remoting/api/agent/(.*)$</from>
+    <from casesensitive="true">^/remoting/api/agent/(.*)$</from>
     <to last="true">/spark/remoting/api/agent/$1</to>
   </rule>
 
@@ -466,7 +466,7 @@
 
   <rule>
     <name>CCTray feed</name>
-    <from casesensitive="true">/cctray.xml</from>
+    <from casesensitive="true">^/cctray.xml$</from>
     <to last="true">/spark/cctray.xml</to>
   </rule>
 
@@ -1033,7 +1033,7 @@
 
   <rule>
     <name>Redirect to Pipeline Config SPA</name>
-    <from casesensitive="true">/admin/(pipelines|templates)/([^/]+)/(.*?)?$</from>
+    <from casesensitive="true">^/admin/(pipelines|templates)/([^/]+)/(.*?)?$</from>
     <to type="redirect" last="true">/go/admin/$1/$2/edit</to>
   </rule>
 

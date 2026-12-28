@@ -85,7 +85,7 @@ public class EnvironmentVariable extends PersistentObject {
     }
 
     public void addTo(EnvironmentVariableContext environmentVariableContext) {
-        environmentVariableContext.setProperty(getName(), getValue(), isSecure());
+        environmentVariableContext.setPropertyAllowingSecretParams(getName(), getValue(), isSecure());
     }
 
     public void addToIfExists(EnvironmentVariableContext context) {

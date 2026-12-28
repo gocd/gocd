@@ -139,7 +139,7 @@ public class EnvironmentVariableConfig implements Serializable, Validatable, Par
     }
 
     void addTo(EnvironmentVariableContext context) {
-        context.setProperty(name, getValue(), isSecure());
+        context.setPropertyAllowingSecretParams(name, getValue(), isSecure());
     }
 
     public void validateName(Map<String, EnvironmentVariableConfig> variableConfigMap, ValidationContext validationContext) {

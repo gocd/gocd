@@ -206,7 +206,7 @@ public class BuildAssignmentTest {
         @Test
         void shouldBeTrueWhenOneOfTheEnvironmentVariableIsDefinedAsSecretParam() throws IOException {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][token]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][token]}}", false);
             BuildAssignment buildAssigment = createAssignment(environmentVariableContext);
 
             boolean result = buildAssigment.hasSecretParams();
@@ -229,7 +229,7 @@ public class BuildAssignmentTest {
         @Test
         void shouldReturnSecretParamsIfTheEnvironmentVariablesIsDefinedAsSecretParam() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][token]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][token]}}", false);
 
             ScmMaterial gitMaterial = gitMaterial("https://example.org");
             gitMaterial.setPassword("{{SECRET:[secret_config_id][GIT_PASSWORD]}}");
@@ -263,7 +263,7 @@ public class BuildAssignmentTest {
         @Test
         void shouldIgnoreTheSecretParamsInPluggableMaterial() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][token]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][token]}}", false);
 
             ConfigurationProperty k1 = ConfigurationPropertyMother.create("k1", false, "{{SECRET:[secret_config_id][token]}}");
             k1.getSecretParams().getFirst().setValue("resolved-value");
@@ -281,9 +281,21 @@ public class BuildAssignmentTest {
         }
 
         @Test
+        void shouldTreatModificationDataFromPluggableMaterialAsPlainText() {
+            PluggableSCMMaterial material = pluggableSCMMaterial("scm-id", "scm-name");
+            Modification modification = new Modification("user", "comment", null, new Date(), "revision", JsonHelper.toJson(Map.of("title", "{{SECRET:[vault][key]}}")));
+            BuildCause buildCause = BuildCause.createManualForced(new MaterialRevisions(new MaterialRevision(material, modification)), Username.ANONYMOUS);
+
+            BuildAssignment buildAssignment = createAssignment(null, buildCause);
+
+            assertThat(buildAssignment.hasSecretParams()).isFalse();
+            assertThat(buildAssignment.initialEnvironmentVariableContext().getProperty("GO_SCM_SCM_NAME_TITLE")).isEqualTo("{{SECRET:[vault][key]}}");
+        }
+
+        @Test
         void shouldIgnoreTheSecretParamsInPackageMaterial() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][token]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][token]}}", false);
 
             ConfigurationProperty k1 = ConfigurationPropertyMother.create("k1", false, "{{SECRET:[secret_config_id][token]}}");
             k1.getSecretParams().getFirst().setValue("resolved-value");

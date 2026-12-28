@@ -68,9 +68,13 @@ public class EnvironmentVariableContext implements Serializable, SecretParamAwar
         }
 
         public EnvironmentVariable(String name, String value, boolean secure) {
+            this(name, value, secure, new SecretParams());
+        }
+
+        private EnvironmentVariable(String name, String value, boolean secure, SecretParams secretParams) {
             this.name = name;
             this.value = value;
-            this.secretParams = SecretParams.parse(this.value);
+            this.secretParams = secretParams;
             this.secure = secure || secretParams.hasSecretParams();
         }
 
@@ -146,6 +150,10 @@ public class EnvironmentVariableContext implements Serializable, SecretParamAwar
 
     public void setProperty(String key, String value, boolean isSecure) {
         properties.add(new EnvironmentVariable(key, value, isSecure));
+    }
+
+    public void setPropertyAllowingSecretParams(String key, String value, boolean isSecure) {
+        properties.add(new EnvironmentVariable(key, value, isSecure, SecretParams.parse(value)));
     }
 
     public void setPropertyWithEscape(String key, String value) {

@@ -156,7 +156,7 @@ public class EnvironmentVariableContextTest {
     @Test
     void shouldConsiderEnvironmentVariableSecureIfItHasSecretParams() {
         EnvironmentVariableContext context = new EnvironmentVariableContext();
-        context.setProperty("GO_SERVER_URL", "{{SECRET:[secret_config_id][test]}}", false);
+        context.setPropertyAllowingSecretParams("GO_SERVER_URL", "{{SECRET:[secret_config_id][test]}}", false);
 
         assertThat(context.getSecureEnvironmentVariables()).hasSize(1);
         assertThat(context.getSecureEnvironmentVariables().getFirst().isSecure()).isTrue();
@@ -167,7 +167,7 @@ public class EnvironmentVariableContextTest {
         @Test
         void shouldBeTrueIfEnvironmentVariableContextHasSecretParams() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Foo", "{{SECRET:[secret_config_id][lookup_password]}}", true);
+            environmentVariableContext.setPropertyAllowingSecretParams("Foo", "{{SECRET:[secret_config_id][lookup_password]}}", true);
             environmentVariableContext.setProperty("Bar", "some-value", false);
 
             assertThat(environmentVariableContext.hasSecretParams()).isTrue();
@@ -188,8 +188,8 @@ public class EnvironmentVariableContextTest {
         @Test
         void shouldReturnAListOfSecretParams() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Foo", "{{SECRET:[secret_config_id][username]}}@{{SECRET:[secret_config_id][password]}}", true);
-            environmentVariableContext.setProperty("Baz", "{{SECRET:[secret_config_id][test]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Foo", "{{SECRET:[secret_config_id][username]}}@{{SECRET:[secret_config_id][password]}}", true);
+            environmentVariableContext.setPropertyAllowingSecretParams("Baz", "{{SECRET:[secret_config_id][test]}}", false);
             environmentVariableContext.setProperty("Bar", "some-value", false);
 
             assertThat(environmentVariableContext.getSecretParams())
@@ -229,8 +229,8 @@ public class EnvironmentVariableContextTest {
         @MethodSource("secretCombinationsToTest")
         void shouldReturnResolvedValues(String secretPattern, String expectedResultPostSubstitution) {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Foo", secretPattern, true);
-            environmentVariableContext.setProperty("Bar", "some-value", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Foo", secretPattern, true);
+            environmentVariableContext.setPropertyAllowingSecretParams("Bar", "some-value", false);
 
             assertThatCode(() -> environmentVariableContext.getProperty("Foo"))
                     .isInstanceOf(UnresolvedSecretParamException.class);
@@ -246,7 +246,7 @@ public class EnvironmentVariableContextTest {
         @Test
         void shouldThrowWhenEnvironmentVariableIsUsedBeforeItIsResolved() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Foo", "{{SECRET:[id][password]}}", true);
+            environmentVariableContext.setPropertyAllowingSecretParams("Foo", "{{SECRET:[id][password]}}", true);
             environmentVariableContext.setProperty("Bar", "some-value", false);
 
             assertThat(environmentVariableContext.getProperty("Bar")).isEqualTo("some-value");

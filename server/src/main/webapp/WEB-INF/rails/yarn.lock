@@ -3371,10 +3371,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:^14.0.3":
-  version: 14.0.3
-  resolution: "commander@npm:14.0.3"
-  checksum: 10c0/755652564bbf56ff2ff083313912b326450d3f8d8c85f4b71416539c9a05c3c67dbd206821ca72635bf6b160e2afdefcb458e86b317827d5cb333b69ce7f1a24
+"commander@npm:^15.1.0":
+  version: 15.1.0
+  resolution: "commander@npm:15.1.0"
+  checksum: 10c0/dd1013291d3e8779c726313616fa23174abc962182d0894ac73017c55d8b1ffe4a72401d91a1173974050536576896dc5279db07d37f929dbad469a16a12c54e
   languageName: node
   linkType: hard
 
@@ -4807,9 +4807,9 @@ __metadata:
     url-loader: "npm:^4.1.1"
     url-parse: "npm:^1.5.10"
     uuid: "npm:^14.0.3"
-    webpack: "npm:^5.114.3"
+    webpack: "npm:^5.114.4"
     webpack-assets-manifest: "npm:^6.5.7"
-    webpack-cli: "npm:^7.3.4"
+    webpack-cli: "npm:^8.0.0"
   languageName: unknown
   linkType: soft
 
@@ -5084,13 +5084,6 @@ __metadata:
   version: 2.0.4
   resolution: "inherits@npm:2.0.4"
   checksum: 10c0/4e531f648b29039fb7426fb94075e6545faa1eb9fe83c29f0b6d9e7263aceb4289d2d4557db0d428188eeb449cc7c5e77b0a0b2c4e248ff2a65933a0dee49ef2
-  languageName: node
-  linkType: hard
-
-"interpret@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "interpret@npm:3.1.1"
-  checksum: 10c0/6f3c4d0aa6ec1b43a8862375588a249e3c917739895cbe67fe12f0a76260ea632af51e8e2431b50fbcd0145356dc28ca147be08dbe6a523739fd55c0f91dc2a5
   languageName: node
   linkType: hard
 
@@ -6690,13 +6683,6 @@ __metadata:
   dependencies:
     picomatch: "npm:^2.2.1"
   checksum: 10c0/6fa848cf63d1b82ab4e985f4cf72bd55b7dcfd8e0a376905804e48c3634b7e749170940ba77b32804d5fe93b3cc521aa95a8d7e7d725f830da6d93f3669ce66b
-  languageName: node
-  linkType: hard
-
-"rechoir@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "rechoir@npm:1.0.0"
-  checksum: 10c0/ead38482b4017c51785d5826f9b79a56e2fb6021d4adbc2b13c6a8c748d59e5a45845972f2ce6ef412edd0722d8fa1bc17c77ca244525a97f2aebe51729dd947
   languageName: node
   linkType: hard
 
@@ -8316,24 +8302,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-cli@npm:^7.3.4":
-  version: 7.3.4
-  resolution: "webpack-cli@npm:7.3.4"
+"webpack-cli@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "webpack-cli@npm:8.0.0"
   dependencies:
     "@discoveryjs/json-ext": "npm:^1.1.0"
-    commander: "npm:^14.0.3"
+    commander: "npm:^15.1.0"
     envinfo: "npm:^7.21.0"
-    interpret: "npm:^3.1.1"
-    rechoir: "npm:^1.0.0"
     webpack-merge: "npm:^6.0.1"
   peerDependencies:
     "@bomb.sh/tab": ~0.0.22
     js-yaml: ^4.0.0 || ^5.0.0
     json5: ^2.2.3
     toml: ^3.0.0 || ^4.0.0 || ^5.0.0
-    webpack: ^5.101.0
+    webpack: ^5.112.0
     webpack-bundle-analyzer: ^4.0.0 || ^5.0.0
-    webpack-dev-server: ^5.0.0 || ^6.0.0
+    webpack-dev-server: ^6.2.0
   peerDependenciesMeta:
     "@bomb.sh/tab":
       optional: true
@@ -8349,7 +8333,7 @@ __metadata:
       optional: true
   bin:
     webpack-cli: bin/cli.js
-  checksum: 10c0/413bfe61a7545669a3347cbf913aaa10647b86dd018cc97dba8728d416ceca916cc87d9a56bd3b73756cdea442e76ba4dc702a984018d5c452c2843c14d7fc98
+  checksum: 10c0/fe81a56720696a8b13b696a3f9727b57b3f5eb1b7ebf13f72a929b198a745e85d9e8f3f1e1d6abde7c4e879c4fd0e047f32ece2f834920682fd8a3faacdb4ec7
   languageName: node
   linkType: hard
 
@@ -8371,9 +8355,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack@npm:^5.114.3":
-  version: 5.114.3
-  resolution: "webpack@npm:5.114.3"
+"webpack@npm:^5.114.4":
+  version: 5.114.4
+  resolution: "webpack@npm:5.114.4"
   dependencies:
     "@types/estree": "npm:^1.0.8"
     "@types/json-schema": "npm:^7.0.15"
@@ -8396,7 +8380,7 @@ __metadata:
       optional: true
   bin:
     webpack: bin/webpack.js
-  checksum: 10c0/3f06a3df2230ef9aa309150301e078ac591d32b36523d4c8343138c3c0f36bdda1ce3aec2415ddb2b3fc5bfb199bdc43817ec22228f7e551dbceb170c3617a6c
+  checksum: 10c0/8945fe1e9444ad0085481c868ee142c3f1b2b5a1deff038a7afbf95585a9bef0da8781e79ab59cad9efa792c5db3e5c9a9d14edadcf6f54dda9c74aede801ff6
   languageName: node
   linkType: hard
 

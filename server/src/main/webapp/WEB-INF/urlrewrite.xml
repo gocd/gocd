@@ -1144,7 +1144,7 @@
 
   <rule>
     <name>Specific Build Detail</name>
-    <from casesensitive="true">/tab/build/detail/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
+    <from casesensitive="true">^/tab/build/detail/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)</from>
     <to type="forward">/tab/build/recent?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;jobName=$5</to>
   </rule>
 </urlrewrite>

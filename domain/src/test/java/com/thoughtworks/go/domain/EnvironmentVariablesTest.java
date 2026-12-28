@@ -61,8 +61,8 @@ class EnvironmentVariablesTest {
 
         environmentVariables.addTo(environmentVariableContext);
 
-        verify(environmentVariableContext, times(1)).setProperty("foo", "bar", false);
-        verify(environmentVariableContext, times(1)).setProperty("baz", "car", true);
+        verify(environmentVariableContext, times(1)).setPropertyAllowingSecretParams("foo", "bar", false);
+        verify(environmentVariableContext, times(1)).setPropertyAllowingSecretParams("baz", "car", true);
     }
 
     @Test
@@ -78,8 +78,8 @@ class EnvironmentVariablesTest {
 
         environmentVariables.addToIfExists(environmentVariableContext);
 
-        verify(environmentVariableContext, times(0)).setProperty("foo", "bar", false);
-        verify(environmentVariableContext, times(1)).setProperty("baz", "car", true);
+        verify(environmentVariableContext, times(0)).setPropertyAllowingSecretParams("foo", "bar", false);
+        verify(environmentVariableContext, times(1)).setPropertyAllowingSecretParams("baz", "car", true);
     }
 
     @Test

@@ -42,6 +42,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -381,6 +383,23 @@ public class PipelineTriggerServiceIntegrationTest {
         assertThat(result.fullMessage()).isEqualTo(String.format("Request to schedule pipeline rejected { Variable 'ENV_VAR1' has not been configured for pipeline '%s' }", pipelineName));
         assertThat(result.httpCode()).isEqualTo(422);
         assertThat(triggerMonitor.isAlreadyTriggered(pipelineNameCaseInsensitive)).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    public void shouldReturnErrorWhenOverridingAnEnvironmentVariableWithASecretParam(boolean secure) {
+        pipelineConfig.addEnvironmentVariable(new EnvironmentVariableConfig(new GoCipher(), "VAR1", "value", secure));
+        String digest = entityHashingService.hashForEntity(pipelineConfigService.getPipelineConfig(pipelineName), group);
+        pipelineConfigService.updatePipelineConfig(admin, pipelineConfig, group, digest, new HttpLocalizedOperationResult());
+
+        PipelineScheduleOptions pipelineScheduleOptions = new PipelineScheduleOptions();
+        pipelineScheduleOptions.getAllEnvironmentVariables().add(new EnvironmentVariableConfig(new GoCipher(), "VAR1", "a\n{{SECRET:[vault][key]}}", secure));
+
+        pipelineTriggerService.schedule(pipelineName, pipelineScheduleOptions, admin, result);
+
+        assertThat(result.httpCode()).isEqualTo(422);
+        assertThat(result.fullMessage()).isEqualTo("Request to schedule pipeline rejected { Variable 'VAR1' cannot be overridden with a value containing a secret reference. Do not override it if you want to use its configured value. }");
+        assertThat(triggerMonitor.isAlreadyTriggered(cis(pipelineName))).isFalse();
     }
 
     @Test

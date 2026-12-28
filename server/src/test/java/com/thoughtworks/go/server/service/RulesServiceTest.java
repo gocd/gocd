@@ -562,7 +562,7 @@ class RulesServiceTest {
 
             JobIdentifier identifier = new JobIdentifier("up42", 1, "1", "test", "1", "unit_test", 123L);
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][password]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][password]}}", false);
 
             BuildAssignment buildAssigment = createAssignment(environmentVariableContext, identifier);
 
@@ -586,7 +586,7 @@ class RulesServiceTest {
 
             JobIdentifier identifier = new JobIdentifier("up42", 1, "1", "test", "1", "unit_test", 123L);
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][password]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][password]}}", false);
 
             BuildAssignment buildAssigment = createAssignment(environmentVariableContext, identifier);
 
@@ -612,7 +612,7 @@ class RulesServiceTest {
             CruiseConfig cruiseConfig = defaultCruiseConfig();
             cruiseConfig.setGroup(new PipelineGroups(defaultGroup));
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][password]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][password]}}", false);
 
             BuildAssignment buildAssigment = createAssignment(environmentVariableContext, jobIdentifier);
 

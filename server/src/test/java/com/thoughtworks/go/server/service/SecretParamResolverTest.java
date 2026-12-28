@@ -281,7 +281,7 @@ class SecretParamResolverTest {
         @Test
         void shouldErrorOut_IfBuildAssignmentDoNotHavePermissionToReferToASecretConfig() {
             EnvironmentVariableContext environmentVariableContext = new EnvironmentVariableContext();
-            environmentVariableContext.setProperty("Token", "{{SECRET:[secret_config_id][password]}}", false);
+            environmentVariableContext.setPropertyAllowingSecretParams("Token", "{{SECRET:[secret_config_id][password]}}", false);
 
             BuildAssignment buildAssigment = createAssignment(environmentVariableContext);
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ConfigOptions} from "config/variables";
+import type {ConfigOptions} from "../variables.ts";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import path from "node:path";
 import webpack from "webpack";
@@ -31,7 +31,7 @@ export function getCssLoaders(configOptions: ConfigOptions): webpack.RuleSetRule
         }
       },
       {
-        loader: path.resolve(__dirname, "type-declarations-for-css-modules.ts"),
+        loader: path.resolve(import.meta.dirname, "type-declarations-for-css-modules.ts"),
       },
       {
         loader: "css-loader",

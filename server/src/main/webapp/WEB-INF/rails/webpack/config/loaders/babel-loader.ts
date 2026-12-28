@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import type {ConfigOptions} from "../variables.ts";
 import path from "node:path";
 import webpack from "webpack";
-import {ConfigOptions} from "../variables";
-import {threadLoader} from "./thread-loader";
+import {threadLoader} from "./thread-loader.ts";
 
 export function getBabelLoader(configOptions: ConfigOptions): webpack.RuleSetRule {
   const loaderName = "babel-loader";

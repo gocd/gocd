@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ConfigOptions} from "config/variables";
+import type {ConfigOptions} from "../variables.ts";
 import webpack from "webpack";
 
 export function getStaticAssetsLoader(configOptions: ConfigOptions): webpack.RuleSetRule {

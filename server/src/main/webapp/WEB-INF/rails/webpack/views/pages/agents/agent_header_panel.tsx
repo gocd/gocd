@@ -35,9 +35,9 @@ const classnames = classNames.bind(style);
 
 interface AgentHeaderPanelAttrs {
   agentsVM: StaticAgentsVM;
-  onEnable: (e: MouseEvent) => void;
+  onEnable: (e: MouseEvent) => Promise<any>;
   onDisable: (e: MouseEvent) => Promise<any>;
-  onDelete: (e: MouseEvent) => void;
+  onDelete: (e: MouseEvent) => Promise<any>;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;
   updateResources: (resourcesToAdd: string[], resourcesToRemove: string[]) => Promise<ApiResult<string>>;
@@ -51,16 +51,18 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
     return (<div class={style.headerPanel}>
       <div class={style.leftContainer}>
         <ButtonGroup>
-          <Buttons.Primary data-test-id="delete-agents"
-                           disabled={AgentHeaderPanel.isNoneSelected(agentsVM) || pendingCount > 0}
-                           title={pendingCount > 0 ? "Pending agents cannot be deleted" : undefined}
-                           onclick={vnode.attrs.onDelete}>DELETE</Buttons.Primary>
           <Buttons.Primary data-test-id="enable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
-                           onclick={vnode.attrs.onEnable}>{onlyPending ? "APPROVE" : "ENABLE"}</Buttons.Primary>
+                           title={onlyPending ? "Approve & enable agent to receive new work" : "Allow agents to be given work"}
+                           onclick={(e: MouseEvent) => AgentHeaderPanel.enable(e, vnode)}>ENABLE</Buttons.Primary>
           <Buttons.Primary data-test-id="disable-agents"
                            disabled={AgentHeaderPanel.isNoneSelected(agentsVM)}
+                           title={onlyPending ? "Approve agents, without giving them work until they are enabled" : "Stop giving agents new work. Running jobs will complete."}
                            onclick={(e: MouseEvent) => AgentHeaderPanel.disable(e, vnode)}>{onlyPending ? "APPROVE AS DISABLED" : "DISABLE"}</Buttons.Primary>
+          <Buttons.Primary data-test-id="delete-agents"
+                           disabled={AgentHeaderPanel.isNoneSelected(agentsVM) || pendingCount > 0}
+                           title={pendingCount > 0 ? "Pending agents cannot be deleted" : "Delete agents, which must be disabled and not building"}
+                           onclick={(e: MouseEvent) => AgentHeaderPanel.delete(e, vnode)}>DELETE</Buttons.Primary>
           <EnvironmentsDropdownButton show={agentsVM.showEnvironments}
                                       agentsVM={agentsVM}
                                       updateEnvironments={vnode.attrs.updateEnvironments}
@@ -87,18 +89,44 @@ export class AgentHeaderPanel extends MithrilViewComponent<AgentHeaderPanelAttrs
     </div>);
   }
 
+  private static enable(e: MouseEvent, vnode: m.Vnode<AgentHeaderPanelAttrs>) {
+    const pendingCount = vnode.attrs.agentsVM.selectedPendingAgents().length;
+    if (pendingCount === 0) {
+      return vnode.attrs.onEnable(e);
+    }
+
+    new ConfirmationDialog("Approve and enable agents?",
+                           <div>
+                             This will approve {AgentHeaderPanel.pluralize(pendingCount, "pending agent")}. Approved
+                             agents can be given work, and can download artifacts from any pipeline.
+                           </div>,
+                           () => vnode.attrs.onEnable(e)).render();
+  }
+
   private static disable(e: MouseEvent, vnode: m.Vnode<AgentHeaderPanelAttrs>) {
     const pendingCount = vnode.attrs.agentsVM.selectedPendingAgents().length;
     if (pendingCount === 0) {
       return vnode.attrs.onDisable(e);
     }
 
-    new ConfirmationDialog("Approve as disabled?",
+    new ConfirmationDialog("Approve agents as disabled?",
                            <div>
-                             This will approve {pendingCount} pending {pendingCount > 1 ? "agents" : "agent"}. While
-                             disabled, agents are not given work, but they can still download artifacts from any pipeline.
+                             This will approve {AgentHeaderPanel.pluralize(pendingCount, "pending agent")}. While
+                             disabled, agents are not given work, but they are still considered approved, and have normal
+                             agent privileges. Leave agents in pending state if you do not trust them.
                            </div>,
                            () => vnode.attrs.onDisable(e)).render();
+  }
+
+  private static delete(e: MouseEvent, vnode: m.Vnode<AgentHeaderPanelAttrs>) {
+    const count = vnode.attrs.agentsVM.selectedAgentsUUID().length;
+    new ConfirmationDialog("Delete agents?",
+                           <div>This will delete {AgentHeaderPanel.pluralize(count, "agent")}.</div>,
+                           () => vnode.attrs.onDelete(e)).render();
+  }
+
+  private static pluralize(count: number, noun: string) {
+    return `${count} ${noun}${count > 1 ? "s" : ""}`;
   }
 
   private static isNoneSelected(agentsVM: StaticAgentsVM) {

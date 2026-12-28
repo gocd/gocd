@@ -37,9 +37,9 @@ const classnames = classNames.bind(style);
 
 interface AgentsWidgetAttrs extends RequiresPluginInfos {
   agentsVM: StaticAgentsVM;
-  onEnable: (e: MouseEvent) => void;
+  onEnable: (e: MouseEvent) => Promise<any>;
   onDisable: (e: MouseEvent) => Promise<any>;
-  onDelete: (e: MouseEvent) => void;
+  onDelete: (e: MouseEvent) => Promise<any>;
   flashMessage: FlashMessageModelWithTimeout;
   updateEnvironments: (environmentsToAdd: string[], environmentsToRemove: string[]) => Promise<ApiResult<string>>;
   updateResources: (resourcesToAdd: string[], resourcesToRemove: string[]) => Promise<ApiResult<string>>;

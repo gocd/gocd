@@ -26,14 +26,17 @@ import Style from "../index.scss";
 
 describe("AgentHeaderPanel", () => {
   const helper             = new TestHelper(),
-        onEnable           = jasmine.createSpy("onEnable"),
+        onEnable           = jasmine.createSpy("onEnable").and.resolveTo(),
         onDisable          = jasmine.createSpy("onDisable").and.resolveTo(),
-        onDelete           = jasmine.createSpy("onDelete"),
+        onDelete           = jasmine.createSpy("onDelete").and.resolveTo(),
         updateEnvironments = jasmine.createSpy("updateEnvironments"),
         updateResources    = jasmine.createSpy("updateResources"),
         flashMessage       = new FlashMessageModelWithTimeout();
 
-  afterEach(helper.unmount.bind(helper));
+  afterEach(() => {
+    ModalManager.closeAll();
+    helper.unmount();
+  });
 
   it("should render agents overview based on agent config state", () => {
     const agentA   = Agent.fromJSON(AgentsTestData.pendingAgent()),
@@ -106,19 +109,22 @@ describe("AgentHeaderPanel", () => {
       expect(helper.byTestId("disable-agents")).not.toBeDisabled();
     });
 
-    it("should call onDelete on click of delete button", () => {
+    it("should confirm before calling onDelete", () => {
       const agentA   = Agent.fromJSON(AgentsTestData.idleAgent());
       const agentsVM = new StaticAgentsVM(new Agents(agentA));
       agentsVM.selectAgent(agentA.uuid);
       mount(agentsVM);
 
       helper.clickByTestId("delete-agents");
+      expect(onDelete).not.toHaveBeenCalled();
+      expect(helper.textByTestId("modal-body", helper.modal())).toContain("This will delete 1 agent.");
 
+      helper.clickByTestId("primary-action-button", helper.modal());
       expect(onDelete).toHaveBeenCalled();
     });
 
     it("should call onEnable when enable button is clicked", () => {
-      const agentA   = Agent.fromJSON(AgentsTestData.pendingAgent());
+      const agentA   = Agent.fromJSON(AgentsTestData.disabledAgent());
       const agentsVM = new StaticAgentsVM(new Agents(agentA));
       agentsVM.selectAgent(agentA.uuid);
       mount(agentsVM);
@@ -145,22 +151,20 @@ describe("AgentHeaderPanel", () => {
       let agentsVM: StaticAgentsVM;
 
       beforeEach(() => {
+        onEnable.calls.reset();
         onDisable.calls.reset();
         agentsVM = new StaticAgentsVM(new Agents(pending, idle));
         agentsVM.selectAgent(pending.uuid);
         mount(agentsVM);
       });
 
-      afterEach(ModalManager.closeAll);
-
       it("should describe the actions as approvals", () => {
-        expect(helper.byTestId("enable-agents")).toHaveText("APPROVE");
+        expect(helper.byTestId("enable-agents")).toHaveAttr("title", "Approve & enable agent to receive new work");
         expect(helper.byTestId("disable-agents")).toHaveText("APPROVE AS DISABLED");
 
         agentsVM.selectAgent(idle.uuid);
         m.redraw.sync();
 
-        expect(helper.byTestId("enable-agents")).toHaveText("ENABLE");
         expect(helper.byTestId("disable-agents")).toHaveText("DISABLE");
       });
 
@@ -169,6 +173,15 @@ describe("AgentHeaderPanel", () => {
         m.redraw.sync();
 
         expect(helper.byTestId("delete-agents")).toBeDisabled();
+      });
+
+      it("should confirm before approving agents", () => {
+        helper.clickByTestId("enable-agents");
+        expect(onEnable).not.toHaveBeenCalled();
+        expect(helper.textByTestId("modal-body", helper.modal())).toContain("This will approve 1 pending agent.");
+
+        helper.clickByTestId("primary-action-button", helper.modal());
+        expect(onEnable).toHaveBeenCalled();
       });
 
       it("should confirm before approving agents as disabled", () => {

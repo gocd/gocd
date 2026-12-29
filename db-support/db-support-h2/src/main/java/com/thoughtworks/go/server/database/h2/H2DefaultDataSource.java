@@ -19,6 +19,8 @@ package com.thoughtworks.go.server.database.h2;
 import com.thoughtworks.go.server.database.DbProperties;
 import com.thoughtworks.go.server.database.ConnectionManager.H2DefaultDataSourceProvider;
 import org.apache.commons.dbcp2.BasicDataSource;
+import org.apache.commons.dbcp2.ConnectionFactory;
+import org.apache.commons.dbcp2.PoolableConnectionFactory;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +36,8 @@ public class H2DefaultDataSource implements H2DefaultDataSourceProvider {
 
     private static final String DEFAULT_DB_DIRECTORY = "./db/h2db";
     private static final String DEFAULT_DB_NAME = "cruise";
-    private static final int DEFAULT_CACHE_SIZE_IN_KB_PER_GB_OF_RAM = 128 * 1024; // 128MB
+    private static final long MIN_DEFAULT_CACHE_SIZE_KB = 128 * 1024; // 128MB
+    private static final long DEFAULT_CACHE_SIZE_KB_PER_GB_OF_HEAP = 64 * 1024; // 64MB
 
     @Override
     public BasicDataSource create(DbProperties properties) {
@@ -43,7 +46,8 @@ public class H2DefaultDataSource implements H2DefaultDataSourceProvider {
 
     @VisibleForTesting
     BasicDataSource create(DbProperties properties, String dbDirectory) {
-        BasicDataSource basicDataSource = new ShutdownOnCloseDataSource();
+        long cacheSizeKB = Long.getLong("go.db.h2.cache.size.kb", defaultCacheSizeKB(Runtime.getRuntime().maxMemory()));
+        BasicDataSource basicDataSource = new ShutdownOnCloseDataSource(cacheSizeKB);
         File dbDir = new File(dbDirectory);
         if (!dbDir.exists()) {
             dbDir.mkdirs();
@@ -51,15 +55,26 @@ public class H2DefaultDataSource implements H2DefaultDataSourceProvider {
 
         String defaultH2Url = String.join(";",
             "jdbc:h2:file:" + dbDirectory + '/' + DEFAULT_DB_NAME,
-            "DB_CLOSE_DELAY=-1", // do not close the DB when the connection pool is empty
-            "DB_CLOSE_ON_EXIT=FALSE", // do not close the DB via H2's own JVM shutdown hook; we SHUTDOWN when the pool is closed
-            "CACHE_SIZE=" + DEFAULT_CACHE_SIZE_IN_KB_PER_GB_OF_RAM
+            "DB_CLOSE_ON_EXIT=FALSE" // do not close the DB via H2's own JVM shutdown hook; we SHUTDOWN when the pool is closed
         );
 
         basicDataSource.setUrl(defaultH2Url);
         basicDataSource.setUsername(properties.user().isBlank() ? "sa" : properties.user());
         basicDataSource.setPassword(properties.password().strip());
         return basicDataSource;
+    }
+
+    /**
+     * H2 documents a default of 64MB per GB of heap, but does not apply it to MVStore databases, which get 16MB.
+     */
+    @VisibleForTesting
+    static long defaultCacheSizeKB(long maxHeapBytes) {
+        long scaledCacheSizeKB = Math.round(bytesToGB(maxHeapBytes) * DEFAULT_CACHE_SIZE_KB_PER_GB_OF_HEAP);
+        return Math.max(MIN_DEFAULT_CACHE_SIZE_KB, scaledCacheSizeKB);
+    }
+
+    private static double bytesToGB(long bytes) {
+        return bytes / (1024.0 * 1024 * 1024);
     }
 
     /**
@@ -81,12 +96,31 @@ public class H2DefaultDataSource implements H2DefaultDataSourceProvider {
     private static class ShutdownOnCloseDataSource extends BasicDataSource {
         private static final Logger LOG = LoggerFactory.getLogger(ShutdownOnCloseDataSource.class);
         private final AtomicBoolean shutdownRequired = new AtomicBoolean(false);
+        private final long cacheSizeKB;
+
+        ShutdownOnCloseDataSource(long cacheSizeKB) {
+            this.cacheSizeKB = cacheSizeKB;
+        }
 
         @Override
         protected DataSource createDataSource() throws SQLException {
             DataSource dataSource = super.createDataSource();
             shutdownRequired.set(true);
             return dataSource;
+        }
+
+        /**
+         * Called once, when creating the pool. These apply to the whole database, but H2 would set them again for every
+         * connection if in the URL or properties; discarding reusable query results and, for the size, the entire cache.
+         */
+        @Override
+        protected PoolableConnectionFactory createPoolableConnectionFactory(ConnectionFactory connectionFactory) throws SQLException {
+            try (Connection connection = connectionFactory.createConnection();
+                 Statement statement = connection.createStatement()) {
+                statement.execute("SET DB_CLOSE_DELAY -1"); // do not close the DB when the connection pool is empty
+                statement.execute("SET CACHE_SIZE " + cacheSizeKB);
+            }
+            return super.createPoolableConnectionFactory(connectionFactory);
         }
 
         @Override

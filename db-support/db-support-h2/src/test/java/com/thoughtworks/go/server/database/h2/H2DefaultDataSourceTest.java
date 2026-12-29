@@ -25,6 +25,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
@@ -153,6 +155,58 @@ class H2DefaultDataSourceTest {
 
         assertThat(dataSource.isClosed()).isTrue();
         assertThat(shutdownLogs()).containsExactly("INFO Shutting down H2 database.");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"512, 128", "1024, 128", "2048, 128", "4096, 256", "8192, 512", "65536, 4096"})
+    void shouldScaleDefaultCacheSizeWithHeap(long heapMB, long expectedCacheMB) {
+        assertThat(H2DefaultDataSource.defaultCacheSizeKB(heapMB * 1024 * 1024)).isEqualTo(expectedCacheMB * 1024);
+    }
+
+    @Test
+    void shouldUseDefaultCacheSize() throws Exception {
+        long expectedMB = H2DefaultDataSource.defaultCacheSizeKB(Runtime.getRuntime().maxMemory()) / 1024;
+
+        assertThat(maxCacheSizeMB(dataSource())).isEqualTo(expectedMB);
+    }
+
+    @Test
+    void shouldAllowCacheSizeToBeConfigured() throws Exception {
+        System.setProperty("go.db.h2.cache.size.kb", String.valueOf(48 * 1024));
+        try {
+            assertThat(maxCacheSizeMB(dataSource())).isEqualTo(48);
+        } finally {
+            System.clearProperty("go.db.h2.cache.size.kb");
+        }
+    }
+
+    @Test
+    void shouldNotChangeDatabaseSettingsAgainForLaterConnections() throws Exception {
+        BasicDataSource dataSource = dataSource();
+        try (Connection first = dataSource.getConnection(); Statement statement = first.createStatement()) {
+            assertThat(setting(dataSource, "DB_CLOSE_DELAY")).isEqualTo("-1");
+            statement.execute("SET CACHE_SIZE " + 48 * 1024);
+            statement.execute("SET DB_CLOSE_DELAY 60");
+
+            track(dataSource.getConnection());
+            track(dataSource.getConnection());
+
+            assertThat(maxCacheSizeMB(dataSource)).isEqualTo(48);
+            assertThat(setting(dataSource, "DB_CLOSE_DELAY")).isEqualTo("60");
+        }
+    }
+
+    private static long maxCacheSizeMB(BasicDataSource dataSource) throws SQLException {
+        return Long.parseLong(setting(dataSource, "info.CACHE_MAX_SIZE"));
+    }
+
+    private static String setting(BasicDataSource dataSource, String name) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT VALUE FROM INFORMATION_SCHEMA.SETTINGS WHERE NAME = '" + name + "'")) {
+            assertThat(rs.next()).isTrue();
+            return rs.getString(1);
+        }
     }
 
     private List<String> shutdownLogs() {

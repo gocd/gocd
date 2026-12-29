@@ -102,6 +102,21 @@ class ArtifactIsolationTest {
 
     @Test
     void shouldServeSandboxedContentWithoutRedirectWhenItCannotLoadOtherArtifacts() throws Exception {
+        assertThat(isolation.isolate(request, response, job, MediaType.valueOf("application/pdf"))).isEqualTo(SEND_UNCHANGED);
+        assertSandboxed();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"text/plain", "text/plain;charset=utf-8", "application/json"})
+    void shouldNotSandboxContentWhichCannotRunScripts(String mimeType) throws Exception {
+        assertThat(isolation.isolate(request, response, job, MediaType.valueOf(mimeType))).isEqualTo(SEND_UNCHANGED);
+        assertThat(response.getHeader("Content-Security-Policy")).isNull();
+    }
+
+    @Test
+    void shouldSandboxAllContentOpenedFromIsolatedPages() throws Exception {
+        SessionUtils.setCurrentUser(new GoUserPrincipal("bob", "Bob", new IsolatedArtifactsAuthority(job)));
+
         assertThat(isolation.isolate(request, response, job, MediaType.valueOf("text/plain"))).isEqualTo(SEND_UNCHANGED);
         assertSandboxed();
     }

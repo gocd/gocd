@@ -472,40 +472,37 @@
     <!-- The following query will return the latest #{limit} instances for the given pipeline and stage -->
     <sql id="selectStageIdsForHistory">
         SELECT id
-        FROM (SELECT id
-              FROM _stages
-              WHERE name = #{stageName}
-                AND pipelineName = #{pipelineName}
-              ORDER BY id DESC
-              LIMIT #{limit}) as MysqlWorkaround
+        FROM _stages
+        WHERE name = #{stageName}
+          AND pipelineName = #{pipelineName}
+        ORDER BY id DESC
+        LIMIT #{limit}
     </sql>
 
     <!-- The following query will return the #{limit} instances which are older than the given stage instance id for the given pipeline and stage -->
     <sql id="selectStageIdsForHistoryAfter">
-      SELECT id
-      FROM (SELECT id
-            FROM _stages
-            WHERE name = #{stageName}
-              AND pipelineName = #{pipelineName}
-              AND _stages.id &lt; #{cursor}
-            ORDER BY id DESC
-            LIMIT #{limit}) as MysqlWorkaround
+        SELECT id
+        FROM _stages
+        WHERE name = #{stageName}
+          AND pipelineName = #{pipelineName}
+          AND _stages.id &lt; #{cursor}
+        ORDER BY id DESC
+        LIMIT #{limit}
     </sql>
 
     <!-- The following query will return the #{limit} instances which are newer than the given stage instance id for the given pipeline and stage -->
     <sql id="selectStageIdsForHistoryBefore">
         SELECT id
-        FROM (SELECT id
-              FROM _stages
-              WHERE name = #{stageName}
-                AND pipelineName = #{pipelineName}
-                AND _stages.id &gt; #{cursor}
-              ORDER BY id ASC
-              LIMIT #{limit}) as StageInstanceIdsBeforeSpecifiedId
-        ORDER BY id DESC
+        FROM _stages
+        WHERE name = #{stageName}
+          AND pipelineName = #{pipelineName}
+          AND _stages.id &gt; #{cursor}
+        ORDER BY id ASC
+        LIMIT #{limit}
     </sql>
 
     <select id="getStageHistoryViaCursor" resultMap="stage-with-job-history">
+        <!-- Joins to the IDs rather than using IN, as H2 can re-run the subquery for every row when stages are being updated -->
         SELECT pipelines.name as pipelineName,
         pipelines.counter as pipelineCounter,
         pipelines.label as pipelineLabel,
@@ -522,10 +519,7 @@
         builds.state as buildState,
         builds.result as buildResult,
         builds.scheduledDate as scheduledDate
-        FROM stages
-        JOIN pipelines ON pipelines.id = stages.pipelineId
-        INNER JOIN builds ON stages.id = builds.stageId AND builds.ignored != true
-        WHERE stages.id IN (
+        FROM (
         <choose>
             <when test="suffix==null or suffix==''">
                 <include refid="selectStageIdsForHistory"/>
@@ -537,8 +531,11 @@
                 <include refid="selectStageIdsForHistoryBefore"/>
             </when>
         </choose>
-        )
-        ORDER BY stages.id DESC
+        ) stageIds
+        JOIN stages ON stages.id = stageIds.id
+        JOIN pipelines ON pipelines.id = stages.pipelineId
+        INNER JOIN builds ON stages.id = builds.stageId AND builds.ignored != true
+        ORDER BY stages.id DESC, builds.id
     </select>
 
     <select id="allPassedStagesByName" resultMap="select-stage-with-identifier-jobs">

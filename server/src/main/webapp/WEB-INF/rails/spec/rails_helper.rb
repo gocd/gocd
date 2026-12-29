@@ -23,6 +23,9 @@ require 'rspec/rails'
 
 require 'capybara/rspec'
 
+# Routes are otherwise loaded lazily, so private URL helpers may not exist when the first spec runs
+Rails.application.reload_routes!
+
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are

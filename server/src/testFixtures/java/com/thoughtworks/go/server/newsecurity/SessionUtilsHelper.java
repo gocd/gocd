@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.newsecurity;
 
 import com.thoughtworks.go.server.newsecurity.models.*;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -27,7 +27,7 @@ import java.util.UUID;
 
 @SuppressWarnings("UnusedReturnValue")
 public class SessionUtilsHelper {
-    private static final GoUserPrincipal ANONYMOUS_WITH_SECURITY_ENABLED = new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ROLE_ANONYMOUS.asAuthority());
+    private static final GoUserPrincipal ANONYMOUS_WITH_SECURITY_ENABLED = new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS);
 
     public static void setCurrentUser(HttpServletRequest request, String username,
                                       GrantedAuthority... grantedAuthorities) {

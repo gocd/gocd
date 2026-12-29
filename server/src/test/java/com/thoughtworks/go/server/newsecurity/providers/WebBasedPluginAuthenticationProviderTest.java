@@ -25,7 +25,7 @@ import com.thoughtworks.go.plugin.domain.authorization.*;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.newsecurity.models.AccessToken;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.security.OnlyKnownUsersAllowedException;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.GoConfigService;
@@ -46,7 +46,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_USER;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_USER;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,14 +63,14 @@ class WebBasedPluginAuthenticationProviderTest {
     private WebBasedPluginAuthenticationProvider authenticationProvider;
     private SecurityConfig securityConfig;
     private UserService userService;
-    private AuthorityGranter authorityGranter;
+    private SessionAuthorityGranter authorityGranter;
     private SecurityAuthConfig githubSecurityAuthconfig;
     private GoConfigService goConfigService;
 
     @BeforeEach
     void setUp() {
         SecurityService securityService = mock(SecurityService.class);
-        authorityGranter = spy(new AuthorityGranter(securityService));
+        authorityGranter = spy(new SessionAuthorityGranter(securityService));
         goConfigService = mock(GoConfigService.class);
         userService = mock(UserService.class);
 
@@ -122,7 +122,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.isAuthenticated(clock, new SystemEnvironment()))
                     .isEqualTo(true);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
 
             verify(authorizationExtension).authenticateUser(PLUGIN_ID, CREDENTIALS.getCredentials(), List.of(githubPublic), List.of(adminRole));
             verify(authorizationExtension, never()).authenticateUser(PLUGIN_ID, CREDENTIALS.getCredentials(), List.of(githubEnterprise), List.of(operatorRole));
@@ -171,7 +171,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getCredentials()).isEqualTo(CREDENTIALS);
             assertThat(authenticationToken.getPluginId()).isEqualTo(PLUGIN_ID);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
             assertThat(authenticationToken.isAuthenticated(clock, new SystemEnvironment()))
                     .isEqualTo(true);
         }
@@ -188,7 +188,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo(user.getDisplayName());
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo(user.getUsername());
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test

@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.stereotype.Component;
 
-import static com.thoughtworks.go.server.security.GoAuthority.*;
+import static com.thoughtworks.go.server.security.SessionAuthority.*;
 
 @Component("authorizeFilterChain")
 public class AuthorizeFilterChain extends FilterChainProxy {

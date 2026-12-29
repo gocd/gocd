@@ -22,7 +22,7 @@ import com.thoughtworks.go.plugin.access.authorization.AuthorizationMetadataStor
 import com.thoughtworks.go.plugin.domain.authorization.AuthenticationResponse;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.models.UsernamePassword;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.PluginRoleService;
@@ -42,7 +42,7 @@ public class PasswordBasedPluginAuthenticationProvider extends AbstractPluginAut
 
     @Autowired
     public PasswordBasedPluginAuthenticationProvider(AuthorizationExtension authorizationExtension,
-                                                     AuthorityGranter authorityGranter,
+                                                     SessionAuthorityGranter authorityGranter,
                                                      GoConfigService goConfigService,
                                                      PluginRoleService pluginRoleService,
                                                      UserService userService,

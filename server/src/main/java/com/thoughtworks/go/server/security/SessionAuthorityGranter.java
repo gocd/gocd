@@ -25,15 +25,15 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
-import static com.thoughtworks.go.server.security.GoAuthority.ALL_USER_GRANTED_AUTHORITIES;
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_ANONYMOUS;
+import static com.thoughtworks.go.server.security.SessionAuthority.ALL_USER_GRANTED_AUTHORITIES;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_ANONYMOUS;
 
 @Component
-public class AuthorityGranter {
+public class SessionAuthorityGranter {
     private final SecurityService securityService;
 
     @Autowired
-    public AuthorityGranter(SecurityService securityService) {
+    public SessionAuthorityGranter(SecurityService securityService) {
         this.securityService = securityService;
     }
 
@@ -59,35 +59,35 @@ public class AuthorityGranter {
         checkAndAddGroupAdmin(username, authorities);
         checkAndAddTemplateAdmin(username, authorities);
         checkAndAddTemplateViewUser(username, authorities);
-        authorities.add(GoAuthority.ROLE_USER.asAuthority());
+        authorities.add(SessionAuthority.ROLE_USER);
         return authorities;
     }
 
     private Set<GrantedAuthority> anonymousOnlyAuthority() {
-        return Set.of(ROLE_ANONYMOUS.asAuthority());
+        return Set.of(ROLE_ANONYMOUS);
     }
 
     private void checkAndAddTemplateAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.hasAdminPermissionForSomeTemplate(new Username(cis(username)))) {
-            authorities.add(GoAuthority.ROLE_TEMPLATE_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_TEMPLATE_ADMIN);
         }
     }
 
     private void checkAndAddTemplateViewUser(String userName, Set<GrantedAuthority> authorities) {
         if (securityService.hasViewPermissionForSomeTemplate(new Username(userName))) {
-            authorities.add(GoAuthority.ROLE_TEMPLATE_VIEW.asAuthority());
+            authorities.add(SessionAuthority.ROLE_TEMPLATE_VIEW);
         }
     }
 
     private void checkAndAddGroupAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis(username)))) {
-            authorities.add(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_GROUP_ADMIN);
         }
     }
 
     private void checkAndAddSuperAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.hasAdminPermission(new Username(cis(username)))) {
-            authorities.add(GoAuthority.ROLE_SUPER_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_SUPER_ADMIN);
         }
     }
 }

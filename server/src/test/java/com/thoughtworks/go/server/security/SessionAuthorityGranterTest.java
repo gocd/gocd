@@ -28,14 +28,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class AuthorityGranterTest {
-    private AuthorityGranter authorityGranter;
+public class SessionAuthorityGranterTest {
+    private SessionAuthorityGranter authorityGranter;
     private SecurityService securityService;
 
     @BeforeEach
     public void setUp() {
         securityService = mock(SecurityService.class);
-        authorityGranter = new AuthorityGranter(securityService);
+        authorityGranter = new SessionAuthorityGranter(securityService);
     }
 
     @Test
@@ -43,9 +43,9 @@ public class AuthorityGranterTest {
         String templateAdmin = "template-admin";
         when(securityService.hasAdminPermissionForSomeTemplate(new Username(cis(templateAdmin)))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities(templateAdmin);
-        assertThat(authorities).contains(GoAuthority.ROLE_TEMPLATE_ADMIN.asAuthority());
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_USER.asAuthority());
+        assertThat(authorities).contains(SessionAuthority.ROLE_TEMPLATE_ADMIN);
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_GROUP_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_USER);
     }
 
     @Test
@@ -55,19 +55,19 @@ public class AuthorityGranterTest {
         when(securityService.hasViewPermissionForSomeTemplate(new Username(templateViewUser))).thenReturn(true);
 
         Set<GrantedAuthority> authorities = authorityGranter.authorities(templateViewUser);
-        assertThat(authorities).contains(GoAuthority.ROLE_TEMPLATE_VIEW.asAuthority());
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_TEMPLATE_ADMIN.asAuthority());
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_USER.asAuthority());
+        assertThat(authorities).contains(SessionAuthority.ROLE_TEMPLATE_VIEW);
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_TEMPLATE_ADMIN);
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_GROUP_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_USER);
     }
 
     @Test
     public void shouldGrantGroupSupervisorRoleToPipelineGroupAdmins() {
         when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("group-admin")))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("group-admin");
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_SUPER_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_USER.asAuthority());
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_SUPER_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_GROUP_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_USER);
     }
 
     @Test
@@ -75,9 +75,9 @@ public class AuthorityGranterTest {
         when(securityService.hasAdminPermission(new Username(cis("admin")))).thenReturn(true);
         when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("admin")))).thenReturn(true);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("admin");
-        assertThat(authorities).contains(GoAuthority.ROLE_SUPER_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_USER.asAuthority());
+        assertThat(authorities).contains(SessionAuthority.ROLE_SUPER_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_GROUP_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_USER);
     }
 
     @Test
@@ -85,8 +85,8 @@ public class AuthorityGranterTest {
         when(securityService.hasAdminPermission(new Username(cis("admin")))).thenReturn(false);
         when(securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis("admin")))).thenReturn(false);
         Set<GrantedAuthority> authorities = authorityGranter.authorities("admin");
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_SUPER_ADMIN.asAuthority());
-        assertThat(authorities).doesNotContain(GoAuthority.ROLE_GROUP_ADMIN.asAuthority());
-        assertThat(authorities).contains(GoAuthority.ROLE_USER.asAuthority());
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_SUPER_ADMIN);
+        assertThat(authorities).doesNotContain(SessionAuthority.ROLE_GROUP_ADMIN);
+        assertThat(authorities).contains(SessionAuthority.ROLE_USER);
     }
 }

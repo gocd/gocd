@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.newsecurity.providers;
 
 import com.thoughtworks.go.server.newsecurity.models.AnonymousCredential;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.util.Clock;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,11 +26,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class AnonymousAuthenticationProvider extends AbstractAuthenticationProvider<AnonymousCredential> {
     private final Clock clock;
-    private final AuthorityGranter authorityGranter;
+    private final SessionAuthorityGranter authorityGranter;
 
     @Autowired
     public AnonymousAuthenticationProvider(Clock clock,
-                                           AuthorityGranter authorityGranter) {
+                                           SessionAuthorityGranter authorityGranter) {
         this.clock = clock;
         this.authorityGranter = authorityGranter;
     }

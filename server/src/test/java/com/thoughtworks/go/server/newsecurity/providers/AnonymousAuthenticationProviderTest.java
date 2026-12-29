@@ -17,8 +17,8 @@ package com.thoughtworks.go.server.newsecurity.providers;
 
 import com.thoughtworks.go.server.newsecurity.models.AnonymousCredential;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
-import com.thoughtworks.go.server.security.AuthorityGranter;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.util.TestingClock;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,14 +32,14 @@ import static org.mockito.Mockito.when;
 class AnonymousAuthenticationProviderTest {
     private TestingClock clock;
     private SecurityService securityService;
-    private AuthorityGranter authorityGranter;
+    private SessionAuthorityGranter authorityGranter;
     private AnonymousAuthenticationProvider anonymousAuthenticationProvider;
 
     @BeforeEach
     void setUp() {
         clock = new TestingClock();
         securityService = mock(SecurityService.class);
-        authorityGranter = new AuthorityGranter(securityService);
+        authorityGranter = new SessionAuthorityGranter(securityService);
 
         anonymousAuthenticationProvider = new AnonymousAuthenticationProvider(clock, authorityGranter);
     }
@@ -58,7 +58,7 @@ class AnonymousAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(GoAuthority.ROLE_ANONYMOUS.asAuthority());
+                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }
@@ -70,7 +70,7 @@ class AnonymousAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(GoAuthority.ROLE_ANONYMOUS.asAuthority());
+                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }
@@ -89,7 +89,7 @@ class AnonymousAuthenticationProviderTest {
 
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
-            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }
@@ -100,7 +100,7 @@ class AnonymousAuthenticationProviderTest {
 
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
-            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }

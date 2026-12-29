@@ -34,13 +34,13 @@ import java.util.Set;
 import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 
-public class VerifyAuthorityFilter extends OncePerRequestFilter {
-    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyAuthorityFilter.class);
+public class VerifySessionAuthorityFilter extends OncePerRequestFilter {
+    private static final Logger LOGGER = LoggerFactory.getLogger(VerifySessionAuthorityFilter.class);
     private final AuthorityVerifier authorityVerifier;
     private final ResponseHandler requestHandler;
 
-    public VerifyAuthorityFilter(Set<GrantedAuthority> grantedAuthorities,
-                                 ResponseHandler responseHandler) {
+    public VerifySessionAuthorityFilter(Set<GrantedAuthority> grantedAuthorities,
+                                        ResponseHandler responseHandler) {
         this.authorityVerifier = new AuthorityVerifier(grantedAuthorities);
         this.requestHandler = responseHandler;
     }

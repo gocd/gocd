@@ -29,8 +29,8 @@ import com.thoughtworks.go.server.newsecurity.providers.AccessTokenBasedPluginAu
 import com.thoughtworks.go.server.newsecurity.providers.AnonymousAuthenticationProvider;
 import com.thoughtworks.go.server.newsecurity.providers.PasswordBasedPluginAuthenticationProvider;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.AuthorityGranter;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.util.SystemEnvironment;
 import com.thoughtworks.go.util.TestingClock;
@@ -71,7 +71,7 @@ public class AuthenticationFilterChainTest {
         clock = new TestingClock();
         systemEnvironment = new SystemEnvironment();
 
-        final AnonymousAuthenticationProvider anonymousAuthenticationProvider = new AnonymousAuthenticationProvider(clock, new AuthorityGranter(securityService));
+        final AnonymousAuthenticationProvider anonymousAuthenticationProvider = new AnonymousAuthenticationProvider(clock, new SessionAuthorityGranter(securityService));
         assumeAnonymousUserFilter = new AssumeAnonymousUserFilter(securityService, anonymousAuthenticationProvider);
     }
 
@@ -285,7 +285,7 @@ public class AuthenticationFilterChainTest {
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo("anonymous");
-            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
+            assertThat(authenticationToken.getUser().getAuthorities()).isEqualTo(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES);
         }
 
         @ParameterizedTest

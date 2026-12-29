@@ -19,7 +19,7 @@ import com.thoughtworks.go.config.CaseInsensitiveString
 import com.thoughtworks.go.domain.PipelineGroups
 import com.thoughtworks.go.server.domain.Username
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils
-import com.thoughtworks.go.server.security.GoAuthority
+import com.thoughtworks.go.server.security.SessionAuthority
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal
 import com.thoughtworks.go.server.service.GoConfigService
 import com.thoughtworks.go.server.service.SecurityService
@@ -43,16 +43,16 @@ trait SecurityServiceTrait {
   }
 
   void disableSecurity() {
-    SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_USER_GRANTED_AUTHORITIES))
+    SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ALL_USER_GRANTED_AUTHORITIES))
     when(securityService.isSecurityEnabled()).thenReturn(false)
     when(securityService.hasAdminPermission(any() as Username)).thenReturn(true)
   }
 
   void loginAsAnonymous() {
     if (securityService.isSecurityEnabled()) {
-      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ROLE_ANONYMOUS.asAuthority()))
+      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS))
     } else {
-      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", GoAuthority.ALL_USER_GRANTED_AUTHORITIES))
+      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ALL_USER_GRANTED_AUTHORITIES))
     }
     when(securityService.hasAdminPermission(Username.ANONYMOUS)).thenReturn(false)
     if (securityService.isSecurityEnabled()) {

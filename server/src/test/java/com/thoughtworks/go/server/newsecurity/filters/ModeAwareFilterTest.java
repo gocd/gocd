@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 import javax.servlet.FilterChain;
 import javax.servlet.http.HttpServletRequest;
@@ -78,7 +79,7 @@ class ModeAwareFilterTest {
     }
 
     @Test
-    void shouldNotBlockGetOrHeadRequestWhenInMaintenanceMode() throws Exception {
+    void shouldNotBlockReadOnlyRequestsWhenInMaintenanceMode() throws Exception {
         lenient().when(maintenanceModeService.isMaintenanceMode()).thenReturn(true);
 
         request = HttpRequestBuilder.GET("/foo").build();
@@ -87,6 +88,11 @@ class ModeAwareFilterTest {
         verify(filterChain, times(1)).doFilter(request, response);
 
         request = HttpRequestBuilder.HEAD("/foo").build();
+        filter.doFilter(request, response, filterChain);
+
+        verify(filterChain, times(1)).doFilter(request, response);
+
+        request = new MockHttpServletRequest("OPTIONS", "/go/foo");
         filter.doFilter(request, response, filterChain);
 
         verify(filterChain, times(1)).doFilter(request, response);

@@ -18,7 +18,7 @@ package com.thoughtworks.go.server.newsecurity.handlers;
 import com.thoughtworks.go.http.mocks.HttpRequestBuilder;
 import com.thoughtworks.go.http.mocks.MockHttpServletResponseAssert;
 import com.thoughtworks.go.server.newsecurity.SessionUtilsHelper;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -52,7 +52,7 @@ class GenericAccessDeniedHandlerTest {
         final MockHttpServletRequest request = HttpRequestBuilder.GET("/admin/").build();
         final MockHttpServletResponse response = new MockHttpServletResponse();
         SecurityService securityService = mock(SecurityService.class);
-        SessionUtilsHelper.loginAsRandomUser(request, GoAuthority.ROLE_USER.asAuthority());
+        SessionUtilsHelper.loginAsRandomUser(request, SessionAuthority.ROLE_USER);
 
         when(securityService.isSecurityEnabled()).thenReturn(true);
 

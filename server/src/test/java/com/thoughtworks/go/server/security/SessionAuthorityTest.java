@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class GoAuthorityTest {
+class SessionAuthorityTest {
     @Test
     void userAuthoritiesExcludeAgentRole() {
-        assertThat(GoAuthority.ALL_USER_GRANTED_AUTHORITIES).doesNotContain(GoAuthority.ROLE_AGENT.asAuthority());
+        assertThat(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES).doesNotContain(SessionAuthority.ROLE_AGENT);
     }
 }

@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.thoughtworks.go.domain.PersistentObject.NOT_PERSISTED;
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_ANONYMOUS;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_ANONYMOUS;
 
 public class SessionUtils {
     public static final String AUTHENTICATION_TOKEN = "GOCD_SECURITY_AUTHENTICATION_TOKEN";
@@ -49,7 +49,7 @@ public class SessionUtils {
     private static final String SAVED_REQUEST = "GOCD_SECURITY_SAVED_REQUEST";
     private static final PortResolver PORT_RESOLVER = new PortResolverImpl();
 
-    private static final ThreadLocal<GoUserPrincipal> USERS = ThreadLocal.withInitial(() -> new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS.asAuthority()));
+    private static final ThreadLocal<GoUserPrincipal> USERS = ThreadLocal.withInitial(() -> new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS));
 
     public static void setAuthenticationTokenWithoutRecreatingSession(AuthenticationToken<?> authenticationToken,
                                                                       HttpServletRequest request) {

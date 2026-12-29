@@ -2,7 +2,7 @@ source 'https://rubygems.org'
 ruby '~> 3.4.0'
 
 platforms :jruby do
-  RAILS_VERSION = '~> 7.2.0'
+  RAILS_VERSION = '~> 8.0.0'
 
   gem 'railties', RAILS_VERSION
   gem 'irb', path: '.bundle/vendor/irb-stub', require: false # Stub 'irb' from railties; since we should not need it.
@@ -10,6 +10,9 @@ platforms :jruby do
   gem 'actionpack', RAILS_VERSION
   gem 'actionview', RAILS_VERSION
   gem 'sprockets-rails'
+
+  # Runtime dependency of activesupport. 6.x depends on prism, whose native library needs a C toolchain to build under JRuby
+  gem 'minitest', '< 6', require: false
 
   # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
   gem 'tzinfo-data', platforms: [:windows, :jruby]

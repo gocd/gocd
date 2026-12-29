@@ -35,6 +35,9 @@ describe ApplicationController do
         when 'param' then raise ActionController::ParameterMissing.new(:missing)
         end
       end
+
+      def create
+      end
     end
 
     it "should render the error page for ruby exceptions" do
@@ -61,6 +64,14 @@ describe ApplicationController do
       expect(response.status).to eq(422)
       expect(response).to render_template('shared/error')
       expect(assigns[:message]).to eq('Unprocessable Content. Please reload the page and try again.')
+    end
+
+    it "should set the current user before failing the CSRF check, as needed to render the error page" do
+      allow(controller).to receive(:protect_against_forgery?).and_return(true)
+      post :create
+
+      expect(response.status).to eq(422)
+      expect(assigns[:user]).to eq(SessionUtils.currentUsername)
     end
 
     it "should render the error page with bad request for missing params" do

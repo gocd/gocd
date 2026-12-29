@@ -28,13 +28,14 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # Needed to render error pages, so must be before anything which can fail
+  before_action :set_current_user
+
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
   protect_from_forgery with: :exception, :except => :unresolved
 
   attr_accessor :error_template_for_request
-
-  before_action :set_current_user
 
   if Rails.env.development?
     before_action do |controller|

@@ -21,10 +21,9 @@ import java.util.Map;
  * Security-related headers added to responses by default, both by the web app and the server while it is starting.
  */
 public final class DefaultSecurityHeaders {
-    // TODO: Add a Content-Security-Policy, including frame-ancestors to replace X-Frame-Options
     public static final Map<String, String> HEADERS = Map.of(
         "X-Content-Type-Options", "nosniff",
-        "X-Frame-Options", "SAMEORIGIN",
+        "Content-Security-Policy", "frame-ancestors 'self'",
         "Referrer-Policy", "strict-origin-when-cross-origin",
         "Cross-Origin-Opener-Policy", "same-origin"
         // Cross-Origin-Resource-Policy would block assets for sandboxed iframes (opaque origins), e.g. stage stats and analytics

@@ -52,6 +52,7 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
         securityService = mock(SecurityService.class);
         permissionInterceptor = new SpringRoutePipelineAuthorizationInterceptor(securityService);
         request = new MockHttpServletRequest();
+        request.setParameter("filePath", "report/index.html");
         response = new MockHttpServletResponse();
         loginAsAnonymous(request);
     }
@@ -117,6 +118,8 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
         assertThat(response.getStatus()).isEqualTo(403);
     }
 
+    private static final RequestedJob OWN_JOB = new RequestedJob("cruise", "1", "dev stage", "2", "job");
+
     record RequestedJob(String pipelineName, String pipelineCounter, String stageName, String stageCounter, String buildName) {
         void addTo(MockHttpServletRequest request) {
             request.setParameter("pipelineName", pipelineName);
@@ -130,7 +133,7 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     public void shouldAllowIsolatedArtifactsToAccessTheirOwnJobIfUserCanViewPipeline(boolean canViewPipeline) throws Exception {
-        assertThat(isAllowedForIsolatedArtifacts(new RequestedJob("cruise", "1", "dev stage", "2", "job"), canViewPipeline)).isEqualTo(canViewPipeline);
+        assertThat(isAllowedForIsolatedArtifacts(OWN_JOB, canViewPipeline)).isEqualTo(canViewPipeline);
     }
 
     @ParameterizedTest
@@ -154,6 +157,24 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
             new RequestedJob("cruise", "1", "dev stage", null, "job"),
             new RequestedJob("cruise", "1", "dev stage", "2", null)
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"report/index.html", "index.html", "report.zip", "report.json", "report/cruise-output/index.html"})
+    public void shouldAllowIsolatedArtifactsToAccessThosePublishedByJob(String filePath) throws Exception {
+        request.setParameter("filePath", filePath);
+        assertThat(isAllowedForIsolatedArtifacts(OWN_JOB, true)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "cruise-output/console.log", "CRUISE-OUTPUT/CONSOLE.LOG", "cruise-output", "cruise-output.zip",
+        "pluggable-artifact-metadata/docker.json", "", ".zip", ".json"
+    })
+    public void shouldNotAllowIsolatedArtifactsToAccessFilesManagedByGoCDOrEntireJob(String filePath) throws Exception {
+        request.setParameter("filePath", filePath);
+        assertThat(isAllowedForIsolatedArtifacts(OWN_JOB, true)).isFalse();
+        assertThat(response.getStatus()).isEqualTo(403);
     }
 
     private boolean isAllowedForIsolatedArtifacts(RequestedJob job, boolean canViewPipeline) throws Exception {

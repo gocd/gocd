@@ -28,7 +28,6 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,8 +49,10 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
             return true;
         }
 
-        Optional<IsolatedArtifactsAuthority> isolatedArtifacts = IsolatedArtifactsAuthority.of(user);
-        if (isolatedArtifacts.isPresent() && !isolatedArtifacts.get().allowsJob(requestedJobLocator(request))) {
+        boolean allowedIfIsolated = IsolatedArtifactsAuthority.of(user)
+            .map(authority -> authority.allows(requestedJobLocator(request), request.getParameter("filePath")))
+            .orElse(true);
+        if (!allowedIfIsolated) {
             response.sendError(HTTP_FORBIDDEN);
             return false;
         }

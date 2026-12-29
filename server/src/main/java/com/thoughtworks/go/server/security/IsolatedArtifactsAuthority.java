@@ -22,6 +22,8 @@ import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Optional;
 
+import static com.thoughtworks.go.util.ArtifactUtil.artifactPathIncludesSystemManaged;
+
 /**
  * Allows viewing the artifacts of a single job instance, and nothing else. Only given to requests using a token from
  * {@link IsolatedArtifactTokens}. Unlike {@link SessionAuthority}, never granted to agents or held in a session.
@@ -46,11 +48,11 @@ public record IsolatedArtifactsAuthority(String jobLocatorUrlSafe) implements Gr
             .findFirst();
     }
 
-    public boolean allowsJob(String jobLocator) {
-        return jobLocatorUrlSafe.equals(UriEncodingUtil.encodePathPartial(jobLocator));
-    }
-
     public boolean allows(String artifactPathUrlSafe) {
         return artifactPathUrlSafe.startsWith(jobLocatorUrlSafe + "/");
+    }
+
+    public boolean allows(String jobLocator, String filePath) {
+        return jobLocatorUrlSafe.equals(UriEncodingUtil.encodePathPartial(jobLocator)) && !artifactPathIncludesSystemManaged(filePath);
     }
 }

@@ -32,7 +32,7 @@ import java.io.File;
 import java.io.IOException;
 
 import static com.thoughtworks.go.http.mocks.MockHttpServletResponseAssert.assertThat;
-import static com.thoughtworks.go.server.newsecurity.filterchains.DenyGoCDAccessForArtifactsFilterChainTest.wrap;
+import static com.thoughtworks.go.server.newsecurity.filterchains.WrappedServletMatchers.wrap;
 import static com.thoughtworks.go.util.FileSizeUtils.fromGigaToBytes;
 import static com.thoughtworks.go.util.FileSizeUtils.fromMegaToBytes;
 import static org.mockito.Mockito.*;

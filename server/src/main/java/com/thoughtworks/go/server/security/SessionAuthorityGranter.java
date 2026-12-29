@@ -59,35 +59,35 @@ public class SessionAuthorityGranter {
         checkAndAddGroupAdmin(username, authorities);
         checkAndAddTemplateAdmin(username, authorities);
         checkAndAddTemplateViewUser(username, authorities);
-        authorities.add(SessionAuthority.ROLE_USER.asAuthority());
+        authorities.add(SessionAuthority.ROLE_USER);
         return authorities;
     }
 
     private Set<GrantedAuthority> anonymousOnlyAuthority() {
-        return Set.of(ROLE_ANONYMOUS.asAuthority());
+        return Set.of(ROLE_ANONYMOUS);
     }
 
     private void checkAndAddTemplateAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.hasAdminPermissionForSomeTemplate(new Username(cis(username)))) {
-            authorities.add(SessionAuthority.ROLE_TEMPLATE_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_TEMPLATE_ADMIN);
         }
     }
 
     private void checkAndAddTemplateViewUser(String userName, Set<GrantedAuthority> authorities) {
         if (securityService.hasViewPermissionForSomeTemplate(new Username(userName))) {
-            authorities.add(SessionAuthority.ROLE_TEMPLATE_VIEW.asAuthority());
+            authorities.add(SessionAuthority.ROLE_TEMPLATE_VIEW);
         }
     }
 
     private void checkAndAddGroupAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.isConfiguredAsAdminOfSomeGroup(new Username(cis(username)))) {
-            authorities.add(SessionAuthority.ROLE_GROUP_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_GROUP_ADMIN);
         }
     }
 
     private void checkAndAddSuperAdmin(String username, Set<GrantedAuthority> authorities) {
         if (securityService.hasAdminPermission(new Username(cis(username)))) {
-            authorities.add(SessionAuthority.ROLE_SUPER_ADMIN.asAuthority());
+            authorities.add(SessionAuthority.ROLE_SUPER_ADMIN);
         }
     }
 }

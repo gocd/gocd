@@ -105,7 +105,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo(USERNAME);
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo("display-name");
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test
@@ -130,7 +130,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo(USERNAME);
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo("display-name");
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test
@@ -264,7 +264,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
             assertThat(newAuthenticationToken.getUser().getUsername()).isEqualTo(USERNAME);
             assertThat(newAuthenticationToken.getUser().getDisplayName()).isEqualTo("display-name");
             assertThat(newAuthenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test
@@ -310,7 +310,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo(USERNAME);
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo("display-name");
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
 
             securityConfig.securityAuthConfigs().remove(new SecurityAuthConfig("github", PLUGIN_ID_1));
             AuthenticationToken<UsernamePassword> newAuthenticationToken = provider.reauthenticate(authenticationToken);
@@ -320,7 +320,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
             assertThat(newAuthenticationToken.getUser().getUsername()).isEqualTo(USERNAME);
             assertThat(newAuthenticationToken.getUser().getDisplayName()).isEqualTo("display-name");
             assertThat(newAuthenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test

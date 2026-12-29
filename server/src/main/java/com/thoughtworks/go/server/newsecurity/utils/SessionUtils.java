@@ -49,7 +49,7 @@ public class SessionUtils {
     private static final String SAVED_REQUEST = "GOCD_SECURITY_SAVED_REQUEST";
     private static final PortResolver PORT_RESOLVER = new PortResolverImpl();
 
-    private static final ThreadLocal<GoUserPrincipal> USERS = ThreadLocal.withInitial(() -> new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS.asAuthority()));
+    private static final ThreadLocal<GoUserPrincipal> USERS = ThreadLocal.withInitial(() -> new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS));
 
     public static void setAuthenticationTokenWithoutRecreatingSession(AuthenticationToken<?> authenticationToken,
                                                                       HttpServletRequest request) {

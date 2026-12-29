@@ -64,6 +64,6 @@ class ThreadLocalUserFilterTest {
 
         assertThat(currentUserInFilter[0]).isNotNull();
         assertThat(SessionUtils.getCurrentUser().getUsername()).isEqualTo("anonymous");
-        assertThat(SessionUtils.getCurrentUser().getAuthorities()).containsExactly(SessionAuthority.ROLE_ANONYMOUS.asAuthority());
+        assertThat(SessionUtils.getCurrentUser().getAuthorities()).containsExactly(SessionAuthority.ROLE_ANONYMOUS);
     }
 }

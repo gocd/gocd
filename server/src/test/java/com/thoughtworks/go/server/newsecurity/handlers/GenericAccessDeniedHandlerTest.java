@@ -52,7 +52,7 @@ class GenericAccessDeniedHandlerTest {
         final MockHttpServletRequest request = HttpRequestBuilder.GET("/admin/").build();
         final MockHttpServletResponse response = new MockHttpServletResponse();
         SecurityService securityService = mock(SecurityService.class);
-        SessionUtilsHelper.loginAsRandomUser(request, SessionAuthority.ROLE_USER.asAuthority());
+        SessionUtilsHelper.loginAsRandomUser(request, SessionAuthority.ROLE_USER);
 
         when(securityService.isSecurityEnabled()).thenReturn(true);
 

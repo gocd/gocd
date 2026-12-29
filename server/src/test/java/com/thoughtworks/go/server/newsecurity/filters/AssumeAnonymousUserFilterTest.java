@@ -70,7 +70,7 @@ class AssumeAnonymousUserFilterTest {
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getUsername()).isEqualTo("anonymous");
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(ROLE_ANONYMOUS.asAuthority());
+                    .contains(ROLE_ANONYMOUS);
         }
     }
 

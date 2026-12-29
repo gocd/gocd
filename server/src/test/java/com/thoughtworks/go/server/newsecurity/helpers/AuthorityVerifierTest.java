@@ -66,7 +66,7 @@ class AuthorityVerifierTest {
 
         final HashSet<GrantedAuthority> grantedAuthorities = new HashSet<>();
         for (SessionAuthority authority : authorities) {
-            grantedAuthorities.add(authority.asAuthority());
+            grantedAuthorities.add(authority);
         }
 
         return grantedAuthorities;

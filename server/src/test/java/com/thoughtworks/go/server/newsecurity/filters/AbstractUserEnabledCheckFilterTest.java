@@ -162,7 +162,7 @@ class AbstractUserEnabledCheckFilterTest {
 
         @Test
         void shouldNotLoadUserUsingUserServiceWhenUserIsAgent() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_AGENT.asAuthority());
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_AGENT);
 
             filter.doFilter(request, response, filterChain);
 
@@ -173,7 +173,7 @@ class AbstractUserEnabledCheckFilterTest {
 
         @Test
         void shouldLoadUserNamedLikeAnAgentWithoutAgentRole() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_USER.asAuthority());
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_USER);
             User disabledUser = createUser("_go_agent_uuid", 1L);
             disabledUser.disable();
             when(userService.findUserByName("_go_agent_uuid")).thenReturn(disabledUser);

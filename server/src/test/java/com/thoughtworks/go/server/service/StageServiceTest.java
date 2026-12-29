@@ -107,7 +107,7 @@ public class StageServiceTest {
 
         transactionSynchronizationManager = new TestTransactionSynchronizationManager();
         transactionTemplate = new TestTransactionTemplate(transactionSynchronizationManager);
-        SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS.asAuthority()));
+        SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", ROLE_ANONYMOUS));
     }
 
     @AfterEach

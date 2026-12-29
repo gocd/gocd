@@ -23,6 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SessionAuthorityTest {
     @Test
     void userAuthoritiesExcludeAgentRole() {
-        assertThat(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES).doesNotContain(SessionAuthority.ROLE_AGENT.asAuthority());
+        assertThat(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES).doesNotContain(SessionAuthority.ROLE_AGENT);
     }
 }

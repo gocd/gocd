@@ -30,7 +30,7 @@ public class GoUserPrincipal {
     private final Username username;
 
     public static GoUserPrincipal forAgent(String uuid) {
-        return new GoUserPrincipal("_go_agent_" + uuid, "", SessionAuthority.ROLE_AGENT.asAuthority());
+        return new GoUserPrincipal("_go_agent_" + uuid, "", SessionAuthority.ROLE_AGENT);
     }
 
     public GoUserPrincipal(String username, String displayName, GrantedAuthority... authorities) {
@@ -64,7 +64,7 @@ public class GoUserPrincipal {
     }
 
     public boolean isAgent() {
-        return authorities.contains(SessionAuthority.ROLE_AGENT.asAuthority());
+        return authorities.contains(SessionAuthority.ROLE_AGENT);
     }
 
     @Override

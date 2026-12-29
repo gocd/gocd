@@ -86,7 +86,7 @@ public class AgentAuthenticationFilterTest {
                     .isEqualTo("_go_agent_blah");
             assertThat(authentication.getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(SessionAuthority.ROLE_AGENT.asAuthority());
+                    .contains(SessionAuthority.ROLE_AGENT);
             verify(filterChain).doFilter(request, response);
             assertThat(response.getStatus()).isEqualTo(200);
         }
@@ -169,7 +169,7 @@ public class AgentAuthenticationFilterTest {
                     .isEqualTo("_go_agent_blah");
             assertThat(authentication.getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(SessionAuthority.ROLE_AGENT.asAuthority());
+                    .contains(SessionAuthority.ROLE_AGENT);
             verify(filterChain).doFilter(request, response);
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(request.getSession(false)).isNotSameAs(originalSession);

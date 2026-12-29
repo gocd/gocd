@@ -93,7 +93,7 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
 
     @Test
     public void shouldNotCheckPermissionsForAgents() throws Exception {
-        loginAs(request, "_go_agent_uuid", SessionAuthority.ROLE_AGENT.asAuthority());
+        loginAs(request, "_go_agent_uuid", SessionAuthority.ROLE_AGENT);
         request.setParameter("pipelineName", "cruise");
         request.setMethod("post");
         assertThat(permissionInterceptor.preHandle(request, response, null)).isTrue();
@@ -102,7 +102,7 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
 
     @Test
     public void shouldCheckPermissionsForUsersNamedLikeAgents() throws Exception {
-        loginAs(request, "_go_agent_uuid", SessionAuthority.ROLE_USER.asAuthority());
+        loginAs(request, "_go_agent_uuid", SessionAuthority.ROLE_USER);
         request.setParameter("pipelineName", "cruise");
         request.setMethod("get");
         assertThat(permissionInterceptor.preHandle(request, response, null)).isFalse();

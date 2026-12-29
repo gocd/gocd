@@ -83,7 +83,7 @@ class AuthorizeFilterChainTest {
     @Test
     void shouldAllowAuthenticatedUsersToAccessArtifacts() throws ServletException, IOException {
         MockHttpServletRequest request = HttpRequestBuilder.GET("/files/pipeline/1/stage/1/job/testoutput/foo.js").build();
-        SessionUtilsHelper.loginAs(request, "bob", SessionAuthority.ROLE_USER.asAuthority());
+        SessionUtilsHelper.loginAs(request, "bob", SessionAuthority.ROLE_USER);
 
         authorizeFilterChain.doFilter(request, response, filterChain);
 

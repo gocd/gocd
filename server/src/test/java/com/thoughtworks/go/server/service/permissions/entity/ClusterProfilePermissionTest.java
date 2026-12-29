@@ -59,7 +59,7 @@ public class ClusterProfilePermissionTest {
         permission = new ClusterProfilePermission(goConfigService, securityService);
 
         lenient().when(goConfigService.getMergedConfigForEditing()).thenReturn(cruiseConfig);
-        SessionUtils.setCurrentUser(new GoUserPrincipal(username.getUsername().toString(), username.getUsername().toString(), SessionAuthority.ROLE_ANONYMOUS.asAuthority()));
+        SessionUtils.setCurrentUser(new GoUserPrincipal(username.getUsername().toString(), username.getUsername().toString(), SessionAuthority.ROLE_ANONYMOUS));
     }
 
     @Test

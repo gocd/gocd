@@ -50,7 +50,7 @@ trait SecurityServiceTrait {
 
   void loginAsAnonymous() {
     if (securityService.isSecurityEnabled()) {
-      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS.asAuthority()))
+      SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS))
     } else {
       SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ALL_USER_GRANTED_AUTHORITIES))
     }

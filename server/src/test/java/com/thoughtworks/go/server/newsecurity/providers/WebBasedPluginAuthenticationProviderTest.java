@@ -122,7 +122,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.isAuthenticated(clock, new SystemEnvironment()))
                     .isEqualTo(true);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
 
             verify(authorizationExtension).authenticateUser(PLUGIN_ID, CREDENTIALS.getCredentials(), List.of(githubPublic), List.of(adminRole));
             verify(authorizationExtension, never()).authenticateUser(PLUGIN_ID, CREDENTIALS.getCredentials(), List.of(githubEnterprise), List.of(operatorRole));
@@ -171,7 +171,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getCredentials()).isEqualTo(CREDENTIALS);
             assertThat(authenticationToken.getPluginId()).isEqualTo(PLUGIN_ID);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
             assertThat(authenticationToken.isAuthenticated(clock, new SystemEnvironment()))
                     .isEqualTo(true);
         }
@@ -188,7 +188,7 @@ class WebBasedPluginAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getDisplayName()).isEqualTo(user.getDisplayName());
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo(user.getUsername());
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(ROLE_USER.asAuthority());
+                    .containsExactly(ROLE_USER);
         }
 
         @Test

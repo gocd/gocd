@@ -27,7 +27,7 @@ import java.util.UUID;
 
 @SuppressWarnings("UnusedReturnValue")
 public class SessionUtilsHelper {
-    private static final GoUserPrincipal ANONYMOUS_WITH_SECURITY_ENABLED = new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS.asAuthority());
+    private static final GoUserPrincipal ANONYMOUS_WITH_SECURITY_ENABLED = new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS);
 
     public static void setCurrentUser(HttpServletRequest request, String username,
                                       GrantedAuthority... grantedAuthorities) {

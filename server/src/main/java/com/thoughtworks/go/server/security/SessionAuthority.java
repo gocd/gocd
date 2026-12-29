@@ -15,14 +15,12 @@
  */
 package com.thoughtworks.go.server.security;
 
-
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.Arrays;
 import java.util.Set;
 
-public enum SessionAuthority {
+public enum SessionAuthority implements GrantedAuthority {
     ROLE_SUPER_ADMIN,
     ROLE_GROUP_ADMIN,
     ROLE_ANONYMOUS,
@@ -33,16 +31,10 @@ public enum SessionAuthority {
 
     public static final Set<GrantedAuthority> ALL_USER_GRANTED_AUTHORITIES = Set.of(Arrays.stream(values())
         .filter(authority -> !authority.equals(ROLE_AGENT))
-        .map(SessionAuthority::asAuthority)
         .toArray(GrantedAuthority[]::new));
 
-    private final GrantedAuthority authority;
-
-    SessionAuthority() {
-        this.authority = new SimpleGrantedAuthority(this.toString());
-    }
-
-    public GrantedAuthority asAuthority() {
-        return authority;
+    @Override
+    public String getAuthority() {
+        return name();
     }
 }

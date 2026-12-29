@@ -58,7 +58,7 @@ class AnonymousAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS.asAuthority());
+                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }
@@ -70,7 +70,7 @@ class AnonymousAuthenticationProviderTest {
             assertThat(authenticationToken.getUser().getUsername()).isEqualTo("anonymous");
             assertThat(authenticationToken.getCredentials()).isEqualTo(AnonymousCredential.INSTANCE);
             assertThat(authenticationToken.getUser().getAuthorities())
-                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS.asAuthority());
+                    .containsExactly(SessionAuthority.ROLE_ANONYMOUS);
             assertThat(authenticationToken.getAuthConfigId()).isNull();
             assertThat(authenticationToken.getPluginId()).isNull();
         }

@@ -52,7 +52,7 @@ class PermissionsServiceTest {
         when(environmentPermission.name()).thenReturn("environment");
         when(configRepoPermission.name()).thenReturn("config_repo");
 
-        SessionUtils.setCurrentUser(new GoUserPrincipal(username.getUsername().toString(), username.getUsername().toString(), SessionAuthority.ROLE_ANONYMOUS.asAuthority()));
+        SessionUtils.setCurrentUser(new GoUserPrincipal(username.getUsername().toString(), username.getUsername().toString(), SessionAuthority.ROLE_ANONYMOUS));
     }
 
     @Test

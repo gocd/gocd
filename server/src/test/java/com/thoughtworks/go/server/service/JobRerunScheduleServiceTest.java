@@ -101,7 +101,7 @@ public class JobRerunScheduleServiceTest {
                 environmentConfigService, lockService, serverHealthService, txnTemplate, mock(AgentService.class), synchronizationManager, timeProvider, null, null, instanceFactory,
                 schedulingPerformanceLogger, elasticProfileService, clusterProfileService);
 
-        SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS.asAuthority()));
+        SessionUtils.setCurrentUser(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS));
     }
 
     @Test

@@ -108,7 +108,8 @@ public class ModeAwareFilter implements Filter {
 
     private boolean isReadOnlyRequest(HttpServletRequest servletRequest) {
         return RequestMethod.GET.name().equalsIgnoreCase(servletRequest.getMethod()) ||
-                RequestMethod.HEAD.name().equalsIgnoreCase(servletRequest.getMethod());
+                RequestMethod.HEAD.name().equalsIgnoreCase(servletRequest.getMethod()) ||
+                RequestMethod.OPTIONS.name().equalsIgnoreCase(servletRequest.getMethod());
     }
 
     @PreDestroy

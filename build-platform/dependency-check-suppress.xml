@@ -428,38 +428,6 @@
 
   <suppress>
     <notes><![CDATA[
-    GoCD uses a custom jruby-rack JavaServletStore to back sessions and is thus not vulnerable to these session
-    handling issues within Rails, does not use public actions responses, and does not use each_key from Parameters.
-    ]]></notes>
-    <packageUrl regex="true">^pkg:gem/actionpack@.*$</packageUrl>
-    <cve>CVE-2026-126067</cve>
-    <cve>CVE-2026-126072</cve>
-    <cve>CVE-2026-126073</cve>
-    <cve>CVE-2026-126076</cve>
-    <cve>CVE-2026-126077</cve>
-    <cve>CVE-2026-126081</cve>
-  </suppress>
-  <suppress>
-    <notes><![CDATA[
-    GoCD is not vulnerable to these ActionView issues as does not use highlighters
-    ]]></notes>
-    <packageUrl regex="true">^pkg:gem/actionview@.*$</packageUrl>
-    <cve>CVE-2026-126069</cve>
-    <cve>CVE-2026-126070</cve>
-    <cve>CVE-2026-126078</cve>
-    <cve>CVE-2026-126079</cve>
-  </suppress>
-  <suppress>
-    <notes><![CDATA[
-    GoCD is not vulnerable to this ActiveSupport issue as is not used with actioncable, as is required for
-    exploitation.
-    ]]></notes>
-    <packageUrl regex="true">^pkg:gem/activesupport@.*$</packageUrl>
-    <cve>CVE-2026-126080</cve>
-  </suppress>
-
-  <suppress>
-    <notes><![CDATA[
     Suppress false positives from nokogiri-java via embedded xercesImpl-2.12.2.jar which claim something specify to JBoss
     at https://nvd.nist.gov/vuln/detail/CVE-2017-7503 and a somewhat vaguely defined possible threading deadlock at
     https://nvd.nist.gov/vuln/detail/CVE-2017-10355 that doesn't appear to be legitimately tagged or exploitable based

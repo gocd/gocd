@@ -77,10 +77,14 @@
     setTimeout(() => onlyFrameHeightChanged = false);
   });
 
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     if (!onlyFrameHeightChanged) {
-      const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      const page = document.documentElement;
+      // Content can overflow the page's own height, such as with `html { height: 100% }`
+      const height = page.scrollHeight > window.innerHeight ? page.scrollHeight : Math.ceil(page.getBoundingClientRect().height);
       window.parent.postMessage({isolatedPageHeight: height}, window.location.origin);
     }
-  }).observe(document.documentElement);
+  });
+  observer.observe(document.documentElement);
+  window.addEventListener("load", () => observer.observe(document.body));
 })();

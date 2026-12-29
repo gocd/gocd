@@ -27,6 +27,7 @@ import org.springframework.web.servlet.ModelAndView;
 import java.io.File;
 import java.io.IOException;
 
+import static com.thoughtworks.go.util.ArtifactUtil.artifactFolderPathFrom;
 import static com.thoughtworks.go.util.ArtifactUtil.isConsoleOutput;
 
 public class LocalArtifactsView implements ArtifactsView {
@@ -55,7 +56,7 @@ public class LocalArtifactsView implements ArtifactsView {
 
         //return the contents of the specified directory formatted as required
         //NOTE THAT THIS IS ONLY CALLED FOR JSON OR HTML
-        String convertedURL = filePath.replaceFirst("\\.(html|json|zip)$", "");
+        String convertedURL = artifactFolderPathFrom(filePath);
         File directory = artifactsService.findArtifact(jobIdentifier, convertedURL);
         if (directory.exists() && directory.isDirectory()) {
             ArtifactFolder folder = new ArtifactFolder(jobIdentifier, directory, convertedURL);

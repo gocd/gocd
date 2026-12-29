@@ -22,20 +22,27 @@ import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.util.CryptoUtils;
 import com.thoughtworks.go.util.SystemEnvironment;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationListener;
+import org.springframework.security.core.session.SessionDestroyedEvent;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
  * Short-lived tokens allowing isolated (sandboxed) HTML artifacts, which browsers do not send session cookies for,
- * to load other artifacts of the same job on behalf of the user who opened them.
+ * to load other artifacts of the same job on behalf of the user who opened them. Revoked when the user's session ends.
  */
 @Component
-public class IsolatedArtifactTokens {
-    private final ConcurrentMap<String, GoUserPrincipal> tokenToUser;
-    private final ConcurrentMap<GoUserPrincipal, String> userToToken;
+public class IsolatedArtifactTokens implements ApplicationListener<SessionDestroyedEvent> {
+    private final ConcurrentMap<String, Viewer> tokenToViewer;
+    private final ConcurrentMap<String, Map<IsolatedArtifactsAuthority, String>> sessionToTokensByJob;
+
+    private record Viewer(String sessionId, GoUserPrincipal restrictedUser) {
+    }
 
     @Autowired
     public IsolatedArtifactTokens(SystemEnvironment systemEnvironment) {
@@ -43,26 +50,31 @@ public class IsolatedArtifactTokens {
     }
 
     IsolatedArtifactTokens(Duration expiry, Ticker ticker) {
-        Caffeine<Object, Object> cacheBuilder = Caffeine.newBuilder().ticker(ticker).expireAfterWrite(expiry).maximumSize(10_000);
-        tokenToUser = cacheBuilder.<String, GoUserPrincipal>build().asMap();
-        userToToken = cacheBuilder.<GoUserPrincipal, String>build().asMap();
+        tokenToViewer = Caffeine.newBuilder().ticker(ticker).maximumSize(10_000).expireAfterWrite(expiry).<String, Viewer>build().asMap();
+        sessionToTokensByJob = Caffeine.newBuilder().ticker(ticker).maximumSize(10_000).expireAfterAccess(expiry).<String, Map<IsolatedArtifactsAuthority, String>>build().asMap();
     }
 
     /**
-     * @return a token valid from now until the expiry, which is the same as any still valid for this user and job
+     * @return a token valid from now until the expiry, which is the same as any still valid for this session and job
      */
-    public String issue(GoUserPrincipal user, JobIdentifier job) {
-        GoUserPrincipal restrictedUser = new GoUserPrincipal(user.getUsername(), user.getDisplayName(), new IsolatedArtifactsAuthority(job));
-        String token = getOrCreateToken(restrictedUser);
-        tokenToUser.put(token, restrictedUser);
+    public String issue(String sessionId, GoUserPrincipal user, JobIdentifier job) {
+        IsolatedArtifactsAuthority jobArtifacts = new IsolatedArtifactsAuthority(job);
+        GoUserPrincipal restrictedUser = new GoUserPrincipal(user.getUsername(), user.getDisplayName(), jobArtifacts);
+        String token = sessionToTokensByJob
+            .computeIfAbsent(sessionId, id -> new ConcurrentHashMap<>())
+            .compute(jobArtifacts, (j, existing) -> existing != null && tokenToViewer.containsKey(existing) ? existing : CryptoUtils.secureRandomHex(16));
+        tokenToViewer.put(token, new Viewer(sessionId, restrictedUser));
         return token;
     }
 
-    private String getOrCreateToken(GoUserPrincipal restrictedUser) {
-        return userToToken.compute(restrictedUser, (user, existing) -> existing == null ? CryptoUtils.secureRandomHex(16) : existing);
+    public Optional<GoUserPrincipal> findUser(String token) {
+        return Optional.ofNullable(tokenToViewer.get(token))
+            .filter(viewer -> sessionToTokensByJob.containsKey(viewer.sessionId()))
+            .map(Viewer::restrictedUser);
     }
 
-    public Optional<GoUserPrincipal> findUser(String token) {
-        return Optional.ofNullable(tokenToUser.get(token));
+    @Override
+    public void onApplicationEvent(SessionDestroyedEvent event) {
+        sessionToTokensByJob.remove(event.getId());
     }
 }

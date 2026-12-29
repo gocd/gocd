@@ -118,7 +118,7 @@ class IsolatedArtifactTokenFilterTest {
     }
 
     private String validToken() {
-        return tokens.issue(new GoUserPrincipal("bob", "Bob", SessionAuthority.ROLE_USER), new JobIdentifier("up42", 1, "1", "stage", "1", "job"));
+        return tokens.issue("session", new GoUserPrincipal("bob", "Bob", SessionAuthority.ROLE_USER), new JobIdentifier("up42", 1, "1", "stage", "1", "job"));
     }
 
     private static MockHttpServletRequest request(String token) {

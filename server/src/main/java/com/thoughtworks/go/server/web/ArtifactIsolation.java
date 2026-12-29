@@ -107,7 +107,7 @@ public class ArtifactIsolation {
         }
 
         if (OPENED_IN_BROWSER.matches(request) && isAnyOf(TYPES_WHICH_CAN_LOAD_OTHER_ARTIFACTS, type)) {
-            response.sendRedirect(isolatedLocation(request, job, tokens.issue(user, job)));
+            response.sendRedirect(isolatedLocation(request, job, tokens.issue(request.getSession().getId(), user, job)));
             return Result.REDIRECTED;
         }
         return Result.SEND_UNCHANGED;

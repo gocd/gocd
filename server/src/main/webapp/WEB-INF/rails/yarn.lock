@@ -4702,7 +4702,7 @@ __metadata:
     license-checker: "npm:^25.0.1"
     lodash: "npm:^4.18.1"
     lodash-inflection: "npm:^1.5.0"
-    lru-cache: "npm:^11.6.6"
+    lru-cache: "npm:^11.6.8"
     mini-css-extract-plugin: "npm:^2.10.2"
     mithril: "npm:^2.3.8"
     mockdate: "npm:^3.0.5"
@@ -5615,10 +5615,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lru-cache@npm:^11.6.6":
-  version: 11.6.6
-  resolution: "lru-cache@npm:11.6.6"
-  checksum: 10c0/b81a341c6b556f505ad8376789416b93c33aba618ad9f8dbfd8d1516ec8f800f3221bb5d2cbb5103daf8ddc8573302d30f1ac8f5e1a5862078b7df0c98db9a04
+"lru-cache@npm:^11.6.8":
+  version: 11.6.8
+  resolution: "lru-cache@npm:11.6.8"
+  checksum: 10c0/f425b8dd4f91c43985da6e0cb35bb55ff15fde73b56080302b252955b88520d2e03b25d2d662c328f047f88e2e71d2ecf50d980eb8aeb8141f8255285f6f59e6
   languageName: node
   linkType: hard
 

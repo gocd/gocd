@@ -27,7 +27,7 @@ Bundler.require(*Rails.groups(assets: %w[development test]))
 
 module Go
   class Application < Rails::Application
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # Load extensions which cannot be auto-loaded. These patch Java server classes for use in views at
     # server runtime, and are unwanted (GoCD classes are not on the classpath) when booting solely to

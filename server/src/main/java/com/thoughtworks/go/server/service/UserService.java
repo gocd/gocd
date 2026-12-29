@@ -297,6 +297,11 @@ public class UserService {
         return userDao.findUser(username);
     }
 
+    public boolean isExistingAndEnabled(String username) {
+        User user = findUserByName(username);
+        return user.persisted() && user.isEnabled();
+    }
+
     public void addNotificationFilter(final long userId, final NotificationFilter filter) {
         filter.validate(validationContext);
 

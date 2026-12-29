@@ -19,8 +19,6 @@ import com.thoughtworks.go.domain.JobIdentifier;
 import com.thoughtworks.go.util.CryptoUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.io.File;
@@ -29,27 +27,24 @@ import java.nio.file.Files;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class FileModelAndViewTest {
-    private MockHttpServletResponse response;
     private File existFile;
 
     @BeforeEach
     public void setUp() throws Exception {
-        response = new MockHttpServletResponse();
         existFile = Files.createTempFile("a", ".log").toFile();
         existFile.deleteOnExit();
     }
 
     @Test
-    public void shouldReturnFileViewWhenSha1IsEmpty() {
-        FileModelAndView.createFileView(new JobIdentifier("up42", 1, "1", "stage", "1", "job"), existFile, null);
-        assertThat(response.getStatus()).isEqualTo(200);
+    public void shouldHaveChangedWhenSha1IsEmpty() {
+        ModelAndView modelAndView = FileModelAndView.createFileView(new JobIdentifier("up42", 1, "1", "stage", "1", "job"), existFile, null);
+        assertThat(modelAndView.getModel()).containsEntry("hasChanged", true);
     }
 
     @Test
-    public void shouldReturn304AsStatusCodeWhenSha1IsSameAsProvidedValue() throws Exception {
+    public void shouldNotHaveChangedWhenSha1IsSameAsProvidedValue() throws Exception {
         ModelAndView modelAndView = FileModelAndView.createFileView(new JobIdentifier("up42", 1, "1", "stage", "1", "job"), existFile, CryptoUtils.sha1Base64Url(existFile));
-        modelAndView.getView().render(modelAndView.getModel(), new MockHttpServletRequest(), response);
-        assertThat(response.getStatus()).isEqualTo(304);
+        assertThat(modelAndView.getModel()).containsEntry("hasChanged", false);
     }
 
     @Test

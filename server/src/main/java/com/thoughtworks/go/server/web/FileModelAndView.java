@@ -21,12 +21,8 @@ import com.thoughtworks.go.util.ArtifactUtil;
 import com.thoughtworks.go.util.CryptoUtils;
 import lombok.experimental.UtilityClass;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.view.AbstractView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.File;
-import java.io.IOException;
 import java.util.Map;
 
 import static java.net.HttpURLConnection.*;
@@ -36,23 +32,15 @@ public class FileModelAndView {
     public static final String VIEW_NAME = "fileView";
 
     public static ModelAndView createFileView(JobIdentifier job, File file, String sha) {
-        boolean hasChanged = isFileChanged(file, sha);
-        if (!hasChanged) {
-            return new ModelAndView(new AbstractView() {
-                @Override
-                protected void renderMergedOutputModel(Map<String, Object> model, HttpServletRequest request,
-                                                       HttpServletResponse response) throws IOException {
-                    response.setStatus(HTTP_NOT_MODIFIED);
-                    response.getWriter().close();
-                }
-            });
-        } else {
-            return createFileView(job, file);
-        }
+        return createFileView(job, file, isFileChanged(file, sha));
     }
 
     static ModelAndView createFileView(JobIdentifier job, File file) {
-        return new ModelAndView(VIEW_NAME, Map.of("job", job, "targetFile", file));
+        return createFileView(job, file, true);
+    }
+
+    private static ModelAndView createFileView(JobIdentifier job, File file, boolean hasChanged) {
+        return new ModelAndView(VIEW_NAME, Map.of("job", job, "targetFile", file, "hasChanged", hasChanged));
     }
 
     private static boolean isFileChanged(File file, String sha) {

@@ -76,12 +76,12 @@ public class IsolatedArtifactTokenFilter extends OncePerRequestFilter {
 
     private Optional<GoUserPrincipal> findUserAllowedToView(IsolatedArtifactPath path) {
         return tokens.findUser(path.token())
-            .filter(this::isEnabled)
+            .filter(this::isAnonymousOrEnabled)
             .filter(user -> IsolatedArtifactsAuthority.of(user).filter(authority -> authority.allows(path.artifactPathUrlSafe())).isPresent());
     }
 
-    private boolean isEnabled(GoUserPrincipal user) {
-        return userService.findUserByName(user.getUsername()).isEnabled();
+    private boolean isAnonymousOrEnabled(GoUserPrincipal principal) {
+        return principal.isAnonymous() || userService.isExistingAndEnabled(principal.getUsername());
     }
 
     /**

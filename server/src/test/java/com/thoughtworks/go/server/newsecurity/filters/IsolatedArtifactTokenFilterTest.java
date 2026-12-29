@@ -16,7 +16,6 @@
 package com.thoughtworks.go.server.newsecurity.filters;
 
 import com.thoughtworks.go.domain.JobIdentifier;
-import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.IsolatedArtifactTokens;
 import com.thoughtworks.go.server.security.SessionAuthority;
@@ -38,7 +37,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class IsolatedArtifactTokenFilterTest {
-    private final User bob = new User("bob");
     private final UserService userService = mock(UserService.class);
     private final IsolatedArtifactTokens tokens = new IsolatedArtifactTokens(new SystemEnvironment());
     private final IsolatedArtifactTokenFilter filter = new IsolatedArtifactTokenFilter(tokens, userService);
@@ -47,7 +45,7 @@ class IsolatedArtifactTokenFilterTest {
 
     @BeforeEach
     void setUp() {
-        when(userService.findUserByName("bob")).thenReturn(bob);
+        when(userService.isExistingAndEnabled("bob")).thenReturn(true);
     }
 
     @Test
@@ -84,14 +82,23 @@ class IsolatedArtifactTokenFilterTest {
     }
 
     @Test
-    void shouldDenyTokensOfDisabledUsers() throws Exception {
+    void shouldDenyTokensOfDisabledOrDeletedUsers() throws Exception {
         String token = validToken();
-        bob.disable();
+        when(userService.isExistingAndEnabled("bob")).thenReturn(false);
 
         filter.doFilter(request(token), response, chain);
 
         assertThat(response.getStatus()).isEqualTo(403);
         verifyNoInteractions(chain);
+    }
+
+    @Test
+    void shouldAllowTokensOfAnonymousUsers() throws Exception {
+        MockHttpServletRequest request = request(validToken(new GoUserPrincipal("anonymous", "anonymous", SessionAuthority.ROLE_ANONYMOUS)));
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
     }
 
     @Test
@@ -118,7 +125,11 @@ class IsolatedArtifactTokenFilterTest {
     }
 
     private String validToken() {
-        return tokens.issue("session", new GoUserPrincipal("bob", "Bob", SessionAuthority.ROLE_USER), new JobIdentifier("up42", 1, "1", "stage", "1", "job"));
+        return validToken(new GoUserPrincipal("bob", "Bob", SessionAuthority.ROLE_USER));
+    }
+
+    private String validToken(GoUserPrincipal user) {
+        return tokens.issue("session", user, new JobIdentifier("up42", 1, "1", "stage", "1", "job"));
     }
 
     private static MockHttpServletRequest request(String token) {

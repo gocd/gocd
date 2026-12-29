@@ -84,6 +84,7 @@ public class FileViewTest {
     public void testShouldOutputTxtFileContentAsTextPlain() throws Exception {
         Map<String, Object> model = new HashMap<>();
         model.put("targetFile", file);
+        model.put("hasChanged", true);
         when(mockServletContext.getMimeType(any())).thenReturn(CONTENT_TYPE);
         view.render(model, mockRequest, mockResponse);
         assertEquals(CONTENT_TYPE, mockResponse.getContentType());
@@ -94,6 +95,7 @@ public class FileViewTest {
     public void testShouldNotZipIfZipIsNotRequired() throws Exception {
         Map<String, Object> model = new HashMap<>();
         model.put("targetFile", file);
+        model.put("hasChanged", true);
 
         when(mockServletContext.getMimeType(any())).thenReturn(CONTENT_TYPE);
 
@@ -113,12 +115,38 @@ public class FileViewTest {
         file = newFile(tempDir.resolve("console.log"));
         Map<String, Object> model = new HashMap<>();
         model.put("targetFile", file);
+        model.put("hasChanged", true);
 
         when(mockServletContext.getMimeType(any())).thenReturn("text/plain;charset=utf-8");
 
         view.render(model, mockRequest, mockResponse);
         assertEquals("text/plain;charset=utf-8", mockResponse.getContentType());
         assertEquals("UTF-8", mockResponse.getCharacterEncoding());
+    }
+
+    @Test
+    void shouldIsolateResponsesForUnchangedFiles() throws Exception {
+        when(mockServletContext.getMimeType(any())).thenReturn("text/html");
+        when(artifactIsolation.isolate(any(), any(), any(), any())).thenAnswer(invocation -> {
+            invocation.<HttpServletResponse>getArgument(1).setHeader("Content-Security-Policy", "sandbox");
+            return ArtifactIsolation.Result.SEND_ISOLATED_PAGE;
+        });
+
+        view.render(Map.of("targetFile", file, "hasChanged", false), mockRequest, mockResponse);
+
+        assertEquals(304, mockResponse.getStatus());
+        assertEquals("sandbox", mockResponse.getHeader("Content-Security-Policy"));
+        assertEquals("", mockResponse.getContentAsString());
+    }
+
+    @Test
+    void shouldRedirectToIsolatedPagesEvenIfUnchanged() throws Exception {
+        when(mockServletContext.getMimeType(any())).thenReturn("text/html");
+        when(artifactIsolation.isolate(any(), any(), any(), any())).thenReturn(ArtifactIsolation.Result.REDIRECTED);
+
+        view.render(Map.of("targetFile", file, "hasChanged", false), mockRequest, mockResponse);
+
+        assertEquals(200, mockResponse.getStatus());
     }
 
     @ParameterizedTest
@@ -147,7 +175,7 @@ public class FileViewTest {
         when(artifactIsolation.isolate(any(), any(), any(), any())).thenReturn(ArtifactIsolation.Result.SEND_ISOLATED_PAGE);
         Files.writeString(file.toPath(), content, charset);
 
-        view.render(Map.of("targetFile", file), mockRequest, mockResponse);
+        view.render(Map.of("targetFile", file, "hasChanged", true), mockRequest, mockResponse);
 
         assertEquals(mockResponse.getContentAsByteArray().length, getContentLength(mockResponse));
         return new String(mockResponse.getContentAsByteArray(), charset);

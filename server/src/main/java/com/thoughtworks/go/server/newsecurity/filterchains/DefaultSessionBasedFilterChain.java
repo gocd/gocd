@@ -31,7 +31,6 @@ public class DefaultSessionBasedFilterChain extends FilterChainProxy {
                                           ThreadLocalUserFilter threadLocalUserFilter,
                                           UserEnabledCheckFilterChain userEnabledFilterChain,
                                           AuthorizeFilterChain authorizeFilterChain,
-                                          DenyGoCDAccessForArtifactsFilterChain denyGoCDAccessForArtifactsFilterChain,
                                           ArtifactSizeEnforcementFilterChain artifactSizeEnforcementFilterChain,
                                           FlashLoadingFilter flashLoadingFilter) {
         super(FilterChainBuilder.newInstance()
@@ -42,7 +41,6 @@ public class DefaultSessionBasedFilterChain extends FilterChainProxy {
                 threadLocalUserFilter,
                 userEnabledFilterChain,
                 authorizeFilterChain,
-                denyGoCDAccessForArtifactsFilterChain,
                 artifactSizeEnforcementFilterChain,
                 flashLoadingFilter)
             .build());

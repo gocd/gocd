@@ -25,8 +25,17 @@ window["${_customized_name_tab_content}_callback"] = function() {
     if ((contentElement.html() || "").includes("iframe")) {
         return;
     }
-    const iframe = '<iframe src="${_customized_path_restful_url}" frameborder="0"></iframe>';
+    const iframe = '<iframe name="isolated-artifact-tab" src="${_customized_path_restful_url}" frameborder="0"></iframe>';
     contentElement.html('<div><a href="${_customized_path_restful_url}">Download ${customized_name}</a></div>' + iframe);
     contentElement.show();
+
+    // Isolated artifacts send their height, see artifacts/isolated_html_artifact_shim.js. They are not trusted, so limit what they can ask for.
+    const iframeElement = contentElement.find("iframe");
+    window.addEventListener("message", function(event) {
+        const isFromIsolatedArtifact = event.source === iframeElement[0].contentWindow && event.origin === "null"; // sandboxed
+        if (isFromIsolatedArtifact && iframeElement.is(":visible") && Number.isFinite(event.data?.isolatedPageHeight)) {
+            iframeElement.height(Math.min(event.data.isolatedPageHeight, 100000));
+        }
+    });
 }
 </script>

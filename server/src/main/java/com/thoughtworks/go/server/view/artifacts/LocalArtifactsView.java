@@ -31,35 +31,35 @@ import static com.thoughtworks.go.util.ArtifactUtil.isConsoleOutput;
 
 public class LocalArtifactsView implements ArtifactsView {
     private final ArtifactsService artifactsService;
-    private final JobIdentifier translatedId;
+    private final JobIdentifier jobIdentifier;
     private final ConsoleService consoleService;
     protected ArtifactFolderViewFactory folderViewFactory;
 
     public LocalArtifactsView(ArtifactFolderViewFactory folderViewFactory, ArtifactsService artifactsService,
-                              JobIdentifier translatedId, ConsoleService consoleService) {
+                              JobIdentifier jobIdentifier, ConsoleService consoleService) {
         this.folderViewFactory = folderViewFactory;
         this.artifactsService = artifactsService;
-        this.translatedId = translatedId;
+        this.jobIdentifier = jobIdentifier;
         this.consoleService = consoleService;
     }
 
     @Override
     public final ModelAndView createView(String filePath, String sha) throws IllegalArtifactLocationException, IOException {
         //return the artifact itself if this is a single file
-        File file = isConsoleOutput(filePath) ? consoleService.consoleLogFile(translatedId)
-                : artifactsService.findArtifact(translatedId, filePath);
+        File file = isConsoleOutput(filePath) ? consoleService.consoleLogFile(jobIdentifier)
+                : artifactsService.findArtifact(jobIdentifier, filePath);
 
         if (file.exists() && file.isFile()) {
-            return FileModelAndView.createFileView(file, sha);
+            return FileModelAndView.createFileView(jobIdentifier, file, sha);
         }
 
         //return the contents of the specified directory formatted as required
         //NOTE THAT THIS IS ONLY CALLED FOR JSON OR HTML
         String convertedURL = filePath.replaceFirst("\\.(html|json|zip)$", "");
-        File directory = artifactsService.findArtifact(translatedId, convertedURL);
+        File directory = artifactsService.findArtifact(jobIdentifier, convertedURL);
         if (directory.exists() && directory.isDirectory()) {
-            ArtifactFolder folder = new ArtifactFolder(translatedId, directory, convertedURL);
-            return folderViewFactory.createView(translatedId, folder);
+            ArtifactFolder folder = new ArtifactFolder(jobIdentifier, directory, convertedURL);
+            return folderViewFactory.createView(jobIdentifier, folder);
         }
 
         return FileModelAndView.fileNotFound(filePath);

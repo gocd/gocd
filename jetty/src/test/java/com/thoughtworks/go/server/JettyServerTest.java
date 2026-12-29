@@ -249,7 +249,7 @@ public class JettyServerTest {
         rootPathHandler.getHandler().handle("/something", baseRequest, request, response);
 
         verify(response).setHeader("X-Content-Type-Options", "nosniff");
-        verify(response).setHeader("X-Frame-Options", "SAMEORIGIN");
+        verify(response).setHeader("Content-Security-Policy", "frame-ancestors 'self'");
         verify(response).setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         verify(response).setHeader("Cross-Origin-Opener-Policy", "same-origin");
         verify(response, never()).setHeader(eq("X-XSS-Protection"), anyString());

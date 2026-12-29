@@ -17,6 +17,8 @@ package com.thoughtworks.go.server.web;
 
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
+import com.thoughtworks.go.server.security.IsolatedArtifactsAuthority;
+import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -26,6 +28,9 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
 
@@ -40,13 +45,20 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
-        if (SessionUtils.getCurrentUser().isAgent()) {
+        GoUserPrincipal user = SessionUtils.getCurrentUser();
+        if (user.isAgent()) {
             return true;
+        }
+
+        Optional<IsolatedArtifactsAuthority> isolatedArtifacts = IsolatedArtifactsAuthority.of(user);
+        if (isolatedArtifacts.isPresent() && !isolatedArtifacts.get().allowsJob(requestedJobLocator(request))) {
+            response.sendError(HTTP_FORBIDDEN);
+            return false;
         }
 
         String pipelineName = request.getParameter("pipelineName");
         if (pipelineName != null) {
-            Username username = SessionUtils.currentUsername();
+            Username username = user.asUsernameObject();
             if (request.getMethod().equalsIgnoreCase("get")) {
                 if (!securityService.hasViewPermissionForPipeline(username, pipelineName)) {
                     response.sendError(HTTP_FORBIDDEN);
@@ -68,6 +80,12 @@ public class SpringRoutePipelineAuthorizationInterceptor implements HandlerInter
             }
         }
         return true;
+    }
+
+    private static String requestedJobLocator(HttpServletRequest request) {
+        return Stream.of("pipelineName", "pipelineCounter", "stageName", "stageCounter", "buildName")
+            .map(request::getParameter)
+            .collect(Collectors.joining("/"));
     }
 
     @Override

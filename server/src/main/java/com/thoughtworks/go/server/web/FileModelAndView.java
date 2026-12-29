@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.web;
 
+import com.thoughtworks.go.domain.JobIdentifier;
 import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.util.ArtifactUtil;
 import com.thoughtworks.go.util.CryptoUtils;
@@ -34,7 +35,7 @@ import static java.net.HttpURLConnection.*;
 public class FileModelAndView {
     public static final String VIEW_NAME = "fileView";
 
-    public static ModelAndView createFileView(File file, String sha) {
+    public static ModelAndView createFileView(JobIdentifier job, File file, String sha) {
         boolean hasChanged = isFileChanged(file, sha);
         if (!hasChanged) {
             return new ModelAndView(new AbstractView() {
@@ -46,8 +47,12 @@ public class FileModelAndView {
                 }
             });
         } else {
-            return new ModelAndView(VIEW_NAME, Map.of("targetFile", file));
+            return createFileView(job, file);
         }
+    }
+
+    static ModelAndView createFileView(JobIdentifier job, File file) {
+        return new ModelAndView(VIEW_NAME, Map.of("job", job, "targetFile", file));
     }
 
     private static boolean isFileChanged(File file, String sha) {

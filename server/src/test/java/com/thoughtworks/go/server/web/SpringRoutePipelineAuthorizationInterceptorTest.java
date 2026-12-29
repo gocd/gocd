@@ -16,18 +16,26 @@
 package com.thoughtworks.go.server.web;
 
 import com.thoughtworks.go.ClearSingleton;
+import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.server.security.IsolatedArtifactsAuthority;
 import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+
+import java.util.stream.Stream;
 
 import static com.thoughtworks.go.server.domain.Username.ANONYMOUS;
 import static com.thoughtworks.go.server.newsecurity.SessionUtilsHelper.loginAs;
 import static com.thoughtworks.go.server.newsecurity.SessionUtilsHelper.loginAsAnonymous;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -107,6 +115,53 @@ public class SpringRoutePipelineAuthorizationInterceptorTest {
         request.setMethod("get");
         assertThat(permissionInterceptor.preHandle(request, response, null)).isFalse();
         assertThat(response.getStatus()).isEqualTo(403);
+    }
+
+    record RequestedJob(String pipelineName, String pipelineCounter, String stageName, String stageCounter, String buildName) {
+        void addTo(MockHttpServletRequest request) {
+            request.setParameter("pipelineName", pipelineName);
+            request.setParameter("pipelineCounter", pipelineCounter);
+            request.setParameter("stageName", stageName);
+            request.setParameter("stageCounter", stageCounter);
+            request.setParameter("buildName", buildName);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    public void shouldAllowIsolatedArtifactsToAccessTheirOwnJobIfUserCanViewPipeline(boolean canViewPipeline) throws Exception {
+        assertThat(isAllowedForIsolatedArtifacts(new RequestedJob("cruise", "1", "dev stage", "2", "job"), canViewPipeline)).isEqualTo(canViewPipeline);
+    }
+
+    @ParameterizedTest
+    @MethodSource("otherJobs")
+    public void shouldNotAllowIsolatedArtifactsToAccessOtherJobs(RequestedJob job) throws Exception {
+        assertThat(isAllowedForIsolatedArtifacts(job, true)).isFalse();
+        assertThat(response.getStatus()).isEqualTo(403);
+    }
+
+    static Stream<RequestedJob> otherJobs() {
+        return Stream.of(
+            new RequestedJob("other", "1", "dev stage", "2", "job"),
+            new RequestedJob("cruise", "2", "dev stage", "2", "job"),
+            new RequestedJob("cruise", "latest", "dev stage", "2", "job"),
+            new RequestedJob("cruise", "1", "other", "2", "job"),
+            new RequestedJob("cruise", "1", "dev stage", "1", "job"),
+            new RequestedJob("cruise", "1", "dev stage", "2", "other"),
+            new RequestedJob(null, "1", "dev stage", "2", "job"),
+            new RequestedJob("cruise", null, "dev stage", "2", "job"),
+            new RequestedJob("cruise", "1", null, "2", "job"),
+            new RequestedJob("cruise", "1", "dev stage", null, "job"),
+            new RequestedJob("cruise", "1", "dev stage", "2", null)
+        );
+    }
+
+    private boolean isAllowedForIsolatedArtifacts(RequestedJob job, boolean canViewPipeline) throws Exception {
+        loginAs(request, "bob", new IsolatedArtifactsAuthority(new JobIdentifier("cruise", 1, "1", "dev stage", "2", "job")));
+        job.addTo(request);
+        request.setMethod("get");
+        when(securityService.hasViewPermissionForPipeline(any(), any())).thenReturn(canViewPipeline);
+        return permissionInterceptor.preHandle(request, response, null);
     }
 
     private void assumeUserHasViewPermission() {

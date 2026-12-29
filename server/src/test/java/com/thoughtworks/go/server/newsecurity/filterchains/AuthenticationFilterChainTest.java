@@ -46,7 +46,7 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 import static com.thoughtworks.go.helper.AccessTokenMother.randomAccessTokenForUser;
-import static com.thoughtworks.go.server.newsecurity.filterchains.DenyGoCDAccessForArtifactsFilterChainTest.wrap;
+import static com.thoughtworks.go.server.newsecurity.filterchains.WrappedServletMatchers.wrap;
 import static com.thoughtworks.go.server.newsecurity.filters.InvalidateAuthenticationOnSecurityConfigChangeFilter.SECURITY_CONFIG_LAST_CHANGE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;

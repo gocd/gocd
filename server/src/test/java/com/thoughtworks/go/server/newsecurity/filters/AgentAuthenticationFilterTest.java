@@ -22,7 +22,7 @@ import com.thoughtworks.go.remote.StandardHeaders;
 import com.thoughtworks.go.server.newsecurity.models.AgentToken;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.AgentService;
 import com.thoughtworks.go.server.service.AgentTokenService;
@@ -86,7 +86,7 @@ public class AgentAuthenticationFilterTest {
                     .isEqualTo("_go_agent_blah");
             assertThat(authentication.getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(GoAuthority.ROLE_AGENT.asAuthority());
+                    .contains(SessionAuthority.ROLE_AGENT.asAuthority());
             verify(filterChain).doFilter(request, response);
             assertThat(response.getStatus()).isEqualTo(200);
         }
@@ -169,7 +169,7 @@ public class AgentAuthenticationFilterTest {
                     .isEqualTo("_go_agent_blah");
             assertThat(authentication.getUser().getAuthorities())
                     .hasSize(1)
-                    .contains(GoAuthority.ROLE_AGENT.asAuthority());
+                    .contains(SessionAuthority.ROLE_AGENT.asAuthority());
             verify(filterChain).doFilter(request, response);
             assertThat(response.getStatus()).isEqualTo(200);
             assertThat(request.getSession(false)).isNotSameAs(originalSession);

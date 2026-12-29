@@ -18,8 +18,8 @@ package com.thoughtworks.go.server.newsecurity.filters;
 import com.thoughtworks.go.server.newsecurity.models.AnonymousCredential;
 import com.thoughtworks.go.server.newsecurity.providers.AnonymousAuthenticationProvider;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.AuthorityGranter;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.util.TestingClock;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +30,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 import javax.servlet.FilterChain;
 
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_ANONYMOUS;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_ANONYMOUS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
@@ -46,7 +46,7 @@ class AssumeAnonymousUserFilterTest {
     void setUp() {
         clock = new TestingClock();
         securityService = mock(SecurityService.class);
-        anonymousAuthenticationProvider = new AnonymousAuthenticationProvider(clock, new AuthorityGranter(securityService));
+        anonymousAuthenticationProvider = new AnonymousAuthenticationProvider(clock, new SessionAuthorityGranter(securityService));
         filterChain = mock(FilterChain.class);
         response = new MockHttpServletResponse();
         request = new MockHttpServletRequest();
@@ -91,7 +91,7 @@ class AssumeAnonymousUserFilterTest {
             assertThat(SessionUtils.getAuthenticationToken(request).getCredentials()).isSameAs(AnonymousCredential.INSTANCE);
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getUsername()).isEqualTo("anonymous");
             assertThat(SessionUtils.getAuthenticationToken(request).getUser().getAuthorities())
-                    .isEqualTo(GoAuthority.ALL_USER_GRANTED_AUTHORITIES);
+                    .isEqualTo(SessionAuthority.ALL_USER_GRANTED_AUTHORITIES);
         }
     }
 }

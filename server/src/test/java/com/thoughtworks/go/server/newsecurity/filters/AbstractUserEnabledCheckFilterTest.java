@@ -20,7 +20,7 @@ import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.newsecurity.SessionUtilsHelper;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import com.thoughtworks.go.server.service.UserService;
 import org.junit.jupiter.api.AfterEach;
@@ -162,7 +162,7 @@ class AbstractUserEnabledCheckFilterTest {
 
         @Test
         void shouldNotLoadUserUsingUserServiceWhenUserIsAgent() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", GoAuthority.ROLE_AGENT.asAuthority());
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_AGENT.asAuthority());
 
             filter.doFilter(request, response, filterChain);
 
@@ -173,7 +173,7 @@ class AbstractUserEnabledCheckFilterTest {
 
         @Test
         void shouldLoadUserNamedLikeAnAgentWithoutAgentRole() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", GoAuthority.ROLE_USER.asAuthority());
+            SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_USER.asAuthority());
             User disabledUser = createUser("_go_agent_uuid", 1L);
             disabledUser.disable();
             when(userService.findUserByName("_go_agent_uuid")).thenReturn(disabledUser);

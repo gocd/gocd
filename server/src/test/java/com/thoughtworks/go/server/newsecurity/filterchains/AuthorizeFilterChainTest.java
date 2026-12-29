@@ -20,7 +20,7 @@ import com.thoughtworks.go.server.newsecurity.SessionUtilsHelper;
 import com.thoughtworks.go.server.newsecurity.filters.AllowAllAccessFilter;
 import com.thoughtworks.go.server.newsecurity.handlers.BasicAuthenticationWithChallengeFailureResponseHandler;
 import com.thoughtworks.go.server.newsecurity.handlers.GenericAccessDeniedHandler;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.service.SecurityService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,7 +83,7 @@ class AuthorizeFilterChainTest {
     @Test
     void shouldAllowAuthenticatedUsersToAccessArtifacts() throws ServletException, IOException {
         MockHttpServletRequest request = HttpRequestBuilder.GET("/files/pipeline/1/stage/1/job/testoutput/foo.js").build();
-        SessionUtilsHelper.loginAs(request, "bob", GoAuthority.ROLE_USER.asAuthority());
+        SessionUtilsHelper.loginAs(request, "bob", SessionAuthority.ROLE_USER.asAuthority());
 
         authorizeFilterChain.doFilter(request, response, filterChain);
 

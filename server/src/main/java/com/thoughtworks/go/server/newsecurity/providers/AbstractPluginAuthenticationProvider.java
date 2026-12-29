@@ -24,7 +24,7 @@ import com.thoughtworks.go.plugin.domain.authorization.User;
 import com.thoughtworks.go.server.exceptions.InvalidAccessTokenException;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.models.Credentials;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.security.OnlyKnownUsersAllowedException;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.GoConfigService;
@@ -38,12 +38,12 @@ public abstract class AbstractPluginAuthenticationProvider<T extends Credentials
     protected final GoConfigService goConfigService;
     protected final PluginRoleService pluginRoleService;
     private final UserService userService;
-    private final AuthorityGranter authorityGranter;
+    private final SessionAuthorityGranter authorityGranter;
 
     AbstractPluginAuthenticationProvider(GoConfigService goConfigService,
                                          PluginRoleService pluginRoleService,
                                          UserService userService,
-                                         AuthorityGranter authorityGranter) {
+                                         SessionAuthorityGranter authorityGranter) {
         this.goConfigService = goConfigService;
         this.pluginRoleService = pluginRoleService;
         this.userService = userService;

@@ -22,7 +22,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import java.util.Arrays;
 import java.util.Set;
 
-public enum GoAuthority {
+public enum SessionAuthority {
     ROLE_SUPER_ADMIN,
     ROLE_GROUP_ADMIN,
     ROLE_ANONYMOUS,
@@ -33,12 +33,12 @@ public enum GoAuthority {
 
     public static final Set<GrantedAuthority> ALL_USER_GRANTED_AUTHORITIES = Set.of(Arrays.stream(values())
         .filter(authority -> !authority.equals(ROLE_AGENT))
-        .map(GoAuthority::asAuthority)
+        .map(SessionAuthority::asAuthority)
         .toArray(GrantedAuthority[]::new));
 
     private final GrantedAuthority authority;
 
-    GoAuthority() {
+    SessionAuthority() {
         this.authority = new SimpleGrantedAuthority(this.toString());
     }
 

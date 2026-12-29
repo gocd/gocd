@@ -69,7 +69,7 @@ import static com.thoughtworks.go.config.Approval.TYPE_MANUAL;
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.helper.ModificationsMother.*;
 import static com.thoughtworks.go.helper.PipelineMother.completedFailedStageInstance;
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_ANONYMOUS;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_ANONYMOUS;
 import static java.util.Collections.emptyList;
 import static java.util.List.of;
 import static org.assertj.core.api.Assertions.assertThat;

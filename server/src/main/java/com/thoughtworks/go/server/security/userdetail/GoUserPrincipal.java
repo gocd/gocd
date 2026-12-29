@@ -16,7 +16,7 @@
 package com.thoughtworks.go.server.security.userdetail;
 
 import com.thoughtworks.go.server.domain.Username;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -30,7 +30,7 @@ public class GoUserPrincipal {
     private final Username username;
 
     public static GoUserPrincipal forAgent(String uuid) {
-        return new GoUserPrincipal("_go_agent_" + uuid, "", GoAuthority.ROLE_AGENT.asAuthority());
+        return new GoUserPrincipal("_go_agent_" + uuid, "", SessionAuthority.ROLE_AGENT.asAuthority());
     }
 
     public GoUserPrincipal(String username, String displayName, GrantedAuthority... authorities) {
@@ -64,7 +64,7 @@ public class GoUserPrincipal {
     }
 
     public boolean isAgent() {
-        return authorities.contains(GoAuthority.ROLE_AGENT.asAuthority());
+        return authorities.contains(SessionAuthority.ROLE_AGENT.asAuthority());
     }
 
     @Override

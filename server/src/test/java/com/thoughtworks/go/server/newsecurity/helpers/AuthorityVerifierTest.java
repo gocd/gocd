@@ -15,7 +15,7 @@
  */
 package com.thoughtworks.go.server.newsecurity.helpers;
 
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -23,7 +23,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import static com.thoughtworks.go.server.security.GoAuthority.*;
+import static com.thoughtworks.go.server.security.SessionAuthority.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
@@ -58,14 +58,14 @@ class AuthorityVerifierTest {
         assertThatCode(() -> new AuthorityVerifier(Collections.singleton(null))).hasMessage("granted authority must not contain null elements");
     }
 
-    private Set<GrantedAuthority> authoritySet(GoAuthority... authorities) {
+    private Set<GrantedAuthority> authoritySet(SessionAuthority... authorities) {
         if (authorities.length == 0) {
             return Collections.emptySet();
         }
 
 
         final HashSet<GrantedAuthority> grantedAuthorities = new HashSet<>();
-        for (GoAuthority authority : authorities) {
+        for (SessionAuthority authority : authorities) {
             grantedAuthorities.add(authority.asAuthority());
         }
 

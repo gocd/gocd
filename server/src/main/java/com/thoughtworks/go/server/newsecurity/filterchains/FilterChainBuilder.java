@@ -15,9 +15,9 @@
  */
 package com.thoughtworks.go.server.newsecurity.filterchains;
 
-import com.thoughtworks.go.server.newsecurity.filters.VerifyAuthorityFilter;
+import com.thoughtworks.go.server.newsecurity.filters.VerifySessionAuthorityFilter;
 import com.thoughtworks.go.server.newsecurity.handlers.ResponseHandler;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
@@ -42,14 +42,14 @@ class FilterChainBuilder {
     }
 
     FilterChainBuilder addAuthorityFilterChain(String antPattern, ResponseHandler responseHandler,
-                                               GoAuthority... grantedAuthorities) {
+                                               SessionAuthority... grantedAuthorities) {
         final Set<GrantedAuthority> collect = new HashSet<>();
-        for (GoAuthority grantedAuthority : grantedAuthorities) {
+        for (SessionAuthority grantedAuthority : grantedAuthorities) {
             GrantedAuthority asAuthority = grantedAuthority.asAuthority();
             collect.add(asAuthority);
         }
 
-        return addFilterChain(antPattern, new VerifyAuthorityFilter(collect, responseHandler));
+        return addFilterChain(antPattern, new VerifySessionAuthorityFilter(collect, responseHandler));
     }
 
 

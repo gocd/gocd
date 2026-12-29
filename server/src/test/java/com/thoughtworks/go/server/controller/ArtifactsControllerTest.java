@@ -19,7 +19,7 @@ import com.thoughtworks.go.domain.JobIdentifier;
 import com.thoughtworks.go.server.caching.ZipArtifactCache;
 import com.thoughtworks.go.server.controller.actions.TextAction;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
-import com.thoughtworks.go.server.security.GoAuthority;
+import com.thoughtworks.go.server.security.SessionAuthority;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.ArtifactsService;
 import com.thoughtworks.go.server.service.ConsoleActivityMonitor;
@@ -226,7 +226,7 @@ public class ArtifactsControllerTest {
 
         @Test
         void shouldNotRequireJobAllocationForUserWrites() throws Exception {
-            SessionUtils.setCurrentUser(new GoUserPrincipal("user", "user", GoAuthority.ROLE_USER.asAuthority()));
+            SessionUtils.setCurrentUser(new GoUserPrincipal("user", "user", SessionAuthority.ROLE_USER.asAuthority()));
 
             assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
             verifyNoInteractions(jobInstanceService);
@@ -234,7 +234,7 @@ public class ArtifactsControllerTest {
 
         @Test
         void shouldNotTreatUsersNamedLikeAgentsAsAgents() throws Exception {
-            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_agent-uuid", "", GoAuthority.ROLE_USER.asAuthority()));
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_agent-uuid", "", SessionAuthority.ROLE_USER.asAuthority()));
 
             assertThat(putAs(null, "some-path")).isEqualTo(HTTP_OK);
             verifyNoInteractions(jobInstanceService);
@@ -265,7 +265,7 @@ public class ArtifactsControllerTest {
         }
 
         private static void authenticateAsAgent(String agentUuid, MockHttpServletRequest request) {
-            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_" + agentUuid, "", GoAuthority.ROLE_AGENT.asAuthority()));
+            SessionUtils.setCurrentUser(new GoUserPrincipal("_go_agent_" + agentUuid, "", SessionAuthority.ROLE_AGENT.asAuthority()));
             request.addHeader(REQUEST_UUID, agentUuid);
         }
     }

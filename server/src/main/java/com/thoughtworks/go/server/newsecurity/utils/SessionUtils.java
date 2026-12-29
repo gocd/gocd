@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.thoughtworks.go.domain.PersistentObject.NOT_PERSISTED;
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_ANONYMOUS;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_ANONYMOUS;
 
 public class SessionUtils {
     public static final String AUTHENTICATION_TOKEN = "GOCD_SECURITY_AUTHENTICATION_TOKEN";

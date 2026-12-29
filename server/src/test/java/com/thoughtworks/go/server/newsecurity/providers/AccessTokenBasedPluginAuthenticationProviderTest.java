@@ -23,7 +23,7 @@ import com.thoughtworks.go.plugin.access.authorization.AuthorizationMetadataStor
 import com.thoughtworks.go.plugin.domain.authorization.AuthenticationResponse;
 import com.thoughtworks.go.server.exceptions.InvalidAccessTokenException;
 import com.thoughtworks.go.server.newsecurity.models.AccessTokenCredential;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.service.AuthorizationExtensionCacheService;
 import com.thoughtworks.go.server.service.GoConfigService;
 import com.thoughtworks.go.server.service.PluginRoleService;
@@ -49,7 +49,7 @@ class AccessTokenBasedPluginAuthenticationProviderTest {
     @Mock
     private AuthorizationExtensionCacheService authorizationService;
     @Mock
-    private AuthorityGranter authorityGranter;
+    private SessionAuthorityGranter authorityGranter;
     @Mock
     private GoConfigService goConfigService;
     @Mock

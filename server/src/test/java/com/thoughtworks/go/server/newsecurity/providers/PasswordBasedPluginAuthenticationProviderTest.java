@@ -28,7 +28,7 @@ import com.thoughtworks.go.plugin.domain.authorization.*;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
 import com.thoughtworks.go.server.newsecurity.models.UsernamePassword;
-import com.thoughtworks.go.server.security.AuthorityGranter;
+import com.thoughtworks.go.server.security.SessionAuthorityGranter;
 import com.thoughtworks.go.server.security.OnlyKnownUsersAllowedException;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
 import com.thoughtworks.go.server.service.GoConfigService;
@@ -45,7 +45,7 @@ import org.mockito.InOrder;
 import java.util.Collections;
 import java.util.List;
 
-import static com.thoughtworks.go.server.security.GoAuthority.ROLE_USER;
+import static com.thoughtworks.go.server.security.SessionAuthority.ROLE_USER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
@@ -68,7 +68,7 @@ class PasswordBasedPluginAuthenticationProviderTest {
     @BeforeEach
     void setUp() {
         SecurityService securityService = mock(SecurityService.class);
-        AuthorityGranter authorityGranter = new AuthorityGranter(securityService);
+        SessionAuthorityGranter authorityGranter = new SessionAuthorityGranter(securityService);
         GoConfigService goConfigService = mock(GoConfigService.class);
         userService = mock(UserService.class);
 

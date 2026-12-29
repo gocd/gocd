@@ -31,14 +31,14 @@ import javax.servlet.ServletException;
 import java.io.IOException;
 import java.util.Set;
 
-import static com.thoughtworks.go.server.security.GoAuthority.*;
+import static com.thoughtworks.go.server.security.SessionAuthority.*;
 import static java.net.HttpURLConnection.HTTP_FORBIDDEN;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(ClearSingleton.class)
-public class VerifyAuthorityFilterTest {
+public class VerifySessionAuthorityFilterTest {
 
     private FilterChain filterChain;
     private MockHttpServletRequest request;
@@ -59,7 +59,7 @@ public class VerifyAuthorityFilterTest {
         void shouldCallResponseHandlerWhenUserDoesNotHaveAuthorityToAccessResource() throws Exception {
             SessionUtilsHelper.setCurrentUser(request, "foo", ROLE_ANONYMOUS.asAuthority(), ROLE_USER.asAuthority());
 
-            new VerifyAuthorityFilter(Set.of(ROLE_AGENT.asAuthority()), responseHandler)
+            new VerifySessionAuthorityFilter(Set.of(ROLE_AGENT.asAuthority()), responseHandler)
                     .doFilter(request, response, filterChain);
 
             verify(responseHandler).handle(request, response, HTTP_FORBIDDEN, "You are not authorized to access this resource!");
@@ -70,7 +70,7 @@ public class VerifyAuthorityFilterTest {
         void shouldContinueIfAnyAuthorityInSessionMatches() throws Exception {
             SessionUtilsHelper.setCurrentUser(request, "foo", ROLE_GROUP_ADMIN.asAuthority(), ROLE_TEMPLATE_ADMIN.asAuthority());
 
-            new VerifyAuthorityFilter(Set.of(ROLE_TEMPLATE_ADMIN.asAuthority()), responseHandler)
+            new VerifySessionAuthorityFilter(Set.of(ROLE_TEMPLATE_ADMIN.asAuthority()), responseHandler)
                     .doFilter(request, response, filterChain);
 
             verifyNoInteractions(responseHandler);
@@ -84,7 +84,7 @@ public class VerifyAuthorityFilterTest {
         @Test
         void shouldSend401WhenRequestIsNotAuthenticated() throws ServletException, IOException {
             SessionUtilsHelper.setCurrentUser(request, "anonymous", ROLE_ANONYMOUS.asAuthority());
-            new VerifyAuthorityFilter(Set.of(ROLE_AGENT.asAuthority()), responseHandler)
+            new VerifySessionAuthorityFilter(Set.of(ROLE_AGENT.asAuthority()), responseHandler)
                     .doFilter(request, response, filterChain);
 
             verify(responseHandler).handle(request, response, HTTP_UNAUTHORIZED, "You are not authenticated!");

@@ -73,6 +73,22 @@ public class UserServiceTest {
     }
 
     @Test
+    void shouldOnlyTreatPersistedUsersAsExistingAndEnabled() {
+        User enabled = new User("enabled");
+        enabled.setId(1);
+        User disabled = new User("disabled");
+        disabled.setId(2);
+        disabled.disable();
+        when(userDao.findUser("enabled")).thenReturn(enabled);
+        when(userDao.findUser("disabled")).thenReturn(disabled);
+        when(userDao.findUser("deleted")).thenReturn(new NullUser());
+
+        assertThat(userService.isExistingAndEnabled("enabled")).isTrue();
+        assertThat(userService.isExistingAndEnabled("disabled")).isFalse();
+        assertThat(userService.isExistingAndEnabled("deleted")).isFalse();
+    }
+
+    @Test
     void shouldReturnErrorMessageWhenTheLastAdminIsBeingDisabled() {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
 

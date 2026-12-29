@@ -368,23 +368,21 @@
     <!-- The following query will return the #{limit} job instances which are newer than the given job instance id for the given pipeline-stage-job -->
     <sql id="getJobIdsForHistoryBefore">
         SELECT id
-        FROM (SELECT id
-              FROM _builds
-              WHERE name = #{jobConfigName}
-                AND pipelineName = #{pipelineName}
-                AND stageName = #{stageName}
-                AND originalJobId IS NULL
-                AND id &gt; #{cursor}
-              ORDER BY id ASC
-              LIMIT #{count}) as JobInstanceIdsBeforeSpecifiedId
-        ORDER BY id DESC
+        FROM _builds
+        WHERE name = #{jobConfigName}
+          AND pipelineName = #{pipelineName}
+          AND stageName = #{stageName}
+          AND originalJobId IS NULL
+          AND id &gt; #{cursor}
+        ORDER BY id ASC
+        LIMIT #{count}
     </sql>
 
     <!-- The following query will return the job history records based on cursor info for the given pipeline-stage-job -->
     <select id="getJobHistoryViaCursor" resultMap="select-build-with-identifier">
-        SELECT *, id AS buildId
-        FROM _builds
-        WHERE id in (
+        <!-- Joins to the IDs rather than using IN, as H2 can re-run the subquery for every row when jobs are being updated -->
+        SELECT _builds.*, _builds.id AS buildId
+        FROM (
         <choose>
             <when test="suffix==null or suffix==''">
                 <include refid="getJobIdsForHistory"/>
@@ -396,8 +394,9 @@
                 <include refid="getJobIdsForHistoryBefore"/>
             </when>
         </choose>
-        )
-        ORDER BY id DESC
+        ) jobIds
+        JOIN _builds ON _builds.id = jobIds.id
+        ORDER BY _builds.id DESC
     </select>
 
     <!-- Following query returns the lastest and oldest run id for the given pipeline-stage-job. This helps in identifying the first and last record for the given identifier.  -->

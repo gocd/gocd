@@ -141,6 +141,9 @@ public class UrlRewriterIntegrationTest {
     private static final ResponseAssertion ARTIFACT_API_CONSOLE_LOG = of(
         "/go/files/pipeline/1/stage/2/job/cruise-output/console.log?startLineNumber=1000",
         "/go/spring-internal/consoleout.json?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=cruise-output%2Fconsole.log&startLineNumber=1000");
+    private static final ResponseAssertion ARTIFACT_API_GET_FILE_IGNORES_START_LINE_NUMBER = of(
+        "/go/files/pipeline/1/stage/2/job/report/index.html?startLineNumber=1000",
+        "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=report%2Findex.html&startLineNumber=1000");
 
     private static final ResponseAssertion PIPELINES_STAGE_DETAILS = of(
         "/go/pipelines/pipeline/1/stage/2",
@@ -230,7 +233,7 @@ public class UrlRewriterIntegrationTest {
             ARTIFACT_API_GET_FILE_WITH_ENCODED_PLUS,
             ARTIFACT_API_GET_FILE_WITH_LITERAL_PLUS,
             ARTIFACT_API_GET_FILE_WITH_BRACES,
-            ARTIFACT_API_CONSOLE_LOG,
+            ARTIFACT_API_CONSOLE_LOG, ARTIFACT_API_GET_FILE_IGNORES_START_LINE_NUMBER,
             PIPELINES_STAGE_DETAILS,
             PIPELINES_STAGE_DETAILS_ENCODED,
             PIPELINE_INSTANCE_FIRST_STAGE_REDIRECT,

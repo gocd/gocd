@@ -1120,7 +1120,7 @@
   <rule>
     <name>RESTful Artifacts with start LineNumber</name>
     <condition type="parameter" name="startLineNumber"/>
-    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(.*?)(\?.*)?$</from>
+    <from casesensitive="true">^/files/([^/]+)/([^/]+)/([^/]+)/([^/]+)/([^/]+)/(cruise-output/console\.log)(\?.*)?$</from>
     <set name="startLineNumber">{parameter:startLineNumber}</set>
     <to type="forward">/spring-internal/consoleout.json?pipelineName=$1&amp;pipelineCounter=$2&amp;stageName=$3&amp;stageCounter=$4&amp;buildName=$5&amp;filePath=${escape:${unescapePath:$6}}</to>
   </rule>

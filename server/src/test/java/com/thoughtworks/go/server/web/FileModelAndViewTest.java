@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.web;
 
+import com.thoughtworks.go.domain.JobIdentifier;
 import com.thoughtworks.go.util.CryptoUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,13 +41,13 @@ public class FileModelAndViewTest {
 
     @Test
     public void shouldReturnFileViewWhenSha1IsEmpty() {
-        FileModelAndView.createFileView(existFile, null);
+        FileModelAndView.createFileView(new JobIdentifier("up42", 1, "1", "stage", "1", "job"), existFile, null);
         assertThat(response.getStatus()).isEqualTo(200);
     }
 
     @Test
     public void shouldReturn304AsStatusCodeWhenSha1IsSameAsProvidedValue() throws Exception {
-        ModelAndView modelAndView = FileModelAndView.createFileView(existFile, CryptoUtils.sha1Base64Url(existFile));
+        ModelAndView modelAndView = FileModelAndView.createFileView(new JobIdentifier("up42", 1, "1", "stage", "1", "job"), existFile, CryptoUtils.sha1Base64Url(existFile));
         modelAndView.getView().render(modelAndView.getModel(), new MockHttpServletRequest(), response);
         assertThat(response.getStatus()).isEqualTo(304);
     }

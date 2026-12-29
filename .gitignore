@@ -25,6 +25,7 @@ bin/
 .classpath
 .settings/
 .vscode/
+.claude/
 [._]*.s[a-w][a-z]
 [._]s[a-w][a-z]
 

@@ -16,10 +16,8 @@
 package com.thoughtworks.go.server.newsecurity.filterchains;
 
 import com.thoughtworks.go.server.newsecurity.filters.ModeAwareFilter;
-import com.thoughtworks.go.server.newsecurity.filters.ThreadLocalUserFilter;
 import com.thoughtworks.go.server.newsecurity.handlers.RequestRejectedExceptionHandler;
 import com.thoughtworks.go.server.web.BackupFilter;
-import com.thoughtworks.go.server.web.FlashLoadingFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.FilterChainProxy;
@@ -42,30 +40,14 @@ public class MainFilterChain extends FilterChainProxy {
     @Autowired
     public MainFilterChain(BackupFilter backupFilter,
                            ModeAwareFilter modeAwareFilter,
-                           CreateSessionFilterChain createSessionFilterChain,
-                           RememberLastRequestUrlFilterChain rememberLastRequestUrlFilterChain,
-                           AuthenticationFilterChain authenticationFilterChain,
-                           ThreadLocalUserFilter threadLocalUserFilter,
-                           UserEnabledCheckFilterChain userEnabledFilterChain,
-                           AuthorizeFilterChain authorizeFilterChain,
-                           DenyGoCDAccessForArtifactsFilterChain denyGoCDAccessForArtifactsFilterChain,
-                           ArtifactSizeEnforcementFilterChain artifactSizeEnforcementFilterChain,
-                           FlashLoadingFilter flashLoadingFilter
+                           DefaultSessionBasedFilterChain defaultSessionBasedFilterChain
                            ) {
 
         super(FilterChainBuilder.newInstance()
                 .addFilterChain("/**",
                         backupFilter,
                         modeAwareFilter,
-                        createSessionFilterChain,
-                        rememberLastRequestUrlFilterChain,
-                        authenticationFilterChain,
-                        threadLocalUserFilter,
-                        userEnabledFilterChain,
-                        authorizeFilterChain,
-                        denyGoCDAccessForArtifactsFilterChain,
-                        artifactSizeEnforcementFilterChain,
-                        flashLoadingFilter)
+                        defaultSessionBasedFilterChain)
                 .build());
     }
 

@@ -69,6 +69,12 @@ public class ArtifactIsolation {
         MediaType.valueOf("image/svg+xml")
     );
 
+    // Never run scripts, so are left accessible to the job details page, which sizes tabs to fit their content
+    private static final List<MediaType> TYPES_SAFE_WITHOUT_SANDBOX = List.of(
+        MediaType.TEXT_PLAIN,
+        MediaType.APPLICATION_JSON
+    );
+
     private final IsolatedArtifactTokens tokens;
     private final SystemEnvironment systemEnvironment;
 
@@ -88,6 +94,9 @@ public class ArtifactIsolation {
         if (!systemEnvironment.get(SystemEnvironment.ARTIFACT_ISOLATION_ENABLED) && !alreadyIsolated) {
             return Result.SEND_UNCHANGED;
         }
+        if (!alreadyIsolated && isAnyOf(TYPES_SAFE_WITHOUT_SANDBOX, type)) {
+            return Result.SEND_UNCHANGED;
+        }
 
         response.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY_SANDBOX);
         // Browsers refuse to navigate to sandboxed documents with any other policy
@@ -97,11 +106,15 @@ public class ArtifactIsolation {
             return MediaType.TEXT_HTML.includes(type) ? Result.SEND_ISOLATED_PAGE : Result.SEND_UNCHANGED;
         }
 
-        if (OPENED_IN_BROWSER.matches(request) && TYPES_WHICH_CAN_LOAD_OTHER_ARTIFACTS.stream().anyMatch(t -> t.includes(type))) {
+        if (OPENED_IN_BROWSER.matches(request) && isAnyOf(TYPES_WHICH_CAN_LOAD_OTHER_ARTIFACTS, type)) {
             response.sendRedirect(isolatedLocation(request, job, tokens.issue(user, job)));
             return Result.REDIRECTED;
         }
         return Result.SEND_UNCHANGED;
+    }
+
+    private static boolean isAnyOf(List<MediaType> types, MediaType type) {
+        return types.stream().anyMatch(t -> t.includes(type));
     }
 
     private static String isolatedLocation(HttpServletRequest request, JobIdentifier job, String token) {

@@ -155,6 +155,21 @@ public class PipelineStateDaoIntegrationTest {
     }
 
     @Test
+    public void shouldNotFindStageHoldingLockOnceUnlocked() {
+        Pipeline pipeline = schedulePipelineWithStages(PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "defaultStage"));
+
+        pipelineStateDao.lockPipeline(pipeline);
+        assertThat(stageHoldingLock(pipeline)).isEqualTo(pipeline.getFirstStage().getIdentifier());
+
+        pipelineStateDao.unlockPipeline("mingle");
+        assertThat(stageHoldingLock(pipeline)).isNull();
+    }
+
+    private StageIdentifier stageHoldingLock(Pipeline pipeline) {
+        return pipelineStateDao.getSqlMapClientTemplate().queryForObject("lockedPipeline", pipeline.getId());
+    }
+
+    @Test
     public void shouldReturnListOfAllLockedPipelines() {
         Pipeline minglePipeline = schedulePipelineWithStages(PipelineMother.twoBuildPlansWithResourcesAndMaterials("mingle", "defaultStage"));
         Pipeline twistPipeline = schedulePipelineWithStages(PipelineMother.twoBuildPlansWithResourcesAndMaterials("twist", "defaultStage"));

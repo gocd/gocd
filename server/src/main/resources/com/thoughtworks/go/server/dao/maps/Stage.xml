@@ -461,7 +461,6 @@
         LIMIT #{limit}
     </select>
 
-    <!-- The stage history queries avoid the _stages view, as its join to pipelineStates is not indexed and is slow when repeated for every past run -->
     <!-- Following query returns the lastest and oldest run id for the given pipeline and stage. This helps in identifying the first and last record for the given pipeline and stage.  -->
     <select id="getOldestAndLatestStageInstanceRun" resultMap="latest-oldest-stage-identifiers">
         SELECT MAX(stages.id) as latestRunId, MIN(stages.id) as oldestRunId
@@ -703,12 +702,13 @@
     </select>
 
     <select id="lockedPipeline" resultMap="Stage.stageIdentifier">
-        SELECT pipelineName, pipelineCounter, pipelineLabel, id as stageId, name as stageName, counter as stageCounter
-        FROM _stages
-        WHERE locked = true
-            AND pipelineId = #{pipelineId}
-            AND latestRun = true
-        ORDER BY id DESC
+        SELECT s.pipelineName, s.pipelineCounter, s.pipelineLabel, s.id as stageId, s.name as stageName, s.counter as stageCounter
+        FROM _stages s
+        INNER JOIN pipelineStates ON pipelineStates.lockedByPipelineId = s.pipelineId
+        WHERE pipelineStates.locked = true
+            AND s.pipelineId = #{pipelineId}
+            AND s.latestRun = true
+        ORDER BY s.id DESC
         LIMIT 1
     </select>
 

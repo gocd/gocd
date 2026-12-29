@@ -461,43 +461,48 @@
         LIMIT #{limit}
     </select>
 
+    <!-- The stage history queries avoid the _stages view, as its join to pipelineStates is not indexed and is slow when repeated for every past run -->
     <!-- Following query returns the lastest and oldest run id for the given pipeline and stage. This helps in identifying the first and last record for the given pipeline and stage.  -->
     <select id="getOldestAndLatestStageInstanceRun" resultMap="latest-oldest-stage-identifiers">
-        SELECT MAX(_stages.id) as latestRunId, MIN(_stages.id) as oldestRunId
-        FROM _stages
-        WHERE pipelineName = #{pipelineName}
-          AND name = #{stageName}
+        SELECT MAX(stages.id) as latestRunId, MIN(stages.id) as oldestRunId
+        FROM stages
+        JOIN pipelines ON pipelines.id = stages.pipelineId
+        WHERE pipelines.name = #{pipelineName}
+          AND stages.name = #{stageName}
     </select>
 
     <!-- The following query will return the latest #{limit} instances for the given pipeline and stage -->
     <sql id="selectStageIdsForHistory">
-        SELECT id
-        FROM _stages
-        WHERE name = #{stageName}
-          AND pipelineName = #{pipelineName}
-        ORDER BY id DESC
+        SELECT stages.id
+        FROM stages
+        JOIN pipelines ON pipelines.id = stages.pipelineId
+        WHERE stages.name = #{stageName}
+          AND pipelines.name = #{pipelineName}
+        ORDER BY stages.id DESC
         LIMIT #{limit}
     </sql>
 
     <!-- The following query will return the #{limit} instances which are older than the given stage instance id for the given pipeline and stage -->
     <sql id="selectStageIdsForHistoryAfter">
-        SELECT id
-        FROM _stages
-        WHERE name = #{stageName}
-          AND pipelineName = #{pipelineName}
-          AND _stages.id &lt; #{cursor}
-        ORDER BY id DESC
+        SELECT stages.id
+        FROM stages
+        JOIN pipelines ON pipelines.id = stages.pipelineId
+        WHERE stages.name = #{stageName}
+          AND pipelines.name = #{pipelineName}
+          AND stages.id &lt; #{cursor}
+        ORDER BY stages.id DESC
         LIMIT #{limit}
     </sql>
 
     <!-- The following query will return the #{limit} instances which are newer than the given stage instance id for the given pipeline and stage -->
     <sql id="selectStageIdsForHistoryBefore">
-        SELECT id
-        FROM _stages
-        WHERE name = #{stageName}
-          AND pipelineName = #{pipelineName}
-          AND _stages.id &gt; #{cursor}
-        ORDER BY id ASC
+        SELECT stages.id
+        FROM stages
+        JOIN pipelines ON pipelines.id = stages.pipelineId
+        WHERE stages.name = #{stageName}
+          AND pipelines.name = #{pipelineName}
+          AND stages.id &gt; #{cursor}
+        ORDER BY stages.id ASC
         LIMIT #{limit}
     </sql>
 

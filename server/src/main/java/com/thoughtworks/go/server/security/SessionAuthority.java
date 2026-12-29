@@ -17,7 +17,7 @@ package com.thoughtworks.go.server.security;
 
 import org.springframework.security.core.GrantedAuthority;
 
-import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Set;
 
 public enum SessionAuthority implements GrantedAuthority {
@@ -29,9 +29,7 @@ public enum SessionAuthority implements GrantedAuthority {
     ROLE_TEMPLATE_VIEW,
     ROLE_AGENT;
 
-    public static final Set<GrantedAuthority> ALL_USER_GRANTED_AUTHORITIES = Set.of(Arrays.stream(values())
-        .filter(authority -> !authority.equals(ROLE_AGENT))
-        .toArray(GrantedAuthority[]::new));
+    public static final Set<GrantedAuthority> ALL_USER_GRANTED_AUTHORITIES = Set.copyOf(EnumSet.complementOf(EnumSet.of(ROLE_AGENT)));
 
     @Override
     public String getAuthority() {

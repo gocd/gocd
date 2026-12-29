@@ -31,16 +31,15 @@ export class StageOverviewViewModel {
   readonly stageInstance: Stream<StageInstance>;
   readonly jobsVM: Stream<JobsViewModel>;
   readonly agents: Stream<Agents>;
-  readonly lastPassedStageInstance: Stream<StageInstance | undefined>;
+  readonly lastPassedStageInstance: Stream<StageInstance | undefined> = Stream();
   readonly repeater: Stream<any>;
   readonly flashMessage: FlashMessageModelWithTimeout = new FlashMessageModelWithTimeout();
 
   constructor(pipelineName: string, pipelineCounter: string | number,
               stageName: string, stageCounter: string | number,
               stageInstance: StageInstance, agents: Agents,
-              refreshEnabled: boolean = true, lastPassedStageInstance?: StageInstance) {
+              refreshEnabled: boolean = true) {
     this.stageInstance = Stream(stageInstance);
-    this.lastPassedStageInstance = Stream(lastPassedStageInstance);
     this.jobsVM = Stream(new JobsViewModel(stageInstance.jobs(), agents));
     this.agents = Stream(agents);
     this.repeater = Stream(this.createRepeater(pipelineName, pipelineCounter, stageName, stageCounter, refreshEnabled));
@@ -62,26 +61,19 @@ export class StageOverviewViewModel {
     *                               the stage instance is fetched to get the detailed information of all the jobs.
     *
     * Implementation Details:
-    *                           Current Stage Status == COMPLETED
-    *                             /                        \
-    *                       NO  /                            \ YES
-    *                         /                                \
-    *                FETCH STAGE HISTORY             FETCH CURRENT STAGE INSTANCE
-    *                       |                                    |
-    *                       |                                    |
-    *                FIND LAST PASSED STAGE                     STOP
-    *                       |
-    *                       |
-    *           FETCH LAST PASSED STAGE INSTANCE
-    *                       |
-    *                       |
-    *             FETCH CURRENT STAGE INSTANCE
-    *                       |
-    *                       |
-    *                  FETCH AGENTS
-    *                       |
-    *                       |
-    *                      STOP
+    *                 FETCH CURRENT STAGE INSTANCE AND AGENTS
+    *                       (overview can be displayed)
+    *                                  |
+    *                    Current Stage Status == COMPLETED
+    *                          /                  \
+    *                    NO  /                      \ YES
+    *                      /                          \
+    *            FETCH STAGE HISTORY                 STOP
+    *                     |
+    *          FIND LAST PASSED STAGE
+    *                     |
+    *     FETCH LAST PASSED STAGE INSTANCE
+    *          (progress is adjusted)
     *
    */
   static initialize(pipelineName: string,
@@ -93,46 +85,21 @@ export class StageOverviewViewModel {
     // @ts-ignore
     const isCompleted = stageStatus === StageState[StageState.Cancelled] || stageStatus === StageState[StageState.Passed] || stageStatus === StageState[StageState.Failed];
 
-    if (isCompleted) {
-      return this.initializeCurrentStageInstance(pipelineName, pipelineCounter, stageName, stageCounter, refreshEnabled, undefined);
-    }
-
-    return this.getLastPastStageHistoryInstance(pipelineName, stageName)
-      .then((result) => {
-        return result.do((successResponse) => {
-          if (successResponse.body) {
-            const passedStagePipelineName = successResponse.body.pipeline_name;
-            const passedStagePipelineCounter = successResponse.body.pipeline_counter;
-            const passedStageName = successResponse.body.name;
-            const passedStageCounter = successResponse.body.counter;
-
-            return this.fetchStageInstance(passedStagePipelineName, passedStagePipelineCounter, passedStageName, passedStageCounter)
-              .then((result) => {
-                return result.do((successResponse) => {
-                  return this.initializeCurrentStageInstance(pipelineName, pipelineCounter, stageName, stageCounter, refreshEnabled, successResponse.body);
-                });
-              });
+    return Promise.all([this.fetchStageInstance(pipelineName, pipelineCounter, stageName, stageCounter), AgentsCRUD.all()]).then((result) => {
+      return result[0].do((stageInstanceResponse) => {
+        return result[1].do((agentsResponse) => {
+          const viewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, stageInstanceResponse.body, agentsResponse.body, refreshEnabled);
+          if (!isCompleted) {
+            viewModel.loadLastPassedStageInstance(pipelineName, stageName);
           }
-
-          return this.initializeCurrentStageInstance(pipelineName, pipelineCounter, stageName, stageCounter, refreshEnabled, undefined);
+          return viewModel;
         });
       });
+    });
   }
 
   public stopRepeater(): void {
     this.repeater().stop();
-  }
-
-  private static initializeCurrentStageInstance(pipelineName: string, pipelineCounter: string | number,
-                                                stageName: string, stageCounter: string | number,
-                                                refreshEnabled: boolean, latestStageInstance?: StageInstance) {
-    return Promise.all([this.fetchStageInstance(pipelineName, pipelineCounter, stageName, stageCounter), AgentsCRUD.all()]).then((result) => {
-      return result[0].do((stageInstanceResponse) => {
-        return result[1].do((agentsResponse) => {
-          return new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, stageInstanceResponse.body, agentsResponse.body, refreshEnabled, latestStageInstance);
-        });
-      });
-    });
   }
 
   private static fetchStageInstance(pipelineName: string, pipelineCounter: string | number, stageName: string, stageCounter: string | number) {
@@ -151,6 +118,20 @@ export class StageOverviewViewModel {
           return passedInstances.length > 0 ? passedInstances[0] : undefined;
         });
       });
+  }
+
+  private loadLastPassedStageInstance(pipelineName: string, stageName: string) {
+    StageOverviewViewModel.getLastPastStageHistoryInstance(pipelineName, stageName).then((historyResult) => {
+      historyResult.do(({body: lastPassed}) => {
+        if (lastPassed) {
+          StageOverviewViewModel.fetchStageInstance(lastPassed.pipeline_name, lastPassed.pipeline_counter, lastPassed.name, lastPassed.counter)
+            .then((result) => result.do((successResponse) => {
+              this.lastPassedStageInstance(successResponse.body);
+              m.redraw();
+            }));
+        }
+      });
+    });
   }
 
   private createRepeater(pipelineName: string, pipelineCounter: string | number,

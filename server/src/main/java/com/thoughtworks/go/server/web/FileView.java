@@ -15,8 +15,12 @@
  */
 package com.thoughtworks.go.server.web;
 
+import com.thoughtworks.go.domain.JobIdentifier;
+import com.thoughtworks.go.server.service.RailsAssetsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.ServletContextAware;
 import org.springframework.web.servlet.View;
@@ -37,7 +41,16 @@ public class FileView implements View, ServletContextAware {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(FileView.class);
 
+    private final ArtifactIsolation artifactIsolation;
+    private final RailsAssetsService railsAssetsService;
+
     private ServletContext servletContext;
+
+    @Autowired
+    public FileView(ArtifactIsolation artifactIsolation, RailsAssetsService railsAssetsService) {
+        this.artifactIsolation = artifactIsolation;
+        this.railsAssetsService = railsAssetsService;
+    }
 
     private ServletContext getServletContext() {
         return this.servletContext;
@@ -55,7 +68,7 @@ public class FileView implements View, ServletContextAware {
 
     private void handleFile(File file, HttpServletResponse response) throws IOException {
         String filename = file.getName();
-        seContentType(response, filename);
+        setContentType(response, filename);
         setHeaders(response, filename);
         setContentLength(file, response);
         setOutput(file, response);
@@ -79,7 +92,7 @@ public class FileView implements View, ServletContextAware {
         }
     }
 
-    private void seContentType(HttpServletResponse response, String filename) {
+    private void setContentType(HttpServletResponse response, String filename) {
         response.setContentType(getMimeType(filename));
     }
 
@@ -94,7 +107,18 @@ public class FileView implements View, ServletContextAware {
     @Override
     public void render(Map<String, ?> model, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
         File file = (File) model.get("targetFile");
-        handleFileWithLogging(httpServletResponse, file);
+        switch (artifactIsolation.isolate(httpServletRequest, httpServletResponse, (JobIdentifier) model.get("job"), MediaType.valueOf(getMimeType(file.getName())))) {
+            case REDIRECTED -> {
+            }
+            case SEND_ISOLATED_PAGE -> sendIsolatedPage(file, httpServletRequest, httpServletResponse);
+            case SEND_UNCHANGED -> handleFileWithLogging(httpServletResponse, file);
+        }
+    }
+
+    private void sendIsolatedPage(File file, HttpServletRequest request, HttpServletResponse response) throws IOException {
+        setContentType(response, file.getName());
+        String scriptUrl = request.getContextPath() + "/" + railsAssetsService.getAssetPath(IsolatedArtifactHtmlPage.SCRIPT);
+        IsolatedArtifactHtmlPage.send(file, scriptUrl, response);
     }
 
     private void handleFileWithLogging(HttpServletResponse httpServletResponse, File file) throws IOException {

@@ -40,14 +40,13 @@ public class MainFilterChain extends FilterChainProxy {
     @Autowired
     public MainFilterChain(BackupFilter backupFilter,
                            ModeAwareFilter modeAwareFilter,
+                           IsolatedTokenBasedFilterChain isolatedTokenBasedFilterChain,
                            DefaultSessionBasedFilterChain defaultSessionBasedFilterChain
                            ) {
 
         super(FilterChainBuilder.newInstance()
-                .addFilterChain("/**",
-                        backupFilter,
-                        modeAwareFilter,
-                        defaultSessionBasedFilterChain)
+                .addFilterChain("/isolated/**", backupFilter, modeAwareFilter, isolatedTokenBasedFilterChain)
+                .addFilterChain("/**", backupFilter, modeAwareFilter, defaultSessionBasedFilterChain)
                 .build());
     }
 

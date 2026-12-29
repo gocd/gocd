@@ -18,6 +18,7 @@ package com.thoughtworks.go.server.newsecurity.filterchains;
 import com.thoughtworks.go.server.newsecurity.filters.VerifySessionAuthorityFilter;
 import com.thoughtworks.go.server.newsecurity.handlers.ResponseHandler;
 import com.thoughtworks.go.server.security.SessionAuthority;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
@@ -36,6 +37,11 @@ class FilterChainBuilder {
 
     FilterChainBuilder addFilterChain(String antPattern, Filter... filters) {
         filterChain.add(new DefaultSecurityFilterChain(new AntPathRequestMatcher(antPattern), filters));
+        return this;
+    }
+
+    FilterChainBuilder addFilterChain(HttpMethod method, String antPattern, Filter... filters) {
+        filterChain.add(new DefaultSecurityFilterChain(new AntPathRequestMatcher(antPattern, method.name()), filters));
         return this;
     }
 

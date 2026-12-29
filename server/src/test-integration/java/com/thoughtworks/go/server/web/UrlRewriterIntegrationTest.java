@@ -114,6 +114,9 @@ public class UrlRewriterIntegrationTest {
     private static final ResponseAssertion ARTIFACT_API_GET_FILE = of(
         "/go/files/pipeline/1/stage/2/job/tmp/file",
         "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=tmp%2Ffile");
+    private static final ResponseAssertion ARTIFACT_API_GET_FILE_ISOLATED = of(
+        "/go/isolated/token/files/pipeline/1/stage/2/job/tmp/file",
+        "/go/spring-internal/artifact/GET/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=tmp%2Ffile");
     private static final ResponseAssertion ARTIFACT_API_PUSH_FILE = of(
         "/go/files/pipeline/1/stage/2/job/tmp/file",
         "/go/spring-internal/artifact/POST/?pipelineName=pipeline&pipelineCounter=1&stageName=stage&stageCounter=2&buildName=job&filePath=tmp%2Ffile", METHOD.POST);
@@ -219,6 +222,7 @@ public class UrlRewriterIntegrationTest {
             PIPELINE_CONFIG_EDIT,
             ARTIFACT_API_JSON_LISTING,
             ARTIFACT_API_GET_FILE,
+            ARTIFACT_API_GET_FILE_ISOLATED,
             ARTIFACT_API_PUSH_FILE,
             ARTIFACT_API_PUSH_FILE_AGENT_REMOTING,
             ARTIFACT_API_PUSH_FILE_AGENT_REMOTING_NO_PATH,

@@ -81,6 +81,6 @@
 }
 
 .sub_tab_container_content iframe {
-  min-height: 40em;
+  min-height: max(40em, 80vh);
   width: 99%;
 }

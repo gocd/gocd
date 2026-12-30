@@ -15,6 +15,7 @@
  */
 
 import com.thoughtworks.go.build.*
+import groovy.io.FileType
 import groovy.json.JsonOutput
 import org.apache.tools.ant.filters.ConcatFilter
 
@@ -43,30 +44,15 @@ enum PackageType {
     }
 
     @SuppressWarnings('unused')
-    List<String> fpmArgs(File buildRoot, FileTree buildRootFileTree, InstallerType installerType, GoVersions goVersions) {
-      List<String> fpmArgs = []
-      fpmArgs += ['-t', 'deb']
-      fpmArgs += ['--deb-no-default-config-files']
-
-      // for basic stuff like `ls`, `id`
-      fpmArgs += ['--depends', 'coreutils']
-
-      // for `ps`
-      fpmArgs += ['--depends', 'procps']
-
-      fpmArgs += ['--deb-recommends', jreDependency(goVersions)]
-
-      // HACK: for debian packages :(, since manifests cannot contain fine grained ownership
-      File dirPermissions = File.createTempFile("dirPermissions-", ".json")
-      File filePermissions = File.createTempFile("filePermissions-", ".json")
-
-      fpmArgs += ['--template-value', "dir_permissions=${dirPermissions}"]
-      fpmArgs += ['--template-value', "file_permissions=${filePermissions}"]
-
-      dirPermissions.write(JsonOutput.toJson(installerType.linuxDirectoryPerms))
-      filePermissions.write(JsonOutput.toJson(installerType.linuxConfigFilePerms))
-      return fpmArgs
+    Map<String, ?> nfpmConfig(GoVersions goVersions) {
+      [
+        recommends: [jreDependency(goVersions)],
+        deb       : [fields: [Vendor: PACKAGE_VENDOR, License: PACKAGE_LICENSE]],
+      ]
     }
+
+    @SuppressWarnings('unused')
+    int getDefaultFileMode() { 0644 }
   },
   rpm {
     String jreDependency(GoVersions goVersions) {
@@ -91,48 +77,67 @@ enum PackageType {
     }
 
     @SuppressWarnings('unused')
-    List<String> fpmArgs(File buildRoot, FileTree buildRootFileTree, InstallerType installerType, GoVersions goVersions) {
-      List<String> fpmArgs = []
-
-      fpmArgs += ['-t', 'rpm']
-      fpmArgs += ['--rpm-os', 'linux'] // allows running fpm on osx
-
-      // for basic stuff like `ls`, `id`
-      fpmArgs += ['--depends', 'coreutils']
-
-      // for `ps`
-      fpmArgs += ['--depends', 'procps']
-
-      fpmArgs += ['--rpm-tag', "Recommends: ${jreDependency(goVersions)}"]
-
-      fpmArgs += ['--rpm-defattrfile', '0444']
-      fpmArgs += ['--rpm-defattrdir', '0755']
-
-      installerType.linuxDirectoryPerms.each { dirName, permissions ->
-        fpmArgs += ['--rpm-attr', "${Integer.toOctalString(permissions.mode)},${permissions.owner},${permissions.group}:${dirName}"]
-      }
-
-      buildRootFileTree.files.forEach({ File eachFile ->
-        if (eachFile.canExecute()) {
-          def relativePath = buildRoot.toURI().relativize(eachFile.toURI()).getPath()
-          fpmArgs += ['--rpm-attr', "0755,root,root:/${relativePath}"]
-        }
-      })
-
-      installerType.linuxConfigFilePerms.each { fileName, permissions ->
-        // set ownership and mode on the rpm manifest
-        fpmArgs += ['--rpm-attr', "${Integer.toOctalString(permissions.mode)},${permissions.owner},${permissions.group}:${fileName}"]
-      }
-
-      return fpmArgs
+    Map<String, ?> nfpmConfig(GoVersions goVersions) {
+      [
+        recommends: [jreDependency(goVersions)],
+        rpm       : [
+          group          : PACKAGE_CATEGORY,
+          scripts        : [posttrans: 'post-trans.sh'],
+          script_requires: true,
+        ],
+      ]
     }
+
+    @SuppressWarnings('unused')
+    int getDefaultFileMode() { 0444 }
   }
 
   /**
    * @return POSIX shell script that will find a path to the optimal JRE java binary for the relevant package
    */
   abstract jreBinaryLocator(GoVersions goVersions)
-  abstract List<String> fpmArgs(File buildRoot, FileTree buildRootFileTree, InstallerType installerType, GoVersions goVersions)
+
+  /**
+   * @return configuration specific to this type of package; see https://nfpm.goreleaser.com/docs/configuration/
+   */
+  abstract Map<String, ?> nfpmConfig(GoVersions goVersions)
+
+  abstract int getDefaultFileMode()
+
+  static final String PACKAGE_CATEGORY = 'Development/Build Tools'
+  static final String PACKAGE_VENDOR = 'Thoughtworks, Inc.'
+  static final String PACKAGE_LICENSE = 'Apache-2.0'
+}
+
+static String renderScript(File script, File scriptsDir, Map<String, String> tokens) {
+  def replaceTokens = { String text -> tokens.inject(text) { result, name, value -> result.replace("@${name}@", value) } }
+
+  replaceTokens(script.text).replaceAll(/(?m)^( *)#include (\S+)$/) { _, indent, path ->
+    def text = replaceTokens(new File(scriptsDir, path).text).replaceFirst(/\A(#.*\n)+\n/, '').trim() // without the license header
+    text.readLines().collect { it ? indent + it : it }.join('\n')
+  }
+}
+
+static List<Map<String, ?>> packageContents(File buildRoot, InstallerType installerType, PackageType packageType) {
+  def fileInfo = { InstallerType.Permission it -> [mode: it.mode, owner: it.owner, group: it.group] }
+
+  def directories = installerType.linuxDirectoryPerms.collect { path, permission ->
+    [dst: path, type: 'dir', file_info: fileInfo(permission)]
+  }
+
+  def files = []
+  buildRoot.eachFileRecurse(FileType.FILES) { file ->
+    def path = "/${buildRoot.toPath().relativize(file.toPath())}".toString()
+    def configPermission = installerType.linuxConfigFilePerms[path]
+    if (configPermission) {
+      files << [src: file.path, dst: path, type: 'config|noreplace', file_info: fileInfo(configPermission)]
+    } else {
+      def type = path.startsWith("${installerType.linuxPackageLayout.docsDir}/") ? 'doc' : ''
+      files << [src: file.path, dst: path, type: type, file_info: [mode: file.canExecute() ? 0755 : packageType.defaultFileMode]]
+    }
+  }
+
+  directories + files.sort { it.dst }
 }
 
 def configureLinuxPackage(Task packageTask, InstallerType installerType, PackageType packageType, File buildRoot, Configuration configuration, File destDir) {
@@ -219,59 +224,45 @@ def configureLinuxPackage(Task packageTask, InstallerType installerType, Package
       }
     }
 
-    def templatePaths = [
-      beforeInstall: project.file('linux/shared/before-install.sh.erb').path,
-      beforeUpgrade: project.file("linux/${packageType}/before-upgrade.sh.erb").path,
-      afterUpgrade: project.file("linux/${packageType}/after-upgrade.sh.erb").path,
-      afterInstall: project.file("linux/${packageType}/after-install.sh.erb").path,
-      beforeRemove: project.file("linux/${packageType}/before-remove.sh.erb").path,
-      postTrans: project.file("linux/rpm/post-tran.sh.erb").path,
-    ]
-    def installScriptsDir = project.file('linux').path
+    def scriptsDir = project.file('linux')
+    inputs.dir(scriptsDir)
 
     doLast {
+      def nfpmDir = new File(buildRoot.parentFile, 'nfpm')
+      injected.fileOps.delete { delete(nfpmDir) }
+      nfpmDir.mkdirs()
+
+      new File(scriptsDir, packageType.name()).eachFile { script ->
+        new File(nfpmDir, script.name).text = renderScript(script, scriptsDir, [
+          name            : installerType.baseName,
+          jreBinaryLocator: packageType.jreBinaryLocator(goVersions),
+        ])
+      }
+
+      // JSON is valid YAML
+      def config = new File(nfpmDir, 'nfpm.yaml')
+      config.text = JsonOutput.prettyPrint(JsonOutput.toJson([
+        name       : installerType.baseName,
+        description: installerType.packageDescription,
+        version    : goVersions.goVersion,
+        release    : goVersions.distVersion,
+        license    : PackageType.PACKAGE_LICENSE,
+        vendor     : PackageType.PACKAGE_VENDOR,
+        section    : PackageType.PACKAGE_CATEGORY,
+        arch       : 'all',
+        maintainer : PackageType.PACKAGE_VENDOR,
+        homepage   : 'https://gocd.org',
+        depends    : [
+          'coreutils', // for basic stuff like `ls`, `id`
+          'procps',    // for `ps`
+        ],
+        scripts    : [preinstall: 'pre-install.sh', postinstall: 'post-install.sh', preremove: 'pre-remove.sh'],
+        contents   : packageContents(buildRoot, installerType, packageType),
+      ] + packageType.nfpmConfig(goVersions)))
+
       injected.execOps.exec {
-        List<String> cmd = []
-        cmd += ['fpm']
-
-//        cmd += ['--debug']
-//        cmd += ['-e']
-//        cmd += ['--debug-workspace']
-        cmd += ['--force']
-        cmd += ['-s', 'dir']
-        cmd += ['-C', buildRoot.path]
-        cmd += ['--name', installerType.baseName]
-        cmd += ['--description', installerType.packageDescription]
-        cmd += ['--version', goVersions.goVersion]
-        cmd += ['--iteration', goVersions.distVersion]
-        cmd += ['--license', 'Apache-2.0']
-        cmd += ['--vendor', 'Thoughtworks, Inc.']
-        cmd += ['--category', 'Development/Build Tools']
-        cmd += ['--architecture', 'all']
-        cmd += ['--maintainer', 'Thoughtworks, Inc.']
-        cmd += ['--url', 'https://gocd.org']
-        cmd += ['--before-install', templatePaths.beforeInstall]
-        cmd += ['--before-upgrade', templatePaths.beforeUpgrade]
-        cmd += ['--after-upgrade', templatePaths.afterUpgrade]
-        cmd += ['--after-install', templatePaths.afterInstall]
-        cmd += ['--before-remove', templatePaths.beforeRemove]
-        cmd += ['--rpm-posttrans', templatePaths.postTrans]
-        cmd += ['--template-value', "install_scripts_dir=${installScriptsDir}"]
-        cmd += ['--template-scripts']
-
-        installerType.linuxDirectoryPerms.each { dirName, permissions ->
-          cmd += ['--directories', dirName]
-        }
-
-        installerType.linuxConfigFilePerms.each { fileName, permissions ->
-          cmd += ['--config-files', fileName.replaceAll(/^\//, '')]
-        }
-
-        cmd += packageType.fpmArgs(buildRoot, injected.objectFactory.fileTree().from(buildRoot), installerType, goVersions)
-
-        commandLine = cmd
-        environment += ['JRE_BINARY_LOCATOR': packageType.jreBinaryLocator(goVersions)]
-        workingDir = destDir
+        commandLine = ['nfpm', 'package', '--config', config.path, '--packager', packageType.name(), '--target', destDir.path]
+        workingDir = nfpmDir
       }
     }
   }

@@ -97,6 +97,23 @@ class AbstractUserEnabledCheckFilterTest {
         }
 
         @Test
+        void shouldClearAuthFromRequestWhenUserInSessionHasBeenDeleted() throws IOException, ServletException {
+            SessionUtilsHelper.setCurrentUser(request, "loser");
+            SessionUtils.setUserId(request, 1L);
+            HttpSession originalSession = request.getSession(false);
+
+            when(userService.load(1L)).thenReturn(null);
+
+            filter.doFilter(request, response, filterChain);
+
+            assertThat(request.getSession(false)).isNotSameAs(originalSession);
+            assertThat(SessionUtils.getAuthenticationToken(request)).isNull();
+            assertThat(SessionUtils.getUserId(request)).isNull();
+            verify(filterChain, never()).doFilter(request, response);
+            verify(filter).handleFailure(request, response, "Your account has been disabled by the administrator");
+        }
+
+        @Test
         void shouldAllowNormalChainingOfRequestIfUserEnabled() throws IOException, ServletException {
             SessionUtilsHelper.setCurrentUser(request, "winner");
             final AuthenticationToken<?> actualAuthenticationToken = SessionUtils.getAuthenticationToken(request);

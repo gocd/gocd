@@ -377,39 +377,6 @@
         ORDER BY builds.name
     </select>
 
-    <sql id="selectStagesInIds">
-        SELECT
-        stages.name as stageName,
-        stages.counter as stageCounter,
-        stages.pipelineId as pipelineId,
-        pipelines.name as pipelineName,
-        pipelines.counter as pipelineCounter,
-        pipelines.label as pipelineLabel,
-        stages.approvedBy,
-        stages.cancelledBy,
-        stages.createdTime,
-        stages.orderId,
-        stages.result as stageResult,
-        stages.approvalType,
-        stages.completedByTransitionId as completedByTransitionId,
-        stages.state as stageState,
-        stages.latestRun,
-        stages.fetchMaterials,
-        stages.cleanWorkingDir,
-        stages.rerunOfCounter,
-        stages.artifactsDeleted,
-        stages.configVersion,
-        stages.lastTransitionedTime,
-        builds.*, builds.id as buildId,
-        buildstatetransitions.currentState,
-        buildstatetransitions.statechangetime, buildstatetransitions.id as stateId
-        FROM stages
-        INNER JOIN pipelines ON pipelines.id = stages.pipelineId AND pipelines.name = #{pipelineName}
-        INNER JOIN builds ON stages.id = builds.stageId AND builds.ignored != true
-        LEFT JOIN buildstatetransitions ON builds.id = buildstatetransitions.buildId
-        WHERE stages.id in
-    </sql>
-
     <select id="findStageHistoryForChartPerPipeline" resultMap="select-stage-with-identifier">
         SELECT id as stageId, name as stageName, result as stageResult, counter as stageCounter, state as stageState, s.*
         FROM _stages s
@@ -544,16 +511,46 @@
     </select>
 
     <select id="allPassedStagesByName" resultMap="select-stage-with-identifier-jobs">
-        <include refid="selectStagesInIds"/>
-        (
+        <!-- Joins to the IDs rather than using IN, as H2 can re-run the subquery for every row when stages are being updated -->
         SELECT
-        stages.id
-        FROM stages
-        INNER JOIN pipelines ON stages.pipelineId = pipelines.id AND stages.name = #{stageName} AND pipelines.name =
-        #{pipelineName}
-        AND result = 'Passed'
-        ORDER BY id LIMIT #{limit} OFFSET #{offset})
-        AND stages.result = 'Passed'
+        stages.name as stageName,
+        stages.counter as stageCounter,
+        stages.pipelineId as pipelineId,
+        pipelines.name as pipelineName,
+        pipelines.counter as pipelineCounter,
+        pipelines.label as pipelineLabel,
+        stages.approvedBy,
+        stages.cancelledBy,
+        stages.createdTime,
+        stages.orderId,
+        stages.result as stageResult,
+        stages.approvalType,
+        stages.completedByTransitionId as completedByTransitionId,
+        stages.state as stageState,
+        stages.latestRun,
+        stages.fetchMaterials,
+        stages.cleanWorkingDir,
+        stages.rerunOfCounter,
+        stages.artifactsDeleted,
+        stages.configVersion,
+        stages.lastTransitionedTime,
+        builds.*, builds.id as buildId,
+        buildstatetransitions.currentState,
+        buildstatetransitions.statechangetime, buildstatetransitions.id as stateId
+        FROM (
+            SELECT stages.id
+            FROM stages
+            INNER JOIN pipelines ON pipelines.id = stages.pipelineId
+            WHERE stages.name = #{stageName}
+              AND pipelines.name = #{pipelineName}
+              AND stages.result = 'Passed'
+            ORDER BY stages.id
+            LIMIT #{limit} OFFSET #{offset}
+        ) stageIds
+        INNER JOIN stages ON stages.id = stageIds.id
+        INNER JOIN pipelines ON pipelines.id = stages.pipelineId
+        INNER JOIN builds ON stages.id = builds.stageId AND builds.ignored != true
+        LEFT JOIN buildstatetransitions ON builds.id = buildstatetransitions.buildId
         ORDER BY stages.id, builds.name, buildstatetransitions.statechangetime
     </select>
 

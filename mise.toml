@@ -7,6 +7,9 @@
 "node" = "26"
 "npm:corepack" = "latest"
 
+# Linux packages only
+"nfpm" = "2"
+
 # Unit tests only
 "ant" = "1"
 "chromedriver" = { version = "latest", os = ["linux", "macos"] } # plugin not working on Windows with pwsh right now :(

@@ -199,6 +199,6 @@ describe("Environment Model - Environment", () => {
     expect(env.matches("-name-")).toBeTrue();
     expect(env.matches("pipeline")).toBeTrue();
     expect(env.matches("testing")).toBeFalse();
-    expect(env.matches("abc")).toBeFalse();
+    expect(env.matches("no-match")).toBeFalse();
   });
 });

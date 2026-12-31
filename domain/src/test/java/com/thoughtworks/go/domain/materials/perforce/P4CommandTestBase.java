@@ -20,12 +20,14 @@ import com.thoughtworks.go.domain.materials.Modification;
 import com.thoughtworks.go.domain.materials.TestSubprocessExecutionContext;
 import com.thoughtworks.go.domain.materials.mercurial.StringRevision;
 import com.thoughtworks.go.util.MaterialFingerprintTag;
+import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.CommandLine;
 import com.thoughtworks.go.util.command.ConsoleResult;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
 import com.thoughtworks.go.util.command.ProcessOutputStreamConsumer;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import static com.thoughtworks.go.util.command.ProcessOutputStreamConsumer.inMemoryConsumer;
@@ -103,6 +105,16 @@ abstract class P4CommandTestBase extends PerforceFixture {
         assertThat(clientFolder.listFiles().length).isEqualTo(7);
         p4.sync(3, false, output);
         assertThat(clientFolder.listFiles().length).isEqualTo(6);
+    }
+
+    @Test
+    void shouldOnlySyncWithinWorkingDirectory() throws Exception {
+        Path otherDirectory = TempDirUtils.createTempDirectoryIn(clientTempDir, "other");
+        p4.client(clientConfig(DEFAULT_CLIENT_NAME, otherDirectory.toFile()), output, true);
+
+        assertThatThrownBy(() -> p4.sync(2, false, output)).hasMessageContaining("Failed to run");
+        assertThat(output.getStdError()).contains("is not inside permitted filesystem path");
+        assertThat(otherDirectory).isEmptyDirectory();
     }
 
     @Test

@@ -21,8 +21,23 @@ import licenseChecker from "license-checker";
 import _ from "lodash";
 import fs from "node:fs";
 import path from "node:path";
-import upath from "upath";
 import webpack from "webpack";
+
+function packageFor(fileName: string, packagesByDir: Map<string, string>): string | undefined {
+  let dir = path.dirname(fs.realpathSync(fileName)); // packages in node-vendor are symlinked
+  while (!packagesByDir.has(dir) && dir !== path.dirname(dir)) {
+    if (path.basename(dir) === "node_modules") {
+      throw new Error(`Unable to find license data for ${fileName}`);
+    }
+    dir = path.dirname(dir);
+  }
+  return packagesByDir.get(dir);
+}
+
+// Splits SPDX expressions such as "(MIT OR GPL-2.0)", and removes the * from licenses guessed from the license text
+function licenseIdsFrom(licenses: string | string[] | undefined): string[] {
+  return _.castArray(licenses ?? []).flatMap((license) => license.replace(/[()*]/g, "").split(/ (?:AND|OR) /));
+}
 
 export class LicensePlugins {
   private readonly licenseReportFile: string;
@@ -43,14 +58,21 @@ export class LicensePlugins {
         process.exit(1);
       }
 
+      const packagesByDir = new Map(Object.entries(licenseData)
+                                          .filter(([, {path: dir}]) => dir !== process.cwd())
+                                          .map(([nameWithVersion, {path: dir}]) => [fs.realpathSync(dir!), nameWithVersion]));
       const filenames: string[] = [];
       compiler.hooks.emit.tapAsync("LicensePlugin", (compilation, callback) => {
         compilation.chunks.forEach((chunk) => {
           chunk.getModules()
                .flatMap((chunkModule: any) => chunkModule.modules ?? [chunkModule]) // production builds concatenate modules together
                .forEach((chunkModule: any) => {
-                 if (chunkModule.resource?.includes("node_modules")) { // runtime/generated modules have no resource
+                 if (chunkModule.resource) { // runtime/generated modules have no resource
                    filenames.push(chunkModule.resource);
+                 }
+                 if (/\.(css|scss|sass)$/.test(chunkModule.resource)) {
+                   const stylesheetFiles: string[] = [...chunkModule.buildInfo.snapshot.getFileIterable()]; // includes @imported stylesheets and fonts
+                   filenames.push(...stylesheetFiles.filter((file) => /\.(css|scss|sass|woff2?)$/.test(file)));
                  }
                });
         });
@@ -58,52 +80,33 @@ export class LicensePlugins {
 
         const licenseReport = _.chain(filenames)
                                .uniq()
-                               .map((fileName) => {
-                                 const file = upath.normalize(fileName)
-                                                   .replace(upath.join(process.cwd(),
-                                                                       "/node_modules/"), "");
-                                 return file.startsWith("@") ? file.split("/")
-                                                                   .slice(0, 2)
-                                                                   .join("/") : file.split("/")[0];
-                               })
+                               .map((fileName) => packageFor(fileName, packagesByDir))
+                               .compact()
                                .uniq()
                                .sort()
-                               .reduce((accumulator, moduleName) => {
-                                 const moduleNameWithVersion = _(licenseData)
-                                   .findKey((_moduleLicenseInfo, moduleNameWithVersion) => {
-                                     return moduleNameWithVersion.startsWith(`${moduleName}@`);
-                                   }) as string;
+                               .reduce((accumulator, nameWithVersion) => {
+                                 const licenseDataForModule = licenseData[nameWithVersion];
+                                 const [, moduleName, moduleVersion] = nameWithVersion.match(/^(.+)@(.+)$/)!;
 
-                                 const licenseDataForModule = licenseData[moduleNameWithVersion];
-
-                                 if (licenseDataForModule) {
-                                   const moduleVersion = moduleNameWithVersion.split("@").slice(-1)[0];
-
-                                   if (licenseDataForModule.licenseFile) {
-                                     const licenseReportDirForModule = path.join(path.dirname(this.licenseReportFile),
-                                                                                 `${moduleName}-${moduleVersion}`);
-                                     fsExtra.removeSync(licenseReportDirForModule);
-                                     fsExtra.mkdirsSync(licenseReportDirForModule);
-                                     fsExtra.copySync(licenseDataForModule.licenseFile,
-                                                      path.join(licenseReportDirForModule,
-                                                                path.basename(licenseDataForModule.licenseFile)));
-                                   }
-
-                                   accumulator[moduleName] = {
-                                     moduleName,
-                                     moduleVersion,
-                                     moduleUrls: [licenseDataForModule.repository],
-                                     moduleLicenses: [
-                                       {
-                                         moduleLicense: licenseDataForModule.licenses,
-                                         moduleLicenseUrl: /^[A-Z\-.]+$/i.test(`${licenseDataForModule.licenses}`) ? `https://spdx.org/licenses/${licenseDataForModule.licenses}.html` : null,
-                                       }
-                                     ]
-                                   };
-                                 } else {
-                                   console.error(`Unable to find license data for ${moduleName}`); // eslint-disable-line no-console
-                                   process.exit(1);
+                                 if (licenseDataForModule.licenseFile) {
+                                   const licenseReportDirForModule = path.join(path.dirname(this.licenseReportFile),
+                                                                               `${moduleName}-${moduleVersion}`);
+                                   fsExtra.removeSync(licenseReportDirForModule);
+                                   fsExtra.mkdirsSync(licenseReportDirForModule);
+                                   fsExtra.copySync(licenseDataForModule.licenseFile,
+                                                    path.join(licenseReportDirForModule,
+                                                              path.basename(licenseDataForModule.licenseFile)));
                                  }
+
+                                 accumulator[nameWithVersion] = {
+                                   moduleName,
+                                   moduleVersion,
+                                   moduleUrls: [licenseDataForModule.repository],
+                                   moduleLicenses: licenseIdsFrom(licenseDataForModule.licenses).map((license) => ({
+                                     moduleLicense: license,
+                                     moduleLicenseUrl: `https://spdx.org/licenses/${license}.html`,
+                                   }))
+                                 };
                                  return accumulator;
                                }, {} as { [key: string]: any }).value();
 

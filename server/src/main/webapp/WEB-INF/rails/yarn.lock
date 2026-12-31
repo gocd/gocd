@@ -4582,7 +4582,6 @@ __metadata:
     ts-loader: "npm:^9.6.2"
     typescript: "npm:^6.0.3"
     typescript-eslint: "npm:^8.79.0"
-    upath: "npm:^3.0.8"
     url-loader: "npm:^4.1.1"
     url-parse: "npm:^1.5.10"
     uuid: "npm:^14.0.3"
@@ -7804,13 +7803,6 @@ __metadata:
     "@unrs/resolver-binding-win32-x64-msvc":
       optional: true
   checksum: 10c0/92480818ceb61d94c845b1115651a49125c07e75ce334dc86537a76537f08a5a12387ef0f90e3589ec3663b3a9f9308a9618fe528a09de8cdb83b36aac2dcd12
-  languageName: node
-  linkType: hard
-
-"upath@npm:^3.0.8":
-  version: 3.0.8
-  resolution: "upath@npm:3.0.8"
-  checksum: 10c0/5d956961e88265332c7a672fb01524f66d6c1a19dfbf36c69222fd5762985df277b36af53679fe5f3e884c666fe91a3da831f59b20c4ecd1ed5540c54e5e89e2
   languageName: node
   linkType: hard
 

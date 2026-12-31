@@ -39,6 +39,7 @@ class LicenseReport {
     "BlueOak-1.0.0",
     "BSD-2-Clause",
     "BSD-3-Clause",
+    "CC-BY-4.0",
     "CDDL-1.0",
     "CDDL-1.1",
     "EPL-1.0",
@@ -122,7 +123,8 @@ class LicenseReport {
             renderModuleData(markup, "Java", moduleName, moduleLicenseData)
           }
 
-          new JsonSlurper().parse(this.yarnLicenseReport, "utf-8").each { String moduleName, Map<String, Object> moduleLicenseData ->
+          new JsonSlurper().parse(this.yarnLicenseReport, "utf-8").each { String moduleNameVersion, Map<String, Object> moduleLicenseData ->
+            def moduleName = moduleLicenseData.moduleName as String
             def yarnLicenseReportDir = this.yarnLicenseReport.parentFile
             fileOps.copy {
               from "${yarnLicenseReportDir}/${moduleName}-${moduleLicenseData.moduleVersion}"

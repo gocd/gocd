@@ -29,7 +29,6 @@ import com.thoughtworks.go.plugin.infra.PluginChangeListener;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
-import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,16 +52,14 @@ public class ConfigRepositoryInitializer implements PluginChangeListener {
     private final GoConfigService goConfigService;
 
     @Autowired
-    public ConfigRepositoryInitializer(PluginManager pluginManager, ConfigRepoService configRepoService, MaterialRepository materialRepository, GoConfigRepoConfigDataSource goConfigRepoConfigDataSource, GoConfigService goConfigService, SystemEnvironment systemEnvironment) {
+    public ConfigRepositoryInitializer(PluginManager pluginManager, ConfigRepoService configRepoService, MaterialRepository materialRepository, GoConfigRepoConfigDataSource goConfigRepoConfigDataSource, GoConfigService goConfigService) {
         this.pluginManager = pluginManager;
         this.configRepoService = configRepoService;
         this.materialRepository = materialRepository;
         this.goConfigRepoConfigDataSource = goConfigRepoConfigDataSource;
         this.goConfigService = goConfigService;
 
-        if (systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()) {
-            this.pluginManager.addPluginChangeListener(this);
-        }
+        this.pluginManager.addPluginChangeListener(this);
     }
 
     @Override

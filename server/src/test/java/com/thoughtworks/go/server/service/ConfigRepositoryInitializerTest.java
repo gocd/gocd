@@ -32,7 +32,6 @@ import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
-import com.thoughtworks.go.util.SystemEnvironment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,8 +66,6 @@ class ConfigRepositoryInitializerTest {
     @Mock
     private GoConfigService goConfigService;
 
-    @Mock
-    private SystemEnvironment systemEnvironment;
 
     private ConfigRepositoryInitializer configRepositoryInitializer;
 
@@ -88,7 +85,7 @@ class ConfigRepositoryInitializerTest {
         groovyPluginDescriptor = GoPluginDescriptor.builder().id(GROOVY_PLUGIN_ID).build();
         groovyPluginDescriptor.setBundleDescriptor(new GoPluginBundleDescriptor(groovyPluginDescriptor));
 
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
+        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService);
 
         repoConfigs = new ConfigReposConfig();
         ConfigRepoConfig repoConfig1 = new ConfigRepoConfig();
@@ -181,20 +178,7 @@ class ConfigRepositoryInitializerTest {
     }
 
     @Test
-    void shouldRegisterPluginLoadListenerWhenInitializeConfigRepositoriesOnStartupSystemPropertyIsSet() {
-        when(systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()).thenReturn(true);
-
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
-
-        verify(pluginManager, times(1)).addPluginChangeListener(configRepositoryInitializer);
-    }
-
-    @Test
-    void shouldNotRegisterPluginLoadListenerWhenInitializeConfigRepositoriesOnStartupSystemPropertyIsUnSet() {
-        when(systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()).thenReturn(false);
-
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
-
-        verify(pluginManager, never()).addPluginChangeListener(configRepositoryInitializer);
+    void shouldListenForPluginsBeingLoaded() {
+        verify(pluginManager).addPluginChangeListener(configRepositoryInitializer);
     }
 }

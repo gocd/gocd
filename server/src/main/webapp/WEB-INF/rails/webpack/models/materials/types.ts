@@ -143,17 +143,7 @@ export class Material extends ValidatableMixin {
   }
 
   toApiPayload() {
-    const raw = JsonUtils.toSnakeCasedObject(this);
-
-    if (!raw.attributes.name) {
-      delete raw.attributes.name; // collapse empty string as undefined to avoid blowing up
-    }
-
-    if (!raw.attributes.destination) {
-      delete raw.attributes.destination; // collapse empty string as undefined to avoid blowing up
-    }
-
-    return raw;
+    return JsonUtils.toSnakeCasedObject(this);
   }
 
   pacConfigFiles(pluginId: string) {

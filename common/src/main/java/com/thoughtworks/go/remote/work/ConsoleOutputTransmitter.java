@@ -74,7 +74,7 @@ public final class ConsoleOutputTransmitter implements TaggedStreamConsumer, Run
         }
     }
 
-    public void flushToServer() {
+    public synchronized void flushToServer() {
         if (buffer.isEmpty()) {
             return;
         }

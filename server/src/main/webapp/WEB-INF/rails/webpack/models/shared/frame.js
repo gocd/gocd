@@ -15,15 +15,15 @@
  */
 import Stream from "mithril/stream";
 import $ from "jquery";
-import esr from "escape-string-regexp";
+import _ from "lodash";
 
 const enc = encodeURIComponent;
 
 function paramPresent(win, key, val) {
   const s  = win.location.search,
     re = new RegExp("undefined" !== typeof val ?
-      `[&?]${esr(enc(key))}=${esr(enc(val))}(?:&.+)?$` :
-      `[&?]${esr(enc(key))}(?:&.+)?$`);
+      `[&?]${_.escapeRegExp(enc(key))}=${_.escapeRegExp(enc(val))}(?:&.+)?$` :
+      `[&?]${_.escapeRegExp(enc(key))}(?:&.+)?$`);
   return "" !== s && s.match(re);
 }
 

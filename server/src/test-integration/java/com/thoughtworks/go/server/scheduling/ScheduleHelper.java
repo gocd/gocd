@@ -26,7 +26,6 @@ import com.thoughtworks.go.domain.buildcause.BuildCause;
 import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.materials.MaterialDatabaseUpdater;
-import com.thoughtworks.go.server.messaging.StubScheduleCheckCompletedListener;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
 import com.thoughtworks.go.server.service.*;
 import com.thoughtworks.go.server.service.result.ServerHealthStateOperationResult;
@@ -36,20 +35,15 @@ import com.thoughtworks.go.util.TimeProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
-import static java.lang.Math.max;
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 @Component
 public class ScheduleHelper {
-    private final StubScheduleCheckCompletedListener scheduleCompleteListener;
     private final PipelineScheduler pipelineScheduler;
     private final GoConfigService goConfigService;
     private final PipelineService pipelineService;
@@ -59,10 +53,8 @@ public class ScheduleHelper {
     private final MaterialDatabaseUpdater materialDatabaseUpdater;
     private final InstanceFactory instanceFactory;
 
-    private static Duration waitTime = Duration.ZERO;
-
     @Autowired
-    public ScheduleHelper(ScheduleCheckCompletedTopic scheduleCheckCompletedTopic, PipelineScheduler pipelineScheduler,
+    public ScheduleHelper(PipelineScheduler pipelineScheduler,
                           GoConfigService goConfigService, MaterialDatabaseUpdater materialDatabaseUpdater,
                           PipelineService pipelineService, MaterialRepository materialRepository,
                           PipelineScheduleQueue pipelineScheduleQueue, TransactionTemplate transactionTemplate, InstanceFactory instanceFactory) {
@@ -74,8 +66,6 @@ public class ScheduleHelper {
         this.pipelineScheduleQueue = pipelineScheduleQueue;
         this.transactionTemplate = transactionTemplate;
         this.instanceFactory = instanceFactory;
-        this.scheduleCompleteListener = new StubScheduleCheckCompletedListener();
-        scheduleCheckCompletedTopic.addListener(scheduleCompleteListener);
     }
 
     public Pipeline schedule(final PipelineConfig pipelineConfig, final BuildCause buildCause, final String approvedBy) {
@@ -124,19 +114,10 @@ public class ScheduleHelper {
 
     public void autoSchedulePipelinesWithRealMaterials(String... pipelines) throws Exception {
         updateMaterials(pipelines);
-        Instant startTime = Instant.now();
         pipelineScheduler.onTimer();
-        if (pipelines.length == 0) {
-            await().atLeast(waitTime());
-        } else {
-            await()
-                .atMost(20, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertThat(scheduleCompleteListener.pipelines).contains(pipelines));
-
-            setWaitTime(Duration.between(Instant.now(), startTime));
-        }
-
-        scheduleCompleteListener.reset();
+        await()
+            .atMost(20, TimeUnit.SECONDS)
+            .until(() -> !pipelineScheduler.anyChecksInProgress());
     }
 
     private void updateMaterials(String... pipelines) {
@@ -146,15 +127,5 @@ public class ScheduleHelper {
                 materialDatabaseUpdater.updateMaterial(material);
             }
         }
-    }
-
-    private void setWaitTime(Duration time) {
-        if (time.compareTo(waitTime) > 0) {
-            waitTime = time;
-        }
-    }
-
-    private Duration waitTime() {
-        return waitTime.isZero() ? Duration.ofSeconds(10) : Duration.ofSeconds(2 * max(waitTime.toSeconds(), 1));
     }
 }

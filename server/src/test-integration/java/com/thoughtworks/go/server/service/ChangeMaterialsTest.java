@@ -25,8 +25,6 @@ import com.thoughtworks.go.helper.HgTestRepo;
 import com.thoughtworks.go.helper.SvnTestRepo;
 import com.thoughtworks.go.server.dao.DatabaseAccessHelper;
 import com.thoughtworks.go.server.domain.Username;
-import com.thoughtworks.go.server.messaging.StubScheduleCheckCompletedListener;
-import com.thoughtworks.go.server.scheduling.ScheduleCheckCompletedTopic;
 import com.thoughtworks.go.server.scheduling.ScheduleHelper;
 import com.thoughtworks.go.util.GoConfigFileHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -64,8 +62,6 @@ public class ChangeMaterialsTest {
     @Autowired
     private GoConfigDao goConfigDao;
     @Autowired
-    private ScheduleCheckCompletedTopic topic;
-    @Autowired
     private ScheduleHelper scheduleHelper;
 
     @Autowired
@@ -94,7 +90,6 @@ public class ChangeMaterialsTest {
         cruiseConfig.addPipeline(PIPELINE_NAME, DEV_STAGE, svnRepo.materialConfig(), "foo");
         mingle = cruiseConfig.addStageToPipeline(PIPELINE_NAME, FT_STAGE, "bar");
         pipeline = dbHelper.newPipelineWithAllStagesPassed(mingle);
-        topic.addListener(new StubScheduleCheckCompletedListener());
     }
 
     @AfterEach

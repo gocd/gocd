@@ -29,6 +29,7 @@ import com.thoughtworks.go.server.service.result.ServerHealthServiceUpdatingOper
 import com.thoughtworks.go.serverhealth.HealthStateScope;
 import com.thoughtworks.go.serverhealth.HealthStateType;
 import com.thoughtworks.go.serverhealth.ServerHealthService;
+import org.jetbrains.annotations.TestOnly;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,6 +143,13 @@ public class PipelineScheduler implements ConfigChangedListener, GoMessageListen
                     LOGGER.trace("skipping scheduling pipeline {} because it's busy scheduling, current pipelines state: {}", entry.getKey(), pipelines);
                 }
             }
+        }
+    }
+
+    @TestOnly
+    public boolean anyChecksInProgress() {
+        synchronized (pipelines) {
+            return pipelines.containsValue(ScheduleCheckState.BUSY);
         }
     }
 

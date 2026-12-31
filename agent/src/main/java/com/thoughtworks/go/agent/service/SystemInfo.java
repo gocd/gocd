@@ -20,6 +20,7 @@ import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import oshi.software.os.OperatingSystem;
+import oshi.util.Constants;
 import oshi.util.GlobalConfig;
 import oshi.util.Util;
 
@@ -66,6 +67,6 @@ public class SystemInfo {
     }
 
     private static Optional<String> optionalFrom(String systemInfoValue) {
-        return Util.isBlank(systemInfoValue) ? Optional.empty() : Optional.of(systemInfoValue);
+        return Util.isBlank(systemInfoValue) || Constants.UNKNOWN.equals(systemInfoValue) ? Optional.empty() : Optional.of(systemInfoValue);
     }
 }

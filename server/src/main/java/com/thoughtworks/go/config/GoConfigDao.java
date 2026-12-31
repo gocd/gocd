@@ -112,6 +112,10 @@ public class GoConfigDao {
         return cachedConfigService.checkConfigFileValid();
     }
 
+    public void awaitConfigMigration() {
+        cachedConfigService.awaitConfigMigration();
+    }
+
     public void registerListener(ConfigChangedListener listener) {
         cachedConfigService.registerListener(listener);
     }

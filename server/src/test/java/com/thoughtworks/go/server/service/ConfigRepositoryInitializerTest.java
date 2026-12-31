@@ -16,7 +16,6 @@
 
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.config.BasicCruiseConfig;
 import com.thoughtworks.go.config.GoConfigRepoConfigDataSource;
 import com.thoughtworks.go.config.materials.MaterialConfigs;
 import com.thoughtworks.go.config.materials.Materials;
@@ -33,10 +32,10 @@ import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginBundleDescriptor;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
-import com.thoughtworks.go.util.SystemEnvironment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -67,8 +66,6 @@ class ConfigRepositoryInitializerTest {
     @Mock
     private GoConfigService goConfigService;
 
-    @Mock
-    private SystemEnvironment systemEnvironment;
 
     private ConfigRepositoryInitializer configRepositoryInitializer;
 
@@ -88,7 +85,7 @@ class ConfigRepositoryInitializerTest {
         groovyPluginDescriptor = GoPluginDescriptor.builder().id(GROOVY_PLUGIN_ID).build();
         groovyPluginDescriptor.setBundleDescriptor(new GoPluginBundleDescriptor(groovyPluginDescriptor));
 
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
+        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService);
 
         repoConfigs = new ConfigReposConfig();
         ConfigRepoConfig repoConfig1 = new ConfigRepoConfig();
@@ -105,20 +102,12 @@ class ConfigRepositoryInitializerTest {
     }
 
     @Test
-    void shouldDoNothingWhenPluginIsLoadedButTheConfigIsNotLoadedYet() {
+    void shouldWaitForConfigToBeMigratedBeforeReadingConfigRepositories() {
         configRepositoryInitializer.pluginLoaded(yamlPluginDescriptor);
 
-        verifyNoInteractions(configRepoService);
-        verifyNoInteractions(materialRepository);
-        verifyNoInteractions(goConfigRepoConfigDataSource);
-    }
-
-    @Test
-    void shouldDoNothingWhenConfigIsLoadedButThePluginIsNotLoadedYet() {
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
-
-        verifyNoInteractions(materialRepository);
-        verifyNoInteractions(goConfigRepoConfigDataSource);
+        InOrder inOrder = inOrder(goConfigService, configRepoService);
+        inOrder.verify(goConfigService).awaitConfigMigration();
+        inOrder.verify(configRepoService).getConfigRepos();
     }
 
     @Test
@@ -141,9 +130,6 @@ class ConfigRepositoryInitializerTest {
         when(materialRepository.folderFor(gitMaterial)).thenReturn(folder);
         when(materialRepository.findLatestModification(gitMaterial)).thenReturn(materialRevisions);
 
-        // initialize config
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
-
         // load yaml plugin
         configRepositoryInitializer.pluginLoaded(yamlPluginDescriptor);
 
@@ -164,7 +150,7 @@ class ConfigRepositoryInitializerTest {
     }
 
     @Test
-    void shouldInitializeConfigRepositoriesWhenCruiseConfigAndAllInUsePluginsAreLoaded() {
+    void shouldInitializeConfigRepositoriesWhenPluginIsLoaded() {
         GitMaterialConfig gitMaterialConfig = (GitMaterialConfig) repoConfigs.getFirst().getRepo();
         Material gitMaterial = new Materials(new MaterialConfigs(gitMaterialConfig)).getFirst();
         MaterialInstance gitMaterialInstance = mock(MaterialInstance.class);
@@ -176,7 +162,6 @@ class ConfigRepositoryInitializerTest {
         when(materialRepository.folderFor(gitMaterial)).thenReturn(folder);
         when(materialRepository.findLatestModification(gitMaterial)).thenReturn(materialRevisions);
 
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
         configRepositoryInitializer.pluginLoaded(yamlPluginDescriptor);
 
         verify(goConfigRepoConfigDataSource, times(1)).onCheckoutComplete(gitMaterialConfig, folder, modification);
@@ -187,53 +172,13 @@ class ConfigRepositoryInitializerTest {
         GitMaterialConfig gitMaterialConfig = (GitMaterialConfig) repoConfigs.getFirst().getRepo();
         when(materialRepository.findMaterialInstance(gitMaterialConfig)).thenReturn(null);
 
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
         configRepositoryInitializer.pluginLoaded(yamlPluginDescriptor);
 
         verifyNoInteractions(goConfigRepoConfigDataSource);
     }
 
     @Test
-    void shouldNotReInitializeConfigRepositoriesWhenCruiseConfigListenerIsInvokedAgain() {
-        GitMaterialConfig gitMaterialConfig = (GitMaterialConfig) repoConfigs.getFirst().getRepo();
-        Material gitMaterial = new Materials(new MaterialConfigs(gitMaterialConfig)).getFirst();
-        MaterialInstance gitMaterialInstance = mock(MaterialInstance.class);
-        File folder = new File("repo-folder");
-        MaterialRevisions materialRevisions = new MaterialRevisions(new MaterialRevision(gitMaterial, oneModifiedFile("revision1")));
-        Modification modification = materialRevisions.firstModifiedMaterialRevision().getLatestModification();
-
-        when(materialRepository.findMaterialInstance(gitMaterialConfig)).thenReturn(gitMaterialInstance);
-        when(materialRepository.folderFor(gitMaterial)).thenReturn(folder);
-        when(materialRepository.findLatestModification(gitMaterial)).thenReturn(materialRevisions);
-
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
-        configRepositoryInitializer.pluginLoaded(yamlPluginDescriptor);
-
-        verify(goConfigRepoConfigDataSource, times(1)).onCheckoutComplete(gitMaterialConfig, folder, modification);
-
-        // config changes..
-        configRepositoryInitializer.onConfigChange(new BasicCruiseConfig());
-
-        verifyNoMoreInteractions(goConfigRepoConfigDataSource);
-    }
-
-    @Test
-    void shouldRegisterConfigChangeAndPluginLoadListenersWhenInitializeConfigRepositoriesOnStartupSystemPropertyIsSet() {
-        when(systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()).thenReturn(true);
-
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
-
-        verify(pluginManager, times(1)).addPluginChangeListener(configRepositoryInitializer);
-        verify(goConfigService, times(1)).register(configRepositoryInitializer);
-    }
-
-    @Test
-    void shouldNotRegisterConfigChangeAndPluginLoadListenersWhenInitializeConfigRepositoriesOnStartupSystemPropertyIsUnSet() {
-        when(systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()).thenReturn(false);
-
-        configRepositoryInitializer = new ConfigRepositoryInitializer(pluginManager, configRepoService, materialRepository, goConfigRepoConfigDataSource, goConfigService, systemEnvironment);
-
-        verify(pluginManager, never()).addPluginChangeListener(configRepositoryInitializer);
-        verify(goConfigService, never()).register(configRepositoryInitializer);
+    void shouldListenForPluginsBeingLoaded() {
+        verify(pluginManager).addPluginChangeListener(configRepositoryInitializer);
     }
 }

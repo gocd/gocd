@@ -23,6 +23,8 @@ import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.domain.Pipeline;
 import com.thoughtworks.go.domain.PipelineState;
 import com.thoughtworks.go.domain.StageIdentifier;
+import com.thoughtworks.go.helper.GoConfigMother;
+import com.thoughtworks.go.helper.PipelineConfigMother;
 import com.thoughtworks.go.helper.PipelineMother;
 import com.thoughtworks.go.listener.ConfigChangedListener;
 import com.thoughtworks.go.listener.EntityConfigChangedListener;
@@ -149,6 +151,7 @@ public class PipelineLockServiceTest {
         when(cruiseConfig.isPipelineLockable("mingle")).thenReturn(true);
         when(cruiseConfig.hasPipelineNamed(cis("twist"))).thenReturn(true);
         when(cruiseConfig.isPipelineLockable("twist")).thenReturn(false);
+        when(cruiseConfig.getAllPipelineNames()).thenReturn(List.of(cis("mingle"), cis("twist")));
 
         pipelineLockService.onConfigChange(cruiseConfig);
 
@@ -157,7 +160,28 @@ public class PipelineLockServiceTest {
     }
 
     @Test
+    public void shouldNotUnlockPipelinesNotSeenInConfigSinceStartup() {
+        when(pipelineStateDao.lockedPipelines()).thenReturn(List.of("mingle"));
+
+        pipelineLockService.onConfigChange(new BasicCruiseConfig());
+
+        verify(pipelineStateDao, never()).unlockPipeline(any(), any());
+    }
+
+    @Test
+    public void shouldUnlockPipelineAddedIndividuallyWhenItNoLongerExists() {
+        EntityConfigChangedListener<PipelineConfig> changedListener = getPipelineConfigEntityConfigChangedListener();
+        changedListener.onEntityConfigChange(PipelineConfigMother.pipelineConfig("mingle"));
+        when(pipelineStateDao.lockedPipelines()).thenReturn(List.of("mingle"));
+
+        pipelineLockService.onConfigChange(new BasicCruiseConfig());
+
+        verify(pipelineStateDao).unlockPipeline(eq("mingle"), any());
+    }
+
+    @Test
     public void shouldUnlockAnyCurrentlyLockedPipelinesThatNoLongerExist() {
+        pipelineLockService.onConfigChange(GoConfigMother.configWithPipelines("mingle", "twist"));
         CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
 
         when(pipelineStateDao.lockedPipelines()).thenReturn(List.of("mingle", "twist"));
@@ -284,6 +308,7 @@ public class PipelineLockServiceTest {
 
     @Test
     public void shouldNotifyListenersAfterPipelineIsUnlockedUponConfigChange() {
+        pipelineLockService.onConfigChange(GoConfigMother.configWithPipelines("pipeline1"));
         PipelineLockStatusChangeListener lockStatusChangeListener = mock(PipelineLockStatusChangeListener.class);
         CruiseConfig cruiseConfig = mock(BasicCruiseConfig.class);
 

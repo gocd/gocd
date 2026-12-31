@@ -72,6 +72,8 @@ public class ElasticAgentInformationMigratorImpl implements ElasticAgentInformat
             return true;
         }
 
+        goConfigService.awaitConfigMigration();
+
         LOG.debug("Migrating elastic agent configurations for plugin with id: '{}'", pluginId);
         Plugin plugin = pluginSqlMapDao.findPlugin(pluginId);
         String pluginConfiguration = plugin.getConfiguration();

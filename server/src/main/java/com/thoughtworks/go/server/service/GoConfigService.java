@@ -142,6 +142,10 @@ public class GoConfigService implements Initializer, CruiseConfigProvider {
         return cruiseConfig();
     }
 
+    public void awaitConfigMigration() {
+        goConfigDao.awaitConfigMigration();
+    }
+
     public CruiseConfig getConfigForEditing() {
         return goConfigDao.loadForEditing();
     }

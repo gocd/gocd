@@ -16,7 +16,6 @@
 
 package com.thoughtworks.go.server.service;
 
-import com.thoughtworks.go.config.CruiseConfig;
 import com.thoughtworks.go.config.GoConfigRepoConfigDataSource;
 import com.thoughtworks.go.config.materials.MaterialConfigs;
 import com.thoughtworks.go.config.materials.Materials;
@@ -26,20 +25,16 @@ import com.thoughtworks.go.domain.MaterialRevisions;
 import com.thoughtworks.go.domain.materials.Material;
 import com.thoughtworks.go.domain.materials.MaterialConfig;
 import com.thoughtworks.go.domain.materials.Modification;
-import com.thoughtworks.go.listener.ConfigChangedListener;
 import com.thoughtworks.go.plugin.infra.PluginChangeListener;
 import com.thoughtworks.go.plugin.infra.PluginManager;
 import com.thoughtworks.go.plugin.infra.plugininfo.GoPluginDescriptor;
 import com.thoughtworks.go.server.persistence.MaterialRepository;
-import com.thoughtworks.go.util.SystemEnvironment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static com.thoughtworks.go.plugin.domain.common.PluginConstants.CONFIG_REPO_EXTENSION;
 
@@ -47,38 +42,24 @@ import static com.thoughtworks.go.plugin.domain.common.PluginConstants.CONFIG_RE
  * Understands initializing config repositories. Loads the configurations from the last checked out modification on server startup.
  */
 @Service
-public class ConfigRepositoryInitializer implements ConfigChangedListener, PluginChangeListener {
+public class ConfigRepositoryInitializer implements PluginChangeListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(ConfigRepositoryInitializer.class);
 
     private final PluginManager pluginManager;
     private final ConfigRepoService configRepoService;
     private final MaterialRepository materialRepository;
     private final GoConfigRepoConfigDataSource goConfigRepoConfigDataSource;
-
-    private final AtomicBoolean isConfigLoaded = new AtomicBoolean(false);
-
-    // list of config repo plugins which are loaded, but not yet processed. Once processed, these plugins will be removed from the list.
-    private final ConcurrentLinkedQueue<String> pluginsQueue = new ConcurrentLinkedQueue<>();
+    private final GoConfigService goConfigService;
 
     @Autowired
-    public ConfigRepositoryInitializer(PluginManager pluginManager, ConfigRepoService configRepoService, MaterialRepository materialRepository, GoConfigRepoConfigDataSource goConfigRepoConfigDataSource, GoConfigService goConfigService, SystemEnvironment systemEnvironment) {
+    public ConfigRepositoryInitializer(PluginManager pluginManager, ConfigRepoService configRepoService, MaterialRepository materialRepository, GoConfigRepoConfigDataSource goConfigRepoConfigDataSource, GoConfigService goConfigService) {
         this.pluginManager = pluginManager;
         this.configRepoService = configRepoService;
         this.materialRepository = materialRepository;
         this.goConfigRepoConfigDataSource = goConfigRepoConfigDataSource;
+        this.goConfigService = goConfigService;
 
-        if (systemEnvironment.shouldInitializeConfigRepositoriesOnStartup()) {
-            this.pluginManager.addPluginChangeListener(this);
-            goConfigService.register(this);
-        }
-    }
-
-    @Override
-    public void onConfigChange(CruiseConfig newCruiseConfig) {
-        // mark config loaded only once!
-        if (this.isConfigLoaded.compareAndSet(false, true)) {
-            this.initializeConfigRepositories();
-        }
+        this.pluginManager.addPluginChangeListener(this);
     }
 
     @Override
@@ -87,8 +68,8 @@ public class ConfigRepositoryInitializer implements ConfigChangedListener, Plugi
         boolean isConfigRepoPlugin = pluginManager.isPluginOfType(CONFIG_REPO_EXTENSION, pluginId);
 
         if (isConfigRepoPlugin) {
-            pluginsQueue.add(pluginId);
-            this.initializeConfigRepositories();
+            goConfigService.awaitConfigMigration();
+            initializeConfigRepositories(pluginId);
         }
     }
 
@@ -97,20 +78,12 @@ public class ConfigRepositoryInitializer implements ConfigChangedListener, Plugi
         //do nothing
     }
 
-    private void initializeConfigRepositories() {
-        // do nothing if the cruise config is not loaded yet..
-        if (!this.isConfigLoaded.get()) {
-            return;
-        }
-
-        for (String pluginId; (pluginId = pluginsQueue.poll()) != null; ) {
-            LOGGER.info("[Config Repository Initializer] Start initializing the config repositories for plugin '{}' ", pluginId);
-            String finalPluginId = pluginId;
-            this.configRepoService.getConfigRepos().stream()
-                    .filter(configRepoConfig -> configRepoConfig.getPluginId().equalsIgnoreCase(finalPluginId))
-                    .forEach(this::initializeConfigRepository);
-            LOGGER.info("[Config Repository Initializer] Done initializing the config repositories for plugin '{}' ", pluginId);
-        }
+    private void initializeConfigRepositories(String pluginId) {
+        LOGGER.info("[Config Repository Initializer] Start initializing the config repositories for plugin '{}' ", pluginId);
+        this.configRepoService.getConfigRepos().stream()
+                .filter(configRepoConfig -> configRepoConfig.getPluginId().equalsIgnoreCase(pluginId))
+                .forEach(this::initializeConfigRepository);
+        LOGGER.info("[Config Repository Initializer] Done initializing the config repositories for plugin '{}' ", pluginId);
     }
 
     private void initializeConfigRepository(ConfigRepoConfig repo) {

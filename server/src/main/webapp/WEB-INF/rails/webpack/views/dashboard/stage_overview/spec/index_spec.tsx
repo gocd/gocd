@@ -43,7 +43,7 @@ describe("Stage Overview Widget", () => {
   });
 
   it("should render stage overview", () => {
-    const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
+    const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents(), false);
     mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel);
 
     expect(helper.byTestId('stage-overview-container')).toBeInDOM();
@@ -53,7 +53,7 @@ describe("Stage Overview Widget", () => {
   describe("horizontal positioning", () => {
     [false, true].forEach((onPipelineActivityPage) => {
       it(`should line up with the stage that opened it, recording any shift to fit on screen for its arrow${onPipelineActivityPage ? " on the pipeline activity page" : ""}`, () => {
-        const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents());
+        const stageOverviewViewModel = new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, StageInstance.fromJSON(TestData.stageInstanceJSON()), new Agents(), false);
         mount(pipelineName, pipelineCounter, stageName, stageCounter, stageOverviewViewModel, onPipelineActivityPage);
 
         const overview = helper.byTestId('stage-overview-container');

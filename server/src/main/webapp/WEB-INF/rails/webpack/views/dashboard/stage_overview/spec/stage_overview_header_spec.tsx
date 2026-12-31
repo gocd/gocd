@@ -205,7 +205,7 @@ describe('Stage Overview Header', () => {
                                 latestStageCounter={Stream<string>(`${stageCounter}`)}
                                 status={Stream<string>("building")}
                                 flashMessage={flashMessage}
-                                stageOverviewVM={Stream(new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, stageInstance, new Agents()))}
+                                stageOverviewVM={Stream(new StageOverviewViewModel(pipelineName, pipelineCounter, stageName, stageCounter, stageInstance, new Agents(), false))}
                                 stageInstance={Stream(stageInstance)}/>;
     });
   }

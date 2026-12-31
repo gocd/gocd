@@ -56,11 +56,11 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
 
         final User user = getUser(request);
 
-        if (persisted(user) && notInSession(request)) {
-            SessionUtils.setUserId(request, user.getId());
-        }
-
-        if (user.isEnabled()) {
+        // user is null if it was deleted after its ID was stored in the session
+        if (user != null && user.isEnabled()) {
+            if (persisted(user) && notInSession(request)) {
+                SessionUtils.setUserId(request, user.getId());
+            }
             filterChain.doFilter(request, response);
         } else {
             SessionUtils.recreateSessionWithoutCopyingOverSessionState(request);

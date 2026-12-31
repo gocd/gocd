@@ -15,6 +15,7 @@
  */
 package com.thoughtworks.go.server.service;
 
+import com.thoughtworks.go.config.CaseInsensitiveString;
 import com.thoughtworks.go.config.CruiseConfig;
 import com.thoughtworks.go.config.PipelineConfig;
 import com.thoughtworks.go.domain.Pipeline;
@@ -32,6 +33,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -45,6 +48,7 @@ public class PipelineLockService implements ConfigChangedListener {
     private final GoConfigService goConfigService;
     private final PipelineStateDao pipelineStateDao;
     private final List<PipelineLockStatusChangeListener> listeners = new CopyOnWriteArrayList<>();
+    private final Set<CaseInsensitiveString> pipelinesSeenInConfig = ConcurrentHashMap.newKeySet();
 
     @Autowired
     public PipelineLockService(GoConfigService goConfigService, PipelineStateDao pipelineStateDao) {
@@ -61,6 +65,7 @@ public class PipelineLockService implements ConfigChangedListener {
         return new EntityConfigChangedListener<>() {
             @Override
             public void onEntityConfigChange(PipelineConfig pipelineConfig) {
+                pipelinesSeenInConfig.add(pipelineConfig.name());
                 for (String lockedPipeline : pipelineStateDao.lockedPipelines()) {
                     if (pipelineConfig.name().equals(cis(lockedPipeline)) && !pipelineConfig.isLockable()) {
                         unlock(lockedPipeline);
@@ -113,8 +118,10 @@ public class PipelineLockService implements ConfigChangedListener {
 
     @Override
     public void onConfigChange(CruiseConfig newCruiseConfig) {
+        pipelinesSeenInConfig.addAll(newCruiseConfig.getAllPipelineNames());
         for (String lockedPipeline : pipelineStateDao.lockedPipelines()) {
-            if (!newCruiseConfig.hasPipelineNamed(cis(lockedPipeline)) || !newCruiseConfig.isPipelineLockable(lockedPipeline)) {
+            // pipelines not seen since startup may be from config repositories which have not loaded yet
+            if (pipelinesSeenInConfig.contains(cis(lockedPipeline)) && !(newCruiseConfig.hasPipelineNamed(cis(lockedPipeline)) && newCruiseConfig.isPipelineLockable(lockedPipeline))) {
                 unlock(lockedPipeline);
             }
         }

@@ -328,7 +328,7 @@ tasks.register('compileAssets') {
     delete outputDir
 
     copy { from compileAssetsRailsProd; into outputDir }
-    copy { from compileAssetsWebpackProd; into "${outputDir}/webpack" }
+    copy { from compileAssetsWebpackProd.get().destinationDir; into "${outputDir}/webpack" }
     // assets are cached with a long lived cache header - purposefully add a version string in the path so every new build will basically use a different url
     copy { from licenseReportAggregate; into "${outputDir}/dependency-license-report-${rootProject.goVersions.goVersion}" }
   }

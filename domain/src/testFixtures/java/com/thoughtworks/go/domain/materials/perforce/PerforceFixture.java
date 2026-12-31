@@ -19,11 +19,17 @@ import com.thoughtworks.go.helper.P4TestRepo;
 import com.thoughtworks.go.util.TempDirUtils;
 import com.thoughtworks.go.util.command.InMemoryStreamConsumer;
 import com.thoughtworks.go.util.command.ProcessOutputStreamConsumer;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.AnnotatedElementContext;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.io.TempDirFactory;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public abstract class PerforceFixture {
@@ -37,10 +43,13 @@ public abstract class PerforceFixture {
     @TempDir
     protected Path tempDir;
 
+    @TempDir(factory = BuildDirFactory.class)
+    protected Path clientTempDir;
+
     @BeforeEach
     public void setUp() throws Exception {
         p4Fixture = new P4Fixture();
-        clientFolder = TempDirUtils.createTempDirectoryIn(tempDir, "p4Client").toFile();
+        clientFolder = TempDirUtils.createTempDirectoryIn(clientTempDir, "p4Client").toFile();
         p4Fixture.setRepo(createTestRepo().onSetup());
         outputconsumer = ProcessOutputStreamConsumer.inMemoryConsumer();
         p4 = p4Fixture.createClient();
@@ -73,5 +82,13 @@ public abstract class PerforceFixture {
                 \t//depot/... //%s/...
                 """.formatted(clientName, clientFolder.getAbsolutePath(), clientName);
 
+    }
+
+    // p4 can always write to the system temp directory, regardless of P4CLIENTPATH
+    static class BuildDirFactory implements TempDirFactory {
+        @Override
+        public @NonNull Path createTempDirectory(@NonNull AnnotatedElementContext elementContext, @NonNull ExtensionContext extensionContext) throws IOException {
+            return Files.createTempDirectory(Files.createDirectories(Path.of("target").toAbsolutePath()), "p4");
+        }
     }
 }

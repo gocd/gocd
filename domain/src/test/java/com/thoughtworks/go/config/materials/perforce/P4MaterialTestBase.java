@@ -30,6 +30,7 @@ import static java.lang.String.format;
 import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.fail;
 
 public abstract class P4MaterialTestBase extends PerforceFixture {
@@ -190,6 +191,15 @@ public abstract class P4MaterialTestBase extends PerforceFixture {
         updateMaterial(p4Material, new StringRevision("2"));
         assertThat(folderNet).exists();
         assertThat(file).exists();
+    }
+
+    @Test
+    void shouldTreatEveryLineOfViewAsMapping() {
+        File outside = new File(clientFolder.getParentFile(), clientFolder.getName() + "-outside");
+        P4Material p4Material = p4Fixture.material("//depot/lib/... //cws/...\n\nAltRoots:\n\t" + outside + "\n");
+
+        assertThatThrownBy(() -> updateMaterial(p4Material, new StringRevision("2"))).hasMessageContaining("Failed to run");
+        assertThat(outputconsumer.getStdError()).contains("Error in client specification");
     }
 
     @Test

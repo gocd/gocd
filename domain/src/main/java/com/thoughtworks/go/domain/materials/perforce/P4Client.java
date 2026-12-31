@@ -38,6 +38,7 @@ public class P4Client extends SCMCommand {
     private final String p4user;
     private final String p4passwd;
     private final String p4ClientName;
+    private final File workingDirectory;
 
     private boolean useTickets;
     private boolean loggedIn;
@@ -55,6 +56,7 @@ public class P4Client extends SCMCommand {
         this.p4passwd = password;
         this.p4ClientName = p4ClientName;
         this.useTickets = useTickets;
+        this.workingDirectory = workingDirectory;
         client(clientSpec(p4ClientName, workingDirectory, p4view), consumer, failOnError);
     }
 
@@ -69,7 +71,7 @@ public class P4Client extends SCMCommand {
             LineEnd: local
             
             View:
-            %s""".formatted(clientName, workingFolder.getAbsolutePath(), view);
+            %s""".formatted(clientName, workingFolder.getAbsolutePath(), view.indent(4));
     }
 
     public ConsoleResult checkConnection() {
@@ -160,6 +162,7 @@ public class P4Client extends SCMCommand {
         Map<String, String> env = new HashMap<>();
         env.put("P4PORT", p4Port);
         env.put("P4CLIENT", p4ClientName);
+        env.put("P4CLIENTPATH", workingDirectory.getAbsolutePath());
         if (hasUser()) {
             env.put("P4USER", p4user);
         }

@@ -17,7 +17,7 @@
 import {SparkRoutes} from "helpers/spark_routes";
 import {EnvironmentVariable, EnvironmentVariables} from "models/environment_variables/types";
 import {Filter} from "models/maintenance_mode/material";
-import {GitMaterialAttributes, Material, PluggableScmMaterialAttributes} from "models/materials/types";
+import {GitMaterialAttributes, Material, PluggableScmMaterialAttributes, SvnMaterialAttributes} from "models/materials/types";
 import {Job} from "models/pipeline_configs/job";
 import {PipelineParameter} from "models/pipeline_configs/parameter";
 import {Materials, PipelineConfig, Timer, TrackingTool} from "models/pipeline_configs/pipeline_config";
@@ -28,6 +28,18 @@ describe("PipelineConfig model", () => {
   const defaultMaterials = [new Material("git",
                                          new GitMaterialAttributes(undefined, true, "https://github.com/gocd/gocd"))];
   const defaultStages    = [new Stage("stage1", [new Job("job1", [new ExecTask("echo", [])])])];
+
+  it("should omit a cleared material name when saving a pipeline", () => {
+    const svn = new SvnMaterialAttributes("old-name", true, "https://example.com/svn");
+    const git = new GitMaterialAttributes("keep-name", true, "https://example.com/repo");
+    const config = new PipelineConfig("pipeline", [new Material("svn", svn), new Material("git", git)], defaultStages);
+
+    svn.name("");
+
+    const [svnPayload, gitPayload] = config.toPutApiPayload().materials;
+    expect(Object.keys(svnPayload.attributes)).not.toContain("name");
+    expect(gitPayload.attributes.name).toBe("keep-name");
+  });
 
   it("should include a name", () => {
     let pip = new PipelineConfig("name", defaultMaterials, defaultStages).withGroup("foo");

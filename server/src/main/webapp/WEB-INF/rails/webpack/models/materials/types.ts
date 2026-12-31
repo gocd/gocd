@@ -143,17 +143,7 @@ export class Material extends ValidatableMixin {
   }
 
   toApiPayload() {
-    const raw = JsonUtils.toSnakeCasedObject(this);
-
-    if (!raw.attributes.name) {
-      delete raw.attributes.name; // collapse empty string as undefined to avoid blowing up
-    }
-
-    if (!raw.attributes.destination) {
-      delete raw.attributes.destination; // collapse empty string as undefined to avoid blowing up
-    }
-
-    return raw;
+    return JsonUtils.toSnakeCasedObject(this);
   }
 
   pacConfigFiles(pluginId: string) {
@@ -263,9 +253,13 @@ export abstract class MaterialAttributes extends ValidatableMixin {
   }
 
   toJSON() {
-    const serialized  = _.assign({}, this);
+    const serialized: Partial<this> = _.assign({}, this);
+    if (!this.name()) {
+      delete serialized.name;
+    }
+
     const destination = _.get(serialized, "destination") as Stream<string> | undefined;
-    if (_.isEmpty(destination) || _.isEmpty(destination())) {
+    if (!destination || !destination()) {
       // @ts-ignore
       delete serialized.destination; // collapse empty string as undefined to avoid blowing up
     }

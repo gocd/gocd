@@ -81,6 +81,7 @@ function configuration(env: any, argv: any): webpack.Configuration {
       minimizer: [
         new TerserPlugin({
           parallel: 4,
+          extractComments: {filename: "licenses/[base].LICENSE.txt"},
         })
       ]
     } : {

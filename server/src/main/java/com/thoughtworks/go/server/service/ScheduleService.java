@@ -464,6 +464,16 @@ public class ScheduleService {
         }
     }
 
+    private void unlockIfUnlockedWhenFinished(JobInstance job) {
+        String pipelineName = job.getPipelineName();
+        if (goConfigService.hasPipelineNamed(cis(pipelineName)) && goConfigService.isUnlockableWhenFinished(pipelineName)) {
+            Stage stage = stageService.stageById(job.getStageId());
+            if (stage.isCompleted()) {
+                unlockIfNecessary(pipelineDao.loadPipeline(stage.getPipelineId()), stage);
+            }
+        }
+    }
+
     private boolean shouldTriggerThisStageInNewerPipeline(Pipeline pipeline, Stage stage) {
         return !goConfigService.isFirstStage(pipeline.getName(), stage.getName())
                 && !goConfigService.requiresApproval(cis(pipeline.getName()), cis(stage.getName()));
@@ -703,6 +713,7 @@ public class ScheduleService {
     public void cancelJob(final JobInstance instance) {
         synchronized (mutexForStageInstance(instance.getIdentifier())) {
             stageService.cancelJob(instance);
+            unlockIfUnlockedWhenFinished(instance);
         }
     }
 
@@ -750,6 +761,7 @@ public class ScheduleService {
     public void failJob(JobInstance instance) {
         synchronized (mutexForStageInstance(instance.getIdentifier())) {
             stageService.failJob(instance);
+            unlockIfUnlockedWhenFinished(instance);
         }
     }
 

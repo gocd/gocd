@@ -46,12 +46,13 @@ export class LicensePlugins {
       const filenames: string[] = [];
       compiler.hooks.emit.tapAsync("LicensePlugin", (compilation, callback) => {
         compilation.chunks.forEach((chunk) => {
-          chunk.getModules().forEach((chunkModule: any) => {
-            const resourceName = chunkModule.resource || (chunkModule.rootModule && chunkModule.rootModule.resource);
-            if (resourceName?.includes("node_modules")) { // runtime/generated modules have no resource
-              filenames.push(resourceName);
-            }
-          });
+          chunk.getModules()
+               .flatMap((chunkModule: any) => chunkModule.modules ?? [chunkModule]) // production builds concatenate modules together
+               .forEach((chunkModule: any) => {
+                 if (chunkModule.resource?.includes("node_modules")) { // runtime/generated modules have no resource
+                   filenames.push(chunkModule.resource);
+                 }
+               });
         });
         callback();
 

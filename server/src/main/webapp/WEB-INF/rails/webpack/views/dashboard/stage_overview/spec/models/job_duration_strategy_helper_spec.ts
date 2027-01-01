@@ -16,6 +16,7 @@
 
 import {reset, set} from "mockdate";
 import {timeFormatter} from "../../../../../helpers/time_formatter";
+import {JobState} from "../../../../../models/shared/job_state";
 import {JobDurationStrategyHelper} from "../../models/job_duration_strategy_helper";
 import {StageInstance} from "../../models/stage_instance";
 import {Result} from "../../models/types";
@@ -215,7 +216,7 @@ describe("Job Duration Strategy Helper", () => {
       const buildingTime = currentTime.getTime() - (1000 * 60 * 5); // 7 mins ago
       const uploadingArtifactsTime = currentTime.getTime() - (1000 * 60 * 2); // 7 mins ago
 
-      job.result = Result[Result.Unknown];
+      job.result = Result[Result.Passed]; // the server sets it when the upload starts
       job.job_state_transitions = [
         {
           state:             "Scheduled",
@@ -348,7 +349,7 @@ describe("Job Duration Strategy Helper", () => {
 
       expect(JobDurationStrategyHelper.getDuration(job, StageInstance.fromJSON(TestData.stageInstanceJSON()))).toEqual({
         isJobInProgress:                 true,
-        waitTimePercentage:              51,
+        waitTimePercentage:              43,
         preparingTimePercentage:         0,
         buildTimePercentage:             0,
         uploadingArtifactTimePercentage: 0,
@@ -361,11 +362,50 @@ describe("Job Duration Strategy Helper", () => {
 
         totalTimeForDisplay: "unknown",
 
-        totalTime: moment.utc(600000),
+        totalTime: moment.utc(12 * 60 * 1000), // already waited 2 minutes longer than last time
 
         endTimeForDisplay:   "unknown",
         startTimeForDisplay: timeFormatter.format(moment.unix(scheduledTime / 1000))
       });
     });
+
+    // the last passed job waited 3 minutes, prepared for 2, built for 3 and uploaded for 2
+    it("should expect the total time of the last passed job while no step is over its time", () => {
+      expect(estimatedMinutes([["Scheduled", 1]])).toBe(10);
+    });
+
+    it("should use the actual wait time once the job is preparing", () => {
+      expect(estimatedMinutes([["Scheduled", 1], ["Assigned", 0], ["Preparing", 0]])).toBe(1 + 2 + 3 + 2);
+    });
+
+    it("should use the actual time of finished steps that took longer than last time", () => {
+      expect(estimatedMinutes([["Scheduled", 6], ["Preparing", 5], ["Building", 1]])).toBe(6 + 5 + 3 + 2);
+    });
+
+    it("should extend the total time when the current step takes longer than last time", () => {
+      expect(estimatedMinutes([["Scheduled", 3], ["Preparing", 2], ["Building", 8]])).toBe(3 + 2 + 8 + 2);
+      expect(estimatedMinutes([["Scheduled", 3], ["Preparing", 2], ["Building", 3], ["Completing", 7]])).toBe(3 + 2 + 3 + 7);
+    });
+
+    it("should use the actual time of a completed job", () => {
+      expect(estimatedMinutes([["Scheduled", 1], ["Preparing", 1], ["Building", 1], ["Completing", 1], ["Completed", 0]])).toBe(4);
+    });
+
+    // takes the states the job has reached, each with the minutes spent in it so far
+    function estimatedMinutes(states: Array<[JobState, number]>): number {
+      const job = TestData.stageInstanceJSON().jobs[0];
+      let time = Date.now() - states.reduce((sum, [, minutes]) => sum + minutes, 0) * 60 * 1000;
+
+      job.job_state_transitions = states.map(([state, minutes]) => {
+        const transition = {state, state_change_time: time};
+        time += minutes * 60 * 1000;
+        return transition;
+      });
+      // the server sets the result when the job starts uploading artifacts
+      job.result = Result[states.some(([state]) => state === "Completing") ? Result.Passed : Result.Unknown];
+
+      const lastPassedStage = StageInstance.fromJSON(TestData.stageInstanceJSON());
+      return JobDurationStrategyHelper.getDuration(job, lastPassedStage).totalTime.valueOf() / (60 * 1000);
+    }
   });
 });

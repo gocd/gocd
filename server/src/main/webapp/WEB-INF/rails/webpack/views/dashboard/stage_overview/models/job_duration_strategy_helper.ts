@@ -18,7 +18,7 @@ import {timeFormatter} from "helpers/time_formatter";
 import {JobState} from "models/shared/job_state";
 import {JobStateTransitionJSON} from "models/shared/job_state_transition";
 import {StageInstance} from "./stage_instance";
-import {JobJSON, Result} from "./types";
+import {JobJSON} from "./types";
 
 const moment = require('moment');
 
@@ -45,6 +45,14 @@ export class JobDurationStrategyHelper {
   static readonly DEFAULT_TIME_FORMAT_FOR_HOURS: string = "HH[h] mm[m] ss[s]";
   static readonly DEFAULT_TIME_FORMAT_FOR_MINUTES: string = "mm[m] ss[s]";
   static readonly DEFAULT_TIME_FORMAT_FOR_SECONDS: string = "ss[s]";
+
+  // the states each step of a job starts and ends with: waiting, preparing, building and uploading artifacts
+  private static readonly STEPS: Array<[JobState, JobState]> = [
+    ["Scheduled", "Preparing"],
+    ["Preparing", "Building"],
+    ["Building", "Completing"],
+    ["Completing", "Completed"]
+  ];
 
   static getDuration(job: JobJSON, passedStageInstance: StageInstance | undefined): JobDuration {
     return this.getCompletedJobDuration(job, passedStageInstance);
@@ -95,9 +103,7 @@ export class JobDurationStrategyHelper {
       const lastCompletedJob = this.findJobFromLastCompletedStage(job.name, passedStageInstance);
 
       if (lastCompletedJob) {
-        const lastJobEnd = moment.unix(this.getJobStateTime(lastCompletedJob, "Completed"));
-        const lastJobStart = moment.unix(this.getJobStateTime(lastCompletedJob, "Scheduled"));
-        totalTime = moment.utc(lastJobEnd.diff(lastJobStart));
+        totalTime = this.estimateTotalTime(job, lastCompletedJob);
       } else {
         totalTime = moment.utc(end.diff(start));
       }
@@ -153,12 +159,31 @@ export class JobDurationStrategyHelper {
     };
   }
 
+  // finished steps count with their actual time. The others are expected to take as long as they did last time,
+  // or longer if the current step is already over that.
+  private static estimateTotalTime(job: JobJSON, lastCompletedJob: JobJSON) {
+    const total = this.STEPS.reduce((sum, [start, end]) => {
+      const actual = this.getStepTime(job, start, end);
+      return sum + (this.hasReached(job, end) ? actual : Math.max(actual, this.getStepTime(lastCompletedJob, start, end)));
+    }, 0);
+    return moment.utc(total);
+  }
+
+  private static getStepTime(job: JobJSON, start: JobState, end: JobState): number {
+    return this.calculateDifference(moment.unix(this.getJobStateTime(job, end)), moment.unix(this.getJobStateTime(job, start))).valueOf();
+  }
+
+  private static hasReached(job: JobJSON, state: JobState): boolean {
+    return job.job_state_transitions.some(t => t.state === state);
+  }
+
   private static calculateDifference(end: any, start: any) {
     return end.isBefore(start) ? moment.utc(0) : moment.utc(end.diff(start));
   }
 
   private static getJobStateTime(job: JobJSON, state: JobState): number {
-    const isJobCompleted = job.result !== Result[Result.Unknown];
+    // the result is already known while the job is uploading artifacts
+    const isJobCompleted = this.hasReached(job, "Completed");
 
     let jobState: JobStateTransitionJSON = job.job_state_transitions.find(t => t.state === state)!;
     if (!jobState) {
@@ -180,6 +205,6 @@ export class JobDurationStrategyHelper {
   }
 
   private static isJobInProgress(job: JobJSON): boolean {
-    return !(job.job_state_transitions.find(t => t.state === "Completed"));
+    return !this.hasReached(job, "Completed");
   }
 }

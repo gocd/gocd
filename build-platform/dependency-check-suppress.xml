@@ -473,5 +473,24 @@
     <cve>CVE-2026-56740</cve>
     <cve>CVE-2026-56741</cve>
   </suppress>
+  <suppress>
+    <notes><![CDATA[
+    Suppress false positives from jruby-openssl embedded within jruby-stdlib. Its version is mistaken for that of JRuby
+    itself, and these issues only affect JRuby versions before 1.6.5.1.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/org\.jruby\.openssl/jruby-openssl@.*$</packageUrl>
+    <cve>CVE-2010-1330</cve>
+    <cve>CVE-2011-4838</cve>
+  </suppress>
+  <suppress>
+    <notes><![CDATA[
+    Suppress issues in commons-codec shaded within the Maven resolver (MIMA) embedded within jruby-stdlib. They only affect
+    direct use of the Blake3 and GitIdentifiers classes, which nothing else in that jar uses. JRuby also only uses it to
+    resolve jars when installing gems, which GoCD does not do at runtime.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:maven/commons-codec/commons-codec@.*$</packageUrl>
+    <cve>CVE-2026-119078</cve>
+    <cve>CVE-2026-124077</cve>
+  </suppress>
 
 </suppressions>

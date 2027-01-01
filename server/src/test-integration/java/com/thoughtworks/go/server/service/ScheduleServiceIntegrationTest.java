@@ -54,6 +54,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -313,6 +315,23 @@ public class ScheduleServiceIntegrationTest {
         assertThat(stageDao.stageById(instance.getStageId()).stageState()).isEqualTo(StageState.Failed);
         assertThat(stageDao.stageById(instance.getStageId()).getResult()).isEqualTo(StageResult.Failed);
         assertThat(stageDao.stageById(instance.getStageId()).getCompletedByTransitionId()).isEqualTo(instance.getTransitions().latestTransitionId());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"unlockWhenFinished, false", "lockOnFailure, true"})
+    public void shouldUnlockPipelineOnceAllJobsCancelledOrFailedByServerIfUnlockedWhenFinished(String lockBehavior, boolean locked) {
+        PipelineConfig pipelineConfig = configHelper.addPipeline("cruise", JOB_NAME);
+        configHelper.lockPipeline("cruise", lockBehavior);
+
+        Pipeline pipeline = PipelineMother.building(pipelineConfig);
+        saveRev(pipeline);
+
+        JobInstances jobs = pipeline.findStage(JOB_NAME).getJobInstances();
+        scheduleService.cancelJob(jobs.get(0));
+        assertThat(pipelineLockService.isLocked("cruise")).isTrue();
+
+        scheduleService.failJob(jobs.get(1));
+        assertThat(pipelineLockService.isLocked("cruise")).isEqualTo(locked);
     }
 
     private void saveRev(final Pipeline pipeline) {

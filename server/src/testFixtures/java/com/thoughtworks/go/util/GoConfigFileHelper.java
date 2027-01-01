@@ -782,9 +782,13 @@ public class GoConfigFileHelper {
     }
 
     public void lockPipeline(String name) {
+        lockPipeline(name, LOCK_VALUE_LOCK_ON_FAILURE);
+    }
+
+    public void lockPipeline(String name, String lockBehavior) {
         CruiseConfig config = loadForEdit();
         PipelineConfig pipeline = config.pipelineConfigByName(cis(name));
-        pipeline.setLockBehaviorIfNecessary(LOCK_VALUE_LOCK_ON_FAILURE);
+        pipeline.setLockBehaviorIfNecessary(lockBehavior);
         writeConfigFile(config);
     }
 

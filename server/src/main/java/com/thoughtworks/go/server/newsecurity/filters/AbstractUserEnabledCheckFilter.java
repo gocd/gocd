@@ -58,11 +58,11 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
             return;
         }
 
-        final Optional<User> user = findUser(request).filter(User::isEnabled);
+        final Optional<User> enabledUser = findUser(request).filter(User::isEnabled);
 
-        if (user.isPresent()) {
+        if (enabledUser.isPresent()) {
             if (notInSession(request)) {
-                SessionUtils.setUserId(request, user.get().getId());
+                SessionUtils.setUserId(request, enabledUser.get().getId());
             }
             filterChain.doFilter(request, response);
         } else {

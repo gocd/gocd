@@ -33,6 +33,7 @@ import com.thoughtworks.go.server.transaction.TransactionTemplate;
 import com.thoughtworks.go.util.TriState;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Strings;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.slf4j.Logger;
@@ -170,12 +171,12 @@ public class UserService {
         return goConfigService.cruiseConfig().server().security().getRoles();
     }
 
-    public Optional<User> load(long id) {
-        return userDao.load(id);
+    public @NotNull User load(long id) {
+        return loadOptional(id).orElseThrow(() -> new RecordNotFoundException(EntityType.User, id));
     }
 
-    private User loadExisting(long id) {
-        return load(id).orElseThrow(() -> new RecordNotFoundException(EntityType.User, id));
+    public @NotNull Optional<User> loadOptional(long id) {
+        return userDao.load(id);
     }
 
     public void deleteUser(String username, String byWhom, HttpLocalizedOperationResult result) {
@@ -297,12 +298,16 @@ public class UserService {
         }
     }
 
-    public Optional<User> findUserByName(String username) {
+    public @NotNull User findUserByName(String username) {
+        return findUserByNameOptional(username).orElseThrow(() -> new RecordNotFoundException(EntityType.User, username));
+    }
+
+    public @NotNull Optional<User> findUserByNameOptional(String username) {
         return userDao.findUser(username);
     }
 
     public boolean isExistingAndEnabled(String username) {
-        return findUserByName(username).filter(User::isEnabled).isPresent();
+        return findUserByNameOptional(username).filter(User::isEnabled).isPresent();
     }
 
     public void addNotificationFilter(final long userId, final NotificationFilter filter) {
@@ -312,7 +317,7 @@ public class UserService {
             throw new UnprocessableEntityException("Notification filter validation failed.");
         }
 
-        User user = loadExisting(userId);
+        User user = load(userId);
         user.addNotificationFilter(filter);
 
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -332,7 +337,7 @@ public class UserService {
             throw new UnprocessableEntityException("Notification filter validation failed.");
         }
 
-        User user = loadExisting(userId);
+        User user = load(userId);
         user.updateNotificationFilter(notificationFilter);
 
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -349,7 +354,7 @@ public class UserService {
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
             @Override
             protected void doInTransactionWithoutResult(TransactionStatus status) {
-                User user = loadExisting(userId);
+                User user = load(userId);
                 user.removeNotificationFilter(filterId);
                 userDao.saveOrUpdate(user);
             }

@@ -15,6 +15,8 @@
  */
 package com.thoughtworks.go.apiv3.users
 
+import com.thoughtworks.go.config.exceptions.EntityType
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException
 import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv3.users.model.UserToRepresent
@@ -129,7 +131,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
       @Test
       void 'should get one user'() {
         def bobUser = UsersMother.withName("bob")
-        when(userService.findUserByName(username)).thenReturn(Optional.of(bobUser))
+        when(userService.findUserByName(username)).thenReturn(bobUser)
 
         getWithApiHeader(controller.controllerPath(username))
 
@@ -173,9 +175,8 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         def expectedUser = new User(username)
         expectedUser.setDisplayName(username)
 
-        when(userService.findUserByName(username))
-          .thenReturn(Optional.empty())
-          .thenReturn(Optional.of(expectedUser))
+        when(userService.findUserByNameOptional(username)).thenReturn(Optional.empty())
+        when(userService.findUserByName(username)).thenReturn(expectedUser)
 
         postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -194,7 +195,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: username
       ]
 
-      when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
+      when(userService.findUserByNameOptional(username)).thenReturn(Optional.of(new User(username)))
 
       postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -234,7 +235,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
           email: "new-email"
         ]
 
-        when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
+        when(userService.findUserByName(username)).thenReturn(new User(username))
         patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
         assertThatResponse()
@@ -252,7 +253,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: "new-username"
       ]
 
-      when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
+      when(userService.findUserByName(username)).thenReturn(new User(username))
       patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
       assertThatResponse()
@@ -268,7 +269,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: "new-username"
       ]
 
-      when(userService.findUserByName(username)).thenReturn(Optional.empty())
+      when(userService.findUserByName(username)).thenThrow(new RecordNotFoundException(EntityType.User, username))
       patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
       assertThatResponse()

@@ -90,6 +90,17 @@ public class UserServiceTest {
     }
 
     @Test
+    void shouldFailToFindUsersWhoDoNotExistUnlessOptional() {
+        when(userDao.findUser("deleted")).thenReturn(Optional.empty());
+        when(userDao.load(1L)).thenReturn(Optional.empty());
+
+        assertThatCode(() -> userService.findUserByName("deleted")).isInstanceOf(RecordNotFoundException.class);
+        assertThatCode(() -> userService.load(1L)).isInstanceOf(RecordNotFoundException.class);
+        assertThat(userService.findUserByNameOptional("deleted")).isEmpty();
+        assertThat(userService.loadOptional(1L)).isEmpty();
+    }
+
+    @Test
     void shouldReturnErrorMessageWhenTheLastAdminIsBeingDisabled() {
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
 

@@ -85,7 +85,7 @@ public class AccessTokenBasedPluginAuthenticationProvider extends AbstractPlugin
                 roles.addAll(authorizationExtensionCacheService.getUserRoles(pluginId, username, authConfig, pluginRoleConfigs));
             }
 
-            com.thoughtworks.go.domain.User fetched = userService.findUserByName(username).orElseThrow(this::invalidAccessToken);
+            com.thoughtworks.go.domain.User fetched = userService.findUserByNameOptional(username).orElseThrow(this::invalidAccessToken);
             User user = new User(fetched.getUsername().getUsername().toString(), fetched.getDisplayName(), fetched.getEmail());
             return new AuthenticationResponse(user, roles);
         } else {

@@ -83,13 +83,13 @@ public class UserServiceIntegrationTest {
         userService.saveOrUpdate(user);
         User savedUser = userDao.findUser("name1").orElseThrow();
         assertThat(savedUser).isEqualTo(user);
-        assertThat(userService.load(savedUser.getId())).contains(user);
+        assertThat(userService.load(savedUser.getId())).isEqualTo(user);
     }
 
     @Test
     public void shouldUpdateWhenUserAlreadyExist() throws ValidationException {
         addUser(new User("name1", "regx", "user@mail.com", true));
-        User updatedUser = userService.findUserByName("name1").orElseThrow();
+        User updatedUser = userService.findUserByName("name1");
         updatedUser.setEmail("user2@mail.com");
         updatedUser.setMatcher("regx2");
 
@@ -153,7 +153,7 @@ public class UserServiceIntegrationTest {
             userService.saveOrUpdate(new User("username", "committer", "mail.com", false));
             fail("should have thrown when email is invalid");
         } catch (ValidationException e) {
-            assertThat(userService.findUserByName("username")).isEmpty();
+            assertThat(userService.findUserByNameOptional("username")).isEmpty();
         }
     }
 
@@ -164,7 +164,7 @@ public class UserServiceIntegrationTest {
         user = userDao.findUser(user.getName()).orElseThrow();
         NotificationFilter filter = new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false);
         userService.addNotificationFilter(user.getId(), filter);
-        user = userService.findUserByName("jez").orElseThrow();
+        user = userService.findUserByName("jez");
         assertThat(user.getNotificationFilters().size()).isEqualTo(1);
         assertThat(user.getNotificationFilters()).contains(filter);
     }
@@ -176,11 +176,11 @@ public class UserServiceIntegrationTest {
         user = userDao.findUser(user.getName()).orElseThrow();
         NotificationFilter filter = new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false);
         userService.addNotificationFilter(user.getId(), filter);
-        user = userService.findUserByName(user.getName()).orElseThrow();
+        user = userService.findUserByName(user.getName());
         assertThat(user.getNotificationFilters().size()).isEqualTo(1);
         long deletedNotificationId = user.getNotificationFilters().getFirst().getId();
         userService.removeNotificationFilter(user.getId(), deletedNotificationId);
-        assertThat(userService.findUserByName(user.getName()).orElseThrow().getNotificationFilters().size()).isEqualTo(0);
+        assertThat(userService.findUserByName(user.getName()).getNotificationFilters().size()).isEqualTo(0);
     }
 
     @Test

@@ -71,7 +71,7 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
         user = new User('jdoe', 'Jon Doe', 'jdoe,jdoe@example.com', 'jdoe@example.com', true)
         loginAsUser()
 
-        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(Optional.of(user))
+        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(user)
       }
 
       @Test
@@ -123,7 +123,7 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
       void setUp() {
         loginAsUser()
 
-        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(Optional.of(user))
+        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(user)
       }
 
       @Test
@@ -148,7 +148,7 @@ class CurrentUserControllerTest implements ControllerTrait<CurrentUserController
           .hasContentType(controller.mimeType)
           .hasBodyWithJsonObject(UserRepresenter.class, newUser)
 
-        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(Optional.of(newUser))
+        when(userService.findUserByName(currentUserLoginName().toString())).thenReturn(newUser)
         getWithApiHeader(controller.controllerBasePath(), ['if-none-match': response.getHeader('ETag')])
 
         assertThatResponse()

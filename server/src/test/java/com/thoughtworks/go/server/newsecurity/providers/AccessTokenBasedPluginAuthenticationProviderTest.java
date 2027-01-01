@@ -85,7 +85,7 @@ class AccessTokenBasedPluginAuthenticationProviderTest {
         when(authorizationService.isValidUser(pluginId, username, authConfig)).thenReturn(true);
         when(store.doesPluginSupportGetUserRolesCall(pluginId)).thenReturn(true);
         when(authorizationService.getUserRoles(pluginId, username, authConfig, null)).thenReturn(Collections.emptyList());
-        when(userService.findUserByName(username)).thenReturn(Optional.of(userToOperate));
+        when(userService.findUserByNameOptional(username)).thenReturn(Optional.of(userToOperate));
 
         AuthenticationResponse actual = provider.authenticateWithExtension(pluginId, credentials, authConfig, null);
 
@@ -100,7 +100,7 @@ class AccessTokenBasedPluginAuthenticationProviderTest {
 
         when(authorizationService.isValidUser(pluginId, username, authConfig)).thenReturn(true);
         when(store.doesPluginSupportGetUserRolesCall(pluginId)).thenReturn(false);
-        when(userService.findUserByName(username)).thenReturn(Optional.of(userToOperate));
+        when(userService.findUserByNameOptional(username)).thenReturn(Optional.of(userToOperate));
 
         AuthenticationResponse actual = provider.authenticateWithExtension(pluginId, credentials, authConfig, null);
 
@@ -120,7 +120,7 @@ class AccessTokenBasedPluginAuthenticationProviderTest {
     void shouldThrowErrorWhenUserBelongingToAccessTokenHasBeenDeleted() {
         String username = credentials.getAccessToken().getUsername();
         when(authorizationService.isValidUser(pluginId, username, authConfig)).thenReturn(true);
-        when(userService.findUserByName(username)).thenReturn(Optional.empty());
+        when(userService.findUserByNameOptional(username)).thenReturn(Optional.empty());
 
         assertThrows(InvalidAccessTokenException.class, () -> provider.authenticateWithExtension(pluginId, credentials, authConfig, null));
     }

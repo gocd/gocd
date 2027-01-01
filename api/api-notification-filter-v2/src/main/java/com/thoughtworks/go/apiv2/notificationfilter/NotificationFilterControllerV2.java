@@ -180,7 +180,7 @@ public class NotificationFilterControllerV2 extends ApiController implements Spa
     }
 
     private List<NotificationFilter> currentUserFilters() {
-        return userService.findUserByName(currentUsernameString())
+        return userService.findUserByNameOptional(currentUsernameString())
             .map(User::getNotificationFilters)
             .orElse(List.of());
     }

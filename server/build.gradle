@@ -504,6 +504,7 @@ def configureWar = tasks.register('configureWar') {
       exclude("**/rails/gems/jruby/*/bin/")
       exclude("**/rails/gems/jruby/*/bundler/")
       exclude("**/rails/gems/jruby/*/cache/")
+      exclude("**/rails/gems/jruby/*/gems/nokogiri-*/") // Only used by tests, but Bundler requires its gemspec for actionpack
       new JsonSlurper().parse(findGemsToNotPack.outputs.files.singleFile).each { gem ->
         theSpec.exclude("**/rails/gems/jruby/*/gems/${gem}")
         theSpec.exclude("**/rails/gems/jruby/*/specifications/${gem}.gemspec")

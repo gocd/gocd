@@ -66,7 +66,7 @@ public class GoCDSqlSessionDaoSupportTest {
     @Test
     public void shouldOptOutOfCacheServing_forInsert() {
         assertionUtil.assertCacheBehaviourInTxn(() -> userDao.saveOrUpdate(new User("loser", "Massive Loser", "boozer@loser.com")));
-        assertThat(userDao.findUser("loser").orElseThrow().getEmail()).isEqualTo("boozer@loser.com");
+        assertThat(userDao.findUser("loser")).map(User::getEmail).contains("boozer@loser.com");
     }
 
     @Test

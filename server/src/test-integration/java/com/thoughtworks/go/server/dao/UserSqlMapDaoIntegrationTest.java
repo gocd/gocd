@@ -72,9 +72,8 @@ public class UserSqlMapDaoIntegrationTest {
         User user = anUser();
         userDao.saveOrUpdate(user);
 
-        User savedUser = userDao.findUser("user").orElseThrow();
-        assertThat(savedUser).isEqualTo(user);
-        assertThat(userDao.load(savedUser.getId())).contains(user);
+        assertThat(userDao.findUser("user")).contains(user);
+        assertThat(userDao.load(user.getId())).contains(user);
     }
 
     @Test
@@ -82,7 +81,7 @@ public class UserSqlMapDaoIntegrationTest {
         User user = new User("loser");
         userDao.saveOrUpdate(user);
 
-        assertThat(userDao.findUser("loser").orElseThrow().getDisplayName()).isEqualTo("loser");
+        assertThat(userDao.findUser("loser")).map(User::getDisplayName).contains("loser");
     }
 
     @Test
@@ -91,7 +90,7 @@ public class UserSqlMapDaoIntegrationTest {
         userDao.saveOrUpdate(user);
         user.setDisplayName("");
         userDao.saveOrUpdate(user);
-        assertThat(userDao.findUser("loser").orElseThrow().getDisplayName()).isEqualTo("loser");
+        assertThat(userDao.findUser("loser")).map(User::getDisplayName).contains("loser");
     }
 
     @Test
@@ -128,12 +127,10 @@ public class UserSqlMapDaoIntegrationTest {
 
     @Test
     public void shouldFindUserAgnosticOfCase() {
-        userDao.saveOrUpdate(user("first"));
-        User lowerFirst = userDao.findUser("first").orElseThrow();
-        assertThat(lowerFirst.getName()).isEqualTo("first");
-        User upperFirst = userDao.findUser("FIRST").orElseThrow();
-        assertThat(upperFirst.getName()).isEqualTo("first");
-        assertThat(upperFirst.getId()).isEqualTo(lowerFirst.getId());
+        User first = user("first");
+        userDao.saveOrUpdate(first);
+        assertThat(userDao.findUser("first")).contains(first).map(User::getId).contains(first.getId());
+        assertThat(userDao.findUser("FIRST")).contains(first).map(User::getId).contains(first.getId());
     }
 
     @Test
@@ -147,9 +144,9 @@ public class UserSqlMapDaoIntegrationTest {
         userDao.saveOrUpdate(thirdUser);
 
         userDao.disableUsers(List.of("first", "second"));
-        assertThat(userDao.findUser(firstUser.getName()).orElseThrow().isEnabled()).isFalse();
-        assertThat(userDao.findUser(secondUser.getName()).orElseThrow().isEnabled()).isFalse();
-        assertThat(userDao.findUser(thirdUser.getName()).orElseThrow().isEnabled()).isTrue();
+        assertThat(userDao.findUser(firstUser.getName())).map(User::isEnabled).contains(false);
+        assertThat(userDao.findUser(secondUser.getName())).map(User::isEnabled).contains(false);
+        assertThat(userDao.findUser(thirdUser.getName())).map(User::isEnabled).contains(true);
     }
 
     @Test
@@ -189,7 +186,7 @@ public class UserSqlMapDaoIntegrationTest {
 
         foundUser.disable();
         userDao.saveOrUpdate(foundUser);
-        assertThat(userDao.findUser("user").orElseThrow().isEnabled()).isFalse();
+        assertThat(userDao.findUser("user")).map(User::isEnabled).contains(false);
     }
 
     @Test
@@ -197,12 +194,10 @@ public class UserSqlMapDaoIntegrationTest {
         User user = anUser();
         userDao.saveOrUpdate(user);
 
-        User settingFromDb = userDao.findUser("user").orElseThrow();
-
-        assertThat(settingFromDb.getName()).isEqualTo(user.getName());
-        assertThat(settingFromDb.getMatcher()).isEqualTo(user.getMatcher());
-        assertThat(settingFromDb.getEmail()).isEqualTo(user.getEmail());
-
+        assertThat(userDao.findUser("user")).get()
+            .returns(user.getName(), User::getName)
+            .returns(user.getMatcher(), User::getMatcher)
+            .returns(user.getEmail(), User::getEmail);
     }
 
     @Test
@@ -229,10 +224,11 @@ public class UserSqlMapDaoIntegrationTest {
 
         userDao.saveOrUpdate(user);
 
-        user = userDao.findUser("user").orElseThrow();
-        assertThat(user.getNotificationFilters().size()).isEqualTo(2);
-        assertThat(user.getNotificationFilters().getFirst()).isEqualTo(filter1);
-        assertThat(user.getNotificationFilters().getLast().getId()).isEqualTo(filter2.getId());
+        assertThat(userDao.findUser("user")).hasValueSatisfying(found -> {
+            assertThat(found.getNotificationFilters().size()).isEqualTo(2);
+            assertThat(found.getNotificationFilters().getFirst()).isEqualTo(filter1);
+            assertThat(found.getNotificationFilters().getLast().getId()).isEqualTo(filter2.getId());
+        });
     }
 
     private User saveUser(final String user) {
@@ -249,8 +245,8 @@ public class UserSqlMapDaoIntegrationTest {
 
         found.disable();
         userDao.saveOrUpdate(found);
-        assertThat(userDao.findUser(userName).orElseThrow().isEnabled()).isFalse();
-        assertThat(userDao.findUser(userName.toLowerCase()).orElseThrow().isEnabled()).isFalse();
+        assertThat(userDao.findUser(userName)).map(User::isEnabled).contains(false);
+        assertThat(userDao.findUser(userName.toLowerCase())).map(User::isEnabled).contains(false);
     }
 
     @Test
@@ -331,9 +327,8 @@ public class UserSqlMapDaoIntegrationTest {
         NotificationFilter filter2 = user.getNotificationFilters().getLast();
         user.removeNotificationFilter(filter1.getId());
         userDao.saveOrUpdate(user);
-        user = userDao.findUser(user.getName()).orElseThrow();
-        assertThat(user.getNotificationFilters().size()).isEqualTo(1);
-        assertThat(user.getNotificationFilters().contains(filter2)).isTrue();
+        assertThat(userDao.findUser(user.getName())).hasValueSatisfying(found ->
+            assertThat(found.getNotificationFilters()).containsExactly(filter2));
         assertThat(sessionFactory.openSession().get(NotificationFilter.class, filter1Id)).isNull();
     }
 
@@ -394,8 +389,7 @@ public class UserSqlMapDaoIntegrationTest {
         User addingTheUserNow = new User(userName);
         addingTheUserNow.disable();
         userDao.saveOrUpdate(addingTheUserNow);
-        User retrievedUser = userDao.findUser(userName).orElseThrow();
-        assertThat(retrievedUser).isEqualTo(addingTheUserNow);
+        assertThat(userDao.findUser(userName)).contains(addingTheUserNow);
         assertThat(userDao.deleteUser(userName, "currentUser")).isTrue();
     }
 

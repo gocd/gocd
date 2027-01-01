@@ -81,9 +81,8 @@ public class UserServiceIntegrationTest {
     public void shouldSaveUser() throws ValidationException {
         User user = new User("name1", "regx", "user@mail.com", true);
         userService.saveOrUpdate(user);
-        User savedUser = userDao.findUser("name1").orElseThrow();
-        assertThat(savedUser).isEqualTo(user);
-        assertThat(userService.load(savedUser.getId())).isEqualTo(user);
+        assertThat(userDao.findUser("name1")).contains(user);
+        assertThat(userService.load(user.getId())).isEqualTo(user);
     }
 
     @Test
@@ -95,9 +94,7 @@ public class UserServiceIntegrationTest {
 
         userService.saveOrUpdate(updatedUser);
 
-        User user = userDao.findUser("name1").orElseThrow();
-        assertThat(user).isEqualTo(updatedUser);
-        assertThat(user.getId()).isEqualTo(updatedUser.getId());
+        assertThat(userDao.findUser("name1")).contains(updatedUser).map(User::getId).contains(updatedUser.getId());
     }
 
     @Test
@@ -105,8 +102,7 @@ public class UserServiceIntegrationTest {
         assertThat(userDao.findUser("new_user")).isEmpty();
         SecurityAuthConfig authConfig = new SecurityAuthConfig();
         userService.addOrUpdateUser(new User("new_user"), authConfig);
-        User loadedUser = userDao.findUser("new_user").orElseThrow();
-        assertThat(loadedUser).isEqualTo(new User("new_user", "new_user", ""));
+        assertThat(userDao.findUser("new_user")).contains(new User("new_user", "new_user", ""));
     }
 
     @Test
@@ -126,8 +122,7 @@ public class UserServiceIntegrationTest {
         SecurityAuthConfig authConfig = new SecurityAuthConfig();
         userService.addOrUpdateUser(updatedUser, authConfig);
 
-        User loadedUser = userDao.findUser(name).orElseThrow();
-        assertThat(loadedUser).isEqualTo(updatedUser);
+        assertThat(userDao.findUser(name)).contains(updatedUser);
     }
 
     @Test

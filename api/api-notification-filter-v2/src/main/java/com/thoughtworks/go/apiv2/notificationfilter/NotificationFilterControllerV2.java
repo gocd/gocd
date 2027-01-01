@@ -93,8 +93,7 @@ public class NotificationFilterControllerV2 extends ApiController implements Spa
     }
 
     public String index(Request request, Response response) throws IOException {
-        User user = userService.findUserByName(currentUsernameString());
-        List<NotificationFilter> notificationFilters = user.getNotificationFilters();
+        List<NotificationFilter> notificationFilters = currentUserFilters();
 
         return writerForTopLevelObject(request, response, writer -> NotificationFiltersRepresenter.toJSON(writer, notificationFilters));
     }
@@ -154,8 +153,7 @@ public class NotificationFilterControllerV2 extends ApiController implements Spa
 
     @Override
     public NotificationFilter doFetchEntityFromConfig(String id) {
-        return userService.findUserByName(currentUsernameString())
-            .getNotificationFilters()
+        return currentUserFilters()
             .stream()
             .filter(filter -> parseIdToLong(id) == filter.getId())
             .findFirst()
@@ -179,6 +177,12 @@ public class NotificationFilterControllerV2 extends ApiController implements Spa
         } catch (NumberFormatException nfe) {
             throw new BadRequestException("The notification id should be an integer.");
         }
+    }
+
+    private List<NotificationFilter> currentUserFilters() {
+        return userService.findUserByName(currentUsernameString())
+            .map(User::getNotificationFilters)
+            .orElse(List.of());
     }
 
     private void canConfigureNotificationFilters(Request request, Response response) {

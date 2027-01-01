@@ -15,7 +15,6 @@
  */
 package com.thoughtworks.go.server.caching;
 
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.PersistentObject;
 import com.thoughtworks.go.server.transaction.TransactionSynchronizationManager;
 import net.sf.ehcache.Ehcache;
@@ -101,20 +100,12 @@ public class GoCache {
     }
 
     private void logUnsavedPersistentObjectInteraction(Object value, String message) {
-        if (value instanceof PersistentObject persistent && isMissingId(persistent)) {
+        if (value instanceof PersistentObject persistent && !persistent.hasId()) {
             String msg = String.format(message, persistent);
             IllegalStateException exception = new IllegalStateException();
             LOGGER.error(msg, exception);
             throw bomb(msg, exception);
         }
-    }
-
-    private boolean isMissingId(PersistentObject persistentObject) {
-        return !persistentObject.hasId() && !isNullObject(persistentObject);
-    }
-
-    private static boolean isNullObject(PersistentObject persistentObject) {
-        return NullUser.class == persistentObject.getClass();
     }
 
     public <T> T get(String key) {

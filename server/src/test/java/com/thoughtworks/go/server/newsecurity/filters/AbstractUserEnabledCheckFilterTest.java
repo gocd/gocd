@@ -15,7 +15,6 @@
  */
 package com.thoughtworks.go.server.newsecurity.filters;
 
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.newsecurity.SessionUtilsHelper;
 import com.thoughtworks.go.server.newsecurity.models.AuthenticationToken;
@@ -36,6 +35,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -86,7 +86,7 @@ class AbstractUserEnabledCheckFilterTest {
             User disabledUser = createUser("loser", 1L);
             disabledUser.disable();
 
-            when(userService.findUserByName(disabledUser.getName())).thenReturn(disabledUser);
+            when(userService.findUserByName(disabledUser.getName())).thenReturn(Optional.of(disabledUser));
 
             filter.doFilter(request, response, filterChain);
 
@@ -102,7 +102,7 @@ class AbstractUserEnabledCheckFilterTest {
             SessionUtils.setUserId(request, 1L);
             HttpSession originalSession = request.getSession(false);
 
-            when(userService.load(1L)).thenReturn(null);
+            when(userService.load(1L)).thenReturn(Optional.empty());
 
             filter.doFilter(request, response, filterChain);
 
@@ -118,7 +118,7 @@ class AbstractUserEnabledCheckFilterTest {
             SessionUtilsHelper.setCurrentUser(request, "loser");
             HttpSession originalSession = request.getSession(false);
 
-            when(userService.findUserByName("loser")).thenReturn(new NullUser());
+            when(userService.findUserByName("loser")).thenReturn(Optional.empty());
 
             filter.doFilter(request, response, filterChain);
 
@@ -135,7 +135,7 @@ class AbstractUserEnabledCheckFilterTest {
             final AuthenticationToken<?> actualAuthenticationToken = SessionUtils.getAuthenticationToken(request);
             final User enabledUser = createUser("winner", 1L);
 
-            when(userService.findUserByName(enabledUser.getName())).thenReturn(enabledUser);
+            when(userService.findUserByName(enabledUser.getName())).thenReturn(Optional.of(enabledUser));
 
             assertThat(SessionUtils.getUserId(request)).isNull();
 
@@ -155,7 +155,7 @@ class AbstractUserEnabledCheckFilterTest {
             when(session.getAttribute("GOCD_SECURITY_CURRENT_USER_ID")).thenReturn(1L);
 
             final User enabledUser = createUser("winner", 1L);
-            when(userService.load(1L)).thenReturn(enabledUser);
+            when(userService.load(1L)).thenReturn(Optional.of(enabledUser));
 
             filter.doFilter(request, response, filterChain);
 
@@ -192,7 +192,7 @@ class AbstractUserEnabledCheckFilterTest {
             SessionUtilsHelper.setCurrentUser(request, "_go_agent_uuid", SessionAuthority.ROLE_USER);
             User disabledUser = createUser("_go_agent_uuid", 1L);
             disabledUser.disable();
-            when(userService.findUserByName("_go_agent_uuid")).thenReturn(disabledUser);
+            when(userService.findUserByName("_go_agent_uuid")).thenReturn(Optional.of(disabledUser));
 
             filter.doFilter(request, response, filterChain);
 

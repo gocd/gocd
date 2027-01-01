@@ -17,7 +17,6 @@ package com.thoughtworks.go.server.dao;
 
 import com.thoughtworks.go.config.exceptions.EntityType;
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.domain.Users;
 import com.thoughtworks.go.server.exceptions.UserEnabledException;
@@ -33,6 +32,7 @@ import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.hibernate.criterion.Restrictions.*;
@@ -65,14 +65,11 @@ public class UserSqlMapDao extends HibernateDaoSupport implements UserDao {
     }
 
     @Override
-    public User findUser(final String userName) {
-        return transactionTemplate.execute(transactionStatus -> {
-            User user = (User) sessionFactory.getCurrentSession()
-                .createCriteria(User.class)
-                .add(eq("name", userName))
-                .setCacheable(true).uniqueResult();
-            return user == null ? new NullUser() : user;
-        });
+    public Optional<User> findUser(final String userName) {
+        return Optional.ofNullable((User) transactionTemplate.execute(transactionStatus -> sessionFactory.getCurrentSession()
+            .createCriteria(User.class)
+            .add(eq("name", userName))
+            .setCacheable(true).uniqueResult()));
     }
 
     @SuppressWarnings("unchecked")
@@ -121,17 +118,14 @@ public class UserSqlMapDao extends HibernateDaoSupport implements UserDao {
     }
 
     @Override
-    public User load(final long id) {
-        return (User) transactionTemplate.execute(transactionStatus -> sessionFactory.getCurrentSession().get(User.class, id));
+    public Optional<User> load(final long id) {
+        return Optional.ofNullable((User) transactionTemplate.execute(transactionStatus -> sessionFactory.getCurrentSession().get(User.class, id)));
     }
 
     @Override
     public boolean deleteUser(final String username, String byWhom) {
         return transactionTemplate.execute(status -> {
-            User user = findUser(username);
-            if (user instanceof NullUser) {
-                throw new RecordNotFoundException(EntityType.User, username);
-            }
+            User user = findUser(username).orElseThrow(() -> new RecordNotFoundException(EntityType.User, username));
             if (user.isEnabled()) {
                 throw new UserEnabledException();
             }

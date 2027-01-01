@@ -87,7 +87,7 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
     private Optional<User> findUser(HttpServletRequest request) {
         Long userId = SessionUtils.getUserId(request);
         return userId == null
-            ? Optional.of(userService.findUserByName(SessionUtils.getCurrentUser().getUsername())).filter(User::persisted)
-            : Optional.ofNullable(userService.load(userId));
+            ? userService.findUserByName(SessionUtils.getCurrentUser().getUsername())
+            : userService.load(userId);
     }
 }

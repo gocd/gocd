@@ -16,6 +16,8 @@
 package com.thoughtworks.go.apiv1.currentuser;
 
 
+import com.thoughtworks.go.config.exceptions.EntityType;
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
 import com.thoughtworks.go.api.ApiController;
 import com.thoughtworks.go.api.ApiVersion;
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper;
@@ -71,7 +73,7 @@ public class CurrentUserController extends ApiController implements SparkSpringC
     }
 
     public String show(Request req, Response res) {
-        User user = userService.findUserByName(currentUsernameCis().toString());
+        User user = findCurrentUser();
         String json = jsonizeAsTopLevelObject(req, writer -> UserRepresenter.toJSON(writer, user));
         String etag = etagFor(json);
 
@@ -84,7 +86,7 @@ public class CurrentUserController extends ApiController implements SparkSpringC
     }
 
     public String update(Request req, Response res) {
-        User user = userService.findUserByName(currentUsernameCis().toString());
+        User user = findCurrentUser();
 
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
 
@@ -108,5 +110,10 @@ public class CurrentUserController extends ApiController implements SparkSpringC
         String etag = etagFor(json);
         setEtagHeader(res, etag);
         return json;
+    }
+
+    private User findCurrentUser() {
+        String username = currentUsernameCis().toString();
+        return userService.findUserByName(username).orElseThrow(() -> new RecordNotFoundException(EntityType.User, username));
     }
 }

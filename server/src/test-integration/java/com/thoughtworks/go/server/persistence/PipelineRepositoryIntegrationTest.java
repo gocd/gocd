@@ -370,7 +370,7 @@ public class PipelineRepositoryIntegrationTest {
 
     private User createUser() {
         userSqlMapDao.saveOrUpdate(new User("loser"));
-        return userSqlMapDao.findUser("loser");
+        return userSqlMapDao.findUser("loser").orElseThrow();
     }
 
     private PipelineSelections excludes(List<String> pipelines, Long userId) {

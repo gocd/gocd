@@ -17,7 +17,6 @@ package com.thoughtworks.go.server.caching;
 
 import com.thoughtworks.go.config.materials.mercurial.HgMaterial;
 import com.thoughtworks.go.domain.MaterialInstance;
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.helper.MaterialsMother;
 import com.thoughtworks.go.server.transaction.TransactionSynchronizationManager;
 import com.thoughtworks.go.util.LogFixture;
@@ -61,18 +60,6 @@ public class GoCacheTest {
     @AfterAll
     public static void afterClass() {
         cacheManager.shutdown();
-    }
-
-    @Test
-    public void shouldAllowAddingUnpersistedNullObjects() {
-        NullUser user = new NullUser();
-        goCache.put("loser_user", user);
-        assertThat(goCache.<Object>get("loser_user")).isEqualTo(user);
-        try (LogFixture logFixture = logFixtureFor(GoCache.class, Level.DEBUG)) {
-            assertThat(logFixture.getLog())
-                .doesNotContain("added to cache without an id.")
-                .doesNotContain("without an id served out of cache.");
-        }
     }
 
     @Test

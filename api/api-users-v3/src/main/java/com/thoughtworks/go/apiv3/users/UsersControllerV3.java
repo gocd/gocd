@@ -28,7 +28,6 @@ import com.thoughtworks.go.apiv3.users.representers.UsersRepresenter;
 import com.thoughtworks.go.config.RolesConfig;
 import com.thoughtworks.go.config.exceptions.EntityType;
 import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.RoleConfigService;
@@ -106,11 +105,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
 
     public String show(Request req, Response res) throws IOException {
         String loginName = req.params("login_name");
-        User user = userService.findUserByName(loginName);
-
-        if (user.equals(new NullUser())) {
-            throw new RecordNotFoundException(EntityType.User, loginName);
-        }
+        User user = userService.findUserByName(loginName).orElseThrow(() -> new RecordNotFoundException(EntityType.User, loginName));
 
         UserToRepresent toRepresent = getUserToRepresent(user, roleConfigService.getRolesForUser(List.of(user.getUsername())));
         return writerForTopLevelObject(req, res, writer -> UserRepresenter.toJSON(writer, toRepresent));
@@ -120,7 +115,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         User user = buildUserEntityFromRequestBody(req, false);
 
-        if (!userService.findUserByName(user.getName()).equals(new NullUser())) {
+        if (userService.findUserByName(user.getName()).isPresent()) {
             throw haltBecauseEntityAlreadyExists(jsonWriter(user, new HashMap<>()), "User", user.getName());
         }
 
@@ -133,10 +128,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         User userFromRequest = buildUserEntityFromRequestBody(req, true);
 
-        User existingUser = userService.findUserByName(username);
-        if (existingUser.equals(new NullUser())) {
-            throw new RecordNotFoundException(EntityType.User, username);
-        }
+        User existingUser = userService.findUserByName(username).orElseThrow(() -> new RecordNotFoundException(EntityType.User, username));
 
         if (isRenameAttempted(req, userFromRequest)) {
             throw haltBecauseRenameOfEntityIsNotSupported("User");
@@ -187,7 +179,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         userService.save(userToOperate, TriState.from(userFromRequest.isEnabled()), TriState.from(userFromRequest.isEmailMe()), userFromRequest.getEmail(), userFromRequest.getMatcher(), result);
         boolean isSaved = result.isSuccessful();
         if (isSaved) {
-            return writerForTopLevelObject(req, res, writer -> UserRepresenter.toJSON(writer, getUserToRepresent(userService.findUserByName(username), roleConfigService.getRolesForUser(List.of(new Username(username))))));
+            return writerForTopLevelObject(req, res, writer -> UserRepresenter.toJSON(writer, getUserToRepresent(userService.findUserByName(username).orElseThrow(), roleConfigService.getRolesForUser(List.of(new Username(username))))));
         } else {
             return renderHTTPOperationResult(result, req, res);
         }

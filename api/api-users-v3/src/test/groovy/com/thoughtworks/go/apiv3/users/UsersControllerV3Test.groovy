@@ -21,7 +21,6 @@ import com.thoughtworks.go.apiv3.users.model.UserToRepresent
 import com.thoughtworks.go.apiv3.users.representers.UserRepresenter
 import com.thoughtworks.go.apiv3.users.representers.UsersRepresenter
 import com.thoughtworks.go.config.RolesConfig
-import com.thoughtworks.go.domain.NullUser
 import com.thoughtworks.go.domain.User
 import com.thoughtworks.go.helper.UsersMother
 import com.thoughtworks.go.i18n.LocalizedMessage
@@ -130,7 +129,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
       @Test
       void 'should get one user'() {
         def bobUser = UsersMother.withName("bob")
-        when(userService.findUserByName(username)).thenReturn(bobUser)
+        when(userService.findUserByName(username)).thenReturn(Optional.of(bobUser))
 
         getWithApiHeader(controller.controllerPath(username))
 
@@ -175,8 +174,8 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         expectedUser.setDisplayName(username)
 
         when(userService.findUserByName(username))
-          .thenReturn(new NullUser())
-          .thenReturn(expectedUser)
+          .thenReturn(Optional.empty())
+          .thenReturn(Optional.of(expectedUser))
 
         postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -195,7 +194,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: username
       ]
 
-      when(userService.findUserByName(username)).thenReturn(new User(username))
+      when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
 
       postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -235,7 +234,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
           email: "new-email"
         ]
 
-        when(userService.findUserByName(username)).thenReturn(new User(username))
+        when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
         patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
         assertThatResponse()
@@ -253,7 +252,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: "new-username"
       ]
 
-      when(userService.findUserByName(username)).thenReturn(new User(username))
+      when(userService.findUserByName(username)).thenReturn(Optional.of(new User(username)))
       patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
       assertThatResponse()
@@ -269,7 +268,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: "new-username"
       ]
 
-      when(userService.findUserByName(username)).thenReturn(new NullUser())
+      when(userService.findUserByName(username)).thenReturn(Optional.empty())
       patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
       assertThatResponse()

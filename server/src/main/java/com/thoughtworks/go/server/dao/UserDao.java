@@ -19,11 +19,12 @@ import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.domain.Users;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserDao {
     void saveOrUpdate(User user);
 
-    User findUser(String name);
+    Optional<User> findUser(String name);
 
     Users findNotificationSubscribingUsers();
 
@@ -35,7 +36,7 @@ public interface UserDao {
 
     List<User> enabledUsers();
 
-    User load(long id);
+    Optional<User> load(long id);
 
     boolean deleteUser(String username, String byWhom);
 

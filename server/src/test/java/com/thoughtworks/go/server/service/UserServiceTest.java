@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
@@ -79,9 +80,9 @@ public class UserServiceTest {
         User disabled = new User("disabled");
         disabled.setId(2);
         disabled.disable();
-        when(userDao.findUser("enabled")).thenReturn(enabled);
-        when(userDao.findUser("disabled")).thenReturn(disabled);
-        when(userDao.findUser("deleted")).thenReturn(new NullUser());
+        when(userDao.findUser("enabled")).thenReturn(Optional.of(enabled));
+        when(userDao.findUser("disabled")).thenReturn(Optional.of(disabled));
+        when(userDao.findUser("deleted")).thenReturn(Optional.empty());
 
         assertThat(userService.isExistingAndEnabled("enabled")).isTrue();
         assertThat(userService.isExistingAndEnabled("disabled")).isFalse();
@@ -143,8 +144,8 @@ public class UserServiceTest {
         joan.disable();
         BulkUpdateUsersOperationResult result = new BulkUpdateUsersOperationResult();
 
-        when(userDao.findUser("john")).thenReturn(john);
-        when(userDao.findUser("joan")).thenReturn(joan);
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
+        when(userDao.findUser("joan")).thenReturn(Optional.of(joan));
         userService.deleteUsers(usernames, "currentUser", result);
 
         verify(userDao).deleteUsers(usernames, "currentUser");
@@ -162,8 +163,8 @@ public class UserServiceTest {
         BulkUpdateUsersOperationResult expectedBulkUpdateUsersOperationResult = new BulkUpdateUsersOperationResult();
         expectedBulkUpdateUsersOperationResult.addNonExistentUserName("joan");
 
-        when(userDao.findUser("joan")).thenReturn(new NullUser());
-        when(userDao.findUser("john")).thenReturn(john);
+        when(userDao.findUser("joan")).thenReturn(Optional.empty());
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
 
         userService.deleteUsers(usernames, "currentUser", result);
 
@@ -184,8 +185,8 @@ public class UserServiceTest {
         expectedBulkUpdateUsersOperationResult.addEnabledUserName("john");
         expectedBulkUpdateUsersOperationResult.addEnabledUserName("joan");
 
-        when(userDao.findUser("joan")).thenReturn(john);
-        when(userDao.findUser("john")).thenReturn(joan);
+        when(userDao.findUser("joan")).thenReturn(Optional.of(john));
+        when(userDao.findUser("john")).thenReturn(Optional.of(joan));
 
         userService.deleteUsers(usernames, "currentUser", result);
 
@@ -226,8 +227,8 @@ public class UserServiceTest {
 
         BulkUpdateUsersOperationResult result = new BulkUpdateUsersOperationResult();
 
-        when(userDao.findUser("john")).thenReturn(john);
-        when(userDao.findUser("joan")).thenReturn(joan);
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
+        when(userDao.findUser("joan")).thenReturn(Optional.of(joan));
         userService.bulkEnableDisableUsers(usernames, true, result);
 
         verify(userDao).enableUsers(usernames);
@@ -246,8 +247,8 @@ public class UserServiceTest {
 
         BulkUpdateUsersOperationResult result = new BulkUpdateUsersOperationResult();
 
-        when(userDao.findUser("john")).thenReturn(john);
-        when(userDao.findUser("joan")).thenReturn(joan);
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
+        when(userDao.findUser("joan")).thenReturn(Optional.of(joan));
         when(userDao.enabledUsers()).thenReturn(List.of(joan, joan, admin));
         when(securityService.hasAdminPermission(new Username("admin"))).thenReturn(true);
 
@@ -267,8 +268,8 @@ public class UserServiceTest {
 
         BulkUpdateUsersOperationResult result = new BulkUpdateUsersOperationResult();
 
-        when(userDao.findUser("john")).thenReturn(john);
-        when(userDao.findUser("joan")).thenReturn(joan);
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
+        when(userDao.findUser("joan")).thenReturn(Optional.of(joan));
         when(userDao.enabledUsers()).thenReturn(List.of(joan, joan));
 
         userService.bulkEnableDisableUsers(usernames, false, result);
@@ -288,8 +289,8 @@ public class UserServiceTest {
         BulkUpdateUsersOperationResult expectedBulkUpdateUsersOperationResult = new BulkUpdateUsersOperationResult();
         expectedBulkUpdateUsersOperationResult.addNonExistentUserName("joan");
 
-        when(userDao.findUser("joan")).thenReturn(new NullUser());
-        when(userDao.findUser("john")).thenReturn(john);
+        when(userDao.findUser("joan")).thenReturn(Optional.empty());
+        when(userDao.findUser("john")).thenReturn(Optional.of(john));
 
         userService.bulkEnableDisableUsers(usernames, true, result);
 
@@ -372,7 +373,7 @@ public class UserServiceTest {
         void shouldThrowIfTheUserDoesNotExistInDbAndUnknownUsersAreNotAllowed() {
             String username = "new-user";
             User user = new User(username);
-            when(userDao.findUser(username)).thenReturn(mock(NullUser.class));
+            when(userDao.findUser(username)).thenReturn(Optional.empty());
             assertThatCode(() -> {
                 SecurityAuthConfig authConfig = new SecurityAuthConfig();
                 authConfig.setAllowOnlyKnownUsersToLogin(true);
@@ -389,7 +390,7 @@ public class UserServiceTest {
         void shouldAddTheUserToTheDBIfItDoesNotExist() {
             String username = "new-user";
             User user = new User(username);
-            when(userDao.findUser(username)).thenReturn(mock(NullUser.class));
+            when(userDao.findUser(username)).thenReturn(Optional.empty());
             userService.addOrUpdateUser(user, new SecurityAuthConfig());
 
             verify(userDao).saveOrUpdate(user);
@@ -400,7 +401,7 @@ public class UserServiceTest {
             String username = "new-user";
             User originalUserInDB = new User(username, null, "");
             originalUserInDB.setId(1);
-            when(userDao.findUser(username)).thenReturn(originalUserInDB);
+            when(userDao.findUser(username)).thenReturn(Optional.of(originalUserInDB));
             User updatedUser = new User(username, "display-name", "");
             userService.addOrUpdateUser(updatedUser, new SecurityAuthConfig());
 
@@ -412,7 +413,7 @@ public class UserServiceTest {
             String username = "new-user";
             User originalUserInDB = new User(username, "", null);
             originalUserInDB.setId(1);
-            when(userDao.findUser(username)).thenReturn(originalUserInDB);
+            when(userDao.findUser(username)).thenReturn(Optional.of(originalUserInDB));
             User updatedUser = new User(username, "", "email");
             userService.addOrUpdateUser(updatedUser, new SecurityAuthConfig());
 
@@ -423,7 +424,7 @@ public class UserServiceTest {
         void shouldNotUpdateTheUserIfNeitherTheDisplayNameNorEmailChanged() {
             String username = "new-user";
             User user = new User(username, null, null);
-            when(userDao.findUser(username)).thenReturn(user);
+            when(userDao.findUser(username)).thenReturn(Optional.of(user));
             userService.addOrUpdateUser(user, new SecurityAuthConfig());
 
             verify(userDao).findUser(username);
@@ -435,7 +436,7 @@ public class UserServiceTest {
             String username = "new-user";
             User existingUserWithEmailInDB = new User(username, null, "bob@gocd.org");
             User newUserFromPlugin = new User(username, null, null);
-            when(userDao.findUser(username)).thenReturn(existingUserWithEmailInDB);
+            when(userDao.findUser(username)).thenReturn(Optional.of(existingUserWithEmailInDB));
             userService.addOrUpdateUser(newUserFromPlugin, new SecurityAuthConfig());
 
             verify(userDao).findUser(username);
@@ -448,7 +449,7 @@ public class UserServiceTest {
         @Test
         void shouldBeValidIfPipelineNameIsSetToAnyPipeline() {
             NotificationFilter filter = new NotificationFilter("[Any Pipeline]", null, null, true);
-            when(userDao.load(100L)).thenReturn(new User("bob"));
+            when(userDao.load(100L)).thenReturn(Optional.of(new User("bob")));
 
             userService.addNotificationFilter(100L, filter);
 
@@ -461,7 +462,7 @@ public class UserServiceTest {
             NotificationFilter filter = new NotificationFilter(pipelineName, null, null, true);
             BasicCruiseConfig cruiseConfig = GoConfigMother.configWithPipelines("up42");
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(new User("bob"));
+            when(userDao.load(100L)).thenReturn(Optional.of(new User("bob")));
 
             assertThatCode(() -> userService.addNotificationFilter(100L, filter))
                 .isInstanceOf(UnprocessableEntityException.class)
@@ -475,7 +476,7 @@ public class UserServiceTest {
             NotificationFilter filter = new NotificationFilter(pipelineName, "[Any Stage]", null, true);
             BasicCruiseConfig cruiseConfig = GoConfigMother.configWithPipelines("up42");
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(new User("bob"));
+            when(userDao.load(100L)).thenReturn(Optional.of(new User("bob")));
 
             userService.addNotificationFilter(100L, filter);
 
@@ -489,7 +490,7 @@ public class UserServiceTest {
             NotificationFilter filter = new NotificationFilter(pipelineName, stageName, null, true);
             BasicCruiseConfig cruiseConfig = GoConfigMother.configWithPipelines("up42");
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(new User("bob"));
+            when(userDao.load(100L)).thenReturn(Optional.of(new User("bob")));
 
             assertThatCode(() -> userService.addNotificationFilter(100L, filter))
                 .isInstanceOf(UnprocessableEntityException.class)
@@ -505,7 +506,7 @@ public class UserServiceTest {
             BasicCruiseConfig cruiseConfig = new BasicCruiseConfig();
             cruiseConfig.addPipeline("Group-1", createPipelineConfig(pipelineName, stageName));
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(new User("bob"));
+            when(userDao.load(100L)).thenReturn(Optional.of(new User("bob")));
 
             userService.addNotificationFilter(100L, filter);
 
@@ -520,7 +521,7 @@ public class UserServiceTest {
             BasicCruiseConfig cruiseConfig = new BasicCruiseConfig();
             cruiseConfig.addPipeline("Group-1", createPipelineConfig(pipelineName, stageName));
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(user);
+            when(userDao.load(100L)).thenReturn(Optional.of(user));
             NotificationFilter newFilter = new NotificationFilter(pipelineName, stageName, StageEvent.Breaks, true);
 
             userService.addNotificationFilter(100L, newFilter);
@@ -539,7 +540,7 @@ public class UserServiceTest {
             BasicCruiseConfig cruiseConfig = new BasicCruiseConfig();
             cruiseConfig.addPipeline("Group-1", createPipelineConfig(pipelineName, stageName));
             when(goConfigService.getCurrentConfig()).thenReturn(cruiseConfig);
-            when(userDao.load(100L)).thenReturn(user);
+            when(userDao.load(100L)).thenReturn(Optional.of(user));
             NotificationFilter newFilter = new NotificationFilter(pipelineName, stageName, StageEvent.Breaks, true);
 
             assertThatCode(() -> userService.addNotificationFilter(100L, newFilter))
@@ -558,7 +559,7 @@ public class UserServiceTest {
         @BeforeEach
         void setUp() {
             user = new User("bob");
-            when(userDao.load(100L)).thenReturn(user);
+            when(userDao.load(100L)).thenReturn(Optional.of(user));
             user.getNotificationFilters().add(notificationFilter(9L, pipelineName, stageName, StageEvent.Fixed));
             existingFilter = notificationFilter(10L, pipelineName, stageName, StageEvent.Breaks);
             user.getNotificationFilters().add(existingFilter);
@@ -595,6 +596,17 @@ public class UserServiceTest {
             userService.updateNotificationFilter(100L, existingFilter);
 
             verify(userDao).load(100L);
+        }
+
+        @Test
+        void shouldErrorOutWhenUserDoesNotExist() {
+            existingFilter.setStageName("[Any Stage]");
+            when(goConfigService.getCurrentConfig()).thenReturn(GoConfigMother.configWithPipelines("up42"));
+            when(userDao.load(100L)).thenReturn(Optional.empty());
+
+            assertThatCode(() -> userService.updateNotificationFilter(100L, existingFilter))
+                .isInstanceOf(RecordNotFoundException.class);
+            verify(userDao, never()).saveOrUpdate(any());
         }
 
         @Test

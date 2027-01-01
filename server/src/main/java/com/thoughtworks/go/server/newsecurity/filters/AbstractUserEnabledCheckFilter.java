@@ -59,17 +59,14 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
         }
 
         final Optional<User> enabledUser = findUser(request).filter(User::isEnabled);
-        enabledUser.ifPresentOrElse(user -> {
-            if (notInSession(request)) {
-                SessionUtils.setUserId(request, user.getId());
-            }
-        }, () -> SessionUtils.recreateSessionWithoutCopyingOverSessionState(request));
-
-        if (enabledUser.isPresent()) {
-            filterChain.doFilter(request, response);
-        } else {
+        if (enabledUser.isEmpty()) {
+            SessionUtils.recreateSessionWithoutCopyingOverSessionState(request);
             handleFailure(request, response, "Your account has been disabled by the administrator");
+            return;
         }
+
+        enabledUser.filter(user -> notInSession(request)).ifPresent(user -> SessionUtils.setUserId(request, user.getId()));
+        filterChain.doFilter(request, response);
     }
 
     abstract void handleFailure(HttpServletRequest request, HttpServletResponse response, String errorMessage) throws IOException;

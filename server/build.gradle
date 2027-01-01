@@ -128,7 +128,11 @@ dependencies {
   implementation rootProject.deps.jdom
   implementation rootProject.deps.dom4j
 
-  jruby rootProject.deps.jruby
+  jruby(rootProject.deps.jruby) {
+    // Only needed for the experimental Prism parser, which is off by default
+    exclude(group: 'org.ruby-lang')
+    exclude(group: 'run.endive')
+  }
   runtimeOnly rootProject.deps.jrubyRack
   implementation rootProject.deps.apacheHttpComponents
 
@@ -679,7 +683,6 @@ def expectedWarJars = { ->
         "jzlib-1.1.5.jar",
         "liquibase-core-${rootProject.versions.liquibase}.jar",
         "liquibase-slf4j-${rootProject.versions.liquibaseSlf4j}.jar",
-        "log-1.2.0.jar",
         "mybatis-${rootProject.versions.mybatis}.jar",
         "mybatis-spring-${rootProject.versions.mybatisSpring}.jar",
         "mysql-connector-j-${rootProject.versions.mysql}.jar",
@@ -690,13 +693,8 @@ def expectedWarJars = { ->
         "plugin-metadata-store-${project.version}.jar",
         "plexus-utils-${rootProject.versions.plexusUtils}.jar",
         "postgresql-${rootProject.versions.postgresql}.jar",
-        "prism-parser-api-0.0.6.jar",
-        "prism-parser-wasm-0.0.6.jar",
         "quartz-${rootProject.versions.quartz}.jar",
         "rack_hack-${project.version}.jar",
-        "redline-api-experimental-1.2.0.jar",
-        "redline-runner-jffi-experimental-1.2.0.jar",
-        "runtime-1.2.0.jar",
         "semantic-version-${rootProject.versions.semanticVersion}.jar",
         "smtp-${rootProject.versions.angusMailSmtp}.jar",
         "spark-core-${rootProject.versions.spark}.jar",
@@ -718,8 +716,6 @@ def expectedWarJars = { ->
         "txw2-${rootProject.versions.jaxbBom}.jar",
         "urlrewritefilter-${rootProject.versions.urlrewrite}.jar",
         "util-${project.version}.jar",
-        "wasi-1.2.0.jar",
-        "wasm-1.2.0.jar",
         "zt-exec-${rootProject.versions.ztExec}.jar",
       ])
   ] as Map<String, List<String>>

@@ -15,7 +15,6 @@
  */
 package com.thoughtworks.go.server.newsecurity.filters;
 
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.newsecurity.utils.SessionUtils;
 import com.thoughtworks.go.server.security.userdetail.GoUserPrincipal;
@@ -30,8 +29,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-
-import static com.thoughtworks.go.domain.PersistentObject.NOT_PERSISTED;
+import java.util.Optional;
 
 public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilter {
     protected final Logger LOGGER = LoggerFactory.getLogger(getClass());
@@ -54,12 +52,17 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
             return;
         }
 
-        final User user = getUser(request);
+        if (notInSession(request) && isAnonymousOrAgent(SessionUtils.getCurrentUser())) {
+            LOGGER.debug("Not checking if user is enabled since user is anonymous or an agent.");
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-        // user is null if it was deleted after its ID was stored in the session
-        if (user != null && user.isEnabled()) {
-            if (persisted(user) && notInSession(request)) {
-                SessionUtils.setUserId(request, user.getId());
+        final Optional<User> user = findUser(request).filter(User::isEnabled);
+
+        if (user.isPresent()) {
+            if (notInSession(request)) {
+                SessionUtils.setUserId(request, user.get().getId());
             }
             filterChain.doFilter(request, response);
         } else {
@@ -74,21 +77,17 @@ public abstract class AbstractUserEnabledCheckFilter extends OncePerRequestFilte
         return SessionUtils.getUserId(request) == null;
     }
 
-    private boolean persisted(User user) {
-        return user.getId() != NOT_PERSISTED;
+    private boolean isAnonymousOrAgent(GoUserPrincipal user) {
+        return user.isAnonymous() || user.isAgent();
     }
 
-    private User getUser(HttpServletRequest request) {
+    /**
+     * @return empty if the user has been deleted
+     */
+    private Optional<User> findUser(HttpServletRequest request) {
         Long userId = SessionUtils.getUserId(request);
-        if (userId == null) {
-            final GoUserPrincipal currentUser = SessionUtils.getCurrentUser();
-            if (currentUser.isAnonymous() || currentUser.isAgent()) {
-                return new NullUser();
-            }
-
-            return userService.findUserByName(currentUser.getUsername());
-        } else {
-            return userService.load(userId);
-        }
+        return userId == null
+            ? Optional.of(userService.findUserByName(SessionUtils.getCurrentUser().getUsername())).filter(User::persisted)
+            : Optional.ofNullable(userService.load(userId));
     }
 }

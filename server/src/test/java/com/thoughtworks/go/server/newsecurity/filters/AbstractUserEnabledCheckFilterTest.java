@@ -114,6 +114,22 @@ class AbstractUserEnabledCheckFilterTest {
         }
 
         @Test
+        void shouldClearAuthFromRequestWhenUserDeletedBeforeBeingStoredInSession() throws IOException, ServletException {
+            SessionUtilsHelper.setCurrentUser(request, "loser");
+            HttpSession originalSession = request.getSession(false);
+
+            when(userService.findUserByName("loser")).thenReturn(new NullUser());
+
+            filter.doFilter(request, response, filterChain);
+
+            assertThat(request.getSession(false)).isNotSameAs(originalSession);
+            assertThat(SessionUtils.getAuthenticationToken(request)).isNull();
+            assertThat(SessionUtils.getUserId(request)).isNull();
+            verify(filterChain, never()).doFilter(request, response);
+            verify(filter).handleFailure(request, response, "Your account has been disabled by the administrator");
+        }
+
+        @Test
         void shouldAllowNormalChainingOfRequestIfUserEnabled() throws IOException, ServletException {
             SessionUtilsHelper.setCurrentUser(request, "winner");
             final AuthenticationToken<?> actualAuthenticationToken = SessionUtils.getAuthenticationToken(request);
@@ -145,23 +161,6 @@ class AbstractUserEnabledCheckFilterTest {
 
             verify(session, never()).setAttribute("GOCD_SECURITY_CURRENT_USER_ID", 1L);
             verify(session, never()).removeAttribute("GOCD_SECURITY_CURRENT_USER_ID");
-            verify(filterChain).doFilter(request, response);
-            verify(filter, never()).handleFailure(any(), any(), anyString());
-        }
-
-        @Test
-        void shouldNotSetUserIdInSessionIfUserServiceReturnANullUser() throws IOException, ServletException {
-            SessionUtilsHelper.setCurrentUser(request, "winner");
-            final AuthenticationToken<?> actualAuthenticationToken = SessionUtils.getAuthenticationToken(request);
-            when(userService.findUserByName("winner")).thenReturn(new NullUser());
-
-            assertThat(SessionUtils.getUserId(request)).isNull();
-
-            filter.doFilter(request, response, filterChain);
-
-            assertThat(SessionUtils.getUserId(request)).isNull();
-            assertThat(SessionUtils.getAuthenticationToken(request)).isSameAs(actualAuthenticationToken);
-            assertThat(SessionUtils.getAuthenticationError(request)).isNull();
             verify(filterChain).doFilter(request, response);
             verify(filter, never()).handleFailure(any(), any(), anyString());
         }

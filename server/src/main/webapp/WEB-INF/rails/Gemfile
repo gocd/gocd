@@ -6,6 +6,7 @@ platforms :jruby do
 
   gem 'railties', RAILS_VERSION
   gem 'irb', path: '.bundle/vendor/irb-stub', require: false # Stub 'irb' from railties; since we should not need it.
+  gem 'rails-html-sanitizer', path: '.bundle/vendor/rails-html-sanitizer-stub', require: false # Stub to avoid loofah/nokogiri; since we do not use `sanitize` helpers.
   gem 'activesupport', RAILS_VERSION
   gem 'actionpack', RAILS_VERSION
   gem 'actionview', RAILS_VERSION

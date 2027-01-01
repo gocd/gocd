@@ -128,7 +128,11 @@ dependencies {
   implementation rootProject.deps.jdom
   implementation rootProject.deps.dom4j
 
-  jruby rootProject.deps.jruby
+  jruby(rootProject.deps.jruby) {
+    // Only needed for the experimental Prism parser, which is off by default
+    exclude(group: 'org.ruby-lang')
+    exclude(group: 'run.endive')
+  }
   runtimeOnly rootProject.deps.jrubyRack
   implementation rootProject.deps.apacheHttpComponents
 
@@ -620,6 +624,7 @@ def expectedWarJars = { ->
         "dom4j-${rootProject.versions.dom4j}.jar",
         "domain-${project.version}.jar",
         "ehcache-core-${rootProject.versions.ehcache}.jar",
+        "fastdoubleparser-2.0.1.jar",
         "freemarker-${rootProject.versions.freemarker}.jar",
         "go-plugin-access-${project.version}.jar",
         "go-plugin-activator-${project.version}.jar",
@@ -637,7 +642,7 @@ def expectedWarJars = { ->
         "hibernate-jpa-2.0-api-1.0.1.Final.jar",
         "httpclient-${rootProject.versions.apacheHttpComponents}.jar",
         "httpcore-4.4.16.jar",
-        "invokebinder-1.14.jar",
+        "invokebinder-1.16.jar",
         "istack-commons-runtime-4.1.3.jar",
         "jackson-annotations-[\\d.]+\\.jar",
         "jackson-core-[\\d.]+\\.jar",
@@ -664,8 +669,8 @@ def expectedWarJars = { ->
         "jnr-enxio-0.33.6.jar",
         "jnr-ffi-2.3.7.jar",
         "jnr-netdb-1.2.0.jar",
-        "jnr-posix-3.2.7.jar",
-        "jnr-unixsocket-0.39.8.jar",
+        "jnr-posix-3.2.8.jar",
+        "jnr-unixsocket-0.39.9.jar",
         "jnr-x86asm-1.0.2.jar",
         "joda-time-2.14.0.jar",
         "jolt-core-${rootProject.versions.jolt}.jar",

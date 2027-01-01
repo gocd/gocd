@@ -256,7 +256,7 @@ CHECKSUMS
   zeitwerk (2.8.4) sha256=f400b6ff8361e23f594b17853d8a122a18a48666c8e7f68213db426b3b2681d2
 
 RUBY VERSION
-   ruby 3.4.12p0 (jruby 10.0.8.1)
+  ruby 4.0.9 (jruby 10.1.3.1)
 
 BUNDLED WITH
-   2.7.2
+  4.0.23

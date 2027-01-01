@@ -23,10 +23,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,5 +70,27 @@ public class ConsoleOutputTransmitterTest {
         transmitter.flushToServer();
 
         verify(consoleAppender, never()).append(any());
+    }
+
+    @Test
+    public void shouldWaitForContentsBeingFlushedInBackgroundWhenClosing() throws Exception {
+        CountDownLatch sending = new CountDownLatch(1);
+        CountDownLatch allowSend = new CountDownLatch(1);
+        doAnswer(invocation -> {
+            sending.countDown();
+            assertThat(allowSend.await(10, TimeUnit.SECONDS)).isTrue();
+            return null;
+        }).when(consoleAppender).append(any());
+
+        transmitter.consumeLine("last line");
+        CompletableFuture<Void> flush = CompletableFuture.runAsync(transmitter);
+        assertThat(sending.await(10, TimeUnit.SECONDS)).isTrue();
+
+        CompletableFuture<Void> close = CompletableFuture.runAsync(transmitter::close);
+        assertThatThrownBy(() -> close.get(200, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+
+        allowSend.countDown();
+        CompletableFuture.allOf(flush, close).get(10, TimeUnit.SECONDS);
+        verify(consoleAppender).append(any());
     }
 }

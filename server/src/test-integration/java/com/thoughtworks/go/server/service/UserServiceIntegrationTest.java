@@ -81,9 +81,8 @@ public class UserServiceIntegrationTest {
     public void shouldSaveUser() throws ValidationException {
         User user = new User("name1", "regx", "user@mail.com", true);
         userService.saveOrUpdate(user);
-        User savedUser = userDao.findUser("name1");
-        assertThat(savedUser).isEqualTo(user);
-        assertThat(userService.load(savedUser.getId())).isEqualTo(user);
+        assertThat(userDao.findUser("name1")).contains(user);
+        assertThat(userService.load(user.getId())).isEqualTo(user);
     }
 
     @Test
@@ -95,19 +94,15 @@ public class UserServiceIntegrationTest {
 
         userService.saveOrUpdate(updatedUser);
 
-        User user = userDao.findUser("name1");
-        assertThat(user).isEqualTo(updatedUser);
-        assertThat(user.getId()).isEqualTo(updatedUser.getId());
+        assertThat(userDao.findUser("name1")).contains(updatedUser).map(User::getId).contains(updatedUser.getId());
     }
 
     @Test
     public void addOrUpdateUser_shouldAddUserIfDoesNotExist() {
-        assertThat(userDao.findUser("new_user")).isInstanceOf(NullUser.class);
+        assertThat(userDao.findUser("new_user")).isEmpty();
         SecurityAuthConfig authConfig = new SecurityAuthConfig();
         userService.addOrUpdateUser(new User("new_user"), authConfig);
-        User loadedUser = userDao.findUser("new_user");
-        assertThat(loadedUser).isEqualTo(new User("new_user", "new_user", ""));
-        assertThat(loadedUser).isNotInstanceOf(NullUser.class);
+        assertThat(userDao.findUser("new_user")).contains(new User("new_user", "new_user", ""));
     }
 
     @Test
@@ -127,17 +122,15 @@ public class UserServiceIntegrationTest {
         SecurityAuthConfig authConfig = new SecurityAuthConfig();
         userService.addOrUpdateUser(updatedUser, authConfig);
 
-        User loadedUser = userDao.findUser(name);
-        assertThat(loadedUser).isEqualTo(updatedUser);
-        assertThat(loadedUser).isNotInstanceOf(NullUser.class);
+        assertThat(userDao.findUser(name)).contains(updatedUser);
     }
 
     @Test
     public void addOrUpdateUser_shouldNotAddUserIfAnonymous() {
         SecurityAuthConfig authConfig = new SecurityAuthConfig();
         userService.addOrUpdateUser(new User(CaseInsensitiveString.str(Username.ANONYMOUS.getUsername())), authConfig);
-        assertThat(userDao.findUser(CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()))).isInstanceOf(NullUser.class);
-        assertThat(userDao.findUser(Username.ANONYMOUS.getDisplayName())).isInstanceOf(NullUser.class);
+        assertThat(userDao.findUser(CaseInsensitiveString.str(Username.ANONYMOUS.getUsername()))).isEmpty();
+        assertThat(userDao.findUser(Username.ANONYMOUS.getDisplayName())).isEmpty();
     }
 
     @Test
@@ -155,7 +148,7 @@ public class UserServiceIntegrationTest {
             userService.saveOrUpdate(new User("username", "committer", "mail.com", false));
             fail("should have thrown when email is invalid");
         } catch (ValidationException e) {
-            assertThat(userService.findUserByName("username")).isInstanceOf(NullUser.class);
+            assertThat(userService.findUserByNameOptional("username")).isEmpty();
         }
     }
 
@@ -163,7 +156,7 @@ public class UserServiceIntegrationTest {
     public void shouldAddNotificationFilterForExistingUser() throws ValidationException {
         User user = new User("jez", "jez", "user@mail.com", true);
         userService.saveOrUpdate(user);
-        user = userDao.findUser(user.getName());
+        user = userDao.findUser(user.getName()).orElseThrow();
         NotificationFilter filter = new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false);
         userService.addNotificationFilter(user.getId(), filter);
         user = userService.findUserByName("jez");
@@ -175,7 +168,7 @@ public class UserServiceIntegrationTest {
     public void shouldRemoveNotificationFilterForUser() {
         User user = new User("jez", "jez", "user@mail.com", true);
         addUser(user);
-        user = userDao.findUser(user.getName());
+        user = userDao.findUser(user.getName()).orElseThrow();
         NotificationFilter filter = new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false);
         userService.addNotificationFilter(user.getId(), filter);
         user = userService.findUserByName(user.getName());
@@ -190,7 +183,7 @@ public class UserServiceIntegrationTest {
         User user = new User("jez", "jez", "user@mail.com", true);
         NotificationFilter filter = new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false);
         addUserWithNotificationFilter(user, filter);
-        user = userDao.findUser(user.getName());
+        user = userDao.findUser(user.getName()).orElseThrow();
 
         try {
             userService.addNotificationFilter(user.getId(), filter);
@@ -204,7 +197,7 @@ public class UserServiceIntegrationTest {
     public void shouldNotAddUnnecessaryNotificationFilter() throws ValidationException {
         User user = new User("jez", "jez", "user@mail.com", true);
         userService.saveOrUpdate(user);
-        user = userDao.findUser(user.getName());
+        user = userDao.findUser(user.getName()).orElseThrow();
         userService.addNotificationFilter(user.getId(), new NotificationFilter("pipeline1", "stage", StageEvent.Fixed, false));
 
         try {

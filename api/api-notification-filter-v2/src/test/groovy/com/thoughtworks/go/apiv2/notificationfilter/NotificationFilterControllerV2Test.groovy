@@ -91,7 +91,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
       def filterTwo = new NotificationFilter("up43", "Stage_2", StageEvent.Fails, false)
       filterTwo.setId(201L)
       def notificationFilters = List.of(filterOne, filterTwo)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(user.getNotificationFilters()).thenReturn(notificationFilters)
 
       getWithApiHeader(controller.controllerBasePath())
@@ -105,7 +105,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
     void 'should not error out when SMTP is not configured'() {
       def user = mock(User)
       when(goConfigService.isSmtpEnabled()).thenReturn(false)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(user.getNotificationFilters()).thenReturn([])
 
       getWithApiHeader(controller.controllerBasePath())
@@ -147,7 +147,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
       def filterTwo = new NotificationFilter("up43", "Stage_2", StageEvent.Fails, false)
       filterTwo.setId(201L)
       def notificationFilters = List.of(filterOne, filterTwo)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(user.getNotificationFilters()).thenReturn(notificationFilters)
 
       getWithApiHeader(controller.controllerPath(200))
@@ -165,7 +165,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
       def filterTwo = new NotificationFilter("up43", "Stage_2", StageEvent.Fails, false)
       filterTwo.setId(201L)
       def notificationFilters = List.of(filterOne, filterTwo)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(user.getNotificationFilters()).thenReturn(notificationFilters)
 
       getWithApiHeader(controller.controllerPath(202))
@@ -183,7 +183,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
       def filterTwo = new NotificationFilter("up43", "Stage_2", StageEvent.Fails, false)
       filterTwo.setId(201L)
       def notificationFilters = List.of(filterOne, filterTwo)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(user.getNotificationFilters()).thenReturn(notificationFilters)
       when(goConfigService.isSmtpEnabled()).thenReturn(false)
 
@@ -459,7 +459,7 @@ class NotificationFilterControllerV2Test implements SecurityServiceTrait, Contro
     @Test
     void 'should not error out when SMTP is not configured'() {
       def user = mock(User)
-      when(userService.findUserByName(currentUsernameString())).thenReturn(user)
+      when(userService.findUserByNameOptional(currentUsernameString())).thenReturn(Optional.of(user))
       when(goConfigService.isSmtpEnabled()).thenReturn(false)
 
       deleteWithApiHeader(controller.controllerPath(100))

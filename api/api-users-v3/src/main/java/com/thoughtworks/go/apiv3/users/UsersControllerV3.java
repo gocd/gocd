@@ -26,9 +26,6 @@ import com.thoughtworks.go.apiv3.users.representers.BulkDeletionFailureResultRep
 import com.thoughtworks.go.apiv3.users.representers.UserRepresenter;
 import com.thoughtworks.go.apiv3.users.representers.UsersRepresenter;
 import com.thoughtworks.go.config.RolesConfig;
-import com.thoughtworks.go.config.exceptions.EntityType;
-import com.thoughtworks.go.config.exceptions.RecordNotFoundException;
-import com.thoughtworks.go.domain.NullUser;
 import com.thoughtworks.go.domain.User;
 import com.thoughtworks.go.server.domain.Username;
 import com.thoughtworks.go.server.service.RoleConfigService;
@@ -108,10 +105,6 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         String loginName = req.params("login_name");
         User user = userService.findUserByName(loginName);
 
-        if (user.equals(new NullUser())) {
-            throw new RecordNotFoundException(EntityType.User, loginName);
-        }
-
         UserToRepresent toRepresent = getUserToRepresent(user, roleConfigService.getRolesForUser(List.of(user.getUsername())));
         return writerForTopLevelObject(req, res, writer -> UserRepresenter.toJSON(writer, toRepresent));
     }
@@ -120,7 +113,7 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         HttpLocalizedOperationResult result = new HttpLocalizedOperationResult();
         User user = buildUserEntityFromRequestBody(req, false);
 
-        if (!userService.findUserByName(user.getName()).equals(new NullUser())) {
+        if (userService.findUserByNameOptional(user.getName()).isPresent()) {
             throw haltBecauseEntityAlreadyExists(jsonWriter(user, new HashMap<>()), "User", user.getName());
         }
 
@@ -134,9 +127,6 @@ public class UsersControllerV3 extends ApiController implements SparkSpringContr
         User userFromRequest = buildUserEntityFromRequestBody(req, true);
 
         User existingUser = userService.findUserByName(username);
-        if (existingUser.equals(new NullUser())) {
-            throw new RecordNotFoundException(EntityType.User, username);
-        }
 
         if (isRenameAttempted(req, userFromRequest)) {
             throw haltBecauseRenameOfEntityIsNotSupported("User");

@@ -85,12 +85,16 @@ public class AccessTokenBasedPluginAuthenticationProvider extends AbstractPlugin
                 roles.addAll(authorizationExtensionCacheService.getUserRoles(pluginId, username, authConfig, pluginRoleConfigs));
             }
 
-            com.thoughtworks.go.domain.User fetched = userService.findUserByName(username);
+            com.thoughtworks.go.domain.User fetched = userService.findUserByNameOptional(username).orElseThrow(this::invalidAccessToken);
             User user = new User(fetched.getUsername().getUsername().toString(), fetched.getDisplayName(), fetched.getEmail());
             return new AuthenticationResponse(user, roles);
         } else {
-            throw new InvalidAccessTokenException("Access Token belonging to the user has either been disabled, removed or expired.");
+            throw invalidAccessToken();
         }
+    }
+
+    private InvalidAccessTokenException invalidAccessToken() {
+        return new InvalidAccessTokenException("Access Token belonging to the user has either been disabled, removed or expired.");
     }
 
     @TestOnly

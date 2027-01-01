@@ -31,6 +31,7 @@ import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static com.thoughtworks.go.config.CaseInsensitiveString.cis;
 import static com.thoughtworks.go.helper.ConfigFileFixture.configWith;
@@ -204,7 +205,7 @@ public class PipelineSelectionsServiceTest {
     private User getUser(final String userName) {
         User user = new User(userName);
         user.setId(10L);
-        when(userDao.findUser(userName)).thenReturn(user);
+        when(userDao.findUser(userName)).thenReturn(Optional.of(user));
         return user;
     }
 

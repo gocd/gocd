@@ -15,13 +15,14 @@
  */
 package com.thoughtworks.go.apiv3.users
 
+import com.thoughtworks.go.config.exceptions.EntityType
+import com.thoughtworks.go.config.exceptions.RecordNotFoundException
 import com.thoughtworks.go.api.SecurityTestTrait
 import com.thoughtworks.go.api.spring.ApiAuthorizationHelper
 import com.thoughtworks.go.apiv3.users.model.UserToRepresent
 import com.thoughtworks.go.apiv3.users.representers.UserRepresenter
 import com.thoughtworks.go.apiv3.users.representers.UsersRepresenter
 import com.thoughtworks.go.config.RolesConfig
-import com.thoughtworks.go.domain.NullUser
 import com.thoughtworks.go.domain.User
 import com.thoughtworks.go.helper.UsersMother
 import com.thoughtworks.go.i18n.LocalizedMessage
@@ -174,9 +175,8 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         def expectedUser = new User(username)
         expectedUser.setDisplayName(username)
 
-        when(userService.findUserByName(username))
-          .thenReturn(new NullUser())
-          .thenReturn(expectedUser)
+        when(userService.findUserByNameOptional(username)).thenReturn(Optional.empty())
+        when(userService.findUserByName(username)).thenReturn(expectedUser)
 
         postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -195,7 +195,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: username
       ]
 
-      when(userService.findUserByName(username)).thenReturn(new User(username))
+      when(userService.findUserByNameOptional(username)).thenReturn(Optional.of(new User(username)))
 
       postWithApiHeader(controller.controllerPath(), jsonPayload)
 
@@ -269,7 +269,7 @@ class UsersControllerV3Test implements SecurityServiceTrait, ControllerTrait<Use
         login_name: "new-username"
       ]
 
-      when(userService.findUserByName(username)).thenReturn(new NullUser())
+      when(userService.findUserByName(username)).thenThrow(new RecordNotFoundException(EntityType.User, username))
       patchWithApiHeader(controller.controllerPath(username), jsonPayload)
 
       assertThatResponse()

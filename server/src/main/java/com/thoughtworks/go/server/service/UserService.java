@@ -33,6 +33,7 @@ import com.thoughtworks.go.server.transaction.TransactionTemplate;
 import com.thoughtworks.go.util.TriState;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.Strings;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.slf4j.Logger;
@@ -45,6 +46,7 @@ import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -169,7 +171,11 @@ public class UserService {
         return goConfigService.cruiseConfig().server().security().getRoles();
     }
 
-    public User load(long id) {
+    public @NotNull User load(long id) {
+        return loadOptional(id).orElseThrow(() -> new RecordNotFoundException(EntityType.User, id));
+    }
+
+    public @NotNull Optional<User> loadOptional(long id) {
         return userDao.load(id);
     }
 
@@ -221,16 +227,15 @@ public class UserService {
         }
 
         for (String userName : userNames) {
-            User user = userDao.findUser(userName);
-            if (user instanceof NullUser) {
+            userDao.findUser(userName).ifPresentOrElse(user -> {
+                if (user.isEnabled()) {
+                    result.addEnabledUserName(userName);
+                    result.unprocessableEntity("Deletion failed because some users were enabled.");
+                }
+            }, () -> {
                 result.addNonExistentUserName(userName);
                 result.unprocessableEntity("Deletion failed because some users do not exist.");
-                continue;
-            }
-            if (user.isEnabled()) {
-                result.addEnabledUserName(userName);
-                result.unprocessableEntity("Deletion failed because some users were enabled.");
-            }
+            });
         }
 
         return result.isSuccessful();
@@ -243,8 +248,7 @@ public class UserService {
         }
 
         for (String userName : userNames) {
-            User user = userDao.findUser(userName);
-            if (user instanceof NullUser) {
+            if (userDao.findUser(userName).isEmpty()) {
                 result.addNonExistentUserName(userName);
                 result.unprocessableEntity("Update failed because some users do not exist.");
             }
@@ -265,17 +269,18 @@ public class UserService {
         synchronized (enableUserMutex) {
             if (!user.isAnonymous()) {
                 LOGGER.debug("User [{}] is not anonymous", user.getName());
-                User userFromDB = userDao.findUser(user.getName());
-                if (userFromDB instanceof NullUser) {
+                userDao.findUser(user.getName()).ifPresentOrElse(userFromDB -> {
+                    if (hasUserChanged(user, userFromDB)) {
+                        userFromDB.setDisplayName(user.getDisplayName());
+                        userFromDB.setEmail(user.getEmail());
+                        userDao.saveOrUpdate(userFromDB);
+                    }
+                }, () -> {
                     LOGGER.debug("User [{}] is not present in the DB.", user.getName());
                     assertUnknownUsersAreAllowedToLogin(user.getUsername(), authConfig);
                     LOGGER.debug("Adding user [{}] to the DB.", user.getName());
                     userDao.saveOrUpdate(user);
-                } else if (hasUserChanged(user, userFromDB)) {
-                    userFromDB.setDisplayName(user.getDisplayName());
-                    userFromDB.setEmail(user.getEmail());
-                    userDao.saveOrUpdate(userFromDB);
-                }
+                });
             }
         }
     }
@@ -293,13 +298,16 @@ public class UserService {
         }
     }
 
-    public User findUserByName(String username) {
+    public @NotNull User findUserByName(String username) {
+        return findUserByNameOptional(username).orElseThrow(() -> new RecordNotFoundException(EntityType.User, username));
+    }
+
+    public @NotNull Optional<User> findUserByNameOptional(String username) {
         return userDao.findUser(username);
     }
 
     public boolean isExistingAndEnabled(String username) {
-        User user = findUserByName(username);
-        return user.persisted() && user.isEnabled();
+        return findUserByNameOptional(username).filter(User::isEnabled).isPresent();
     }
 
     public void addNotificationFilter(final long userId, final NotificationFilter filter) {
@@ -309,7 +317,7 @@ public class UserService {
             throw new UnprocessableEntityException("Notification filter validation failed.");
         }
 
-        User user = userDao.load(userId);
+        User user = load(userId);
         user.addNotificationFilter(filter);
 
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -329,7 +337,7 @@ public class UserService {
             throw new UnprocessableEntityException("Notification filter validation failed.");
         }
 
-        User user = userDao.load(userId);
+        User user = load(userId);
         user.updateNotificationFilter(notificationFilter);
 
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -346,7 +354,7 @@ public class UserService {
         transactionTemplate.execute(new TransactionCallbackWithoutResult() {
             @Override
             protected void doInTransactionWithoutResult(TransactionStatus status) {
-                User user = userDao.load(userId);
+                User user = load(userId);
                 user.removeNotificationFilter(filterId);
                 userDao.saveOrUpdate(user);
             }

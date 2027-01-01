@@ -227,16 +227,15 @@ public class UserService {
         }
 
         for (String userName : userNames) {
-            Optional<User> user = userDao.findUser(userName);
-            if (user.isEmpty()) {
+            userDao.findUser(userName).ifPresentOrElse(user -> {
+                if (user.isEnabled()) {
+                    result.addEnabledUserName(userName);
+                    result.unprocessableEntity("Deletion failed because some users were enabled.");
+                }
+            }, () -> {
                 result.addNonExistentUserName(userName);
                 result.unprocessableEntity("Deletion failed because some users do not exist.");
-                continue;
-            }
-            if (user.get().isEnabled()) {
-                result.addEnabledUserName(userName);
-                result.unprocessableEntity("Deletion failed because some users were enabled.");
-            }
+            });
         }
 
         return result.isSuccessful();
@@ -270,17 +269,18 @@ public class UserService {
         synchronized (enableUserMutex) {
             if (!user.isAnonymous()) {
                 LOGGER.debug("User [{}] is not anonymous", user.getName());
-                Optional<User> userFromDB = userDao.findUser(user.getName());
-                if (userFromDB.isEmpty()) {
+                userDao.findUser(user.getName()).ifPresentOrElse(userFromDB -> {
+                    if (hasUserChanged(user, userFromDB)) {
+                        userFromDB.setDisplayName(user.getDisplayName());
+                        userFromDB.setEmail(user.getEmail());
+                        userDao.saveOrUpdate(userFromDB);
+                    }
+                }, () -> {
                     LOGGER.debug("User [{}] is not present in the DB.", user.getName());
                     assertUnknownUsersAreAllowedToLogin(user.getUsername(), authConfig);
                     LOGGER.debug("Adding user [{}] to the DB.", user.getName());
                     userDao.saveOrUpdate(user);
-                } else if (hasUserChanged(user, userFromDB.get())) {
-                    userFromDB.get().setDisplayName(user.getDisplayName());
-                    userFromDB.get().setEmail(user.getEmail());
-                    userDao.saveOrUpdate(userFromDB.get());
-                }
+                });
             }
         }
     }

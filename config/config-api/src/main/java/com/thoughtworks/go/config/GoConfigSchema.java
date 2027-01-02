@@ -27,7 +27,7 @@ import static com.thoughtworks.go.util.ExceptionUtils.bomb;
 
 public class GoConfigSchema {
 
-    public static final int VERSION = 139;
+    public static final int VERSION = 140;
 
     private static final Supplier<Schema> CURRENT_SCHEMA = FunctionalUtils.memoize(() -> loadSchema(VERSION));
 
